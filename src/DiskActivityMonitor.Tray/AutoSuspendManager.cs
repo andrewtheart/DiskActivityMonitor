@@ -66,6 +66,8 @@ internal sealed class AutoSuspendManager
             if (CanAutoSuspend(rule))
             {
                 var result = Suspend(rule.ProcessName, rule.ExecutablePath, SuspendSource.AutoRule, nowUtc);
+                if (result.Affected == 0 && result.AlreadySuspended.Count > 0)
+                    continue; // suspended meanwhile (e.g. from a notification); nothing new to report
                 events.Add(new SuspendEvent(rule, written,
                     result.Affected > 0 ? SuspendOutcome.AutoSuspended : SuspendOutcome.AutoSuspendFailed, result));
             }
@@ -114,8 +116,16 @@ internal sealed class AutoSuspendManager
     public List<ExpiredSuspension> ResumeExpired(DateTime nowUtc)
     {
         var resumed = new List<ExpiredSuspension>();
-        foreach (var state in _repo.GetSuspendedProcessStates().Where(s => s.IsDue(nowUtc)))
+        foreach (var due in _repo.GetSuspendedProcessStates().Where(s => s.IsDue(nowUtc)))
         {
+            using var gate = SuspensionGate.Enter();
+
+            // Re-read under the gate: a suspend may have extended the deadline, or a resume may have
+            // cleared the record, since the list was read.
+            var state = _repo.GetSuspendedProcessState(due.Name);
+            if (state is null || !state.IsDue(nowUtc))
+                continue;
+
             var result = ResumeTracked(_repo, state.Name);
             _lastPrompt.Remove(state.Name);
 
@@ -146,6 +156,13 @@ internal sealed class AutoSuspendManager
         return resumed;
     }
 
+    /// <summary>
+    /// Suspends matching processes and records their exact identities. A process this app already
+    /// holds suspended is not suspended again: Windows nests suspensions, so a single resume would
+    /// leave it frozen. Newly found instances join the existing record, which keeps the later of its
+    /// current and the requested resume time. Once every recorded process has exited, the request
+    /// starts a fresh record on its own terms.
+    /// </summary>
     internal static ProcessControl.Result SuspendTracked(
         MonitorRepository repo,
         string name,
@@ -154,14 +171,54 @@ internal sealed class AutoSuspendManager
         SuspendSource source = SuspendSource.Manual,
         DateTime? nowUtc = null)
     {
-        var result = ProcessControl.Suspend(name, executablePath);
-        if (result.Affected > 0)
-            repo.AddSuspendedProcess(name, nowUtc ?? DateTime.UtcNow, executablePath, result.Processes, resumeAtUtc, source);
+        using var gate = SuspensionGate.Enter();
+        var existing = repo.GetSuspendedProcessState(name);
+
+        // Identities that might still be suspended: verifiably exited ones (or reused PIDs) hold nothing.
+        var held = existing?.ProcessIdentities
+            .Where(identity => ProcessControl.GetIdentityState(identity) != ProcessControl.IdentityState.Gone)
+            .ToList() ?? [];
+
+        var result = ProcessControl.Suspend(name, executablePath, held);
+        if (result.Affected == 0 && result.AlreadySuspended.Count == 0)
+            return result;
+
+        if (existing is null || held.Count == 0)
+        {
+            repo.AddSuspendedProcess(
+                existing?.Name ?? name,
+                nowUtc ?? DateTime.UtcNow,
+                executablePath,
+                result.Processes,
+                resumeAtUtc,
+                source);
+            return result;
+        }
+
+        // A newly suspended PID that matches a held one means that held process exited and its PID was reused.
+        var identities = held
+            .Where(identity => result.Processes.All(added => added.ProcessId != identity.ProcessId))
+            .Concat(result.Processes)
+            .ToList();
+        repo.AddSuspendedProcess(
+            existing.Name,
+            existing.SuspendedUtc,
+            existing.ExecutablePath,
+            identities,
+            LaterResumeTime(existing.ResumeAtUtc, resumeAtUtc),
+            existing.Source);
         return result;
     }
 
+    /// <summary>The later of two resume times, where null means "until the user resumes it".</summary>
+    internal static DateTime? LaterResumeTime(DateTime? current, DateTime? requested)
+        => current is DateTime currentUtc && requested is DateTime requestedUtc
+            ? (currentUtc >= requestedUtc ? currentUtc : requestedUtc)
+            : null;
+
     internal static ProcessControl.Result ResumeTracked(MonitorRepository repo, string name)
     {
+        using var gate = SuspensionGate.Enter();
         var state = repo.GetSuspendedProcessState(name);
         if (state is not { ProcessIdentities.Count: > 0 })
             return new ProcessControl.Result(0, 0, false, IdentityUnavailable: true);
@@ -176,7 +233,7 @@ internal sealed class AutoSuspendManager
                 state.ResumeAtUtc,
                 state.Source);
         else
-            repo.RemoveSuspendedProcess(name);
+            repo.RemoveSuspendedProcess(state.Name);
         return result;
     }
 

@@ -692,6 +692,12 @@ raised by an auto-suspend rule offers the same picker.
 When the chosen interval elapses, the app resumes the process automatically and posts a
 notification. Suspensions chosen as "until I resume it" are never released automatically.
 
+Suspending a process that the app already holds suspended, for example from an older
+notification, does not suspend it a second time: Windows counts nested suspensions, and a single
+Resume would leave the process frozen. New instances of the same program are added to the existing
+entry, and the entry keeps the later of its current and the newly chosen resume time ("until I
+resume it" is the latest).
+
 ### Resume a process
 
 The dashboard's **Suspended processes** card lists every process this app suspended, whether an

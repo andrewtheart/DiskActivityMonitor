@@ -401,6 +401,16 @@ This prevents:
 - Resuming a different process after PID reuse.
 - Resuming a same-name process from another directory.
 
+#### No nested suspension
+
+Windows keeps a suspend count for every thread, so a process suspended twice needs two resumes. Before suspending, the app re-reads the process's suspended record and checks each recorded identity:
+
+- Identities that verifiably exited, or whose PID now belongs to another process, are dropped.
+- A running process whose exact identity is still recorded is not suspended again.
+- Newly suspended instances join the record, which keeps its origin and suspension time and takes the later of the two resume times.
+
+Suspend and resume bookkeeping runs under the per-session named mutex `Local\DiskActivityMonitor.ProcessSuspension`, so the tray, the process Windows starts for a notification click, and their threads cannot interleave a read-suspend-write sequence.
+
 #### Fail-closed resume
 
 Resume opens the recorded PID, rereads its current identity from that handle, and requires all three identity fields to match.
@@ -600,6 +610,7 @@ Changes that touch any trust boundary must preserve these invariants.
 
 - Read executable path and creation time from the same handle used for the action.
 - Persist PID, creation time, and path for every suspended process.
+- Never suspend an identity that is already recorded as suspended; Windows nests suspensions.
 - Never resume by name when exact identity is absent.
 - Retain unresolved identities after partial failures.
 - Keep name-wide rules confirmation-only.
