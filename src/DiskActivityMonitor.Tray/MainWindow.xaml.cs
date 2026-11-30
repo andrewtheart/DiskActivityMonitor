@@ -2097,7 +2097,14 @@ public partial class MainWindow : Window
         SmartScanStatusText.Text = result.Summary;
 
         SmartScanWindowsValue.Text = result.WindowsHealth;
-        SmartScanWindowsValue.Foreground = result.Grade == SmartScanGrade.Critical ? CriticalBrush : InfoBrush;
+        // Colour the Windows-reported value itself; the overall grade may come from direct SMART instead.
+        SmartScanWindowsValue.Foreground = result.WindowsHealth switch
+        {
+            "Unhealthy" => CriticalBrush,
+            "Warning" => WarningBrush,
+            "Healthy" => InfoBrush,
+            _ => Frozen(0x9A, 0xA0, 0xA8),
+        };
         SmartScanWindowsSub.Text = result.OperationalStatus;
 
         SmartScanTelemetryValue.Text = result.SmartTelemetryAvailable ? "Available" : "Limited";

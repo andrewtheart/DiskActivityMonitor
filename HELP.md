@@ -471,11 +471,22 @@ Controller-error alerts have a context action named **Run live SMART scan**.
 
 The scan is read-only. It combines available evidence from:
 
-- `MSFT_PhysicalDisk` health and operational status.
-- `MSFT_StorageReliabilityCounter`.
+- `MSFT_PhysicalDisk` health status, operational status and operational details.
+- `MSFT_StorageReliabilityCounter` maximum temperature and error counters. Windows returns these
+  only to an elevated process, so an unelevated dashboard skips them.
 - `Win32_DiskDrive` identity/status.
 - Direct NVMe SMART/Health log page `0x02` when available.
 - The controller-error count represented by the alert.
+
+Windows-reported values and direct SMART telemetry are shown separately, each labelled with its
+source, so you can see when they disagree. A value that no source reported is shown as **Not
+reported** rather than assumed healthy, and a disk that no source can locate is reported as
+unavailable. Each Windows query gives up after 10 seconds, so an unresponsive USB bridge cannot
+stall the scan.
+
+An NVMe critical warning is decoded into its flags. A warning that only reports a temperature
+outside the drive's threshold is graded attention, because the drive recovers once it cools; any
+other flag is graded critical.
 
 Possible result grades include healthy, attention, critical, limited, and unavailable.
 

@@ -288,9 +288,11 @@ is reached cannot be attributed until the next sample snapshot.
 
 The disk selector uses the `disks` table populated from performance-counter instance names and
 `MSFT_PhysicalDisk`. The live SMART scan is separate from dashboard activity collection: it reads
-current `MSFT_PhysicalDisk` health and operational status, related
-`MSFT_StorageReliabilityCounter` fields, `Win32_DiskDrive` identity/status, safe direct NVMe
-SMART data, and the event-11 count carried by the selected controller alert.
+current `MSFT_PhysicalDisk` health status, operational status and operational details, related
+`MSFT_StorageReliabilityCounter` fields (only when the dashboard runs elevated), `Win32_DiskDrive`
+identity/status, safe direct NVMe SMART data, and the event-11 count carried by the selected
+controller alert. Values a source did not report stay "Not reported" instead of defaulting to
+healthy.
 
 The rated-TBW lookup modal uses web-search evidence and optional local-model analysis to propose a
 manufacturer rating. Search results never become endurance inputs unless the user applies one,
