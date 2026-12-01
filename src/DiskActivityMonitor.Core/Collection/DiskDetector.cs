@@ -166,9 +166,10 @@ public static class DiskDetector
     /// <summary>
     /// Classifies a drive from the media type Windows reports (MSFT_PhysicalDisk.MediaType). When
     /// Windows leaves it unspecified - typical for older hard disks that do not state a rotation
-    /// rate, and for some RAID or bridge drivers - a spindle speed of 0 or none is not evidence of
-    /// solid state, so the drive is an SSD only if it is NVMe or itself reports no seek penalty, an
-    /// HDD if it reports a rotation rate or a seek penalty, and otherwise unknown.
+    /// rate, and for some RAID or bridge drivers - the spindle speed that comes with it is not
+    /// reliable (the hard disk in issue #6 reported 0, which means solid state), so in order: a stated
+    /// rotation rate means HDD; then the drive's own seek-penalty answer decides; then 0xFFFFFFFF
+    /// ("rotating, speed unknown") means HDD and the NVMe bus means SSD; otherwise the type is unknown.
     /// </summary>
     internal static DiskMediaType ClassifyMedia(ushort rawMedia, uint? spindleSpeed, ushort busType, Func<bool?> incursSeekPenalty)
     {
@@ -179,18 +180,18 @@ public static class DiskDetector
             case 5: return DiskMediaType.Scm;
         }
 
-        const ushort BusTypeNvme = 17;
-        if (busType == BusTypeNvme)
-            return DiskMediaType.Ssd;
-        // 0xFFFFFFFF means a spinning disk of unknown speed; anything else above zero is its RPM.
         if (spindleSpeed is > 0 and < uint.MaxValue)
             return DiskMediaType.Hdd;
-        return incursSeekPenalty() switch
+        switch (incursSeekPenalty())
         {
-            true => DiskMediaType.Hdd,
-            false => DiskMediaType.Ssd,
-            null => DiskMediaType.Unknown,
-        };
+            case true: return DiskMediaType.Hdd;
+            case false: return DiskMediaType.Ssd;
+        }
+
+        const ushort BusTypeNvme = 17;
+        if (spindleSpeed == uint.MaxValue)
+            return DiskMediaType.Hdd;
+        return busType == BusTypeNvme ? DiskMediaType.Ssd : DiskMediaType.Unknown;
     }
 
     /// <summary>

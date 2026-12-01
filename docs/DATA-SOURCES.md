@@ -70,16 +70,19 @@ association, it names exactly one disk and that disk holds no other number. It r
 name, volume letters, media type, size, serial number, bus type, and `UniqueId`.
 
 The media type (`DiskDetector.ClassifyMedia`) is taken from `MSFT_PhysicalDisk.MediaType` when it
-is HDD (3), SSD (4) or SCM (5). Windows reports 0 (unspecified) for many older drives, so:
+is HDD (3), SSD (4) or SCM (5). Windows reports 0 (unspecified) for many older drives, and the
+`SpindleSpeed` that comes with it is not reliable (the issue #6 hard disk reported 0, which the
+specification reserves for solid state), so:
 
-1. An NVMe bus (`BusType` 17) means SSD.
-2. A real `SpindleSpeed` (1 to 0xFFFFFFFE RPM) means HDD. Zero, missing and 0xFFFFFFFF ("rotating,
-   speed unknown") values decide nothing; an old HDD without a rotation-rate field reports zero.
-3. Otherwise the drive is asked directly with `IOCTL_STORAGE_QUERY_PROPERTY`
+1. A stated rotation rate (`SpindleSpeed` 1 to 0xFFFFFFFE RPM) means HDD.
+2. Otherwise the drive is asked directly with `IOCTL_STORAGE_QUERY_PROPERTY`
    (`StorageDeviceSeekPenaltyProperty`) on a zero-access handle to `\\.\PhysicalDriveN`, which does
    not need administrator rights: a seek penalty means HDD, none means SSD.
-4. When nothing answers, the type is Unknown. Earlier versions treated unspecified with spindle
-   speed 0 as SSD, which labelled old hard disks as SSDs (issue #6).
+3. Without an answer, `SpindleSpeed` 0xFFFFFFFF ("rotating, speed unknown") means HDD and an NVMe
+   bus (`BusType` 17) means SSD.
+4. Otherwise the type is Unknown. Earlier versions treated unspecified with spindle speed 0 as SSD,
+   which labelled old hard disks as SSDs (issue #6). Like hard disks, drives of unknown media get
+   no SSD write-volume or endurance alerts.
 
 The dashboard's initial drive and the tray tooltip use `DiskInfo.PickPrimary`: a drive the user
 chose (`trayDiskId`, tray only) while it is attached; else, among attached drives, the SSD that

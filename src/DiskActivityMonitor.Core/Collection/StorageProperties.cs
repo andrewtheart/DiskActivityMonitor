@@ -33,12 +33,14 @@ public static class StorageProperties
     /// to tell hard disks from solid-state drives - or null when the device or its driver does not
     /// answer.
     /// </summary>
-    public static bool? QueryIncursSeekPenalty(int driveNumber)
+    public static bool? QueryIncursSeekPenalty(int driveNumber) => QueryIncursSeekPenalty(driveNumber, SendIoctl);
+
+    /// <summary>Opens <paramref name="devicePath"/> and sends one IOCTL; false when either fails.</summary>
+    internal delegate bool StorageIoctl(string devicePath, uint ioControlCode, byte[] input, byte[] output, out uint returned);
+
+    internal static bool? QueryIncursSeekPenalty(int driveNumber, StorageIoctl ioctl)
     {
         if (driveNumber < 0)
-            return null;
-        IntPtr handle = CreateFileW($@"\\.\PhysicalDrive{driveNumber}", 0, FILE_SHARE_READ | FILE_SHARE_WRITE, IntPtr.Zero, OPEN_EXISTING, 0, IntPtr.Zero);
-        if (handle == InvalidHandle)
             return null;
         try
         {
@@ -47,13 +49,25 @@ public static class StorageProperties
             BitConverter.GetBytes(StorageDeviceSeekPenaltyProperty).CopyTo(query, 0);
             BitConverter.GetBytes(PropertyStandardQuery).CopyTo(query, 4);
             var descriptor = new byte[12];
-            return DeviceIoControl(handle, IOCTL_STORAGE_QUERY_PROPERTY, query, (uint)query.Length, descriptor, (uint)descriptor.Length, out uint returned, IntPtr.Zero)
+            return ioctl($@"\\.\PhysicalDrive{driveNumber}", IOCTL_STORAGE_QUERY_PROPERTY, query, descriptor, out uint returned)
                 ? ParseSeekPenaltyDescriptor(descriptor, returned)
                 : null;
         }
         catch
         {
             return null;
+        }
+    }
+
+    private static bool SendIoctl(string devicePath, uint ioControlCode, byte[] input, byte[] output, out uint returned)
+    {
+        returned = 0;
+        IntPtr handle = CreateFileW(devicePath, 0, FILE_SHARE_READ | FILE_SHARE_WRITE, IntPtr.Zero, OPEN_EXISTING, 0, IntPtr.Zero);
+        if (handle == InvalidHandle)
+            return false;
+        try
+        {
+            return DeviceIoControl(handle, ioControlCode, input, (uint)input.Length, output, (uint)output.Length, out returned, IntPtr.Zero);
         }
         finally
         {

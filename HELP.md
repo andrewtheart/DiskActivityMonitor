@@ -477,7 +477,8 @@ holds Windows. A chosen drive that is not connected falls back to Automatic unti
 The SSD/HDD label comes from the media type Windows reports. Older drives often report no media
 type; the monitor then uses the drive's rotation rate, then asks the drive whether it has a seek
 penalty (only rotating disks do). When none of these answers, the drive is shown as **unknown
-media** rather than guessed to be an SSD.
+media** rather than guessed to be an SSD. Like hard disks, drives of unknown media get no SSD
+write-volume or endurance alerts, even when an alert setting is saved for them.
 
 ---
 

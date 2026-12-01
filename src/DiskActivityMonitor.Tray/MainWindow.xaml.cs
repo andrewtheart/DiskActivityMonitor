@@ -570,8 +570,12 @@ public partial class MainWindow : Window
     /// </summary>
     private void ReloadDisksIfChanged()
     {
-        if (DisksSignature(_repo.GetDisks()) != _loadedDisksSignature)
-            LoadDisks();
+        if (DisksSignature(_repo.GetDisks()) == _loadedDisksSignature)
+            return;
+        LoadDisks();
+        // Keep the tray picker current too, without losing a choice the user has not saved yet.
+        if (TrayDiskSelector.ItemsSource is not null)
+            LoadTrayDiskChoices(TrayDiskSelector.SelectedItem is TrayDiskChoice choice ? choice.DiskId : _userSettings.Current.TrayDiskId);
     }
 
     private static string DisksSignature(IEnumerable<DiskInfo> disks)
@@ -2290,7 +2294,7 @@ public partial class MainWindow : Window
             .ThenByDescending(disk => disk.IsSsd)
             .ThenBy(disk => disk.DiskId)
             .Select(disk => new TrayDiskChoice(disk.DiskId,
-                $"{disk.DisplayName}  -  {MediaTag(disk)}{(disk.IsAttached ? "" : "  -  not connected")}")));
+                $"{TrayDiskName(disk)}  -  {MediaTag(disk)}{(disk.IsAttached ? "" : "  -  not connected")}")));
         if (!string.IsNullOrWhiteSpace(savedDiskId)
             && !choices.Any(choice => string.Equals(choice.DiskId, savedDiskId, StringComparison.OrdinalIgnoreCase)))
             choices.Add(new TrayDiskChoice(savedDiskId, $"Disk ID {savedDiskId} (not recorded)"));
@@ -2299,6 +2303,12 @@ public partial class MainWindow : Window
         TrayDiskSelector.SelectedItem = choices.FirstOrDefault(choice =>
             string.Equals(choice.DiskId, savedDiskId, StringComparison.OrdinalIgnoreCase)) ?? choices[0];
     }
+
+    /// <summary>The tooltip calls a drive without letters "Disk N", so the picker names it the same way.</summary>
+    private static string TrayDiskName(DiskInfo disk)
+        => !string.IsNullOrWhiteSpace(disk.Volumes) || string.IsNullOrWhiteSpace(disk.FriendlyName)
+            ? disk.DisplayName
+            : $"{disk.DiskLabel}  ({disk.FriendlyName.Trim()})";
 
     internal void LoadSettingsFields()
     {
@@ -2594,6 +2604,10 @@ public partial class MainWindow : Window
     {
         bool enableNotifications = ChkNotify.IsChecked == true;
         string? trayDiskId = (TrayDiskSelector.SelectedItem as TrayDiskChoice)?.DiskId;
+        // Reserving the tray drive's identity keeps its id pointing at the same drive after a database reset.
+        var trayDisk = trayDiskId is null
+            ? null
+            : _repo.GetDisks().FirstOrDefault(d => string.Equals(d.DiskId, trayDiskId, StringComparison.OrdinalIgnoreCase));
         var disk = SelectedDisk;
         bool enableTbwWebLookup = ChkTbwLookup.IsChecked == true;
         var lookupMethod = RadTbwLookupSerperOnly.IsChecked == true
@@ -2701,6 +2715,9 @@ public partial class MainWindow : Window
             cfg.TailMaxLines = (int)Math.Clamp(ParseOr(TxtTailMaxLines.Text, cfg.TailMaxLines), 100, 200000);
             cfg.TailMaxReadKb = (int)Math.Clamp(ParseOr(TxtTailMaxReadKb.Text, cfg.TailMaxReadKb), 64, 16384);
             cfg.TailMaxBufferKb = (int)Math.Clamp(ParseOr(TxtTailMaxBufferKb.Text, cfg.TailMaxBufferKb), 128, 32768);
+
+            if (trayDisk is not null)
+                cfg.RememberDiskIdentity(trayDisk);
 
             if (disk is null)
             {
