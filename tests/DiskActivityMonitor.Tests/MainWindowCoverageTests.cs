@@ -2091,6 +2091,8 @@ public sealed class MainWindowCoverageTests : IDisposable
                 Assert.Equal("\uE946", infoGlyph.Text);
                 Assert.Equal("Segoe MDL2 Assets", infoGlyph.FontFamily.Source);
                 Assert.Equal("Show files written by this process", infoButton.ToolTip);
+                // ClickMode.Hover would raise Click as the pointer enters; raised events cannot show that.
+                Assert.Equal(System.Windows.Controls.ClickMode.Release, infoButton.ClickMode);
 
                 void Hover(UIElement element)
                 {
@@ -2100,6 +2102,7 @@ public sealed class MainWindowCoverageTests : IDisposable
                             System.Windows.Input.Mouse.PrimaryDevice,
                             Environment.TickCount)
                         { RoutedEvent = routedEvent });
+                        Assert.Equal(Visibility.Collapsed, window.FileTargetsOverlay.Visibility);
                     }
                 }
 
@@ -2107,7 +2110,6 @@ public sealed class MainWindowCoverageTests : IDisposable
                 Hover(bar);
                 Hover(processTemplateRoot);
                 Hover(infoButton);
-                Assert.Equal(Visibility.Collapsed, window.FileTargetsOverlay.Visibility);
 
                 infoButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
                 Assert.Equal(Visibility.Visible, window.FileTargetsOverlay.Visibility);
