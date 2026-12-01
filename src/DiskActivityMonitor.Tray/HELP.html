@@ -902,7 +902,8 @@ attached but idle still has full coverage, because its counters return
 valid zero readings. A drive that is disconnected is not expected to be
 read, so its absence does not lower coverage. When a drive goes
 unmeasured for two minutes in a row, the service logs a warning naming
-the drive and the counter error.</p>
+the drive and the counter error, and another warning when its readings
+resume.</p>
 <p>Once enough history exists for the configured <strong>Endurance
 coverage window</strong>, recent coverage is a rolling value over that
 many days (7 by default, configurable from 1 to 365). Each new monitored

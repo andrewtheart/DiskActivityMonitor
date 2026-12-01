@@ -380,11 +380,12 @@ public sealed class CollectorWorker : BackgroundService
             _diskGapStreaks.Remove(diskId);
             if (minutes < SustainedDiskGapMinutes)
                 continue;
+            // Warning, like the outage it ends: the service's event log records only warnings and up.
             if (_expectedDisks.ContainsKey(diskId))
-                _log.LogInformation("Physical-disk counter readings for disk {DiskId} ({Disk}) resumed after {Minutes} unmeasured minutes.",
+                _log.LogWarning("Physical-disk counter readings for disk {DiskId} ({Disk}) resumed after {Minutes} unmeasured minutes.",
                     diskId, DiskLabel(diskId), minutes);
             else
-                _log.LogInformation("Disk {DiskId} is no longer attached; it went unmeasured for {Minutes} minutes before it left.",
+                _log.LogWarning("Disk {DiskId} is no longer attached; it went unmeasured for {Minutes} minutes before it left.",
                     diskId, minutes);
         }
 

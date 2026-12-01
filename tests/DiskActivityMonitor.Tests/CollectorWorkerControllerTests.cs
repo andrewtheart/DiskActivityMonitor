@@ -421,7 +421,8 @@ public sealed class CollectorWorkerControllerTests : IDisposable
         Assert.Contains("Windows disk 1", warning.Message, StringComparison.Ordinal);
 
         RunMinute(harness.Worker, end, cfg, disk1Read: true);
-        Assert.Contains(harness.Logger.Entries, entry => entry.Level == LogLevel.Information
+        // Logged at Warning like the outage, so it reaches the service's event log too.
+        Assert.Contains(harness.Logger.Entries, entry => entry.Level == LogLevel.Warning
             && entry.Message.Contains("disk 1 ", StringComparison.Ordinal) && entry.Message.Contains("resumed after 5 unmeasured minutes", StringComparison.Ordinal));
     }
 

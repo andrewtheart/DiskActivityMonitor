@@ -314,6 +314,28 @@ public class MonitorRepositoryTests : IDisposable
     }
 
     [Fact]
+    public void RecentDiskWriteRate_CountsUnmeasuredMinutesBeforeTheDisksFirstReading()
+    {
+        // A disk whose counters failed from the start must not show full coverage over its later minutes only.
+        var repo = CreateRepo();
+        var start = new DateTime(2025, 6, 1, 12, 0, 0, DateTimeKind.Utc);
+        for (int minute = 0; minute < 4; minute++)
+            repo.AddCollectorHeartbeat(start.AddMinutes(minute));
+        repo.AddDiskGapMinutes(start, ["1"]);
+        repo.AddDiskGapMinutes(start.AddMinutes(1), ["1"]);
+        repo.AddDiskSamples([
+            new DiskSample { TimestampUtc = start.AddMinutes(2), DiskId = "1", WriteBytes = 10 },
+            new DiskSample { TimestampUtc = start.AddMinutes(3), DiskId = "1", WriteBytes = 10 },
+        ]);
+
+        MonitoringRateStats rate = repo.GetRecentDiskWriteRate("1", start.AddMinutes(4), 90);
+
+        Assert.Equal(4, rate.RequestedMinutes);
+        Assert.Equal(2, rate.MonitoredMinutes);
+        Assert.False(rate.HasHighCoverage);
+    }
+
+    [Fact]
     public void DiskGapMinutes_LeaveTheDisksMinutesOutOfCoverageRateAndThroughput()
     {
         // Issue #12: a minute a disk went unmeasured is missing data for that disk, not idle time.

@@ -1066,9 +1066,21 @@ public sealed class MonitorRepository
         return FromUnix(Convert.ToInt64(val));
     }
 
+    private DateTime? GetEarliestGap(string diskId)
+    {
+        using var conn = Open();
+        using var cmd = conn.CreateCommand();
+        cmd.CommandText = "SELECT MIN(ts_min) FROM disk_gap_minute WHERE disk_id = $id;";
+        cmd.Parameters.AddWithValue("$id", diskId);
+        var val = cmd.ExecuteScalar();
+        if (val is null || val is DBNull) return null;
+        return FromUnix(Convert.ToInt64(val));
+    }
+
     /// <summary>
-    /// The disk's recent physical write rate over the configured coverage window (or since its first
-    /// sample), counting only minutes in which the disk itself was measured.
+    /// The disk's recent physical write rate over the configured coverage window (or since it was first
+    /// expected: its first reading or its first unmeasured minute, whichever came first), counting only
+    /// minutes in which the disk itself was measured.
     /// </summary>
     public MonitoringRateStats GetRecentDiskWriteRate(
         string diskId,
@@ -1079,6 +1091,9 @@ public sealed class MonitorRepository
         DateTime? earliest = GetEarliestSample(diskId);
         if (earliest is null)
             return default;
+        // Minutes the disk went unmeasured before its first reading still count against its coverage.
+        if (GetEarliestGap(diskId) is DateTime firstGap && firstGap < earliest.Value)
+            earliest = firstGap;
 
         int windowDays = Math.Clamp(coverageWindowDays, 1, 365);
         DateTime fromUtc = nowUtc - earliest.Value >= TimeSpan.FromDays(windowDays)
