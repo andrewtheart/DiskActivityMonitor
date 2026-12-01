@@ -956,6 +956,13 @@
                                 </UniformGrid>
                                 <CheckBox x:Name="ChkNotify" Content="Show Windows desktop notifications"
                                           Foreground="{StaticResource TextPrimary}" Margin="0,2,0,0" />
+                                <StackPanel Margin="0,14,0,0">
+                                    <TextBlock Style="{StaticResource FieldLabel}" Text="Drive shown in the tray icon tooltip" />
+                                    <ComboBox x:Name="TrayDiskSelector" Width="380" HorizontalAlignment="Left"
+                                              DisplayMemberPath="Display"
+                                              AutomationProperties.Name="Drive shown in the tray icon tooltip"
+                                              ToolTip="Automatic shows the SSD that holds Windows. A chosen drive that is not connected falls back to Automatic." />
+                                </StackPanel>
                             </StackPanel>
                         </Border>
 

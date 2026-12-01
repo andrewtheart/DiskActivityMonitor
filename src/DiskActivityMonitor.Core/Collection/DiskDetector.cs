@@ -10,7 +10,7 @@ namespace DiskActivityMonitor.Core.Collection;
 /// </summary>
 public static class DiskDetector
 {
-    private sealed record DiskMeta(string FriendlyName, DiskMediaType MediaType, long Size, string Serial, int? Wear, ushort BusType, string UniqueId);
+    private sealed record DiskMeta(string FriendlyName, ushort RawMediaType, uint? SpindleSpeed, long Size, string Serial, int? Wear, ushort BusType, string UniqueId);
 
     /// <summary>
     /// Builds <see cref="DiskInfo"/> records from PhysicalDisk perf-counter instance names
@@ -49,7 +49,8 @@ public static class DiskDetector
             if (m is not null)
             {
                 info.FriendlyName = m.FriendlyName;
-                info.MediaType = m.MediaType;
+                info.MediaType = ClassifyMedia(m.RawMediaType, m.SpindleSpeed, m.BusType,
+                    () => StorageProperties.QueryIncursSeekPenalty(driveNumber));
                 info.SizeBytes = m.Size;
                 info.SerialNumber = m.Serial;
                 info.WearPercent = m.Wear;
@@ -125,11 +126,10 @@ public static class DiskDetector
                     if (!numbersByPath.TryGetValue(mo.Path.RelativePath, out int number))
                         continue;
 
-                    ushort rawMedia = ToUInt16(mo["MediaType"]);
-                    uint spindle = ToUInt32(mo["SpindleSpeed"]);
                     map[number] = new DiskMeta(
                         FriendlyName: mo["FriendlyName"]?.ToString()?.Trim() ?? "",
-                        MediaType: ClassifyMedia(rawMedia, spindle),
+                        RawMediaType: ToUInt16(mo["MediaType"]),
+                        SpindleSpeed: mo["SpindleSpeed"] is { } spindle ? Convert.ToUInt32(spindle) : null,
                         Size: (long)ToUInt64(mo["Size"]),
                         Serial: mo["SerialNumber"]?.ToString()?.Trim() ?? "",
                         Wear: TryReadWear(mo),
@@ -163,14 +163,35 @@ public static class DiskDetector
         return result;
     }
 
-    private static DiskMediaType ClassifyMedia(ushort rawMedia, uint spindleSpeed) => rawMedia switch
+    /// <summary>
+    /// Classifies a drive from the media type Windows reports (MSFT_PhysicalDisk.MediaType). When
+    /// Windows leaves it unspecified - typical for older hard disks that do not state a rotation
+    /// rate, and for some RAID or bridge drivers - a spindle speed of 0 or none is not evidence of
+    /// solid state, so the drive is an SSD only if it is NVMe or itself reports no seek penalty, an
+    /// HDD if it reports a rotation rate or a seek penalty, and otherwise unknown.
+    /// </summary>
+    internal static DiskMediaType ClassifyMedia(ushort rawMedia, uint? spindleSpeed, ushort busType, Func<bool?> incursSeekPenalty)
     {
-        3 => DiskMediaType.Hdd,
-        4 => DiskMediaType.Ssd,
-        5 => DiskMediaType.Scm,
-        // MediaType unspecified: a zero spindle speed strongly implies solid state.
-        _ => spindleSpeed == 0 ? DiskMediaType.Ssd : DiskMediaType.Unknown,
-    };
+        switch (rawMedia)
+        {
+            case 3: return DiskMediaType.Hdd;
+            case 4: return DiskMediaType.Ssd;
+            case 5: return DiskMediaType.Scm;
+        }
+
+        const ushort BusTypeNvme = 17;
+        if (busType == BusTypeNvme)
+            return DiskMediaType.Ssd;
+        // 0xFFFFFFFF means a spinning disk of unknown speed; anything else above zero is its RPM.
+        if (spindleSpeed is > 0 and < uint.MaxValue)
+            return DiskMediaType.Hdd;
+        return incursSeekPenalty() switch
+        {
+            true => DiskMediaType.Hdd,
+            false => DiskMediaType.Ssd,
+            null => DiskMediaType.Unknown,
+        };
+    }
 
     /// <summary>
     /// True only for buses where the ATA SMART pass-through is meaningful: ATAPI (2), ATA (3) and
@@ -210,6 +231,5 @@ public static class DiskDetector
     }
 
     private static ushort ToUInt16(object? v) => v is null ? (ushort)0 : Convert.ToUInt16(v);
-    private static uint ToUInt32(object? v) => v is null ? 0u : Convert.ToUInt32(v);
     private static ulong ToUInt64(object? v) => v is null ? 0ul : Convert.ToUInt64(v);
 }

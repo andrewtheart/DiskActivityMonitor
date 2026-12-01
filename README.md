@@ -290,6 +290,7 @@ Action-bearing preferences are isolated per Windows user in
 | `autoSuspendRules` | Per-process confirm/automatic suspension rules | none |
 | `chartColors` | Per-chart, per-disk/metric color overrides (`#RRGGBB`) | none |
 | `collapsedPanels` | Dashboard/settings panel IDs currently collapsed | none |
+| `trayDiskId` | Drive shown in the tray tooltip (Settings -> Write activity alerts) | automatic (the SSD that holds Windows) |
 
 Upgrades copy legacy notification and online-lookup preferences into the current user's file,
 but do not import legacy machine-wide auto-suspend rules.

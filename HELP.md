@@ -134,7 +134,8 @@ This publishes staging files under the repository's `publish` directory, copies 
 ### Header
 
 - **Disk selector:** chooses one physical disk or **All disks**. Drives the collector currently
-  sees are listed first, SSDs first among them. All-disk mode sums summary, trend, and throughput
+  sees are listed first, SSDs first among them. On first open the dashboard selects the SSD that
+  holds Windows when there is one. All-disk mode sums summary, trend, and throughput
   values; the live graph retains separate read/write series for every disk. SMART wear, TBW
   percentage, and time to TBW stay per-drive because those health values cannot be safely combined.
 - **Drives that are replaced or unplugged:** history, lifetime totals, and per-drive TBW and alert
@@ -467,6 +468,16 @@ The tray icon reflects the worst non-dismissed alert in the recent one-hour wind
 - Green: no visible warning/critical alert.
 - Amber: warning.
 - Red: critical.
+
+Hovering over the icon shows how much was written today to one drive. Choose that drive in
+**Settings -> Write activity alerts -> Drive shown in the tray icon tooltip**. **Automatic** picks
+the SSD that holds Windows; without one, the first connected SSD; without any SSD, the drive that
+holds Windows. A chosen drive that is not connected falls back to Automatic until it returns.
+
+The SSD/HDD label comes from the media type Windows reports. Older drives often report no media
+type; the monitor then uses the drive's rotation rate, then asks the drive whether it has a seek
+penalty (only rotating disks do). When none of these answers, the drive is shown as **unknown
+media** rather than guessed to be an SSD.
 
 ---
 
@@ -808,6 +819,7 @@ Session behavior and network-use preferences are stored per Windows user in `%LO
 | `autoSuspendRules` | empty | Rules allowed to suspend processes in this user's session. |
 | `chartColors` | empty | Per-chart, per-disk/metric color overrides as `#RRGGBB`. |
 | `collapsedPanels` | empty | IDs of dashboard/settings panels this user collapsed. |
+| `trayDiskId` | automatic | Drive whose writes today the tray tooltip shows; empty means the SSD that holds Windows. |
 
 On the first launch after upgrading from a machine-wide settings version, notification and online-lookup preferences are copied to the current user's file. Legacy auto-suspend rules are not imported; recreate them deliberately in each user's dashboard.
 

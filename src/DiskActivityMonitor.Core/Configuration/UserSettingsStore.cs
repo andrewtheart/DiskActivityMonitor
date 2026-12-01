@@ -32,6 +32,12 @@ public sealed class UserSettings
     public int MaxInstallerSizeMb { get; set; } = AppUpdateDownloader.DefaultMaxInstallerSizeMb;
     public Dictionary<string, string> ChartColors { get; set; } = new(StringComparer.OrdinalIgnoreCase);
     public HashSet<string> CollapsedPanels { get; set; } = new(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>
+    /// The disk id whose writes the tray icon's tooltip shows, or null to pick automatically (the SSD
+    /// that holds Windows). A chosen drive that is not attached falls back to the automatic choice.
+    /// </summary>
+    public string? TrayDiskId { get; set; }
 }
 
 /// <summary>Persists action-bearing settings beneath the current user's LocalAppData directory.</summary>
@@ -187,6 +193,7 @@ public sealed class UserSettingsStore
         CollapsedPanels = source.CollapsedPanels is null
             ? new(StringComparer.OrdinalIgnoreCase)
             : new HashSet<string>(source.CollapsedPanels, StringComparer.OrdinalIgnoreCase),
+        TrayDiskId = string.IsNullOrWhiteSpace(source.TrayDiskId) ? null : source.TrayDiskId.Trim(),
         AutoSuspendRules = source.AutoSuspendRules?.Select(rule => new AutoSuspendRule
         {
             ProcessName = rule.ProcessName,

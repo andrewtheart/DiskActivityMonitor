@@ -65,6 +65,8 @@ public partial class MainWindow : Window
     {
         public bool IsAll => Disk is null;
     }
+    /// <summary>An entry in the tray-tooltip drive picker; a null id means "pick automatically".</summary>
+    private sealed record TrayDiskChoice(string? DiskId, string Display);
     private sealed record ChartLegendItem(string Label, Brush Brush);
     private sealed record CollapsibleCard(
         FrameworkElement Body,
@@ -557,7 +559,9 @@ public partial class MainWindow : Window
             : previous is null
                 ? null
                 : choices.FirstOrDefault(c => c.Disk?.DiskId == previous);
-        DiskSelector.SelectedItem = keep ?? choices[1];
+        // With nothing chosen yet, open on the same drive the tray tooltip shows by default.
+        var primary = DiskInfo.PickPrimary(disks);
+        DiskSelector.SelectedItem = keep ?? choices.FirstOrDefault(c => c.Disk is not null && c.Disk.DiskId == primary?.DiskId) ?? choices[1];
     }
 
     /// <summary>
@@ -2274,6 +2278,28 @@ public partial class MainWindow : Window
 
     // ----------------------------------------------------------- Settings
 
+    /// <summary>
+    /// Fills the tray-tooltip drive picker: Automatic, then every recorded drive. A saved choice the
+    /// database no longer holds stays listed so saving other settings does not silently drop it.
+    /// </summary>
+    private void LoadTrayDiskChoices(string? savedDiskId)
+    {
+        var choices = new List<TrayDiskChoice> { new(null, "Automatic (the SSD that holds Windows)") };
+        choices.AddRange(_repo.GetDisks()
+            .OrderByDescending(disk => disk.IsAttached)
+            .ThenByDescending(disk => disk.IsSsd)
+            .ThenBy(disk => disk.DiskId)
+            .Select(disk => new TrayDiskChoice(disk.DiskId,
+                $"{disk.DisplayName}  -  {MediaTag(disk)}{(disk.IsAttached ? "" : "  -  not connected")}")));
+        if (!string.IsNullOrWhiteSpace(savedDiskId)
+            && !choices.Any(choice => string.Equals(choice.DiskId, savedDiskId, StringComparison.OrdinalIgnoreCase)))
+            choices.Add(new TrayDiskChoice(savedDiskId, $"Disk ID {savedDiskId} (not recorded)"));
+
+        TrayDiskSelector.ItemsSource = choices;
+        TrayDiskSelector.SelectedItem = choices.FirstOrDefault(choice =>
+            string.Equals(choice.DiskId, savedDiskId, StringComparison.OrdinalIgnoreCase)) ?? choices[0];
+    }
+
     internal void LoadSettingsFields()
     {
         var cfg = _config.Current;
@@ -2294,6 +2320,7 @@ public partial class MainWindow : Window
         TxtEnduranceCoverageWindowDays.Text = cfg.EnduranceCoverageWindowDays.ToString(CultureInfo.InvariantCulture);
         ChkControllerErrors.IsChecked = cfg.EnableControllerErrorAlerts;
         ChkNotify.IsChecked = userSettings.EnableNotifications;
+        LoadTrayDiskChoices(userSettings.TrayDiskId);
         TxtDatabaseSizeWarnGb.Text = cfg.DatabaseSizeWarnGb.ToString(CultureInfo.InvariantCulture);
         TxtDatabaseSizeCooldown.Text = cfg.DatabaseSizeAlertCooldownHours.ToString(CultureInfo.InvariantCulture);
         TxtBinaryExtensions.Text = cfg.BinaryExtensions;
@@ -2566,6 +2593,7 @@ public partial class MainWindow : Window
     internal void Save_Click(object sender, RoutedEventArgs e)
     {
         bool enableNotifications = ChkNotify.IsChecked == true;
+        string? trayDiskId = (TrayDiskSelector.SelectedItem as TrayDiskChoice)?.DiskId;
         var disk = SelectedDisk;
         bool enableTbwWebLookup = ChkTbwLookup.IsChecked == true;
         var lookupMethod = RadTbwLookupSerperOnly.IsChecked == true
@@ -2707,6 +2735,7 @@ public partial class MainWindow : Window
         _userSettings.Update(settings =>
         {
             settings.EnableNotifications = enableNotifications;
+            settings.TrayDiskId = trayDiskId;
             settings.EnableTbwWebLookup = enableTbwWebLookup;
             settings.TbwLookupMethod = lookupMethod;
             if (webSearchProvider is not null)

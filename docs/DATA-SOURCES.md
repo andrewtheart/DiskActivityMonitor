@@ -69,6 +69,22 @@ associations of this computer's storage node. A number gets metadata only when, 
 association, it names exactly one disk and that disk holds no other number. It reads the friendly
 name, volume letters, media type, size, serial number, bus type, and `UniqueId`.
 
+The media type (`DiskDetector.ClassifyMedia`) is taken from `MSFT_PhysicalDisk.MediaType` when it
+is HDD (3), SSD (4) or SCM (5). Windows reports 0 (unspecified) for many older drives, so:
+
+1. An NVMe bus (`BusType` 17) means SSD.
+2. A real `SpindleSpeed` (1 to 0xFFFFFFFE RPM) means HDD. Zero, missing and 0xFFFFFFFF ("rotating,
+   speed unknown") values decide nothing; an old HDD without a rotation-rate field reports zero.
+3. Otherwise the drive is asked directly with `IOCTL_STORAGE_QUERY_PROPERTY`
+   (`StorageDeviceSeekPenaltyProperty`) on a zero-access handle to `\\.\PhysicalDriveN`, which does
+   not need administrator rights: a seek penalty means HDD, none means SSD.
+4. When nothing answers, the type is Unknown. Earlier versions treated unspecified with spindle
+   speed 0 as SSD, which labelled old hard disks as SSDs (issue #6).
+
+The dashboard's initial drive and the tray tooltip use `DiskInfo.PickPrimary`: a drive the user
+chose (`trayDiskId`, tray only) while it is attached; else, among attached drives, the SSD that
+holds `%SystemDrive%`, the first SSD, the drive that holds `%SystemDrive%`, then the first drive.
+
 The Windows disk number is not a stable identity: Windows can renumber disks after a reconnect or
 restart and give a released number to a different drive. Each scan therefore binds the drives it
 finds to persistent `disks.disk_id` values (`DiskIdentityResolver`), and `disk_minute`,

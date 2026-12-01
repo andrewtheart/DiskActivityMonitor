@@ -81,14 +81,28 @@ public sealed class DiskInfo
             : $"{Volumes.Trim()}  ({(string.IsNullOrWhiteSpace(FriendlyName) ? DiskLabel : FriendlyName)})";
 
     /// <summary>
-    /// The drive to show when the user has not picked one: the first attached SSD, else the first
-    /// attached drive. Recorded drives that are not attached are considered only when none is.
+    /// The drive to show when the user has not picked one, among attached drives (recorded drives
+    /// that are not attached only when none is): the SSD that holds the Windows drive, else the first
+    /// SSD, else the drive that holds Windows, else the first drive. <paramref name="preferredDiskId"/>
+    /// wins while that drive is attached. <paramref name="systemDrive"/> defaults to %SystemDrive%.
     /// </summary>
-    public static DiskInfo? PickPrimary(IReadOnlyList<DiskInfo> disks)
+    public static DiskInfo? PickPrimary(IReadOnlyList<DiskInfo> disks, string? preferredDiskId = null, string? systemDrive = null)
     {
         ArgumentNullException.ThrowIfNull(disks);
+        if (!string.IsNullOrWhiteSpace(preferredDiskId)
+            && disks.FirstOrDefault(disk => disk.IsAttached && string.Equals(disk.DiskId, preferredDiskId.Trim(), StringComparison.OrdinalIgnoreCase)) is DiskInfo preferred)
+            return preferred;
+
+        string system = (systemDrive ?? Environment.GetEnvironmentVariable("SystemDrive") ?? "").Trim().TrimEnd('\\');
+        bool HoldsSystem(DiskInfo disk) => system.Length > 0
+            && disk.Volumes.Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+                .Contains(system, StringComparer.OrdinalIgnoreCase);
+
         var attached = disks.Where(disk => disk.IsAttached).ToList();
         var candidates = attached.Count > 0 ? attached : disks;
-        return candidates.FirstOrDefault(disk => disk.IsSsd) ?? candidates.FirstOrDefault();
+        return candidates.FirstOrDefault(disk => disk.IsSsd && HoldsSystem(disk))
+            ?? candidates.FirstOrDefault(disk => disk.IsSsd)
+            ?? candidates.FirstOrDefault(HoldsSystem)
+            ?? candidates.FirstOrDefault();
     }
 }

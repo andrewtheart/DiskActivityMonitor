@@ -195,8 +195,8 @@ internal sealed class TrayController : IDisposable
         if (_iconSeverity != severity)
             SetIcon(color, severity);
 
-        // Tooltip: today's writes on the primary disk.
-        var primary = DiskInfo.PickPrimary(disks);
+        // Tooltip: today's writes on the drive the user chose, else the SSD that holds Windows.
+        var primary = DiskInfo.PickPrimary(disks, _userSettings.Current.TrayDiskId);
         if (primary is not null)
         {
             var midnightUtc = DateTime.Now.Date.ToUniversalTime();

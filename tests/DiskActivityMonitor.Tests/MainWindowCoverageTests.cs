@@ -1599,6 +1599,48 @@ public sealed class MainWindowCoverageTests : IDisposable
     }
 
     [Fact]
+    public void TrayTooltip_DefaultsToTheWindowsSsdAndFollowsTheDriveChosenInSettings()
+    {
+        // Issue #6: the tooltip showed D: because it took the first "SSD" by disk number.
+        RunStaAsync(() =>
+        {
+            EnsureApplication();
+            string system = (Environment.GetEnvironmentVariable("SystemDrive") ?? "C:").TrimEnd('\\');
+            var repo = new MonitorRepository(_db); repo.EnsureSchema();
+            repo.UpsertDisks([
+                new DiskInfo { DiskId = "0", InstanceName = "0 Q:", FriendlyName = "Data SSD", Volumes = "Q:", MediaType = DiskMediaType.Ssd },
+                new DiskInfo { DiskId = "1", InstanceName = $"1 {system}", FriendlyName = "Windows SSD", Volumes = system, MediaType = DiskMediaType.Ssd },
+            ]);
+            using var config = new ConfigStore(_cfg);
+            var userSettings = new UserSettingsStore(_userSettings);
+            var window = new MainWindow(repo, config, userSettings);
+            using var controller = new TrayController(repo, config, userSettings);
+            string Tooltip()
+            {
+                Invoke(controller, "Update");
+                return ((System.Windows.Forms.NotifyIcon)typeof(TrayController)
+                    .GetField("_notifyIcon", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(controller)!).Text;
+            }
+            try
+            {
+                Assert.Equal("1", Property<DiskInfo>(window.DiskSelector.SelectedItem, "Disk").DiskId);
+                Assert.Contains($"{system} today:", Tooltip());
+
+                window.LoadSettingsFields();
+                var choices = ((IEnumerable)window.TrayDiskSelector.ItemsSource).Cast<object>().ToList();
+                Assert.Null(Property<string?>(window.TrayDiskSelector.SelectedItem, "DiskId"));
+                window.TrayDiskSelector.SelectedItem = choices.Single(choice => Property<string?>(choice, "DiskId") == "0");
+                window.Save_Click(window, new RoutedEventArgs());
+
+                Assert.Equal("0", userSettings.Current.TrayDiskId);
+                Assert.Contains("Q: today:", Tooltip());
+            }
+            finally { window.ForceClose(); }
+            return Task.CompletedTask;
+        });
+    }
+
+    [Fact]
     public void DashboardKeepsDraftsReadsCurrentRecordsAndOffersUnclaimedLetters()
     {
         RunStaAsync(() =>
