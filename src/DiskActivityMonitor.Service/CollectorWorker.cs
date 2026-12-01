@@ -36,6 +36,11 @@ public sealed class CollectorWorker : BackgroundService
     private readonly Dictionary<string, string> _diskGaps = new(StringComparer.Ordinal);
     private readonly Dictionary<string, int> _diskGapStreaks = new(StringComparer.Ordinal);
 
+    // Drives every sampling interval should read: the latest scan's drives, plus drives that a failed
+    // or partly unresolved scan could not account for. Before the first scan succeeds, these are the
+    // drives the database last recorded as attached. A drive missing from this set is not expected.
+    private Dictionary<string, DiskInfo> _expectedDisks = new(StringComparer.Ordinal);
+
     /// <summary>Consecutive unmeasured minutes before a disk's counter outage is logged.</summary>
     internal const int SustainedDiskGapMinutes = 2;
 
@@ -74,6 +79,7 @@ public sealed class CollectorWorker : BackgroundService
         {
             _repo.EnsureSchema();
             _configStore.StartWatching();
+            ExpectDisksLastRecordedAttached();
             RescanDisks();
             _log.LogInformation("Disk Activity Monitor collector started. Tracking {Count} disk(s); data at {Db}.",
                 _disks.Count, Paths.DatabasePath);
@@ -182,7 +188,7 @@ public sealed class CollectorWorker : BackgroundService
     }
 
     /// <summary>
-    /// An attached disk without a reading for this interval was not measured: its counters failed or
+    /// An expected disk without a reading for this interval was not measured: its counters failed or
     /// are not bound, or no scan has matched it to a disk number. Its minute becomes a gap minute, so
     /// the missing reading is not counted as an idle disk.
     /// </summary>
@@ -190,19 +196,38 @@ public sealed class CollectorWorker : BackgroundService
     {
         if (!double.IsFinite(elapsedSeconds) || elapsedSeconds <= 0)
             return;
-        foreach (var disk in _disks)
+        foreach (var disk in _expectedDisks.Values)
             if (!diskDeltas.ContainsKey(disk.DiskId))
                 _diskGaps[disk.DiskId] = DescribeUnmeasured(disk);
     }
 
     private string DescribeUnmeasured(DiskInfo disk)
     {
+        if (!_disks.Any(attached => attached.DiskId == disk.DiskId))
+            return "no successful disk scan has matched the drive to a Windows disk number";
         if (disk.DeviceNumber is not int deviceNumber)
             return "the last disk scan failed, so no counter is matched to the drive";
         string number = deviceNumber.ToString(System.Globalization.CultureInfo.InvariantCulture);
         return _diskSampler.GetCounterError(number) is string error
             ? $"Windows disk {number}: {error}"
             : $"no counter reading was returned for Windows disk {number}";
+    }
+
+    /// <summary>
+    /// Until the first scan succeeds, expects the drives the database last recorded as attached, so a
+    /// scan that fails after a restart leaves them unmeasured rather than untracked.
+    /// </summary>
+    internal void ExpectDisksLastRecordedAttached()
+    {
+        try
+        {
+            foreach (var disk in _repo.GetDisks().Where(disk => disk.IsAttached))
+                _expectedDisks[disk.DiskId] = disk;
+        }
+        catch (Exception ex)
+        {
+            _log.LogWarning(ex, "Could not read the drives recorded as attached.");
+        }
     }
 
     /// <summary>
@@ -238,7 +263,8 @@ public sealed class CollectorWorker : BackgroundService
             return;
 
         // Gaps before the heartbeat: a minute must never count as monitored for a disk nobody read.
-        RecordDiskGaps(minuteUtc);
+        if (_diskGaps.Count > 0)
+            _repo.AddDiskGapMinutes(minuteUtc, _diskGaps.Keys.ToList());
         RecordCollectorHeartbeat(minuteUtc);
 
         if (_diskAccum.Count > 0)
@@ -269,10 +295,11 @@ public sealed class CollectorWorker : BackgroundService
                 _repo.AddProcessFileSamples(fileSamples);
             _fileAccum.Clear();
         }
-    }
 
-    /// <summary>
-    /// Keeps the busiest files per process for the minute and folds everything else into a single
+        // Only once the whole minute is stored: a flush that failed is retried for the same minute,
+        // and must not count its gaps twice or take their absence on the retry for a recovery.
+        ReportDiskGaps();
+    }
     /// aggregate row, so the per-file table stays bounded without losing bytes.
     /// </summary>
     internal static List<ProcessFileIoSample> SelectFileTargets(
@@ -329,14 +356,11 @@ public sealed class CollectorWorker : BackgroundService
         => _repo.AddCollectorHeartbeat(minuteUtc);
 
     /// <summary>
-    /// Persists the minute's unmeasured disks and logs a disk whose readings have been missing for
-    /// <see cref="SustainedDiskGapMinutes"/> minutes in a row, and again when its readings resume.
+    /// Logs a disk whose readings have been missing for <see cref="SustainedDiskGapMinutes"/> flushed
+    /// minutes in a row, and again when its readings resume, then starts the next minute's gaps.
     /// </summary>
-    internal void RecordDiskGaps(DateTime minuteUtc)
+    private void ReportDiskGaps()
     {
-        if (_diskGaps.Count > 0)
-            _repo.AddDiskGapMinutes(minuteUtc, _diskGaps.Keys.ToList());
-
         foreach (var (diskId, reason) in _diskGaps)
         {
             int minutes = _diskGapStreaks.GetValueOrDefault(diskId) + 1;
@@ -353,7 +377,7 @@ public sealed class CollectorWorker : BackgroundService
             _diskGapStreaks.Remove(diskId);
             if (minutes < SustainedDiskGapMinutes)
                 continue;
-            if (_disks.Any(disk => disk.DiskId == diskId))
+            if (_expectedDisks.ContainsKey(diskId))
                 _log.LogInformation("Physical-disk counter readings for disk {DiskId} ({Disk}) resumed after {Minutes} unmeasured minutes.",
                     diskId, DiskLabel(diskId), minutes);
             else
@@ -365,7 +389,7 @@ public sealed class CollectorWorker : BackgroundService
     }
 
     private string DiskLabel(string diskId)
-        => _disks.FirstOrDefault(disk => disk.DiskId == diskId)?.DisplayName ?? diskId;
+        => _expectedDisks.GetValueOrDefault(diskId)?.DisplayName ?? diskId;
 
     internal void RecordLiveDiskSamples(
         DateTime timestampUtc,
@@ -511,6 +535,16 @@ public sealed class CollectorWorker : BackgroundService
                 disk => disk.DiskId,
                 StringComparer.Ordinal);
         _diskRescanPending = registration.UnresolvedDiskNumbers.Count > 0;
+
+        // A disk number the scan could not resolve may hold a drive that was expected, so keep
+        // expecting those drives until a scan accounts for every disk number.
+        var expected = new Dictionary<string, DiskInfo>(StringComparer.Ordinal);
+        foreach (var disk in _disks)
+            expected[disk.DiskId] = disk;
+        if (registration.UnresolvedDiskNumbers.Count > 0)
+            foreach (var (diskId, disk) in _expectedDisks)
+                expected.TryAdd(diskId, disk);
+        _expectedDisks = expected;
     }
 
     private static void Accumulate(Dictionary<string, (long Read, long Write)> map, string key, long read, long write)

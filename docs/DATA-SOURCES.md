@@ -37,12 +37,14 @@ pressure.
    were read gets a row with zero bytes.
 5. A row in `collector_minute` records each completed minute so the UI can distinguish missing
    monitoring time from an idle monitored minute.
-6. An attached disk that returns no reading in any interval of a minute (its counters failed or
+6. An expected disk that returns no reading in any interval of a minute (its counters failed or
    are not bound, or a failed disk scan left it unmatched to a disk number) gets a
-   `disk_gap_minute` row for that minute. Per-disk coverage and write rates leave those minutes
-   out, so missing readings are not treated as an idle disk. After two such minutes in a row the
-   collector logs a warning naming the disk and the counter error, and logs again when readings
-   resume.
+   `disk_gap_minute` row for that minute. Expected disks are the latest scan's attached drives,
+   plus drives that a failed scan, or a scan that could not identify every disk number, has not
+   accounted for; after a service restart, until a scan succeeds, they are the drives last recorded
+   as attached. Per-disk coverage and write rates leave gap minutes out, so missing readings are
+   not treated as an idle disk. After two such minutes in a row the collector logs a warning naming
+   the disk and the counter error, and logs again when readings resume.
 
 The configured sample interval is clamped to 1 through 60 seconds. Live samples are retained for
 the configured live-graph window, clamped to 1 through 120 minutes. Minute history is retained for
