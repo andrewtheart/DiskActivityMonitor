@@ -55,9 +55,10 @@ has that access. If ETW cannot start, the collector falls back to Win32
 values are an upper-bound proxy and per-file attribution is unavailable.
 
 The ETW session's event-processing thread records why and when it ended when the collector did not
-stop it (an exception, or `Process()` returning). The collector checks before each process sample.
+stop it (an exception, or `Process()` returning). The collector checks at the start of every sample,
+before its database writes, so a failing write cannot keep a stopped session in place.
 On a failure it adds the events the session had already counted, logs an error, and starts a new
-session. If the session cannot be started, or stops again within an hour of a restart, the
+session, turning on its file tracking and taking its first sample before recording anything. If the session cannot be started, or stops again within an hour of a restart, the
 collector switches to `GetProcessIoCounters` for the rest of the service's run and raises the
 `process-attribution` warning alert. The active mode, the time it started, and the last
 interruption (when the session stopped, when it was replaced, and why) are kept in

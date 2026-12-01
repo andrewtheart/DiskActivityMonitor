@@ -150,6 +150,20 @@ public sealed class CollectorWorker : BackgroundService
 
     internal void SampleOnce(double elapsedSeconds, AppConfig cfg)
     {
+        // First, so a database write that keeps failing below can never keep a dead ETW session in place.
+        ReplaceStoppedProcessReader(cfg);
+        try
+        {
+            SampleIntervalCounters(elapsedSeconds, cfg);
+        }
+        finally
+        {
+            PublishPendingProcessAttribution(cfg);
+        }
+    }
+
+    private void SampleIntervalCounters(double elapsedSeconds, AppConfig cfg)
+    {
         var nowUtc = DateTime.UtcNow;
         var minuteUtc = new DateTime(nowUtc.Year, nowUtc.Month, nowUtc.Day, nowUtc.Hour, nowUtc.Minute, 0, DateTimeKind.Utc);
 
@@ -170,8 +184,6 @@ public sealed class CollectorWorker : BackgroundService
         ForgetFailedDiskNumbers(failedNumbers);
         ProcessDiskDeltas(nowUtc, elapsedSeconds, diskDeltas, cfg);
 
-        ReplaceStoppedProcessReader(cfg);
-        PublishPendingProcessAttribution(cfg);
         _procReader.ConfigureFileTargets(cfg.TrackFileTargets, cfg.FileTargetTrackingLimit);
         AccumulateProcessDeltas(_procReader);
     }
@@ -228,6 +240,7 @@ public sealed class CollectorWorker : BackgroundService
         {
             _procReader = restarted;
             DateTime restartedUtc = UtcNow();
+            StartReplacementReader(cfg);
             string restartedAt = FormatEventTime(restartedUtc);
             _log.LogWarning("Restarted per-process I/O attribution at {Restarted}: {Mode}.", restartedAt, _procReader.Description);
             PublishProcessAttribution(restartedUtc,
@@ -237,6 +250,7 @@ public sealed class CollectorWorker : BackgroundService
 
         _procReader = _fallbackFactory();
         DateTime switchedUtc = UtcNow();
+        StartReplacementReader(cfg);
         string switchedAt = FormatEventTime(switchedUtc);
         string why = mayRestart ? "the ETW session could not be restarted" : "it stopped again within an hour of a restart";
         _log.LogWarning(
@@ -248,6 +262,23 @@ public sealed class CollectorWorker : BackgroundService
     }
 
     private static string FormatEventTime(DateTime utc) => LocalTimeDisplay.FormatUtcWithZone(utc, "MMM d, h:mm:ss tt");
+
+    /// <summary>
+    /// Turns on the replacement reader's file tracking and takes its first sample (the Win32 reader's
+    /// baseline) at once, before any database write that could stall, so no I/O is lost meanwhile.
+    /// </summary>
+    private void StartReplacementReader(AppConfig cfg)
+    {
+        try
+        {
+            _procReader.ConfigureFileTargets(cfg.TrackFileTargets, cfg.FileTargetTrackingLimit);
+            AccumulateProcessDeltas(_procReader);
+        }
+        catch (Exception ex)
+        {
+            _log.LogWarning(ex, "Could not take the first sample from the replacement per-process I/O reader.");
+        }
+    }
 
     private void PublishProcessAttribution(DateTime sinceUtc, string? interruption, AppConfig? cfg = null)
     {

@@ -449,6 +449,46 @@ public sealed class CollectorWorkerControllerTests : IDisposable
     private static readonly DateTime StoppedAt = new(2026, 12, 1, 11, 59, 30, DateTimeKind.Utc);
 
     [Fact]
+    public void SampleOnce_ReplacesAStoppedReaderEvenWhenTheMinuteFlushFails()
+    {
+        var restarted = new FakeProcessReader("ETW (restarted)");
+        using var harness = CreateWithReaders(() => restarted, () => throw new InvalidOperationException("no fallback expected"));
+        SetField(harness.Worker, "_procReader", new FakeProcessReader("ETW") { Failure = Stopped(new IOException("lost")) });
+        SetField(harness.Worker, "_currentMinuteUtc", DateTime.UtcNow.AddMinutes(-1));
+        // The completed minute cannot be written, so this sample throws before it reaches the process reader.
+        using (var conn = new Microsoft.Data.Sqlite.SqliteConnection($"Data Source={_dbPath}"))
+        {
+            conn.Open();
+            using var drop = conn.CreateCommand();
+            drop.CommandText = "DROP TABLE collector_minute;";
+            drop.ExecuteNonQuery();
+        }
+
+        Assert.ThrowsAny<Microsoft.Data.Sqlite.SqliteException>(() => harness.Worker.SampleOnce(1, new AppConfig { EnableControllerErrorAlerts = false }));
+
+        Assert.Same(restarted, harness.Worker.ProcessReader);
+        Assert.Equal("ETW (restarted)", harness.Repo.GetProcessAttribution()!.Mode);
+    }
+
+    [Fact]
+    public void ReplacementReader_TracksFilesAndTakesItsFirstSampleBeforeTheStatusIsWritten()
+    {
+        var restarted = new FakeProcessReader("ETW (restarted)");
+        using var harness = CreateWithReaders(() => restarted, () => throw new InvalidOperationException("no fallback expected"));
+        bool statusWrittenBeforeFirstSample = true;
+        restarted.OnFirstSample = () => statusWrittenBeforeFirstSample = harness.Repo.GetProcessAttribution() is not null;
+        SetField(harness.Worker, "_procReader", new FakeProcessReader("ETW") { Failure = Stopped(new IOException("lost")) });
+        harness.Worker.UtcNow = () => new DateTime(2026, 12, 1, 12, 0, 0, DateTimeKind.Utc);
+
+        harness.Worker.ReplaceStoppedProcessReader(new AppConfig { TrackFileTargets = true, FileTargetTrackingLimit = 123 });
+
+        Assert.Equal((true, 123), restarted.FileTargets);
+        Assert.Equal(1, restarted.Samples);
+        Assert.False(statusWrittenBeforeFirstSample);
+        Assert.Equal("ETW (restarted)", harness.Repo.GetProcessAttribution()!.Mode);
+    }
+
+    [Fact]
     public void SlowRecovery_ReportsTheReadersOwnStopTimeAndWhenTheRestartWasReady()
     {
         // The sample began at 12:00:00; ETW stopped during its minute work at 12:00:02 and was seen
@@ -652,9 +692,16 @@ public sealed class CollectorWorkerControllerTests : IDisposable
         public Dictionary<string, (long Read, long Write)> Pending { get; set; } = [];
         public List<DiskActivityMonitor.Core.Collection.FileTargetDelta> PendingFiles { get; } = [];
         public bool Disposed { get; private set; }
+        public (bool Enabled, int Limit)? FileTargets { get; private set; }
+        public int Samples { get; private set; }
+        public Action? OnFirstSample { get; set; }
+
+        public void ConfigureFileTargets(bool enabled, int trackingLimit) => FileTargets = (enabled, trackingLimit);
 
         public Dictionary<string, (long Read, long Write)> SampleDeltas()
         {
+            if (Samples++ == 0)
+                OnFirstSample?.Invoke();
             var deltas = Pending;
             Pending = [];
             return deltas;
