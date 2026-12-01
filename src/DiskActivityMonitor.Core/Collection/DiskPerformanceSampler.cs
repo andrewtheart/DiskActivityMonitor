@@ -73,9 +73,10 @@ public sealed class DiskPerformanceSampler : IDisposable
 
     /// <summary>
     /// Returns bytes read/written per Windows disk number since the previous sample, computed as
-    /// (current rate in bytes/sec) * elapsedSeconds.
+    /// (current rate in bytes/sec) * elapsedSeconds. A disk number whose counter could not be read
+    /// (typically because the disk was removed) is left out and added to <paramref name="failedDiskNumbers"/>.
     /// </summary>
-    public Dictionary<string, (long Read, long Write)> SampleBytes(double elapsedSeconds)
+    public Dictionary<string, (long Read, long Write)> SampleBytes(double elapsedSeconds, ICollection<string>? failedDiskNumbers = null)
     {
         var result = new Dictionary<string, (long Read, long Write)>();
         if (elapsedSeconds <= 0) return result;
@@ -96,7 +97,9 @@ public sealed class DiskPerformanceSampler : IDisposable
             }
             catch
             {
-                // Skip a transiently unavailable counter; it recovers on the next Initialize().
+                // Skip an unavailable counter; it recovers on the next Initialize().
+                if (failedDiskNumbers is not null && !failedDiskNumbers.Contains(c.DiskNumber))
+                    failedDiskNumbers.Add(c.DiskNumber);
             }
         }
 

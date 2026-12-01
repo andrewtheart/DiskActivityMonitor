@@ -336,6 +336,8 @@ public sealed class CollectorWorkerControllerTests : IDisposable
 
         Assert.Empty(harness.Worker.MapToDiskIds(new Dictionary<string, (long Read, long Write)> { ["0"] = (1, 2) }));
         Assert.True(GetField<bool>(harness.Worker, "_diskRescanPending"));
+        // Which drive holds which number is unknown until a scan succeeds, so alerts cannot map one.
+        Assert.All(GetField<List<DiskInfo>>(harness.Worker, "_disks"), disk => Assert.Null(disk.DeviceNumber));
 
         harness.Worker.RescanDisks(() => [Detected(0, "eui.AAAA", "SERIAL-A")]);
 
@@ -343,10 +345,49 @@ public sealed class CollectorWorkerControllerTests : IDisposable
         Assert.False(GetField<bool>(harness.Worker, "_diskRescanPending"));
     }
 
-    private static DiskInfo Detected(int number, string uniqueId, string serial) => new()
+    [Fact]
+    public void RescanDisks_NoCounterInstancesIsAFailedScanNotEveryDriveLeaving()
+    {
+        using var harness = Create(new FakeReader([]));
+        harness.Worker.ApplyDetectedDisks([Detected(0, "eui.AAAA", "SERIAL-A")], DateTime.UtcNow);
+
+        harness.Worker.RescanDisks(() => []);
+
+        Assert.True(GetField<bool>(harness.Worker, "_diskRescanPending"));
+        Assert.Empty(harness.Worker.MapToDiskIds(new Dictionary<string, (long Read, long Write)> { ["0"] = (1, 2) }));
+        Assert.True(Assert.Single(harness.Repo.GetDisks()).IsAttached);
+    }
+
+    [Fact]
+    public void ApplyDetectedDisks_DoesNotSampleAnUnidentifiedDriveWhoseCounterInstanceChanged()
+    {
+        using var harness = Create(new FakeReader([]));
+        harness.Worker.ApplyDetectedDisks([Detected(2, "usb.AAAA", "SERIAL-A", "2 E:")], DateTime.UtcNow);
+
+        // The storage query failed and disk 2 now carries other volume letters: maybe another drive.
+        harness.Worker.ApplyDetectedDisks([new DiskInfo { DiskId = "2", InstanceName = "2 F:", DeviceNumber = 2, Volumes = "F:" }], DateTime.UtcNow);
+
+        Assert.Empty(harness.Worker.MapToDiskIds(new Dictionary<string, (long Read, long Write)> { ["2"] = (1, 2) }));
+        Assert.True(GetField<bool>(harness.Worker, "_diskRescanPending"));
+    }
+
+    [Fact]
+    public void ForgetFailedDiskNumbers_StopsSamplingADiskThatLeftUntilTheNextScan()
+    {
+        using var harness = Create(new FakeReader([]));
+        harness.Worker.ApplyDetectedDisks([Detected(0, "eui.AAAA", "SERIAL-A"), Detected(1, "eui.BBBB", "SERIAL-B")], DateTime.UtcNow);
+
+        harness.Worker.ForgetFailedDiskNumbers(["0"]);
+
+        Assert.Equal(["1"], harness.Worker.MapToDiskIds(
+            new Dictionary<string, (long Read, long Write)> { ["0"] = (1, 2), ["1"] = (3, 4) }).Keys.ToArray());
+        Assert.True(GetField<bool>(harness.Worker, "_diskRescanPending"));
+    }
+
+    private static DiskInfo Detected(int number, string uniqueId, string serial, string? instance = null) => new()
     {
         DiskId = number.ToString(System.Globalization.CultureInfo.InvariantCulture),
-        InstanceName = $"{number}",
+        InstanceName = instance ?? $"{number}",
         DeviceNumber = number,
         UniqueId = uniqueId,
         SerialNumber = serial,

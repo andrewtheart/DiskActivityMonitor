@@ -10,13 +10,22 @@ internal sealed record KnownDisk(
     int? DeviceNumber,
     string Serial,
     long SizeBytes,
-    long LastSeenUnix);
+    long LastSeenUnix,
+    string FriendlyName = "",
+    string InstanceName = "");
 
 /// <summary>
 /// Where a detected drive's data is recorded. <paramref name="IdentityConfirmed"/> means the drive
-/// reported a unique id that belongs to it alone, so the row can store it.
+/// reported a unique id that belongs to it alone, so the row can store it. <paramref name="SamplesTrusted"/>
+/// is false when the scan read nothing about the drive and its counter instance (disk number and
+/// volume letters) changed since the row was last seen, so its writes may belong to another drive.
 /// </summary>
-internal readonly record struct DiskAssignment(DiskInfo Detected, string DiskId, bool IsNew, bool IdentityConfirmed);
+internal readonly record struct DiskAssignment(
+    DiskInfo Detected,
+    string DiskId,
+    bool IsNew,
+    bool IdentityConfirmed,
+    bool SamplesTrusted = true);
 
 /// <summary>
 /// Maps the drives one scan found onto persistent drive ids, so history, lifetime counters and
@@ -24,12 +33,13 @@ internal readonly record struct DiskAssignment(DiskInfo Detected, string DiskId,
 /// give a drive another number after a reconnect or restart, and give its old number to a
 /// different drive.
 ///
-/// A drive that reports its own unique id keeps the row that holds that id. A row recorded before
-/// ids were stored is adopted by serial number, or else by the disk number it was last seen at when
-/// nothing about it contradicts the drive. When the scan has no identity for a drive (the Windows
-/// storage query failed), the drive keeps the row last seen at its number: a failed query is not
-/// evidence of a replacement. Anything else gets a new id, and two drives in one scan never share
-/// a row.
+/// In order: a drive keeps the row that holds its own unique id, unless the row's serial or size
+/// contradicts it (then the id belongs to a bridge or enclosure, not the drive). Next, a row
+/// matching its serial number and size, at the drive's current number first, and at another number
+/// only when no other drive in the scan reports that serial. Next, the row last seen at its disk
+/// number, when nothing about that row contradicts the drive; when the scan read nothing about the
+/// drive (the Windows storage query failed) it keeps that row, because a failed query is not
+/// evidence of a replacement. Anything else gets a new id. Two drives in one scan never share a row.
 /// </summary>
 internal static class DiskIdentityResolver
 {
@@ -38,23 +48,32 @@ internal static class DiskIdentityResolver
         ArgumentNullException.ThrowIfNull(known);
         ArgumentNullException.ThrowIfNull(detected);
 
-        // A unique id identifies a drive only if no other drive in this scan reports it too.
-        var uniqueIdCounts = detected
-            .Where(disk => disk.HasStorageMetadata && !string.IsNullOrWhiteSpace(disk.UniqueId))
-            .GroupBy(disk => disk.UniqueId.Trim(), StringComparer.OrdinalIgnoreCase)
-            .ToDictionary(group => group.Key, group => group.Count(), StringComparer.OrdinalIgnoreCase);
+        // A unique id or serial identifies a drive only if no other drive in this scan reports it too.
+        var uniqueIdCounts = CountBy(detected.Where(disk => disk.HasStorageMetadata).Select(disk => disk.UniqueId));
+        var serialCounts = CountBy(detected.Where(disk => disk.HasStorageMetadata && IsUsableSerial(disk.SerialNumber))
+            .Select(disk => disk.SerialNumber));
         bool HasOwnId(DiskInfo disk) => disk.HasStorageMetadata
             && !string.IsNullOrWhiteSpace(disk.UniqueId)
             && uniqueIdCounts[disk.UniqueId.Trim()] == 1;
+        bool HasOwnSerial(DiskInfo disk) => disk.HasStorageMetadata
+            && IsUsableSerial(disk.SerialNumber)
+            && serialCounts[disk.SerialNumber.Trim()] == 1;
 
         var assigned = new DiskAssignment?[detected.Count];
         var claimed = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
-        void Assign(int index, KnownDisk row)
+        void Assign(int index, KnownDisk row, bool samplesTrusted = true)
         {
             claimed.Add(row.DiskId);
-            assigned[index] = new DiskAssignment(detected[index], row.DiskId, IsNew: false, HasOwnId(detected[index]));
+            assigned[index] = new DiskAssignment(detected[index], row.DiskId, IsNew: false, HasOwnId(detected[index]), samplesTrusted);
         }
+
+        // Rows this drive's serial number matches. A drive with its own unique id never takes a row
+        // that recorded a different one.
+        IEnumerable<KnownDisk> SerialRows(DiskInfo disk) => known.Where(row => !claimed.Contains(row.DiskId)
+            && SameSerial(row.Serial, disk.SerialNumber)
+            && !SizeConflicts(row.SizeBytes, disk.SizeBytes)
+            && (string.IsNullOrWhiteSpace(row.UniqueId) || !HasOwnId(disk)));
 
         // 1. The row that already holds this drive's unique id.
         for (int i = 0; i < detected.Count; i++)
@@ -62,27 +81,32 @@ internal static class DiskIdentityResolver
             if (!HasOwnId(detected[i]))
                 continue;
             var row = known.FirstOrDefault(row => !claimed.Contains(row.DiskId)
-                && string.Equals(row.UniqueId?.Trim(), detected[i].UniqueId.Trim(), StringComparison.OrdinalIgnoreCase));
+                && SameText(row.UniqueId, detected[i].UniqueId)
+                && !IdentityConflicts(row, detected[i]));
             if (row is not null)
                 Assign(i, row);
         }
 
-        // 2. A row recorded before unique ids were stored, carrying this drive's serial number. Two
-        //    such rows can share a serial when the drive moved between numbers under the old scheme;
-        //    the one at the drive's current number, else the most recently seen, keeps its history.
+        // 2a. A row with this drive's serial number, at the drive's current number.
         for (int i = 0; i < detected.Count; i++)
         {
             var disk = detected[i];
-            if (assigned[i] is not null || !HasOwnId(disk) || !IsUsableSerial(disk.SerialNumber))
+            if (assigned[i] is not null || !disk.HasStorageMetadata || !IsUsableSerial(disk.SerialNumber))
                 continue;
-            var row = known
-                .Where(row => !claimed.Contains(row.DiskId)
-                    && string.IsNullOrWhiteSpace(row.UniqueId)
-                    && SameSerial(row.Serial, disk.SerialNumber)
-                    && !SizeConflicts(row.SizeBytes, disk.SizeBytes))
-                .OrderByDescending(row => row.DeviceNumber == disk.DeviceNumber)
-                .ThenByDescending(row => row.LastSeenUnix)
-                .FirstOrDefault();
+            var row = SerialRows(disk).FirstOrDefault(row => row.DeviceNumber == disk.DeviceNumber);
+            if (row is not null)
+                Assign(i, row);
+        }
+
+        // 2b. A row with this drive's serial number at another number, when the serial is this drive's
+        //     alone in the scan. Rows recorded before unique ids were stored can share a serial when
+        //     the drive moved between numbers; the most recently seen one keeps its history.
+        for (int i = 0; i < detected.Count; i++)
+        {
+            var disk = detected[i];
+            if (assigned[i] is not null || !HasOwnSerial(disk))
+                continue;
+            var row = SerialRows(disk).OrderByDescending(row => row.LastSeenUnix).FirstOrDefault();
             if (row is not null)
                 Assign(i, row);
         }
@@ -97,14 +121,16 @@ internal static class DiskIdentityResolver
             if (row is null)
                 continue;
 
-            bool sameDrive = !disk.HasStorageMetadata
-                // No identity was read, so a replacement is unproven.
-                || (HasOwnId(disk)
-                    // A drive with its own id takes only a row that never recorded one.
-                    ? string.IsNullOrWhiteSpace(row.UniqueId) && !MetadataConflicts(row, disk)
-                    : !MetadataConflicts(row, disk));
-            if (sameDrive)
+            if (!disk.HasStorageMetadata)
+            {
+                // No identity was read, so a replacement is unproven. Its writes are still credited to
+                // the row only while its counter instance is unchanged.
+                Assign(i, row, SameText(row.InstanceName, disk.InstanceName));
+            }
+            else if (!UniqueIdsContradict(row, disk) && !MetadataConflicts(row, disk))
+            {
                 Assign(i, row);
+            }
         }
 
         // 4. A new id: the drive's disk number when no row uses it, else the next unused number.
@@ -136,6 +162,13 @@ internal static class DiskIdentityResolver
         return assigned.Select(assignment => assignment!.Value).ToList();
     }
 
+    /// <summary>Unique ids reported by more than one detected drive, which identify none of them.</summary>
+    internal static IReadOnlyList<string> SharedUniqueIds(IReadOnlyList<DiskInfo> detected)
+        => CountBy(detected.Where(disk => disk.HasStorageMetadata).Select(disk => disk.UniqueId))
+            .Where(pair => pair.Value > 1)
+            .Select(pair => pair.Key)
+            .ToList();
+
     /// <summary>
     /// True for a serial number that can tell drives apart. Bridges and virtual disks often report
     /// nothing, or a placeholder such as "0000000000000000".
@@ -146,13 +179,37 @@ internal static class DiskIdentityResolver
         return significant.Count >= 4 && significant.Distinct().Skip(1).Any();
     }
 
+    private static Dictionary<string, int> CountBy(IEnumerable<string> values)
+        => values
+            .Where(value => !string.IsNullOrWhiteSpace(value))
+            .GroupBy(value => value.Trim(), StringComparer.OrdinalIgnoreCase)
+            .ToDictionary(group => group.Key, group => group.Count(), StringComparer.OrdinalIgnoreCase);
+
+    private static bool SameText(string? left, string? right)
+        => !string.IsNullOrWhiteSpace(left) && !string.IsNullOrWhiteSpace(right)
+            && string.Equals(left.Trim(), right.Trim(), StringComparison.OrdinalIgnoreCase);
+
     private static bool SameSerial(string? stored, string? detected)
-        => IsUsableSerial(stored) && IsUsableSerial(detected)
-            && string.Equals(stored!.Trim(), detected!.Trim(), StringComparison.OrdinalIgnoreCase);
+        => IsUsableSerial(stored) && IsUsableSerial(detected) && SameText(stored, detected);
 
     private static bool SizeConflicts(long stored, long detected) => stored > 0 && detected > 0 && stored != detected;
 
-    private static bool MetadataConflicts(KnownDisk row, DiskInfo disk)
+    /// <summary>A different serial or capacity: the row is another drive even if a unique id matches.</summary>
+    private static bool IdentityConflicts(KnownDisk row, DiskInfo disk)
         => (IsUsableSerial(row.Serial) && IsUsableSerial(disk.SerialNumber) && !SameSerial(row.Serial, disk.SerialNumber))
             || SizeConflicts(row.SizeBytes, disk.SizeBytes);
+
+    /// <summary>
+    /// <see cref="IdentityConflicts"/>, or a different model when the serial numbers cannot decide.
+    /// Used where nothing positively identifies the drive.
+    /// </summary>
+    private static bool MetadataConflicts(KnownDisk row, DiskInfo disk)
+        => IdentityConflicts(row, disk)
+            || (!(IsUsableSerial(row.Serial) && IsUsableSerial(disk.SerialNumber))
+                && !string.IsNullOrWhiteSpace(row.FriendlyName) && !string.IsNullOrWhiteSpace(disk.FriendlyName)
+                && !SameText(row.FriendlyName, disk.FriendlyName));
+
+    private static bool UniqueIdsContradict(KnownDisk row, DiskInfo disk)
+        => !string.IsNullOrWhiteSpace(row.UniqueId) && !string.IsNullOrWhiteSpace(disk.UniqueId)
+            && !SameText(row.UniqueId, disk.UniqueId);
 }

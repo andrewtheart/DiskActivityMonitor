@@ -21,27 +21,31 @@ public static class DiskDetector
     /// </summary>
     public static List<DiskInfo> BuildDiskMap(IEnumerable<string> instanceNames)
     {
-        var meta = QueryWmiMeta();
-        var result = new List<DiskInfo>();
-
+        var instances = new List<(int Number, string Instance, string Volumes)>();
         foreach (var instance in instanceNames)
         {
             if (string.Equals(instance, "_Total", StringComparison.OrdinalIgnoreCase))
                 continue;
-
             var (diskId, volumes) = ParseInstance(instance);
             if (diskId is null || !int.TryParse(diskId, out var driveNumber)) continue;
-            if (result.Any(disk => disk.DeviceNumber == driveNumber)) continue;
+            if (instances.Any(item => item.Number == driveNumber)) continue;
+            instances.Add((driveNumber, instance, volumes));
+        }
 
+        var meta = QueryWmiMeta(instances.Select(item => item.Number).ToList());
+        var result = new List<DiskInfo>();
+
+        foreach (var (driveNumber, instance, volumes) in instances)
+        {
             var info = new DiskInfo
             {
-                DiskId = diskId,
+                DiskId = driveNumber.ToString(System.Globalization.CultureInfo.InvariantCulture),
                 InstanceName = instance,
                 Volumes = volumes,
                 DeviceNumber = driveNumber,
             };
 
-            meta.TryGetValue(diskId, out var m);
+            meta.TryGetValue(driveNumber, out var m);
             if (m is not null)
             {
                 info.FriendlyName = m.FriendlyName;
@@ -98,41 +102,63 @@ public static class DiskDetector
         return true;
     }
 
-    private static Dictionary<string, DiskMeta> QueryWmiMeta()
+    private static Dictionary<int, DiskMeta> QueryWmiMeta(IReadOnlyCollection<int> numbers)
     {
-        var map = new Dictionary<string, DiskMeta>(StringComparer.OrdinalIgnoreCase);
+        var map = new Dictionary<int, DiskMeta>();
         try
         {
             var scope = new ManagementScope(@"\\.\root\Microsoft\Windows\Storage");
-            var query = new ObjectQuery(
-                "SELECT DeviceId, FriendlyName, MediaType, Size, SerialNumber, SpindleSpeed, BusType, UniqueId FROM MSFT_PhysicalDisk");
-            using var searcher = new ManagementObjectSearcher(scope, query);
-            foreach (ManagementBaseObject mo in searcher.Get())
+            // MSFT_PhysicalDisk.DeviceId only names a disk within its storage subsystem. The local disk
+            // number comes from this computer's storage-node associations, and a number that does not
+            // name exactly one disk gets no metadata rather than another drive's identity.
+            var numbersByPath = LocalDiskNumbersByPath(SmartHealthScanner.ReadLocalDiskAssociations(scope), numbers);
+            if (numbersByPath.Count == 0)
+                return map;
+
+            using var searcher = new ManagementObjectSearcher(
+                scope, new ObjectQuery("SELECT * FROM MSFT_PhysicalDisk"), SmartHealthScanner.BoundedEnumeration());
+            using var disks = searcher.Get();
+            foreach (ManagementObject mo in disks)
             {
-                var deviceId = mo["DeviceId"]?.ToString();
-                if (string.IsNullOrEmpty(deviceId)) continue;
+                using (mo)
+                {
+                    if (!numbersByPath.TryGetValue(mo.Path.RelativePath, out int number))
+                        continue;
 
-                ushort rawMedia = ToUInt16(mo["MediaType"]);
-                uint spindle = ToUInt32(mo["SpindleSpeed"]);
-                var media = ClassifyMedia(rawMedia, spindle);
-
-                map[deviceId] = new DiskMeta(
-                    FriendlyName: mo["FriendlyName"]?.ToString()?.Trim() ?? "",
-                    MediaType: media,
-                    Size: (long)ToUInt64(mo["Size"]),
-                    Serial: mo["SerialNumber"]?.ToString()?.Trim() ?? "",
-                    Wear: mo is ManagementObject disk ? TryReadWear(disk) : null,
-                    BusType: ToUInt16(mo["BusType"]),
-                    UniqueId: mo["UniqueId"]?.ToString()?.Trim() ?? "");
+                    ushort rawMedia = ToUInt16(mo["MediaType"]);
+                    uint spindle = ToUInt32(mo["SpindleSpeed"]);
+                    map[number] = new DiskMeta(
+                        FriendlyName: mo["FriendlyName"]?.ToString()?.Trim() ?? "",
+                        MediaType: ClassifyMedia(rawMedia, spindle),
+                        Size: (long)ToUInt64(mo["Size"]),
+                        Serial: mo["SerialNumber"]?.ToString()?.Trim() ?? "",
+                        Wear: TryReadWear(mo),
+                        BusType: ToUInt16(mo["BusType"]),
+                        UniqueId: mo["UniqueId"]?.ToString()?.Trim() ?? "");
+                }
             }
         }
         catch
         {
-            // Storage WMI provider unavailable (older OS or insufficient rights):
-            // disks remain classified as Unknown, which the UI surfaces honestly.
+            // Storage WMI provider unavailable (older OS or insufficient rights): the disks carry no
+            // storage metadata, so the repository keeps what it last recorded for them.
         }
         return map;
     }
+
+    /// <summary>
+    /// Maps each MSFT_PhysicalDisk path to the local disk number it is, keeping only numbers that
+    /// name exactly one disk and disks that hold exactly one of the numbers.
+    /// </summary>
+    internal static Dictionary<string, int> LocalDiskNumbersByPath(
+        IReadOnlyList<(long DiskNumber, string PhysicalDisk)> associations,
+        IEnumerable<int> numbers)
+        => numbers.Distinct()
+            .Select(number => (Number: number, Path: SmartHealthScanner.SelectLocalDiskPath(associations, number)))
+            .Where(pair => pair.Path is not null)
+            .GroupBy(pair => pair.Path!, StringComparer.OrdinalIgnoreCase)
+            .Where(group => group.Count() == 1)
+            .ToDictionary(group => group.Key, group => group.Single().Number, StringComparer.OrdinalIgnoreCase);
 
     private static DiskMediaType ClassifyMedia(ushort rawMedia, uint spindleSpeed) => rawMedia switch
     {

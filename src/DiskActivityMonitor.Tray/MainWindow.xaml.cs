@@ -211,6 +211,9 @@ public partial class MainWindow : Window
             || message.Contains(query.Trim(), StringComparison.OrdinalIgnoreCase);
 
     private DiskInfo? _smartScanDisk;
+    // The Windows disk number a Disk event 11 alert named, re-resolved to the attached drive on every scan.
+    private int? _smartScanEventNumber;
+    private string _loadedDisksSignature = "";
     private int _smartScanControllerErrors;
     private int _smartScanGeneration;
     internal Func<DiskInfo, int, IProgress<string>?, SmartHealthScanResult> SmartScanner { get; set; }
@@ -323,7 +326,11 @@ public partial class MainWindow : Window
         RefreshAll();
 
         _refreshTimer = new DispatcherTimer();
-        _refreshTimer.Tick += (_, _) => RefreshAll();
+        _refreshTimer.Tick += (_, _) =>
+        {
+            ReloadDisksIfChanged();
+            RefreshAll();
+        };
         ApplyRefreshInterval();
         _refreshTimer.Start();
 
@@ -516,6 +523,7 @@ public partial class MainWindow : Window
     private void LoadDisks()
     {
         var disks = _repo.GetDisks();
+        _loadedDisksSignature = DisksSignature(disks);
         // Drives the collector currently sees come first; a replaced or unplugged drive keeps its history below them.
         var choices = disks
             .OrderByDescending(d => d.IsAttached)
@@ -543,6 +551,20 @@ public partial class MainWindow : Window
                 : choices.FirstOrDefault(c => c.Disk?.DiskId == previous);
         DiskSelector.SelectedItem = keep ?? choices[1];
     }
+
+    /// <summary>
+    /// Reloads the disk selector when the collector has recorded a drive arriving, leaving or being
+    /// renamed since it was loaded, keeping the selection by persistent id.
+    /// </summary>
+    private void ReloadDisksIfChanged()
+    {
+        if (DisksSignature(_repo.GetDisks()) != _loadedDisksSignature)
+            LoadDisks();
+    }
+
+    private static string DisksSignature(IEnumerable<DiskInfo> disks)
+        => string.Join("\n", disks.Select(disk =>
+            $"{disk.DiskId}|{disk.DeviceNumber}|{disk.Volumes}|{disk.FriendlyName}|{(int)disk.MediaType}"));
 
     private static string MediaTag(DiskInfo d) => d.MediaType switch
     {
@@ -805,7 +827,8 @@ public partial class MainWindow : Window
                 $"{label} write",
                 writeBrush,
                 points.Select(point => new TimeValuePoint(point.TimestampUtc, point.WriteMbps)).ToList()));
-            if (points.Count > 0)
+            // Only an attached drive has a current rate; a departed drive keeps its plotted history.
+            if (points.Count > 0 && disk.IsAttached)
             {
                 LiveDiskPoint current = points[^1];
                 if (disks.Count == 1)
@@ -820,7 +843,9 @@ public partial class MainWindow : Window
 
         if (latest.Count == 0)
         {
-            LiveDiskCurrent.Text = "Waiting for the collector's next granular sample.";
+            LiveDiskCurrent.Text = disks.Count > 0 && disks.All(disk => !disk.IsAttached)
+                ? "Not connected - no current throughput."
+                : "Waiting for the collector's next granular sample.";
             return;
         }
 
@@ -1613,7 +1638,12 @@ public partial class MainWindow : Window
         _fileTargetsAllProcesses = true;
         _fileTargetsProcess = "";
 
-        _fileTargetDiskFilters = _repo.GetDisks()
+        // File paths are recorded by drive letter, not by drive, so a letter belongs to the drive that
+        // holds it now. A drive that is gone is offered only when no attached drive uses its letters.
+        var allDisks = _repo.GetDisks();
+        var attachedRoots = new HashSet<string>(FileTargetVolumeRoots(allDisks.Where(disk => disk.IsAttached)), StringComparer.OrdinalIgnoreCase);
+        _fileTargetDiskFilters = allDisks
+            .Where(disk => disk.IsAttached || !FileTargetVolumeRoots([disk]).Any(attachedRoots.Contains))
             .OrderByDescending(disk => disk.IsAttached)
             .ThenByDescending(disk => disk.IsSsd)
             .ThenBy(disk => disk.DisplayName, StringComparer.OrdinalIgnoreCase)
@@ -2043,21 +2073,32 @@ public partial class MainWindow : Window
             || !int.TryParse(row.DiskId, NumberStyles.None, CultureInfo.InvariantCulture, out int number))
             return;
 
-        // The alert names the Windows disk number from the event log, so scan the drive attached there now.
+        await StartEventDiskSmartScanAsync(number, row.ControllerErrorCount);
+    }
+
+    /// <summary>
+    /// Scans whichever drive is attached at the Windows disk number an event named. The number is
+    /// resolved again on every scan, since the drive there can change while the overlay is open.
+    /// </summary>
+    private Task StartEventDiskSmartScanAsync(int number, int controllerErrorCount)
+    {
+        string label = number.ToString(CultureInfo.InvariantCulture);
         var disk = _repo.GetDisks().FirstOrDefault(d => d.DeviceNumber == number) ?? new DiskInfo
         {
-            DiskId = row.DiskId,
-            InstanceName = row.DiskId,
+            DiskId = label,
+            InstanceName = label,
             DeviceNumber = number,
             FriendlyName = $"Physical disk {number}",
         };
-
-        await StartSmartScanAsync(disk, row.ControllerErrorCount);
+        var scan = StartSmartScanAsync(disk, controllerErrorCount);
+        _smartScanEventNumber = number;
+        return scan;
     }
 
     internal async Task StartSmartScanAsync(DiskInfo disk, int controllerErrorCount)
     {
         _smartScanDisk = disk;
+        _smartScanEventNumber = null;
         _smartScanControllerErrors = Math.Max(0, controllerErrorCount);
         int generation = ++_smartScanGeneration;
 
@@ -2166,8 +2207,16 @@ public partial class MainWindow : Window
 
     private async void SmartScanAgain_Click(object sender, RoutedEventArgs e)
     {
-        if (_smartScanDisk is not null)
-            await StartSmartScanAsync(_smartScanDisk, _smartScanControllerErrors);
+        if (_smartScanEventNumber is int number)
+        {
+            await StartEventDiskSmartScanAsync(number, _smartScanControllerErrors);
+        }
+        else if (_smartScanDisk is DiskInfo disk)
+        {
+            // Rescan the same physical drive wherever Windows has it now; it may have left or been renumbered.
+            var current = _repo.GetDisks().FirstOrDefault(d => string.Equals(d.DiskId, disk.DiskId, StringComparison.OrdinalIgnoreCase));
+            await StartSmartScanAsync(current ?? disk, _smartScanControllerErrors);
+        }
     }
 
     internal void SmartScanClose_Click(object sender, RoutedEventArgs e)

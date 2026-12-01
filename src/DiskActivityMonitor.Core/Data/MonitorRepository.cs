@@ -65,6 +65,13 @@ public readonly record struct MonitoringCoverage(int MonitoredMinutes, int Reque
 }
 
 /// <summary>
+/// The result of recording a disk scan: the attached drives as stored, ordered by disk number, and
+/// the persistent ids of attached drives whose identity the scan could not confirm and whose counter
+/// instance changed, so their current samples may belong to another drive.
+/// </summary>
+public sealed record DiskRegistration(List<DiskInfo> Attached, IReadOnlySet<string> UntrustedDiskIds);
+
+/// <summary>
 /// Thin SQLite repository shared by the collector (writer) and tray app (reader).
 /// Uses WAL mode so a single writer and multiple readers coexist without blocking.
 /// All timestamps are stored as Unix seconds (UTC).
@@ -202,9 +209,11 @@ public sealed class MonitorRepository
         EnsureColumn(conn, "disks", "wear_percent", "INTEGER");
         EnsureColumn(conn, "disks", "life_write_bytes", "INTEGER");
         EnsureColumn(conn, "disks", "life_read_bytes", "INTEGER");
-        EnsureColumn(conn, "disks", "unique_id", "TEXT");
+        // The collector, tray and CLI can all upgrade one database at once, so the identity columns are
+        // checked, added and backfilled inside one write transaction.
         using (var tx = conn.BeginTransaction(deferred: false))
         {
+            EnsureColumn(conn, "disks", "unique_id", "TEXT", tx);
             if (EnsureColumn(conn, "disks", "device_number", "INTEGER", tx))
             {
                 // Rows written before drive identities were stored are keyed by the Windows disk number
@@ -271,11 +280,11 @@ public sealed class MonitorRepository
     /// <summary>
     /// Records the drives a scan found, under persistent ids that follow each physical drive rather
     /// than its Windows disk number (see <see cref="DiskIdentityResolver"/>). Every other drive is
-    /// marked not attached. When the scan could not read a drive's storage metadata, the stored
-    /// name, media type, size, serial and unique id are kept rather than blanked. Returns the
-    /// attached drives as stored, ordered by disk number.
+    /// marked not attached. A unique id that several attached drives report is dropped from every
+    /// row: it names a bridge or enclosure, not a drive. Returns the attached drives as stored,
+    /// ordered by disk number, and the ids whose current samples cannot be trusted to be theirs.
     /// </summary>
-    public List<DiskInfo> RegisterDetectedDisks(IReadOnlyList<DiskInfo> detected, DateTime? nowUtc = null)
+    public DiskRegistration RegisterDetectedDisks(IReadOnlyList<DiskInfo> detected, DateTime? nowUtc = null)
     {
         ArgumentNullException.ThrowIfNull(detected);
         if (detected.Select(disk => disk.DeviceNumber).Any(number => number is null)
@@ -289,7 +298,7 @@ public sealed class MonitorRepository
         using (var read = conn.CreateCommand())
         {
             read.Transaction = tx;
-            read.CommandText = "SELECT disk_id, unique_id, device_number, serial, size_bytes, last_seen_utc FROM disks;";
+            read.CommandText = "SELECT disk_id, unique_id, device_number, serial, size_bytes, last_seen_utc, friendly_name, instance_name FROM disks;";
             using var r = read.ExecuteReader();
             while (r.Read())
             {
@@ -299,7 +308,9 @@ public sealed class MonitorRepository
                     r.IsDBNull(2) ? null : r.GetInt32(2),
                     r.IsDBNull(3) ? "" : r.GetString(3),
                     r.IsDBNull(4) ? 0 : r.GetInt64(4),
-                    r.IsDBNull(5) ? 0 : r.GetInt64(5)));
+                    r.IsDBNull(5) ? 0 : r.GetInt64(5),
+                    r.IsDBNull(6) ? "" : r.GetString(6),
+                    r.IsDBNull(7) ? "" : r.GetString(7)));
             }
         }
 
@@ -312,6 +323,14 @@ public sealed class MonitorRepository
             detach.CommandText = "UPDATE disks SET device_number = NULL WHERE device_number IS NOT NULL;";
             detach.ExecuteNonQuery();
         }
+        foreach (string shared in DiskIdentityResolver.SharedUniqueIds(detected))
+        {
+            using var demote = conn.CreateCommand();
+            demote.Transaction = tx;
+            demote.CommandText = "UPDATE disks SET unique_id = NULL WHERE unique_id = $uid COLLATE NOCASE;";
+            demote.Parameters.AddWithValue("$uid", shared);
+            demote.ExecuteNonQuery();
+        }
         foreach (var assignment in assignments)
         {
             var disk = assignment.Detected;
@@ -321,9 +340,20 @@ public sealed class MonitorRepository
 
         var attached = ReadDisks(conn, tx, "WHERE device_number IS NOT NULL ORDER BY device_number");
         tx.Commit();
-        return attached;
+        return new DiskRegistration(
+            attached,
+            assignments.Where(assignment => !assignment.SamplesTrusted)
+                .Select(assignment => assignment.DiskId)
+                .ToHashSet(StringComparer.OrdinalIgnoreCase));
     }
 
+    /// <summary>
+    /// Upserts one disk row. <paramref name="metadataKnown"/> is false when the scan read nothing
+    /// about the drive from Windows storage: the row may be another drive's, so its stored name,
+    /// media type, size, serial and the device-reported wear and lifetime totals are all kept. A
+    /// field Windows left blank (no serial, zero size, no name) never erases a stored value either,
+    /// because those values are what tells a replacement apart.
+    /// </summary>
     private static void WriteDisk(
         SqliteConnection conn,
         SqliteTransaction tx,
@@ -336,20 +366,19 @@ public sealed class MonitorRepository
     {
         using var cmd = conn.CreateCommand();
         cmd.Transaction = tx;
-        // Lifetime totals are kept when a read fails: the row is the same physical drive.
         cmd.CommandText = """
             INSERT INTO disks(disk_id, instance_name, friendly_name, volumes, media_type, size_bytes, serial, wear_percent, life_write_bytes, life_read_bytes, unique_id, device_number, first_seen_utc, last_seen_utc)
             VALUES($id, $inst, $name, $vol, $media, $size, $serial, $wear, $lifew, $lifer, $uid, $dev, $now, $now)
             ON CONFLICT(disk_id) DO UPDATE SET
                 instance_name = excluded.instance_name,
-                friendly_name = CASE WHEN $meta THEN excluded.friendly_name ELSE disks.friendly_name END,
+                friendly_name = CASE WHEN $meta = 1 AND excluded.friendly_name <> '' THEN excluded.friendly_name ELSE disks.friendly_name END,
                 volumes       = excluded.volumes,
-                media_type    = CASE WHEN $meta THEN excluded.media_type ELSE disks.media_type END,
-                size_bytes    = CASE WHEN $meta THEN excluded.size_bytes ELSE disks.size_bytes END,
-                serial        = CASE WHEN $meta THEN excluded.serial ELSE disks.serial END,
-                wear_percent  = excluded.wear_percent,
-                life_write_bytes = COALESCE(excluded.life_write_bytes, disks.life_write_bytes),
-                life_read_bytes  = COALESCE(excluded.life_read_bytes, disks.life_read_bytes),
+                media_type    = CASE WHEN $meta = 1 THEN excluded.media_type ELSE disks.media_type END,
+                size_bytes    = CASE WHEN $meta = 1 AND excluded.size_bytes > 0 THEN excluded.size_bytes ELSE disks.size_bytes END,
+                serial        = CASE WHEN $meta = 1 AND ($serialUsable = 1 OR COALESCE(disks.serial, '') = '') THEN excluded.serial ELSE disks.serial END,
+                wear_percent  = CASE WHEN $meta = 1 THEN excluded.wear_percent ELSE disks.wear_percent END,
+                life_write_bytes = CASE WHEN $meta = 1 THEN COALESCE(excluded.life_write_bytes, disks.life_write_bytes) ELSE disks.life_write_bytes END,
+                life_read_bytes  = CASE WHEN $meta = 1 THEN COALESCE(excluded.life_read_bytes, disks.life_read_bytes) ELSE disks.life_read_bytes END,
                 unique_id     = COALESCE(excluded.unique_id, disks.unique_id),
                 device_number = excluded.device_number,
                 last_seen_utc = excluded.last_seen_utc;
@@ -361,6 +390,7 @@ public sealed class MonitorRepository
         cmd.Parameters.AddWithValue("$media", (int)d.MediaType);
         cmd.Parameters.AddWithValue("$size", d.SizeBytes);
         cmd.Parameters.AddWithValue("$serial", d.SerialNumber);
+        cmd.Parameters.AddWithValue("$serialUsable", DiskIdentityResolver.IsUsableSerial(d.SerialNumber) ? 1 : 0);
         cmd.Parameters.AddWithValue("$wear", (object?)d.WearPercent ?? DBNull.Value);
         cmd.Parameters.AddWithValue("$lifew", (object?)d.LifetimeBytesWritten ?? DBNull.Value);
         cmd.Parameters.AddWithValue("$lifer", (object?)d.LifetimeBytesRead ?? DBNull.Value);

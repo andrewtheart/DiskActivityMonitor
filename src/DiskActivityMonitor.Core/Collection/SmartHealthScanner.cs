@@ -312,6 +312,30 @@ public static class SmartHealthScanner
     /// </summary>
     private static ManagementObject? FindPhysicalDisk(ManagementScope scope, int number)
     {
+        string? match = SelectLocalDiskPath(ReadLocalDiskAssociations(scope), number);
+        if (match is null)
+            return null;
+
+        // Fetch it through a bounded enumeration: ManagementObject.Get() does not honour a timeout.
+        using var diskSearcher = new ManagementObjectSearcher(scope, new ObjectQuery("SELECT * FROM MSFT_PhysicalDisk"), BoundedEnumeration());
+        using var disks = diskSearcher.Get();
+        ManagementObject? found = null;
+        foreach (ManagementObject candidate in disks)
+        {
+            if (found is null && string.Equals(candidate.Path.RelativePath, match, StringComparison.OrdinalIgnoreCase))
+                found = candidate;
+            else
+                candidate.Dispose();
+        }
+        return found;
+    }
+
+    /// <summary>
+    /// Reads (node-local disk number, MSFT_PhysicalDisk relative path) pairs from the
+    /// MSFT_StorageNodeToPhysicalDisk associations of this computer's storage nodes.
+    /// </summary>
+    internal static List<(long DiskNumber, string PhysicalDisk)> ReadLocalDiskAssociations(ManagementScope scope)
+    {
         var localNodes = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         using (var nodeSearcher = new ManagementObjectSearcher(scope, new ObjectQuery("SELECT * FROM MSFT_StorageNode"), BoundedEnumeration()))
         using (var nodes = nodeSearcher.Get())
@@ -344,23 +368,7 @@ public static class SmartHealthScanner
                 }
             }
         }
-
-        string? match = SelectLocalDiskPath(associations, number);
-        if (match is null)
-            return null;
-
-        // Fetch it through a bounded enumeration: ManagementObject.Get() does not honour a timeout.
-        using var diskSearcher = new ManagementObjectSearcher(scope, new ObjectQuery("SELECT * FROM MSFT_PhysicalDisk"), BoundedEnumeration());
-        using var disks = diskSearcher.Get();
-        ManagementObject? found = null;
-        foreach (ManagementObject candidate in disks)
-        {
-            if (found is null && string.Equals(candidate.Path.RelativePath, match, StringComparison.OrdinalIgnoreCase))
-                found = candidate;
-            else
-                candidate.Dispose();
-        }
-        return found;
+        return associations;
     }
 
     /// <summary>True when a storage node name is this computer's NetBIOS name, DNS host name or a fully qualified form of either.</summary>
@@ -451,7 +459,7 @@ public static class SmartHealthScanner
         return null;
     }
 
-    private static System.Management.EnumerationOptions BoundedEnumeration()
+    internal static System.Management.EnumerationOptions BoundedEnumeration()
         => new() { Timeout = WmiQueryTimeout, ReturnImmediately = true, Rewindable = false };
 
     private static string Text(object? value) => value?.ToString()?.Trim() ?? "";

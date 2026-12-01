@@ -1601,7 +1601,7 @@ public sealed class MainWindowCoverageTests : IDisposable
     [Fact]
     public void ReplacedDrive_IsMarkedNotConnectedAndControllerScansReachTheDriveAttachedNow()
     {
-        // Issue #10: drive A was disk 0; drive B now holds disk 0 and gets its own id.
+        // Issue #10: drive A was disk 0 while the dashboard was open; drive B then took disk 0 and its own id.
         RunStaAsync(async () =>
         {
             EnsureApplication();
@@ -1612,16 +1612,33 @@ public sealed class MainWindowCoverageTests : IDisposable
                 FriendlyName = name, Volumes = "C:", SizeBytes = 1_000_000, MediaType = DiskMediaType.Ssd, HasStorageMetadata = true,
             };
             repo.RegisterDetectedDisks([Detected("eui.AAAA", "SERIAL-A", "SSD A")]);
-            var current = Assert.Single(repo.RegisterDetectedDisks([Detected("eui.BBBB", "SERIAL-B", "SSD B")]));
+            repo.AddLiveDiskSamples(
+                [new LiveDiskSample { TimestampUtc = DateTime.UtcNow.AddSeconds(-5), DiskId = "0", ElapsedMilliseconds = 5000, WriteBytes = 5_000_000 }],
+                DateTime.UtcNow.AddHours(-1));
             repo.InsertAlert(Alert(DateTime.UtcNow, AlertSeverity.Warning, "disk-controller:0", 4));
             using var config = new ConfigStore(_cfg);
             var window = new MainWindow(repo, config, new UserSettingsStore(_userSettings));
             try
             {
+                var current = Assert.Single(repo.RegisterDetectedDisks([Detected("eui.BBBB", "SERIAL-B", "SSD B")]).Attached);
+
+                // The periodic refresh picks up the replacement and keeps the selection on drive A's id.
+                Invoke(window, "ReloadDisksIfChanged");
                 var choices = ((IEnumerable)window.DiskSelector.ItemsSource).Cast<object>().ToList();
                 Assert.Equal(["All disks", "C:  (SSD B)  -  SSD", "C:  (SSD A)  -  SSD  -  not connected"],
                     choices.Select(choice => Property<string>(choice, "Display")));
-                Assert.Equal(current.DiskId, Property<DiskInfo>(window.DiskSelector.SelectedItem, "Disk").DiskId);
+                Assert.Equal("0", Property<DiskInfo>(window.DiskSelector.SelectedItem, "Disk").DiskId);
+
+                // Drive A's recent samples stay plotted, but it has no current rate.
+                Invoke(window, "RefreshLiveDiskActivity");
+                Assert.Equal("Not connected - no current throughput.", window.LiveDiskCurrent.Text);
+
+                // File paths are recorded by letter, so C: is offered once, as the drive that holds it now.
+                window.ShowAllFileTargets();
+                var filters = ((IEnumerable)typeof(MainWindow)
+                    .GetField("_fileTargetDiskFilters", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(window)!).Cast<object>();
+                Assert.Equal([current.DiskId], filters.Select(row => Property<DiskInfo>(row, "Disk").DiskId));
+                window.FileTargetsOverlay.Visibility = Visibility.Collapsed;
 
                 DiskInfo? scanned = null;
                 window.SmartScanner = (disk, errors, _) => { scanned = disk; return Result(SmartScanGrade.Healthy, errors, 40, true); };
@@ -1634,6 +1651,14 @@ public sealed class MainWindowCoverageTests : IDisposable
                 Assert.Equal(current.DiskId, scanned?.DiskId);
                 Assert.Equal(0, scanned?.DeviceNumber);
                 Assert.Contains("PhysicalDrive0", window.SmartScanTargetText.Text);
+
+                // Another drive takes disk 0 while the scan overlay is open: Scan again reaches it.
+                var third = Assert.Single(repo.RegisterDetectedDisks([Detected("eui.CCCC", "SERIAL-C", "SSD C")]).Attached);
+                scanned = null;
+                Invoke(window, "SmartScanAgain_Click", window, new RoutedEventArgs());
+                for (int i = 0; i < 50 && scanned is null; i++) await Task.Delay(20);
+                Assert.Equal(third.DiskId, scanned?.DiskId);
+                Assert.Contains("SSD C", window.SmartScanTargetText.Text);
             }
             finally { window.ForceClose(); }
         });

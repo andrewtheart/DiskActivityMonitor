@@ -568,7 +568,9 @@ logical writes; the modal states the exact share.
 Select **All files** beside **Top application write requests** to open the same file-analysis view
 across every monitored disk. All disks are selected each time the view opens. Use the disk
 checkboxes to keep any one disk or any combination of disks, and use **Select all** to restore the
-complete view.
+complete view. File paths are recorded by drive letter, so each letter is offered under the drive
+that holds it now; a drive that is no longer connected appears only when no connected drive uses
+its letters.
 
 The file rows, process-share donut, write timeline, file-type summary, totals, and coverage text all
 refresh from the same disk selection. Aggregate rows include the process name and disk volume so

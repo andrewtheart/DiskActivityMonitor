@@ -143,7 +143,9 @@ public sealed class CollectorWorker : BackgroundService
         }
 
         // Accumulate this interval's bytes.
-        var diskDeltas = MapToDiskIds(_diskSampler.SampleBytes(elapsedSeconds));
+        var failedNumbers = new List<string>();
+        var diskDeltas = MapToDiskIds(_diskSampler.SampleBytes(elapsedSeconds, failedNumbers));
+        ForgetFailedDiskNumbers(failedNumbers);
         ProcessDiskDeltas(nowUtc, elapsedSeconds, diskDeltas, cfg);
 
         _procReader.ConfigureFileTargets(cfg.TrackFileTargets, cfg.FileTargetTrackingLimit);
@@ -182,6 +184,19 @@ public sealed class CollectorWorker : BackgroundService
             if (_diskIdsByNumber.TryGetValue(number, out var diskId))
                 result[diskId] = bytes;
         return result;
+    }
+
+    /// <summary>
+    /// Stops sampling disk numbers whose counters failed until the next scan rebinds them: the disk
+    /// left, and its number may come back as a different drive with the same counter instance name.
+    /// </summary>
+    internal void ForgetFailedDiskNumbers(IReadOnlyCollection<string> numbers)
+    {
+        if (numbers.Count == 0)
+            return;
+        foreach (string number in numbers)
+            _diskIdsByNumber.Remove(number);
+        _diskRescanPending = true;
     }
 
     internal void FlushBuckets(AppConfig cfg, DateTime minuteUtc)
@@ -392,8 +407,11 @@ public sealed class CollectorWorker : BackgroundService
         }
         catch (Exception ex)
         {
-            // The counters now follow the current disk numbers, which the old binding may not match.
+            // The counters now follow the current disk numbers, which the old binding may not match,
+            // and which drive holds which number is unknown until a scan succeeds.
             _diskIdsByNumber = new(StringComparer.Ordinal);
+            foreach (var disk in _disks)
+                disk.DeviceNumber = null;
             _diskRescanPending = true;
             _log.LogWarning(ex, "Error rescanning disks.");
         }
@@ -401,18 +419,24 @@ public sealed class CollectorWorker : BackgroundService
 
     /// <summary>
     /// Records a scan's drives under their persistent ids and binds each current disk number to
-    /// its drive for sampling.
+    /// its drive for sampling. A drive whose identity the scan could not confirm and whose counter
+    /// instance changed is not sampled, and the scan is retried on the next tick. No disks at all
+    /// means the counters could not be enumerated, not that every drive is gone.
     /// </summary>
     internal void ApplyDetectedDisks(IReadOnlyList<DiskInfo> detected, DateTime nowUtc)
     {
-        _disks = detected.Count > 0 ? _repo.RegisterDetectedDisks(detected, nowUtc) : new List<DiskInfo>();
+        if (detected.Count == 0)
+            throw new InvalidOperationException("No PhysicalDisk counter instances were found.");
+
+        var registration = _repo.RegisterDetectedDisks(detected, nowUtc);
+        _disks = registration.Attached;
         _diskIdsByNumber = _disks
-            .Where(disk => disk.DeviceNumber is not null)
+            .Where(disk => disk.DeviceNumber is not null && !registration.UntrustedDiskIds.Contains(disk.DiskId))
             .ToDictionary(
                 disk => disk.DeviceNumber!.Value.ToString(System.Globalization.CultureInfo.InvariantCulture),
                 disk => disk.DiskId,
                 StringComparer.Ordinal);
-        _diskRescanPending = false;
+        _diskRescanPending = registration.UntrustedDiskIds.Count > 0;
     }
 
     private static void Accumulate(Dictionary<string, (long Read, long Write)> map, string key, long read, long write)
