@@ -399,7 +399,8 @@ public sealed class CollectorWorkerControllerTests : IDisposable
         SetField(harness.Worker, "_procReader", stopped);
         var now = new DateTime(2026, 12, 1, 12, 0, 0, DateTimeKind.Utc);
 
-        harness.Worker.ReplaceStoppedProcessReader(now, new AppConfig());
+        harness.Worker.UtcNow = () => now;
+        harness.Worker.ReplaceStoppedProcessReader(new AppConfig());
 
         Assert.Same(restarted, harness.Worker.ProcessReader);
         Assert.True(stopped.Disposed);
@@ -433,7 +434,8 @@ public sealed class CollectorWorkerControllerTests : IDisposable
             drop.ExecuteNonQuery();
         }
 
-        harness.Worker.ReplaceStoppedProcessReader(new DateTime(2026, 12, 1, 12, 0, 0, DateTimeKind.Utc), new AppConfig());
+        harness.Worker.UtcNow = () => new DateTime(2026, 12, 1, 12, 0, 0, DateTimeKind.Utc);
+        harness.Worker.ReplaceStoppedProcessReader(new AppConfig());
         Assert.Same(fallback, harness.Worker.ProcessReader);
         Assert.Single(harness.Logger.Entries, entry => entry.Message.Contains("retrying on the next sample", StringComparison.Ordinal));
 
@@ -445,6 +447,55 @@ public sealed class CollectorWorkerControllerTests : IDisposable
     }
 
     private static readonly DateTime StoppedAt = new(2026, 12, 1, 11, 59, 30, DateTimeKind.Utc);
+
+    [Fact]
+    public void SlowRecovery_ReportsTheReadersOwnStopTimeAndWhenTheRestartWasReady()
+    {
+        // The sample began at 12:00:00; ETW stopped during its minute work at 12:00:02 and was seen
+        // at 12:00:03; starting the new session took five seconds.
+        var clock = new DateTime(2026, 12, 1, 12, 0, 3, DateTimeKind.Utc);
+        var restarted = new FakeProcessReader("ETW (restarted)");
+        using var harness = CreateWithReaders(() => { clock = clock.AddSeconds(5); return restarted; }, () => throw new InvalidOperationException("no fallback expected"));
+        harness.Worker.UtcNow = () => clock;
+        var stoppedUtc = new DateTime(2026, 12, 1, 12, 0, 2, DateTimeKind.Utc);
+        SetField(harness.Worker, "_procReader", new FakeProcessReader("ETW") { Failure = Stopped(new IOException("lost"), stoppedUtc) });
+
+        harness.Worker.ReplaceStoppedProcessReader(new AppConfig());
+
+        var readyUtc = new DateTime(2026, 12, 1, 12, 0, 8, DateTimeKind.Utc);
+        ProcessAttributionStatus status = harness.Repo.GetProcessAttribution()!;
+        Assert.Equal(readyUtc, status.SinceUtc);
+        Assert.Contains($"stopped at {EventTime(stoppedUtc)}", status.Interruption, StringComparison.Ordinal);
+        Assert.Contains($"restarted at {EventTime(readyUtc)}", status.Interruption, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void RetriedFallbackAlert_UsesTheSnoozesInEffectWhenItIsRaised()
+    {
+        var clock = new DateTime(2026, 12, 1, 12, 0, 0, DateTimeKind.Utc);
+        DateTime switchedUtc = clock;
+        using var harness = CreateWithReaders(() => null, () => new FakeProcessReader("Win32 fallback"));
+        harness.Worker.UtcNow = () => clock;
+        SetField(harness.Worker, "_procReader", new FakeProcessReader("ETW") { Failure = Stopped(new IOException("lost")) });
+        using (var conn = new Microsoft.Data.Sqlite.SqliteConnection($"Data Source={_dbPath}"))
+        {
+            conn.Open();
+            using var drop = conn.CreateCommand();
+            drop.CommandText = "DROP TABLE alerts;";
+            drop.ExecuteNonQuery();
+        }
+        harness.Worker.ReplaceStoppedProcessReader(new AppConfig());
+        harness.Repo.EnsureSchema();
+
+        // A snooze set after the switch has expired by the time the alert can be written.
+        harness.Repo.SnoozeAlertRule(AlertEngine.ProcessAttributionRuleKey, switchedUtc.AddMinutes(10));
+        clock = switchedUtc.AddMinutes(20);
+        harness.Worker.PublishPendingProcessAttribution(new AppConfig());
+
+        AlertRecord alert = Assert.Single(harness.Repo.GetRecentAlerts(10), alert => alert.RuleKey == AlertEngine.ProcessAttributionRuleKey);
+        Assert.Equal(clock, alert.TimestampUtc);
+        Assert.Contains(EventTime(switchedUtc), alert.Message, StringComparison.Ordinal);
+    }
 
     private static DiskActivityMonitor.Core.Collection.ProcessIoReaderFailure Stopped(Exception error, DateTime? stoppedUtc = null)
         => new(error, stoppedUtc ?? StoppedAt);
@@ -463,17 +514,20 @@ public sealed class CollectorWorkerControllerTests : IDisposable
         var now = new DateTime(2026, 12, 1, 12, 0, 0, DateTimeKind.Utc);
         var cfg = new AppConfig();
 
-        harness.Worker.ReplaceStoppedProcessReader(now, cfg);
+        harness.Worker.UtcNow = () => now;
+        harness.Worker.ReplaceStoppedProcessReader(cfg);
         Assert.Same(first, harness.Worker.ProcessReader);
 
         // A stop more than an hour after the last restart is restarted again.
         first.Failure = Stopped(new IOException("lost twice"), now.AddHours(2).AddSeconds(-20));
-        harness.Worker.ReplaceStoppedProcessReader(now.AddHours(2), cfg);
+        harness.Worker.UtcNow = () => now.AddHours(2);
+        harness.Worker.ReplaceStoppedProcessReader(cfg);
         Assert.Same(second, harness.Worker.ProcessReader);
 
         // Within an hour of that restart, the collector stops relying on ETW.
         second.Failure = Stopped(new InvalidOperationException("Process returned"), now.AddHours(2).AddMinutes(29));
-        harness.Worker.ReplaceStoppedProcessReader(now.AddHours(2).AddMinutes(30), cfg);
+        harness.Worker.UtcNow = () => now.AddHours(2).AddMinutes(30);
+        harness.Worker.ReplaceStoppedProcessReader(cfg);
 
         Assert.Same(fallback, harness.Worker.ProcessReader);
         Assert.True(second.Disposed);
@@ -493,7 +547,8 @@ public sealed class CollectorWorkerControllerTests : IDisposable
         using var harness = CreateWithReaders(() => null, () => fallback);
         SetField(harness.Worker, "_procReader", new FakeProcessReader("ETW") { Failure = Stopped(new IOException("lost")) });
 
-        harness.Worker.ReplaceStoppedProcessReader(new DateTime(2026, 12, 1, 12, 0, 0, DateTimeKind.Utc), new AppConfig());
+        harness.Worker.UtcNow = () => new DateTime(2026, 12, 1, 12, 0, 0, DateTimeKind.Utc);
+        harness.Worker.ReplaceStoppedProcessReader(new AppConfig());
 
         Assert.Same(fallback, harness.Worker.ProcessReader);
         Assert.Contains("could not be restarted", harness.Repo.GetProcessAttribution()!.Interruption, StringComparison.Ordinal);
@@ -510,7 +565,8 @@ public sealed class CollectorWorkerControllerTests : IDisposable
         var running = new FakeProcessReader("ETW");
         SetField(harness.Worker, "_procReader", running);
 
-        harness.Worker.ReplaceStoppedProcessReader(DateTime.UtcNow, new AppConfig());
+        harness.Worker.UtcNow = () => DateTime.UtcNow;
+        harness.Worker.ReplaceStoppedProcessReader(new AppConfig());
         Assert.Same(running, harness.Worker.ProcessReader);
         Assert.Equal(0, etwStarts);
         Assert.Empty(harness.Logger.Entries);

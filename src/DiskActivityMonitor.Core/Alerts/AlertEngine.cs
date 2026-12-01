@@ -183,19 +183,21 @@ public sealed class AlertEngine
     public const string ProcessAttributionRuleKey = "process-attribution";
 
     /// <summary>
-    /// Raises a warning that ETW per-process attribution stopped at <paramref name="stoppedUtc"/> and
-    /// the collector switched to the Win32 process I/O counters at <paramref name="switchedUtc"/>; those
-    /// counters measure differently and have no per-file breakdown. Returns the persisted alert, or
-    /// null when alerts are snoozed or the rule is in cooldown.
+    /// Raises, at <paramref name="nowUtc"/>, a warning that ETW per-process attribution stopped at
+    /// <paramref name="stoppedUtc"/> and the collector switched to the Win32 process I/O counters at
+    /// <paramref name="switchedUtc"/>; those counters measure differently and have no per-file
+    /// breakdown. Snoozes and cooldown are checked at <paramref name="nowUtc"/>, which is later than
+    /// the switch when an earlier attempt to record the alert failed. Returns the persisted alert,
+    /// or null when alerts are snoozed or the rule is in cooldown.
     /// </summary>
-    public AlertRecord? ReportProcessAttributionFallback(AppConfig cfg, DateTime switchedUtc, DateTime stoppedUtc, string reason)
+    public AlertRecord? ReportProcessAttributionFallback(AppConfig cfg, DateTime nowUtc, DateTime switchedUtc, DateTime stoppedUtc, string reason)
     {
-        if (_repo.IsGlobalSnoozeActive(switchedUtc))
+        if (_repo.IsGlobalSnoozeActive(nowUtc))
             return null;
 
         const string format = "MMM d, h:mm:ss tt";
         var raised = new List<AlertRecord>();
-        Emit(raised, TimeSpan.FromMinutes(Math.Max(1, cfg.AlertCooldownMinutes)), switchedUtc,
+        Emit(raised, TimeSpan.FromMinutes(Math.Max(1, cfg.AlertCooldownMinutes)), nowUtc,
             ruleKey: ProcessAttributionRuleKey,
             severity: AlertSeverity.Warning,
             title: "Process write tracking switched to Win32 counters",
