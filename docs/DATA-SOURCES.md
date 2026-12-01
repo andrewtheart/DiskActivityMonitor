@@ -168,7 +168,10 @@ Lifetime telemetry is read directly from `\\.\PhysicalDriveN`:
   `Data Units Written` and `Data Units Read` are multiplied by 512,000 bytes. The same log can
   provide `Percentage Used`.
 - Internal ATA/SATA disks can use `IOCTL_ATA_PASS_THROUGH` SMART READ DATA. Attribute 241 is
-  interpreted as total LBAs written and 242 as total LBAs read, at 512 bytes per LBA.
+  interpreted as total LBAs written and 242 as total LBAs read, at 512 bytes per LBA. The request
+  uses the Windows SDK `ATA_PASS_THROUGH_EX` layout for the process's architecture (48 bytes in a
+  64-bit process, 40 in a 32-bit one, because `DataBufferOffset` is pointer-sized), and a reply
+  whose status register reports an error is treated as unavailable.
 - If direct telemetry does not provide wear, the collector tries the related
   `MSFT_StorageReliabilityCounter.Wear` value.
 
