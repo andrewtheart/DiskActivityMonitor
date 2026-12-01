@@ -179,6 +179,20 @@ public sealed class ConfigStore : IDisposable
                 pair => pair.Key,
                 pair => AppConfig.CloneEnduranceAlert(pair.Value),
                 StringComparer.OrdinalIgnoreCase),
+        DiskIdentities = source.DiskIdentities is null
+            ? new()
+            : source.DiskIdentities
+                .Where(pair => pair.Value is not null)
+                .ToDictionary(
+                    pair => pair.Key,
+                    pair => new DiskIdentity
+                    {
+                        UniqueId = pair.Value.UniqueId ?? "",
+                        Serial = pair.Value.Serial ?? "",
+                        SizeBytes = pair.Value.SizeBytes,
+                        Model = pair.Value.Model ?? "",
+                    },
+                    StringComparer.OrdinalIgnoreCase),
     };
 
     public void Dispose()

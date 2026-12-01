@@ -419,24 +419,24 @@ public sealed class CollectorWorker : BackgroundService
 
     /// <summary>
     /// Records a scan's drives under their persistent ids and binds each current disk number to
-    /// its drive for sampling. A drive whose identity the scan could not confirm and whose counter
-    /// instance changed is not sampled, and the scan is retried on the next tick. No disks at all
-    /// means the counters could not be enumerated, not that every drive is gone.
+    /// its drive for sampling. A drive the scan could not resolve is neither sampled nor offered to
+    /// the alert rules, and the scan is retried on the next tick. No disks at all means the counters
+    /// could not be enumerated, not that every drive is gone.
     /// </summary>
     internal void ApplyDetectedDisks(IReadOnlyList<DiskInfo> detected, DateTime nowUtc)
     {
         if (detected.Count == 0)
             throw new InvalidOperationException("No PhysicalDisk counter instances were found.");
 
-        var registration = _repo.RegisterDetectedDisks(detected, nowUtc);
+        var registration = _repo.RegisterDetectedDisks(detected, nowUtc, _configStore.Current.DiskIdentities);
         _disks = registration.Attached;
         _diskIdsByNumber = _disks
-            .Where(disk => disk.DeviceNumber is not null && !registration.UntrustedDiskIds.Contains(disk.DiskId))
+            .Where(disk => disk.DeviceNumber is not null)
             .ToDictionary(
                 disk => disk.DeviceNumber!.Value.ToString(System.Globalization.CultureInfo.InvariantCulture),
                 disk => disk.DiskId,
                 StringComparer.Ordinal);
-        _diskRescanPending = registration.UntrustedDiskIds.Count > 0;
+        _diskRescanPending = registration.UnresolvedDiskNumbers.Count > 0;
     }
 
     private static void Accumulate(Dictionary<string, (long Read, long Write)> map, string key, long read, long write)

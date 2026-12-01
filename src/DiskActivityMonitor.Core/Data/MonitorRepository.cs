@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Text.Json;
 using Microsoft.Data.Sqlite;
 using DiskActivityMonitor.Core.Collection;
+using DiskActivityMonitor.Core.Configuration;
 using DiskActivityMonitor.Core.Models;
 
 namespace DiskActivityMonitor.Core.Data;
@@ -66,10 +67,10 @@ public readonly record struct MonitoringCoverage(int MonitoredMinutes, int Reque
 
 /// <summary>
 /// The result of recording a disk scan: the attached drives as stored, ordered by disk number, and
-/// the persistent ids of attached drives whose identity the scan could not confirm and whose counter
-/// instance changed, so their current samples may belong to another drive.
+/// the disk numbers of drives the scan could not resolve (nothing was read about them and their
+/// counter instance did not match a recorded drive), which are neither recorded nor sampled.
 /// </summary>
-public sealed record DiskRegistration(List<DiskInfo> Attached, IReadOnlySet<string> UntrustedDiskIds);
+public sealed record DiskRegistration(List<DiskInfo> Attached, IReadOnlyList<int> UnresolvedDiskNumbers);
 
 /// <summary>
 /// Thin SQLite repository shared by the collector (writer) and tray app (reader).
@@ -280,11 +281,17 @@ public sealed class MonitorRepository
     /// <summary>
     /// Records the drives a scan found, under persistent ids that follow each physical drive rather
     /// than its Windows disk number (see <see cref="DiskIdentityResolver"/>). Every other drive is
-    /// marked not attached. A unique id that several attached drives report is dropped from every
-    /// row: it names a bridge or enclosure, not a drive. Returns the attached drives as stored,
-    /// ordered by disk number, and the ids whose current samples cannot be trusted to be theirs.
+    /// marked not attached. A unique id found to belong to more than one drive is dropped from every
+    /// row: it names a bridge or enclosure, not a drive. <paramref name="reservedIdentities"/> are the
+    /// drives per-drive settings were saved for (<see cref="AppConfig.DiskIdentities"/>): an id the
+    /// database does not hold goes back to the same drive and never to another one, so settings kept
+    /// across a new database still follow their drives. Returns the attached drives as stored,
+    /// ordered by disk number, and the disk numbers the scan could not resolve.
     /// </summary>
-    public DiskRegistration RegisterDetectedDisks(IReadOnlyList<DiskInfo> detected, DateTime? nowUtc = null)
+    public DiskRegistration RegisterDetectedDisks(
+        IReadOnlyList<DiskInfo> detected,
+        DateTime? nowUtc = null,
+        IReadOnlyDictionary<string, DiskIdentity>? reservedIdentities = null)
     {
         ArgumentNullException.ThrowIfNull(detected);
         if (detected.Select(disk => disk.DeviceNumber).Any(number => number is null)
@@ -313,8 +320,14 @@ public sealed class MonitorRepository
                     r.IsDBNull(7) ? "" : r.GetString(7)));
             }
         }
+        var recordedIds = known.Select(row => row.DiskId).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        foreach (var (diskId, identity) in reservedIdentities ?? new Dictionary<string, DiskIdentity>())
+        {
+            if (!string.IsNullOrWhiteSpace(diskId) && identity is not null && !recordedIds.Contains(diskId))
+                known.Add(new KnownDisk(diskId.Trim(), identity.UniqueId, null, identity.Serial ?? "", identity.SizeBytes, 0, identity.Model ?? ""));
+        }
 
-        var assignments = DiskIdentityResolver.Resolve(known, detected);
+        var resolution = DiskIdentityResolver.Resolve(known, detected);
 
         // A drive this scan did not find is no longer attached, and two attached drives never share a number.
         using (var detach = conn.CreateCommand())
@@ -323,7 +336,7 @@ public sealed class MonitorRepository
             detach.CommandText = "UPDATE disks SET device_number = NULL WHERE device_number IS NOT NULL;";
             detach.ExecuteNonQuery();
         }
-        foreach (string shared in DiskIdentityResolver.SharedUniqueIds(detected))
+        foreach (string shared in resolution.SharedUniqueIds)
         {
             using var demote = conn.CreateCommand();
             demote.Transaction = tx;
@@ -331,10 +344,12 @@ public sealed class MonitorRepository
             demote.Parameters.AddWithValue("$uid", shared);
             demote.ExecuteNonQuery();
         }
-        foreach (var assignment in assignments)
+        foreach (var assignment in resolution.Assignments)
         {
+            if (assignment.DiskId is not string diskId)
+                continue;
             var disk = assignment.Detected;
-            WriteDisk(conn, tx, disk, assignment.DiskId, disk.DeviceNumber,
+            WriteDisk(conn, tx, disk, diskId, disk.DeviceNumber,
                 assignment.IdentityConfirmed ? disk.UniqueId.Trim() : null, disk.HasStorageMetadata, now);
         }
 
@@ -342,9 +357,9 @@ public sealed class MonitorRepository
         tx.Commit();
         return new DiskRegistration(
             attached,
-            assignments.Where(assignment => !assignment.SamplesTrusted)
-                .Select(assignment => assignment.DiskId)
-                .ToHashSet(StringComparer.OrdinalIgnoreCase));
+            resolution.Assignments.Where(assignment => assignment.DiskId is null)
+                .Select(assignment => assignment.Detected.DeviceNumber!.Value)
+                .ToList());
     }
 
     /// <summary>

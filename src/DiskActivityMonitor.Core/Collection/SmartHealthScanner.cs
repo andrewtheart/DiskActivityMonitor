@@ -387,16 +387,29 @@ public static class SmartHealthScanner
 
     /// <summary>
     /// Picks the physical disk whose node-local number is <paramref name="number"/>. Several paths to
-    /// one disk (MPIO) count once; zero or several different disks give null rather than a guess.
+    /// one disk (MPIO) count once; zero or several different disks, or a disk that is also associated
+    /// with another number, give null rather than a guess.
     /// </summary>
     internal static string? SelectLocalDiskPath(IReadOnlyList<(long DiskNumber, string PhysicalDisk)> associations, int number)
+        => ValidatedLocalDisks(associations).TryGetValue(number, out string? path) ? path : null;
+
+    /// <summary>
+    /// The local disk numbers that name exactly one physical disk, where that disk is associated with
+    /// no other number, checked across every association rather than only the numbers asked about.
+    /// </summary>
+    internal static Dictionary<int, string> ValidatedLocalDisks(IReadOnlyList<(long DiskNumber, string PhysicalDisk)> associations)
     {
-        var disks = associations
-            .Where(association => association.DiskNumber == number)
-            .Select(association => association.PhysicalDisk)
-            .Distinct(StringComparer.OrdinalIgnoreCase)
-            .ToList();
-        return disks.Count == 1 ? disks[0] : null;
+        var numbersByDisk = associations
+            .GroupBy(association => association.PhysicalDisk, StringComparer.OrdinalIgnoreCase)
+            .ToDictionary(group => group.Key, group => group.Select(association => association.DiskNumber).Distinct().Count(), StringComparer.OrdinalIgnoreCase);
+        var result = new Dictionary<int, string>();
+        foreach (var group in associations.GroupBy(association => association.DiskNumber))
+        {
+            var disks = group.Select(association => association.PhysicalDisk).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+            if (disks.Count == 1 && numbersByDisk[disks[0]] == 1 && group.Key is >= 0 and <= int.MaxValue)
+                result[(int)group.Key] = disks[0];
+        }
+        return result;
     }
 
     private static WindowsReliability? TryQueryReliability(ManagementObject physicalDisk)

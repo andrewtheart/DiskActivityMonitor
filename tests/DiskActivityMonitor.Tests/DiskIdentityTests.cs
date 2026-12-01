@@ -141,7 +141,7 @@ public sealed class DiskIdentityTests : IDisposable
             [Detected(0, "", "", metadata: false, lifetimeWritten: 5 * TB, volumes: "C:")], Now.AddMinutes(5));
         var disk = Assert.Single(during.Attached);
 
-        Assert.Empty(during.UntrustedDiskIds);
+        Assert.Empty(during.UnresolvedDiskNumbers);
         Assert.Equal("0", disk.DiskId);
         Assert.Equal("SSD A", disk.FriendlyName);
         Assert.Equal(DiskMediaType.Ssd, disk.MediaType);
@@ -159,15 +159,59 @@ public sealed class DiskIdentityTests : IDisposable
     }
 
     [Fact]
-    public void ScanWithoutStorageMetadata_DistrustsSamplesWhenTheCounterInstanceChanged()
+    public void ScanWithoutStorageMetadata_LeavesADriveWhoseCounterInstanceChangedUnresolved()
     {
         var repo = CreateRepo();
-        repo.RegisterDetectedDisks([Detected(2, "usb.AAAA", "SERIAL-A", "USB A", volumes: "E:")], Now);
+        repo.RegisterDetectedDisks([Detected(2, "usb.AAAA", "SERIAL-A", "USB A", lifetimeWritten: 7 * TB, volumes: "E:")], Now);
 
-        var during = repo.RegisterDetectedDisks([Detected(2, "", "", metadata: false, volumes: "F:")], Now.AddMinutes(5));
+        // Twice: an identical retry must not turn the unidentified drive into drive A.
+        for (int attempt = 1; attempt <= 2; attempt++)
+        {
+            var during = repo.RegisterDetectedDisks(
+                [Detected(2, "", "", metadata: false, lifetimeWritten: 1 * TB, volumes: "F:")], Now.AddMinutes(5 * attempt));
 
-        Assert.Equal("2", Assert.Single(during.Attached).DiskId);
-        Assert.Equal(["2"], during.UntrustedDiskIds.ToArray());
+            Assert.Empty(during.Attached);
+            Assert.Equal([2], during.UnresolvedDiskNumbers.ToArray());
+        }
+        Assert.Equal("E:", Row(repo, "2").Volumes);
+        Assert.Equal(7 * TB, Row(repo, "2").LifetimeBytesWritten);
+
+        // Once Windows describes the drive again, it is drive A at its new letter.
+        var identified = Assert.Single(repo.RegisterDetectedDisks(
+            [Detected(2, "usb.AAAA", "SERIAL-A", "USB A", volumes: "F:")], Now.AddMinutes(15)).Attached);
+        Assert.Equal("2", identified.DiskId);
+    }
+
+    [Fact]
+    public void UnidentifiedDriveAtANewNumber_IsNotRecordedUntilWindowsDescribesIt()
+    {
+        var repo = CreateRepo();
+        repo.RegisterDetectedDisks([Detected(0, "eui.AAAA", "SERIAL-A", "SSD A", volumes: "C:")], Now);
+
+        // Drive A moved from 0 to 3 while the storage query was failing.
+        var during = repo.RegisterDetectedDisks(
+            [Detected(3, "", "", metadata: false, lifetimeWritten: 9 * TB, volumes: "C:")], Now.AddMinutes(5));
+        Assert.Empty(during.Attached);
+        Assert.Equal([3], during.UnresolvedDiskNumbers.ToArray());
+        Assert.Equal(["0"], repo.GetDisks().Select(disk => disk.DiskId).ToArray());
+
+        var identified = Assert.Single(repo.RegisterDetectedDisks(
+            [Detected(3, "eui.AAAA", "SERIAL-A", "SSD A", volumes: "C:")], Now.AddMinutes(10)).Attached);
+        Assert.Equal("0", identified.DiskId);
+    }
+
+    [Fact]
+    public void DescribedDriveWithoutSerialOrUniqueId_AtAChangedInstance_IsANewDrive()
+    {
+        var repo = CreateRepo();
+        repo.RegisterDetectedDisks([Detected(0, "eui.AAAA", "SERIAL-A", "Generic SSD", lifetimeWritten: 250 * TB, volumes: "C:")], Now);
+
+        // Windows answers without a serial or unique id; same generic model and capacity, other letters.
+        var other = Assert.Single(repo.RegisterDetectedDisks(
+            [Detected(0, "", "", "Generic SSD", lifetimeWritten: 5 * TB, volumes: "D:")], Now.AddMinutes(5)).Attached);
+
+        Assert.NotEqual("0", other.DiskId);
+        Assert.Equal(250 * TB, Row(repo, "0").LifetimeBytesWritten);
     }
 
     [Fact]
@@ -266,7 +310,7 @@ public sealed class DiskIdentityTests : IDisposable
         var attached = repo.RegisterDetectedDisks([
             Detected(0, "eui.BBBB", "SERIAL-B", "SSD B"),               // moved from 1 to 0: adopted by serial
             Detected(1, "eui.AAAA", "SERIAL-A", "SSD A"),               // moved from 0 to 1: adopted by serial
-            Detected(2, "usb.CCCC", "SERIAL-C", "USB stick", size: 64_000_000_000), // nothing contradicts row 2
+            Detected(2, "usb.CCCC", "SERIAL-C", "USB stick", size: 64_000_000_000, volumes: "E:"), // nothing contradicts row 2
             Detected(3, "naa.DDDD", "SERIAL-NEW", "New HDD", size: 1 * TB),        // serial differs: a new drive
         ], Now).Attached;
 
@@ -324,9 +368,9 @@ public sealed class DiskIdentityTests : IDisposable
         var assignments = DiskIdentityResolver.Resolve(known, [
             Detected(0, "eui.NEW0", "SERIAL-N0"),
             Detected(3, "eui.NEW3", "SERIAL-N3"),
-        ]);
+        ]).Assignments;
 
-        Assert.Equal(["8", "3"], assignments.Select(assignment => assignment.DiskId).ToArray());
+        Assert.Equal(["8", "3"], assignments.Select(assignment => assignment.DiskId ?? "").ToArray());
         Assert.All(assignments, assignment => Assert.True(assignment.IsNew));
     }
 
@@ -347,7 +391,7 @@ public sealed class DiskIdentityTests : IDisposable
         // Two different USB bridges both report "000000000000"; the old row was at another number.
         var known = new[] { new KnownDisk("2", null, 2, "000000000000", 500, 10) };
 
-        var assignment = Assert.Single(DiskIdentityResolver.Resolve(known, [Detected(4, "usb.NEW", "000000000000", size: 500)]));
+        var assignment = Assert.Single(DiskIdentityResolver.Resolve(known, [Detected(4, "usb.NEW", "000000000000", size: 500)]).Assignments);
 
         Assert.True(assignment.IsNew);
         Assert.Equal("4", assignment.DiskId);
@@ -364,8 +408,9 @@ public sealed class DiskIdentityTests : IDisposable
             (1, "MSFT_PhysicalDisk.ObjectId=\"{a}\""),  // a second path to the same disk (MPIO)
             (2, "MSFT_PhysicalDisk.ObjectId=\"{c}\""),
             (2, "MSFT_PhysicalDisk.ObjectId=\"{d}\""),  // two disks claim number 2
-            (3, "MSFT_PhysicalDisk.ObjectId=\"{e}\""),
-            (4, "MSFT_PhysicalDisk.ObjectId=\"{e}\""),  // one disk claims two numbers
+            (3, "MSFT_PhysicalDisk.ObjectId=\"{c}\""),  // ...and {c} also claims number 3
+            (4, "MSFT_PhysicalDisk.ObjectId=\"{e}\""),
+            (9, "MSFT_PhysicalDisk.ObjectId=\"{e}\""),  // {e} claims a number the counters did not list
         };
 
         var map = DiskDetector.LocalDiskNumbersByPath(associations, [0, 1, 2, 3, 4, 5]);
@@ -373,6 +418,99 @@ public sealed class DiskIdentityTests : IDisposable
         Assert.Equal(2, map.Count);
         Assert.Equal(0, map["MSFT_PhysicalDisk.ObjectId=\"{B}\""]);
         Assert.Equal(1, map["MSFT_PhysicalDisk.ObjectId=\"{a}\""]);
+    }
+
+    [Fact]
+    public void SequentialEnclosureReuse_DropsTheIdInsteadOfBindingTheWrongDrive()
+    {
+        // A reported enclosure id X; later B reported X with its own serial at the same number.
+        var repo = CreateRepo();
+        repo.RegisterDetectedDisks([Detected(0, "enclosure-X", "SERIAL-A", "USB disk", lifetimeWritten: 250 * TB, volumes: "E:")], Now);
+        var b = Assert.Single(repo.RegisterDetectedDisks(
+            [Detected(0, "enclosure-X", "SERIAL-B", "USB disk", lifetimeWritten: 1 * TB, volumes: "E:")], Now.AddMinutes(5)).Attached);
+        Assert.NotEqual("0", b.DiskId);
+        Assert.Equal("", Row(repo, "0").UniqueId);
+        Assert.Equal("", b.UniqueId);
+
+        // B's next scan omits its serial: X must not lead it to A's row.
+        var again = Assert.Single(repo.RegisterDetectedDisks(
+            [Detected(0, "enclosure-X", "", "USB disk", lifetimeWritten: 2 * TB, volumes: "E:")], Now.AddMinutes(10)).Attached);
+
+        Assert.Equal(b.DiskId, again.DiskId);
+        Assert.Equal(250 * TB, Row(repo, "0").LifetimeBytesWritten);
+    }
+
+    [Fact]
+    public void SerialSharedByKnownDifferentDrives_IsDecidedByModelOrLeftAlone()
+    {
+        // A and B sit behind bridges reporting one serial; both rows recorded their own unique ids.
+        var repo = CreateRepo();
+        repo.RegisterDetectedDisks([Detected(0, "usb.AAAA", "BRIDGE-SERIAL", "Model A", lifetimeWritten: 3 * TB)], Now);
+        repo.RegisterDetectedDisks([Detected(1, "usb.BBBB", "BRIDGE-SERIAL", "Model B", lifetimeWritten: 9 * TB)], Now.AddMinutes(5));
+
+        // A returns at another number without its unique id: its own model picks its row, not B's newer one.
+        var a = Assert.Single(repo.RegisterDetectedDisks(
+            [Detected(4, "", "BRIDGE-SERIAL", "Model A")], Now.AddMinutes(10)).Attached);
+        Assert.Equal("0", a.DiskId);
+
+        // With nothing but the shared serial to go on, neither known drive is taken.
+        var unknown = Assert.Single(repo.RegisterDetectedDisks(
+            [Detected(5, "", "BRIDGE-SERIAL", "")], Now.AddMinutes(15)).Attached);
+        Assert.Equal("5", unknown.DiskId);
+        Assert.Equal(9 * TB, Row(repo, "1").LifetimeBytesWritten);
+    }
+
+    [Fact]
+    public void CapacityChange_KeepsTheDriveWhenItsUniqueIdAndSerialBothMatch()
+    {
+        var repo = CreateRepo();
+        repo.RegisterDetectedDisks([Detected(0, "eui.AAAA", "SERIAL-A", "SSD A", size: 1 * TB)], Now);
+
+        var resized = Assert.Single(repo.RegisterDetectedDisks(
+            [Detected(0, "eui.AAAA", "SERIAL-A", "SSD A", size: 2 * TB)], Now.AddMinutes(5)).Attached);
+
+        Assert.Equal("0", resized.DiskId);
+        Assert.Equal(2 * TB, resized.SizeBytes);
+    }
+
+    [Fact]
+    public void ReservedIdentities_GiveAFreshDatabaseTheSameIdsForTheSameDrives()
+    {
+        // Settings were kept but the database was replaced. B had been given id 1 after replacing A at
+        // disk 0, and both drives' per-drive settings recorded which drive they belong to.
+        var reserved = new Dictionary<string, DiskIdentity>
+        {
+            ["0"] = new() { UniqueId = "eui.AAAA", Serial = "SERIAL-A", SizeBytes = 2 * TB, Model = "SSD A" },
+            ["1"] = new() { UniqueId = "eui.BBBB", Serial = "SERIAL-B", SizeBytes = 2 * TB, Model = "SSD B" },
+        };
+        var repo = CreateRepo();
+
+        var b = Assert.Single(repo.RegisterDetectedDisks([Detected(0, "eui.BBBB", "SERIAL-B", "SSD B")], Now, reserved).Attached);
+        Assert.Equal("1", b.DiskId);
+
+        // A drive nobody saved settings for never receives a reserved id.
+        var c = repo.RegisterDetectedDisks(
+            [Detected(0, "eui.BBBB", "SERIAL-B", "SSD B"), Detected(1, "eui.CCCC", "SERIAL-C", "SSD C")], Now.AddMinutes(5), reserved).Attached;
+        Assert.Equal(["1", "2"], c.Select(disk => disk.DiskId).ToArray());
+
+        // Drive A comes back and takes its reserved id.
+        var a = repo.RegisterDetectedDisks(
+            [Detected(0, "eui.BBBB", "SERIAL-B", "SSD B"), Detected(1, "eui.CCCC", "SERIAL-C", "SSD C"), Detected(2, "eui.AAAA", "SERIAL-A", "SSD A")],
+            Now.AddMinutes(10), reserved).Attached;
+        Assert.Equal(["1", "2", "0"], a.Select(disk => disk.DiskId).ToArray());
+    }
+
+    [Fact]
+    public void RememberDiskIdentity_RecordsWhatIdentifiesTheDrive()
+    {
+        var config = new AppConfig();
+        config.RememberDiskIdentity(new DiskInfo
+        {
+            DiskId = "4", InstanceName = "2 E:", UniqueId = "eui.AAAA", SerialNumber = "SERIAL-A", SizeBytes = 5, FriendlyName = "SSD A",
+        });
+
+        var identity = config.DiskIdentities["4"];
+        Assert.Equal(("eui.AAAA", "SERIAL-A", 5L, "SSD A"), (identity.UniqueId, identity.Serial, identity.SizeBytes, identity.Model));
     }
 
     private void CreateLegacyDatabase(string inserts)

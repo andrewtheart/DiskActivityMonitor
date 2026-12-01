@@ -147,18 +147,21 @@ public static class DiskDetector
     }
 
     /// <summary>
-    /// Maps each MSFT_PhysicalDisk path to the local disk number it is, keeping only numbers that
-    /// name exactly one disk and disks that hold exactly one of the numbers.
+    /// Maps each MSFT_PhysicalDisk path to the local disk number it is, for the requested numbers,
+    /// keeping only pairs that are unambiguous across every local association: the number names one
+    /// disk and the disk holds no other number.
     /// </summary>
     internal static Dictionary<string, int> LocalDiskNumbersByPath(
         IReadOnlyList<(long DiskNumber, string PhysicalDisk)> associations,
         IEnumerable<int> numbers)
-        => numbers.Distinct()
-            .Select(number => (Number: number, Path: SmartHealthScanner.SelectLocalDiskPath(associations, number)))
-            .Where(pair => pair.Path is not null)
-            .GroupBy(pair => pair.Path!, StringComparer.OrdinalIgnoreCase)
-            .Where(group => group.Count() == 1)
-            .ToDictionary(group => group.Key, group => group.Single().Number, StringComparer.OrdinalIgnoreCase);
+    {
+        var validated = SmartHealthScanner.ValidatedLocalDisks(associations);
+        var result = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+        foreach (int number in numbers.Distinct())
+            if (validated.TryGetValue(number, out string? path))
+                result[path] = number;
+        return result;
+    }
 
     private static DiskMediaType ClassifyMedia(ushort rawMedia, uint spindleSpeed) => rawMedia switch
     {

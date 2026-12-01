@@ -1599,6 +1599,57 @@ public sealed class MainWindowCoverageTests : IDisposable
     }
 
     [Fact]
+    public void DashboardKeepsDraftsReadsCurrentRecordsAndOffersUnclaimedLetters()
+    {
+        RunStaAsync(() =>
+        {
+            EnsureApplication();
+            var repo = new MonitorRepository(_db); repo.EnsureSchema();
+            DiskInfo Detected(int number, string uniqueId, string name, string volumes, long? lifetime = null) => new()
+            {
+                DiskId = $"{number}", InstanceName = $"{number} {volumes}", DeviceNumber = number, UniqueId = uniqueId,
+                SerialNumber = $"SERIAL-{uniqueId}", FriendlyName = name, Volumes = volumes, SizeBytes = 1_000_000,
+                MediaType = DiskMediaType.Ssd, HasStorageMetadata = true, LifetimeBytesWritten = lifetime,
+            };
+            repo.RegisterDetectedDisks([Detected(0, "eui.AAAA", "SSD A", "E: F:")]);
+            using var config = new ConfigStore(_cfg);
+            var window = new MainWindow(repo, config, new UserSettingsStore(_userSettings));
+            try
+            {
+                // A draft for drive A survives another drive arriving and the selector reloading.
+                window.TxtTbw.Text = "777";
+                repo.RegisterDetectedDisks([Detected(0, "eui.AAAA", "SSD A", "E: F:"), Detected(1, "eui.BBBB", "SSD B", "G:")]);
+                Invoke(window, "ReloadDisksIfChanged");
+                Assert.Equal(3, ((IEnumerable)window.DiskSelector.ItemsSource).Cast<object>().Count());
+                Assert.Equal("0", Property<DiskInfo>(window.DiskSelector.SelectedItem, "Disk").DiskId);
+                Assert.Equal("777", window.TxtTbw.Text);
+
+                // A lifetime total the collector reads later reaches the selected drive's cards.
+                repo.RegisterDetectedDisks([Detected(0, "eui.AAAA", "SSD A", "E: F:", 123), Detected(1, "eui.BBBB", "SSD B", "G:")]);
+                var selected = (IReadOnlyList<DiskInfo>)typeof(MainWindow)
+                    .GetProperty("SelectedDisks", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(window)!;
+                Assert.Equal(123, Assert.Single(selected).LifetimeBytesWritten);
+
+                // Saving a per-drive rating records which physical drive it belongs to.
+                Invoke(window, "ApplyTbwCandidate", Assert.Single(selected), 600.0);
+                Assert.Equal("eui.AAAA", config.Current.DiskIdentities["0"].UniqueId);
+
+                // Drive C replaces A at disk 0 but takes only E:, so A is still offered for F:.
+                repo.RegisterDetectedDisks([Detected(0, "eui.CCCC", "SSD C", "E:"), Detected(1, "eui.BBBB", "SSD B", "G:")]);
+                window.ShowAllFileTargets();
+                var filters = ((IEnumerable)typeof(MainWindow)
+                    .GetField("_fileTargetDiskFilters", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(window)!)
+                    .Cast<object>().Select(row => Property<DiskInfo>(row, "Disk")).ToList();
+                Assert.Equal("F:", filters.Single(disk => disk.DiskId == "0").Volumes);
+                Assert.Equal("E:", filters.Single(disk => disk.FriendlyName == "SSD C").Volumes);
+                window.FileTargetsOverlay.Visibility = Visibility.Collapsed;
+            }
+            finally { window.ForceClose(); }
+            return Task.CompletedTask;
+        });
+    }
+
+    [Fact]
     public void ReplacedDrive_IsMarkedNotConnectedAndControllerScansReachTheDriveAttachedNow()
     {
         // Issue #10: drive A was disk 0 while the dashboard was open; drive B then took disk 0 and its own id.

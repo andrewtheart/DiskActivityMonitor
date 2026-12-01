@@ -369,6 +369,8 @@ public sealed class CollectorWorkerControllerTests : IDisposable
 
         Assert.Empty(harness.Worker.MapToDiskIds(new Dictionary<string, (long Read, long Write)> { ["2"] = (1, 2) }));
         Assert.True(GetField<bool>(harness.Worker, "_diskRescanPending"));
+        // Nor do the alert rules see it as drive A attached at disk 2.
+        Assert.Empty(GetField<List<DiskInfo>>(harness.Worker, "_disks"));
     }
 
     [Fact]

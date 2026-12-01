@@ -1,7 +1,17 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using DiskActivityMonitor.Core.Models;
 
 namespace DiskActivityMonitor.Core.Configuration;
+
+/// <summary>What identified a physical drive when a per-drive setting was saved for it.</summary>
+public sealed class DiskIdentity
+{
+    public string UniqueId { get; set; } = "";
+    public string Serial { get; set; } = "";
+    public long SizeBytes { get; set; }
+    public string Model { get; set; } = "";
+}
 
 public enum EnduranceAlertTimeUnit
 {
@@ -198,6 +208,27 @@ public sealed class AppConfig
 
     /// <summary>Per-disk endurance warning profiles keyed by physical disk id.</summary>
     public Dictionary<string, EnduranceAlertThreshold> DiskEnduranceAlertOverrides { get; set; } = new();
+
+    /// <summary>
+    /// The physical drive each per-drive setting was saved for, keyed by disk id. The ids live in the
+    /// monitoring database; with this record a new database gives the same drive the same id, and
+    /// never gives that id to another drive, so per-drive settings kept across a database reset still
+    /// follow their drives.
+    /// </summary>
+    public Dictionary<string, DiskIdentity> DiskIdentities { get; set; } = new();
+
+    /// <summary>Records which physical drive <paramref name="disk"/>'s per-drive settings belong to.</summary>
+    public void RememberDiskIdentity(DiskInfo disk)
+    {
+        ArgumentNullException.ThrowIfNull(disk);
+        DiskIdentities[disk.DiskId] = new DiskIdentity
+        {
+            UniqueId = disk.UniqueId,
+            Serial = disk.SerialNumber,
+            SizeBytes = disk.SizeBytes,
+            Model = disk.FriendlyName,
+        };
+    }
 
     public EnduranceAlertThreshold EffectiveEnduranceAlert(string diskId)
         => CloneEnduranceAlert(

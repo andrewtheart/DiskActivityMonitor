@@ -369,6 +369,7 @@ public class SmartHealthScannerTests
     [InlineData(new long[] { 0, 0, 1, 1 }, 0, "a")]
     [InlineData(new long[] { 0, 1, 0, 1 }, 0, "b")] // two paths (MPIO) to one disk
     [InlineData(new long[] { 1, 1 }, 0, null)]
+    [InlineData(new long[] { 0, 0, 1, 0 }, 0, null)] // one disk claims numbers 0 and 1
     public void SelectLocalDiskPath_RequiresExactlyOneDiskWithTheNumber(long[] layout, int number, string? expected)
     {
         // layout pairs: disk number, disk index ("a", "b", ...); repeated pairs are MPIO paths to one disk.

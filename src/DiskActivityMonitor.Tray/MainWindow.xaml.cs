@@ -214,6 +214,9 @@ public partial class MainWindow : Window
     // The Windows disk number a Disk event 11 alert named, re-resolved to the attached drive on every scan.
     private int? _smartScanEventNumber;
     private string _loadedDisksSignature = "";
+    // The drive ("" for All disks) whose per-drive settings the editors currently hold.
+    private string? _editorDiskKey;
+    private bool _reloadingDiskChoices;
     private int _smartScanControllerErrors;
     private int _smartScanGeneration;
     internal Func<DiskInfo, int, IProgress<string>?, SmartHealthScanResult> SmartScanner { get; set; }
@@ -536,11 +539,16 @@ public partial class MainWindow : Window
         string? previous = previousChoice?.Disk?.DiskId;
         bool keepAll = previousChoice?.IsAll == true;
         choices.Insert(0, new DiskChoice(null, "All disks"));
-        DiskSelector.ItemsSource = choices;
+        _reloadingDiskChoices = true;
+        try { DiskSelector.ItemsSource = choices; }
+        finally { _reloadingDiskChoices = false; }
 
         if (disks.Count == 0)
         {
             SubtitleText.Text = "No disks detected yet - start the collector service.";
+            _editorDiskKey = null;
+            LoadTbwField();
+            LoadEnduranceAlertFields();
             return;
         }
 
@@ -574,7 +582,9 @@ public partial class MainWindow : Window
         _ => "unknown media",
     };
 
-    private DiskInfo? SelectedDisk => (DiskSelector.SelectedItem as DiskChoice)?.Disk;
+    /// <summary>The selected drive as the database records it now; the collector updates a drive's record between selector reloads.</summary>
+    private DiskInfo? SelectedDisk
+        => (DiskSelector.SelectedItem as DiskChoice)?.Disk is DiskInfo selected ? CurrentRecord(selected) : null;
 
     private IReadOnlyList<DiskInfo> SelectedDisks
     {
@@ -582,9 +592,12 @@ public partial class MainWindow : Window
         {
             if (DiskSelector.SelectedItem is not DiskChoice choice)
                 return [];
-            return choice.Disk is DiskInfo disk ? [disk] : _repo.GetDisks();
+            return choice.Disk is DiskInfo selected ? [CurrentRecord(selected)] : _repo.GetDisks();
         }
     }
+
+    private DiskInfo CurrentRecord(DiskInfo disk)
+        => _repo.GetDisks().FirstOrDefault(d => string.Equals(d.DiskId, disk.DiskId, StringComparison.OrdinalIgnoreCase)) ?? disk;
 
     private void RefreshAll()
     {
@@ -1639,11 +1652,12 @@ public partial class MainWindow : Window
         _fileTargetsProcess = "";
 
         // File paths are recorded by drive letter, not by drive, so a letter belongs to the drive that
-        // holds it now. A drive that is gone is offered only when no attached drive uses its letters.
+        // holds it now. A drive that is gone keeps only the letters no attached drive uses.
         var allDisks = _repo.GetDisks();
         var attachedRoots = new HashSet<string>(FileTargetVolumeRoots(allDisks.Where(disk => disk.IsAttached)), StringComparer.OrdinalIgnoreCase);
         _fileTargetDiskFilters = allDisks
-            .Where(disk => disk.IsAttached || !FileTargetVolumeRoots([disk]).Any(attachedRoots.Contains))
+            .Select(disk => disk.IsAttached ? disk : WithOnlyUnclaimedLetters(disk, attachedRoots))
+            .OfType<DiskInfo>()
             .OrderByDescending(disk => disk.IsAttached)
             .ThenByDescending(disk => disk.IsSsd)
             .ThenBy(disk => disk.DisplayName, StringComparer.OrdinalIgnoreCase)
@@ -1782,6 +1796,28 @@ public partial class MainWindow : Window
             .Where(volume => volume.Length == 2 && char.IsLetter(volume[0]) && volume[1] == ':')
             .Distinct(StringComparer.OrdinalIgnoreCase)
             .ToList();
+
+    /// <summary>
+    /// A departed drive as a file-activity filter over only the letters no attached drive holds, or
+    /// null when every one of its letters now belongs to another drive.
+    /// </summary>
+    internal static DiskInfo? WithOnlyUnclaimedLetters(DiskInfo disk, IReadOnlySet<string> attachedRoots)
+    {
+        var letters = FileTargetVolumeRoots([disk]).Where(root => !attachedRoots.Contains(root)).ToList();
+        if (letters.Count == 0)
+            return null;
+        return new DiskInfo
+        {
+            DiskId = disk.DiskId,
+            InstanceName = disk.InstanceName,
+            FriendlyName = disk.FriendlyName,
+            Volumes = string.Join(' ', letters),
+            MediaType = disk.MediaType,
+            SizeBytes = disk.SizeBytes,
+            SerialNumber = disk.SerialNumber,
+            UniqueId = disk.UniqueId,
+        };
+    }
 
     private static string FileTargetDiskLabel(string path, IReadOnlyList<DiskInfo> disks)
     {
@@ -2648,6 +2684,7 @@ public partial class MainWindow : Window
                 cfg.DiskEnduranceAlertOverrides[disk.DiskId] = enduranceAlert!;
             else
                 cfg.DiskEnduranceAlertOverrides.Remove(disk.DiskId);
+            cfg.RememberDiskIdentity(disk);
 
             bool unchangedInheritedEstimate = !_loadedTbwHadOverride
                 && _loadedTbwDiskId == disk.DiskId
@@ -3197,6 +3234,7 @@ public partial class MainWindow : Window
                 cfg.DiskTbwRatingsUpper[disk.DiskId] = upper.Value;
             else
                 cfg.DiskTbwRatingsUpper.Remove(disk.DiskId);
+            cfg.RememberDiskIdentity(disk);
         });
 
         CloseTbwEditor();
@@ -3519,6 +3557,7 @@ public partial class MainWindow : Window
         {
             cfg.DiskTbwRatings[disk.DiskId] = tbw;
             cfg.DiskTbwRatingsUpper.Remove(disk.DiskId);
+            cfg.RememberDiskIdentity(disk);
         });
         TbwCandidateList.Children.Clear();
         TbwLookupAction.Visibility = Visibility.Collapsed;
@@ -3536,6 +3575,7 @@ public partial class MainWindow : Window
         {
             cfg.DiskTbwRatings[disk.DiskId] = lowerTbw;
             cfg.DiskTbwRatingsUpper[disk.DiskId] = upperTbw;
+            cfg.RememberDiskIdentity(disk);
         });
         TbwCandidateList.Children.Clear();
         TbwLookupAction.Visibility = Visibility.Collapsed;
@@ -3730,10 +3770,34 @@ public partial class MainWindow : Window
 
     private void DiskSelector_SelectionChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
     {
+        // Swapping the selector's items briefly clears the selection; the reselection that follows decides.
+        if (_reloadingDiskChoices && DiskSelector.SelectedItem is null)
+            return;
+
+        // Reloading the selector after a drive arrives or leaves reselects the same drive; its editors
+        // then keep what the user is typing, and only their labels follow the drive's current letters.
+        string? key = DiskSelector.SelectedItem is DiskChoice choice ? choice.Disk?.DiskId ?? "" : null;
+        bool sameDrive = key is not null && key == _editorDiskKey;
+        _editorDiskKey = key;
+        if (sameDrive)
+        {
+            UpdateDriveSettingLabels();
+            RefreshAll();
+            return;
+        }
+
         LoadTbwField();
         LoadEnduranceAlertFields();
         RefreshAll();
         _ = StartTbwLookupAsync(SelectedDisk);
+    }
+
+    private void UpdateDriveSettingLabels()
+    {
+        if (SelectedDisk is not DiskInfo disk)
+            return;
+        TbwLabel.Text = $"TBW setting for {(string.IsNullOrWhiteSpace(disk.Volumes) ? disk.DiskLabel : disk.Volumes.Trim())}";
+        EnduranceAlertScopeText.Text = $"{disk.DisplayName}. Uses the all-disks default unless overridden here.";
     }
 
     private void ProcessRange_SelectionChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e)

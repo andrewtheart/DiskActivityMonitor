@@ -65,9 +65,9 @@ targets per process and minute are stored individually; the rest are folded into
 `DiskDetector` correlates the numeric `PhysicalDisk` counter instance with `MSFT_PhysicalDisk` in
 `root\Microsoft\Windows\Storage`. `MSFT_PhysicalDisk.DeviceId` only names a disk within its storage
 subsystem, so the disk number comes from the `MSFT_StorageNodeToPhysicalDisk.DiskNumber`
-associations of this computer's storage node; a number that does not name exactly one disk gets no
-metadata. It reads the friendly name, volume letters, media type, size, serial number, bus type,
-and `UniqueId`.
+associations of this computer's storage node. A number gets metadata only when, across every local
+association, it names exactly one disk and that disk holds no other number. It reads the friendly
+name, volume letters, media type, size, serial number, bus type, and `UniqueId`.
 
 The Windows disk number is not a stable identity: Windows can renumber disks after a reconnect or
 restart and give a released number to a different drive. Each scan therefore binds the drives it
@@ -76,32 +76,46 @@ finds to persistent `disks.disk_id` values (`DiskIdentityResolver`), and `disk_m
 by that id. The current number is stored separately in `disks.device_number` (null when the latest
 scan did not find the drive) and is the only value used to open `\\.\PhysicalDriveN`.
 
-- A drive keeps the row that holds its `UniqueId`, whatever number it now has, unless the row's
-  serial or size contradicts it: then the id belongs to a bridge or enclosure, not to the drive.
-- Otherwise a row with the drive's serial number and size is used: the one at the drive's current
-  number first, and one at another number only when no other drive in the scan reports that
-  serial.
-- Otherwise the row last seen at the drive's number is used when nothing about it contradicts the
-  drive: no different `UniqueId`, serial, or size, and, when the serials cannot decide, no
-  different model. Upgraded databases first treat each existing row as attached at its numeric id.
-- Anything else gets a new id, so a replacement does not inherit the previous drive's history,
-  lifetime totals, or settings.
-- A unique id that two attached drives report is removed from every row, and a blank or
-  placeholder serial is never used to match.
-- A field Windows leaves blank in one scan (no serial, zero size, no name) does not erase the stored
-  value, because those values are what tell a replacement apart.
-- When the storage query fails, a drive keeps the row last seen at its number, but nothing the scan
-  read from the device (wear and lifetime totals) is written to it: a failed query is not evidence
-  of a replacement, and not proof of the same drive either. Its counter samples are still recorded
-  only while the counter instance (disk number and volume letters) is unchanged; otherwise they are
-  dropped and the scan is retried on the next minute.
+- A drive keeps the row that holds its `UniqueId`, whatever number it now has.
+- A `UniqueId` does not identify a drive, and is removed from every row, when two attached drives
+  report it, when two rows hold it, or when the row holding it has a different serial, or a
+  different capacity or model without a matching serial. Such an id belongs to a bridge or
+  enclosure. A capacity change alone is accepted when the `UniqueId` and serial both match; a
+  virtual disk without a serial that is expanded in place gets a new id.
+- Otherwise a row with the drive's serial number, size, and model is used: the one at the drive's
+  current number first, and one at another number only when no other drive in the scan reports
+  that serial. When several rows match and they recorded unique ids (so they are different
+  drives), none is taken. Rows recorded before unique ids were stored can share a serial; the most
+  recently seen one is used.
+- Otherwise the row last seen at the drive's number is used, but only when the counter instance
+  (number and volume letters) is unchanged and nothing about the row contradicts the drive: no
+  different `UniqueId`, serial, or size, and, when the serials cannot decide, no different model.
+  Upgraded databases first treat each existing row as attached at its numeric id.
+- Anything else Windows described gets a new id, so a replacement does not inherit the previous
+  drive's history, lifetime totals, or settings. A drive that reports neither a usable serial nor a
+  unique id cannot be told apart from another drive of the same model and size at the same number
+  and letters.
+- A blank or placeholder serial is never used to match, and a field Windows leaves blank in one scan
+  (no serial, zero size, no name) does not erase the stored value.
+- When the storage query fails for a drive, it keeps the row last seen at its number only while its
+  counter instance is unchanged, and nothing the scan read from the device (wear and lifetime
+  totals) is written to that row. A drive with no such row is left unresolved: it is not recorded,
+  sampled, or shown as attached, and the scan is retried on the next minute.
+
+Per-drive settings live in `config.json` while the ids live in the database. When a per-drive
+setting is saved, the dashboard also records the drive's identity under `diskIdentities`. A new
+database, for example after setup starts a fresh one while keeping settings, gives each recorded
+drive its old id again and never gives that id to another drive.
 
 The collector rescans every five minutes, whenever the set of `PhysicalDisk` instances changes, and
 after a disk's counter fails. Counter samples for a disk number that no successful scan has bound
 to a drive are dropped rather than recorded against whichever drive last had that number, and a
-scan that finds no disks at all counts as failed rather than as every drive leaving. A drive swapped
-for another so quickly that its counter never fails and its instance name does not change can
-still be attributed to the old drive until the next scan, at most five minutes.
+scan that finds no disks at all counts as failed rather than as every drive leaving. Two windows
+remain: a drive swapped for another so quickly that its counter never fails and its instance name
+does not change can still be attributed to the old drive until the next scan (at most five
+minutes), and a drive swapped in the seconds between a scan's storage query and its direct SMART
+read can have its lifetime total recorded against the drive that left, until that drive is read
+again.
 
 Lifetime telemetry is read directly from `\\.\PhysicalDriveN`:
 

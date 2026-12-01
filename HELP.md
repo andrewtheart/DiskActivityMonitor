@@ -770,6 +770,7 @@ Machine-wide collector settings are stored in `%ProgramData%\DiskActivityMonitor
 | `diskTbwRatingsUpper` | empty | Per-disk upper TBW values. |
 | `defaultEnduranceAlert` | 1 year / 20% / 80% | Global profile: projected time to the endurance limit, SMART-reported endurance remaining, and lifetime writes as a share of the TBW rating (`enableTbwConsumed`, `tbwConsumedPercent`). |
 | `diskEnduranceAlertOverrides` | empty | Full per-disk profiles that replace the global endurance conditions. |
+| `diskIdentities` | empty | Written when a per-drive setting is saved: which physical drive each disk ID belongs to, so a new monitoring database gives that drive the same ID. |
 | `highCoveragePercent` | `90` | Minimum monitoring coverage required for calendar-rate and endurance projection claims. |
 | `enduranceCoverageWindowDays` | `7` | Rolling history window used to validate endurance projections (1-365 days). |
 | `trackFileTargets` | `true` | Master switch for per-file attribution. |
