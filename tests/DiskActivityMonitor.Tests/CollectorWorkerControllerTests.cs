@@ -493,6 +493,33 @@ public sealed class CollectorWorkerControllerTests : IDisposable
         Assert.True(recoveredBeforeMeasuring);
     }
 
+    [Fact]
+    public void ShutdownAfterAFailedSample_StillWritesTheIoRecoveryStaged()
+    {
+        var restarted = new FakeProcessReader("ETW (restarted)");
+        using var harness = CreateWithReaders(() => restarted, () => throw new InvalidOperationException("no fallback expected"));
+        var stopped = new FakeProcessReader("ETW") { Failure = Stopped(new IOException("lost"), DateTime.UtcNow) };
+        stopped.Pending["before-stop"] = (0, 3_000_000);
+        stopped.PendingFiles.Add(new("before-stop", @"C:\data.bin", 0, 3_000_000));
+        SetField(harness.Worker, "_procReader", stopped);
+        DateTime previousMinute = DateTime.UtcNow.AddMinutes(-1);
+        SetField(harness.Worker, "_currentMinuteUtc", previousMinute);
+        using (var conn = new Microsoft.Data.Sqlite.SqliteConnection($"Data Source={_dbPath}"))
+        {
+            conn.Open();
+            using var drop = conn.CreateCommand();
+            drop.CommandText = "DROP TABLE collector_minute;";
+            drop.ExecuteNonQuery();
+        }
+        // The sample recovers the reader, then fails writing the completed minute; the service then stops.
+        Assert.ThrowsAny<Microsoft.Data.Sqlite.SqliteException>(() => harness.Worker.SampleOnce(1, new AppConfig { EnableControllerErrorAlerts = false }));
+        harness.Repo.EnsureSchema();
+        harness.Worker.FlushOnShutdown();
+
+        Assert.Equal(3_000_000, harness.Repo.GetProcessWrite("before-stop", previousMinute.AddMinutes(-1), previousMinute.AddMinutes(1)));
+        Assert.Equal(3_000_000, Assert.Single(harness.Repo.GetTopFileTargets("before-stop", previousMinute.AddMinutes(-1), previousMinute.AddMinutes(1), 5)).WriteBytes);
+    }
+
     private static readonly DateTime StoppedAt = new(2026, 12, 1, 11, 59, 30, DateTimeKind.Utc);
 
     [Fact]

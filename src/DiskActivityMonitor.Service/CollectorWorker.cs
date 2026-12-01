@@ -146,8 +146,7 @@ public sealed class CollectorWorker : BackgroundService
         }
 
         // Flush whatever is pending so we do not lose the final partial minute.
-        try { FlushBuckets(_configStore.Current, _currentMinuteUtc); }
-        catch (Exception ex) { _log.LogWarning(ex, "Error flushing buckets on shutdown."); }
+        FlushOnShutdown();
 
         // Final checkpoint so the database is left fully consolidated on disk.
         try { _repo.Checkpoint(); }
@@ -202,6 +201,28 @@ public sealed class CollectorWorker : BackgroundService
         ProcessDiskDeltas(nowUtc, elapsedSeconds, diskDeltas, cfg);
 
         // I/O taken during recovery belongs to this sample's minute, like the rest of the sample.
+        AddRecoveredProcessIo();
+
+        _procReader.ConfigureFileTargets(cfg.TrackFileTargets, cfg.FileTargetTrackingLimit);
+        AccumulateProcessDeltas(_procReader, _procAccum, _fileAccum);
+    }
+
+    /// <summary>Writes the final partial minute, including I/O a failed last sample left staged.</summary>
+    internal void FlushOnShutdown()
+    {
+        try
+        {
+            AddRecoveredProcessIo();
+            FlushBuckets(_configStore.Current, _currentMinuteUtc);
+        }
+        catch (Exception ex)
+        {
+            _log.LogWarning(ex, "Error flushing buckets on shutdown.");
+        }
+    }
+
+    private void AddRecoveredProcessIo()
+    {
         foreach (var (name, bytes) in _recoveredProcDeltas)
             Accumulate(_procAccum, name, bytes.Read, bytes.Write);
         _recoveredProcDeltas.Clear();
@@ -211,9 +232,6 @@ public sealed class CollectorWorker : BackgroundService
             _fileAccum[key] = (cur.Read + bytes.Read, cur.Write + bytes.Write);
         }
         _recoveredFileDeltas.Clear();
-
-        _procReader.ConfigureFileTargets(cfg.TrackFileTargets, cfg.FileTargetTrackingLimit);
-        AccumulateProcessDeltas(_procReader, _procAccum, _fileAccum);
     }
 
     private static void AccumulateProcessDeltas(
