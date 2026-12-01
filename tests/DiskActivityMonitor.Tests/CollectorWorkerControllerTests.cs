@@ -1,5 +1,6 @@
 using System.Reflection;
 using DiskActivityMonitor.Core.Alerts;
+using DiskActivityMonitor.Core;
 using DiskActivityMonitor.Core.Configuration;
 using DiskActivityMonitor.Core.Data;
 using DiskActivityMonitor.Core.Models;
@@ -494,6 +495,37 @@ public sealed class CollectorWorkerControllerTests : IDisposable
     }
 
     [Fact]
+    public void ShutdownAfterAFailedSample_LeavesTheRecoveryMinuteUnmeasuredForTheDisks()
+    {
+        // Issues #11 and #12 together: the recovery's minute is written at shutdown with a heartbeat,
+        // but no disk was read in it, so it must not count as an idle minute for the disks.
+        var restarted = new FakeProcessReader("ETW (restarted)");
+        using var harness = CreateWithReaders(() => restarted, () => throw new InvalidOperationException("no fallback expected"));
+        var recoveryMinute = new DateTime(2026, 12, 1, 12, 35, 0, DateTimeKind.Utc);
+        harness.Worker.ApplyDetectedDisks([Detected(0, "eui.AAAA", "SERIAL-A")], recoveryMinute.AddMinutes(-2));
+        harness.Worker.UtcNow = () => recoveryMinute.AddSeconds(5);
+        var stopped = new FakeProcessReader("ETW") { Failure = Stopped(new IOException("lost"), recoveryMinute.AddSeconds(2)) };
+        stopped.Pending["before-stop"] = (0, 3_000_000);
+        SetField(harness.Worker, "_procReader", stopped);
+        SetField(harness.Worker, "_currentMinuteUtc", recoveryMinute.AddMinutes(-1));
+        using (var conn = new Microsoft.Data.Sqlite.SqliteConnection($"Data Source={_dbPath}"))
+        {
+            conn.Open();
+            using var drop = conn.CreateCommand();
+            drop.CommandText = "DROP TABLE collector_minute;";
+            drop.ExecuteNonQuery();
+        }
+        Assert.ThrowsAny<Microsoft.Data.Sqlite.SqliteException>(() => harness.Worker.SampleOnce(1, new AppConfig { EnableControllerErrorAlerts = false }));
+        harness.Repo.EnsureSchema();
+
+        harness.Worker.FlushOnShutdown();
+
+        Assert.Equal(1, harness.Repo.GetMonitoringCoverage(recoveryMinute, recoveryMinute.AddMinutes(1)).MonitoredMinutes);
+        Assert.Equal(0, harness.Repo.GetMonitoringCoverage(recoveryMinute, recoveryMinute.AddMinutes(1), ["0"]).MonitoredMinutes);
+        Assert.Equal(3_000_000, harness.Repo.GetProcessWrite("before-stop", recoveryMinute, recoveryMinute.AddMinutes(1)));
+    }
+
+    [Fact]
     public void ShutdownAfterAFailedSample_StillWritesTheIoRecoveryStaged()
     {
         var restarted = new FakeProcessReader("ETW (restarted)");
@@ -697,6 +729,213 @@ public sealed class CollectorWorkerControllerTests : IDisposable
         Assert.Same(restarted, harness.Worker.ProcessReader);
         Assert.Equal(1, etwStarts);
         Assert.Equal((0L, 7L), GetField<Dictionary<string, (long Read, long Write)>>(harness.Worker, "_procAccum")["after-restart"]);
+    }
+
+    [Fact]
+    public void FailedDiskCounter_LowersOnlyThatDisksCoverage_AndIsNotCountedAsIdle()
+    {
+        // Issue #12: disk 1's counter stops returning readings after 5 of 10 minutes; disk 0 stays idle.
+        using var harness = Create(new FakeReader([]));
+        var start = new DateTime(2026, 12, 1, 12, 0, 0, DateTimeKind.Utc);
+        var cfg = new AppConfig();
+        harness.Worker.ApplyDetectedDisks([Detected(0, "eui.AAAA", "SERIAL-A"), Detected(1, "eui.BBBB", "SERIAL-B")], start);
+
+        for (int minute = 0; minute < 10; minute++)
+            RunMinute(harness.Worker, start.AddMinutes(minute), cfg, disk1Read: minute < 5);
+        DateTime end = start.AddMinutes(10);
+
+        // 1. Collector uptime stays accurate.
+        Assert.Equal(new MonitoringCoverage(10, 10), harness.Repo.GetMonitoringCoverage(start, end));
+        // 2. The affected disk's measured coverage falls to the five minutes it was read.
+        MonitoringRateStats disk1 = harness.Repo.GetRecentDiskWriteRate("1", end, 90);
+        Assert.Equal(5, disk1.MonitoredMinutes);
+        Assert.Equal(10, disk1.RequestedMinutes);
+        // 3. The missing readings are not zero activity: 4 MB a minute while measured stays 4 MB a minute.
+        Assert.Equal(4_000_000 * 60.0, disk1.MonitoredBytesPerHour);
+        // 4. Its endurance projection is withheld below the high-coverage threshold.
+        Assert.False(disk1.HasHighCoverage);
+        // 5. A genuinely idle disk with valid zero readings keeps full coverage.
+        MonitoringRateStats disk0 = harness.Repo.GetRecentDiskWriteRate("0", end, 90);
+        Assert.Equal(10, disk0.MonitoredMinutes);
+        Assert.Equal(0, disk0.MonitoredBytesPerHour);
+        Assert.True(disk0.HasHighCoverage);
+        // The sustained outage is logged once, naming the disk.
+        LogEntry warning = Assert.Single(harness.Logger.Entries, entry => entry.Level == LogLevel.Warning);
+        Assert.Contains("Disk 1 ", warning.Message, StringComparison.Ordinal);
+        Assert.Contains("Windows disk 1", warning.Message, StringComparison.Ordinal);
+
+        RunMinute(harness.Worker, end, cfg, disk1Read: true);
+        // Logged at Warning like the outage, so it reaches the service's event log too.
+        Assert.Contains(harness.Logger.Entries, entry => entry.Level == LogLevel.Warning
+            && entry.Message.Contains("disk 1 ", StringComparison.Ordinal) && entry.Message.Contains("resumed after 5 unmeasured minutes", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void FailedDiskScan_LeavesEveryDiskUnmeasuredUntilAScanSucceeds()
+    {
+        using var harness = Create(new FakeReader([]));
+        var minute = new DateTime(2026, 12, 1, 12, 0, 0, DateTimeKind.Utc);
+        harness.Worker.ApplyDetectedDisks([Detected(0, "eui.AAAA", "SERIAL-A")], minute);
+        harness.Worker.RescanDisks(() => throw new InvalidOperationException("WMI unavailable"));
+
+        // No number is bound, so the sampled counters map to no drive.
+        var deltas = harness.Worker.MapToDiskIds(new Dictionary<string, (long Read, long Write)> { ["0"] = (0, 0) });
+        harness.Worker.ProcessDiskDeltas(minute.AddSeconds(30), 30, deltas, new AppConfig());
+        harness.Worker.FlushBuckets(new AppConfig(), minute);
+
+        Assert.Equal(1, harness.Repo.GetMonitoringCoverage(minute, minute.AddMinutes(1)).MonitoredMinutes);
+        Assert.Equal(0, harness.Repo.GetMonitoringCoverage(minute, minute.AddMinutes(1), ["0"]).MonitoredMinutes);
+    }
+
+    [Fact]
+    public void FailedFirstScanAfterARestart_LeavesTheDrivesLastRecordedAttachedUnmeasured()
+    {
+        using var harness = Create(new FakeReader([]));
+        var start = new DateTime(2026, 12, 1, 12, 0, 0, DateTimeKind.Utc);
+        // The previous run recorded both drives as attached.
+        harness.Worker.ApplyDetectedDisks([Detected(0, "eui.AAAA", "SERIAL-A"), Detected(1, "eui.BBBB", "SERIAL-B")], start);
+        string restartConfig = _configPath + ".restart";
+        try
+        {
+            using var config = new ConfigStore(restartConfig);
+            var restarted = new CollectorWorker(harness.Logger, config, harness.Repo, new FakeReader([]), _ => null);
+            restarted.ExpectDisksFromLastRun();
+            restarted.RescanDisks(() => throw new InvalidOperationException("WMI unavailable"));
+
+            for (int sample = 1; sample <= 4; sample++)
+                restarted.ProcessDiskDeltas(start.AddSeconds(sample * 15 - 1), 15, new Dictionary<string, (long Read, long Write)>(), new AppConfig());
+            restarted.FlushBuckets(new AppConfig(), start);
+        }
+        finally
+        {
+            try { File.Delete(restartConfig); } catch { }
+        }
+
+        Assert.Equal(1, harness.Repo.GetMonitoringCoverage(start, start.AddMinutes(1)).MonitoredMinutes);
+        Assert.Equal(0, harness.Repo.GetMonitoringCoverage(start, start.AddMinutes(1), ["0"]).MonitoredMinutes);
+        Assert.Equal(0, harness.Repo.GetMonitoringCoverage(start, start.AddMinutes(1), ["1"]).MonitoredMinutes);
+    }
+
+    [Fact]
+    public void ScanThatCannotIdentifyADisk_KeepsExpectingTheDriveUntilAScanAccountsForEveryDisk()
+    {
+        using var harness = Create(new FakeReader([]));
+        var start = new DateTime(2026, 12, 1, 12, 0, 0, DateTimeKind.Utc);
+        harness.Worker.ApplyDetectedDisks([Detected(2, "usb.AAAA", "SERIAL-A", "2 E:")], start);
+        string driveA = Assert.Single(harness.Repo.GetDisks(), disk => disk.SerialNumber == "SERIAL-A").DiskId;
+        var noReadings = new Dictionary<string, (long Read, long Write)>();
+
+        // Disk 2 now shows other volume letters and no storage metadata: drive A, or another drive.
+        harness.Worker.ApplyDetectedDisks([new DiskInfo { DiskId = "2", InstanceName = "2 F:", DeviceNumber = 2, Volumes = "F:" }], start);
+        harness.Worker.ProcessDiskDeltas(start.AddSeconds(30), 30, noReadings, new AppConfig());
+        harness.Worker.FlushBuckets(new AppConfig(), start);
+        Assert.Equal(0, harness.Repo.GetMonitoringCoverage(start, start.AddMinutes(1), [driveA]).MonitoredMinutes);
+
+        // A scan that accounts for every disk number without drive A means drive A left.
+        harness.Worker.ApplyDetectedDisks([Detected(0, "eui.BBBB", "SERIAL-B")], start.AddMinutes(1));
+        string driveB = Assert.Single(harness.Repo.GetDisks(), disk => disk.SerialNumber == "SERIAL-B").DiskId;
+        harness.Worker.ProcessDiskDeltas(start.AddSeconds(90), 30, new Dictionary<string, (long Read, long Write)> { [driveB] = (0, 0) }, new AppConfig());
+        harness.Worker.FlushBuckets(new AppConfig(), start.AddMinutes(1));
+        Assert.Equal(1, harness.Repo.GetMonitoringCoverage(start.AddMinutes(1), start.AddMinutes(2), [driveA]).MonitoredMinutes);
+    }
+
+    [Fact]
+    public void RestartWhileADriveIsUnidentified_KeepsExpectingIt()
+    {
+        using var harness = Create(new FakeReader([]));
+        var start = new DateTime(2026, 12, 1, 12, 0, 0, DateTimeKind.Utc);
+        var cfg = new AppConfig();
+        var unidentified = new DiskInfo { DiskId = "2", InstanceName = "2 F:", DeviceNumber = 2, Volumes = "F:" };
+        harness.Worker.ApplyDetectedDisks([Detected(2, "usb.AAAA", "SERIAL-A", "2 E:")], start);
+        string driveA = Assert.Single(harness.Repo.GetDisks(), disk => disk.SerialNumber == "SERIAL-A").DiskId;
+        harness.Worker.ProcessDiskDeltas(start.AddSeconds(30), 30, new Dictionary<string, (long Read, long Write)> { [driveA] = (0, 0) }, cfg);
+        harness.Worker.FlushBuckets(cfg, start);
+        // Disk 2 can no longer be identified, which also clears drive A's attached flag.
+        harness.Worker.ApplyDetectedDisks([unidentified], start.AddMinutes(1));
+        harness.Worker.ProcessDiskDeltas(start.AddSeconds(90), 30, new Dictionary<string, (long Read, long Write)>(), cfg);
+        harness.Worker.FlushBuckets(cfg, start.AddMinutes(1));
+        Assert.False(Assert.Single(harness.Repo.GetDisks(), disk => disk.DiskId == driveA).IsAttached);
+
+        // The service restarts, and disk 2 still cannot be identified.
+        DateTime minute2 = start.AddMinutes(2);
+        string restartConfig = _configPath + ".restart";
+        try
+        {
+            using var config = new ConfigStore(restartConfig);
+            var restarted = new CollectorWorker(harness.Logger, config, harness.Repo, new FakeReader([]), _ => null);
+            restarted.ExpectDisksFromLastRun();
+            restarted.ApplyDetectedDisks([unidentified], minute2);
+            restarted.ProcessDiskDeltas(minute2.AddSeconds(30), 30, new Dictionary<string, (long Read, long Write)>(), cfg);
+            restarted.FlushBuckets(cfg, minute2);
+        }
+        finally
+        {
+            try { File.Delete(restartConfig); } catch { }
+        }
+
+        Assert.Equal(1, harness.Repo.GetMonitoringCoverage(minute2, minute2.AddMinutes(1)).MonitoredMinutes);
+        Assert.Equal(0, harness.Repo.GetMonitoringCoverage(minute2, minute2.AddMinutes(1), [driveA]).MonitoredMinutes);
+    }
+
+    [Fact]
+    public void RetriedFlushOfAnOutageMinute_DoesNotReportAFalseRecovery()
+    {
+        using var harness = Create(new FakeReader([]));
+        var start = new DateTime(2026, 12, 1, 12, 0, 0, DateTimeKind.Utc);
+        var cfg = new AppConfig();
+        harness.Worker.ApplyDetectedDisks([Detected(0, "eui.AAAA", "SERIAL-A"), Detected(1, "eui.BBBB", "SERIAL-B")], start);
+        RunMinute(harness.Worker, start, cfg, disk1Read: false);
+        RunMinute(harness.Worker, start.AddMinutes(1), cfg, disk1Read: false);
+        Assert.Single(harness.Logger.Entries, entry => entry.Level == LogLevel.Warning);
+
+        // Disk 1 is still unreadable in minute 2, and the heartbeat write fails, so the flush is retried.
+        DateTime minute2 = start.AddMinutes(2);
+        harness.Worker.ProcessDiskDeltas(minute2.AddSeconds(30), 30, new Dictionary<string, (long Read, long Write)> { ["0"] = (0, 0) }, cfg);
+        using (var conn = new Microsoft.Data.Sqlite.SqliteConnection($"Data Source={_dbPath}"))
+        {
+            conn.Open();
+            using var drop = conn.CreateCommand();
+            drop.CommandText = "DROP TABLE collector_minute;";
+            drop.ExecuteNonQuery();
+        }
+        Assert.ThrowsAny<Microsoft.Data.Sqlite.SqliteException>(() => harness.Worker.FlushBuckets(cfg, minute2));
+        harness.Repo.EnsureSchema();
+        harness.Worker.FlushBuckets(cfg, minute2);
+
+        Assert.DoesNotContain(harness.Logger.Entries, entry => entry.Message.Contains("resumed", StringComparison.Ordinal));
+        Assert.Equal(0, harness.Repo.GetMonitoringCoverage(minute2, minute2.AddMinutes(1), ["1"]).MonitoredMinutes);
+        RunMinute(harness.Worker, start.AddMinutes(3), cfg, disk1Read: true);
+        Assert.Contains(harness.Logger.Entries, entry => entry.Message.Contains("resumed after 3 unmeasured minutes", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void OneUnmeasuredMinute_IsRecordedButNotLoggedAsAnOutage()
+    {
+        // A removable disk pulled mid-minute misses that minute's later readings, then leaves at the next scan.
+        using var harness = Create(new FakeReader([]));
+        var start = new DateTime(2026, 12, 1, 12, 0, 0, DateTimeKind.Utc);
+        harness.Worker.ApplyDetectedDisks([Detected(0, "eui.AAAA", "SERIAL-A"), Detected(1, "usb.BBBB", "SERIAL-B")], start);
+
+        RunMinute(harness.Worker, start, new AppConfig(), disk1Read: false);
+        harness.Worker.ApplyDetectedDisks([Detected(0, "eui.AAAA", "SERIAL-A")], start.AddMinutes(1));
+        RunMinute(harness.Worker, start.AddMinutes(1), new AppConfig(), disk1Read: false);
+
+        Assert.Equal(0, harness.Repo.GetMonitoringCoverage(start, start.AddMinutes(1), ["1"]).MonitoredMinutes);
+        Assert.Equal(1, harness.Repo.GetMonitoringCoverage(start.AddMinutes(1), start.AddMinutes(2), ["1"]).MonitoredMinutes);
+        Assert.DoesNotContain(harness.Logger.Entries, entry => entry.Level >= LogLevel.Information && entry.Message.Contains("disk 1", StringComparison.OrdinalIgnoreCase));
+    }
+
+    /// <summary>Four 15-second samples (disk 0 idle; disk 1 writing 1 MB each when read) and the minute's flush.</summary>
+    private static void RunMinute(CollectorWorker worker, DateTime minuteUtc, AppConfig cfg, bool disk1Read)
+    {
+        for (int sample = 1; sample <= 4; sample++)
+        {
+            var deltas = new Dictionary<string, (long Read, long Write)> { ["0"] = (0, 0) };
+            if (disk1Read)
+                deltas["1"] = (0, 1_000_000);
+            worker.ProcessDiskDeltas(minuteUtc.AddSeconds(sample * 15 - 1), 15, deltas, cfg);
+        }
+        worker.FlushBuckets(cfg, minuteUtc);
     }
 
     private static DiskInfo Detected(int number, string uniqueId, string serial, string? instance = null) => new()

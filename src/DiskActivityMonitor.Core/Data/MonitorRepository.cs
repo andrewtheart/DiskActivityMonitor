@@ -184,6 +184,15 @@ public sealed class MonitorRepository
                 updated_utc INTEGER NOT NULL
             );
 
+            -- Minutes in which an attached disk went unmeasured for at least one sampling interval
+            -- (its counters failed or were not bound), so its missing readings are not taken as idle time.
+            CREATE TABLE IF NOT EXISTS disk_gap_minute(
+                disk_id TEXT NOT NULL,
+                ts_min INTEGER NOT NULL,
+                PRIMARY KEY(disk_id, ts_min)
+            );
+            CREATE INDEX IF NOT EXISTS ix_disk_gap_minute_ts ON disk_gap_minute(ts_min);
+
             CREATE TABLE IF NOT EXISTS alerts(
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 ts_utc INTEGER NOT NULL,
@@ -534,7 +543,58 @@ public sealed class MonitorRepository
         cmd.ExecuteNonQuery();
     }
 
-    public MonitoringCoverage GetMonitoringCoverage(DateTime fromUtc, DateTime toUtc)
+    /// <summary>
+    /// Records that the given attached disks went unmeasured for at least part of
+    /// <paramref name="minuteUtc"/>: their counters could not be read or were not bound.
+    /// </summary>
+    public void AddDiskGapMinutes(DateTime minuteUtc, IReadOnlyCollection<string> diskIds)
+    {
+        if (diskIds.Count == 0) return;
+        using var conn = Open();
+        using var tx = conn.BeginTransaction();
+        using var cmd = conn.CreateCommand();
+        cmd.Transaction = tx;
+        cmd.CommandText = "INSERT OR IGNORE INTO disk_gap_minute(disk_id, ts_min) VALUES($id, $ts);";
+        var id = cmd.Parameters.Add("$id", SqliteType.Text);
+        cmd.Parameters.AddWithValue("$ts", ToUnix(minuteUtc));
+        foreach (string diskId in diskIds.Distinct(StringComparer.Ordinal))
+        {
+            id.Value = diskId;
+            cmd.ExecuteNonQuery();
+        }
+        tx.Commit();
+    }
+
+    /// <summary>
+    /// The disks the collector expected to read in the latest minute it recorded: each one left a
+    /// <c>disk_minute</c> row (it was read) or a <c>disk_gap_minute</c> row (it was not) for that minute.
+    /// </summary>
+    public HashSet<string> GetDisksExpectedInLatestMinute()
+    {
+        using var conn = Open();
+        using var cmd = conn.CreateCommand();
+        cmd.CommandText = """
+            WITH latest AS (SELECT MAX(ts_min) AS ts FROM collector_minute)
+            SELECT disk_id FROM disk_minute WHERE ts_min = (SELECT ts FROM latest)
+            UNION
+            SELECT disk_id FROM disk_gap_minute WHERE ts_min = (SELECT ts FROM latest);
+            """;
+        var ids = new HashSet<string>(StringComparer.Ordinal);
+        using var r = cmd.ExecuteReader();
+        while (r.Read())
+            ids.Add(r.GetString(0));
+        return ids;
+    }
+
+    /// <summary>
+    /// Completed minutes in [fromUtc, toUtc) when the collector was monitoring. With
+    /// <paramref name="diskIds"/>, a minute counts only if none of those disks went unmeasured in it,
+    /// so a failed counter read is missing data rather than an idle minute.
+    /// </summary>
+    public MonitoringCoverage GetMonitoringCoverage(
+        DateTime fromUtc,
+        DateTime toUtc,
+        IReadOnlyCollection<string>? diskIds = null)
     {
         int requestedMinutes = Math.Max(0, (int)Math.Ceiling((toUtc - fromUtc).TotalMinutes));
         if (requestedMinutes == 0)
@@ -542,19 +602,43 @@ public sealed class MonitorRepository
 
         using var conn = Open();
         using var cmd = conn.CreateCommand();
-        cmd.CommandText = """
+        string gapFilter = DiskGapFilter(cmd, diskIds, "monitored.ts_min");
+        cmd.CommandText = $"""
             SELECT COUNT(*) FROM (
                 SELECT ts_min FROM collector_minute
                 WHERE ts_min >= $from AND ts_min < $to
                 UNION
                 SELECT ts_min FROM disk_minute
                 WHERE ts_min >= $from AND ts_min < $to
-            );
+            ) AS monitored
+            WHERE 1 {gapFilter};
             """;
         cmd.Parameters.AddWithValue("$from", ToUnix(fromUtc));
         cmd.Parameters.AddWithValue("$to", ToUnix(toUtc));
         int monitoredMinutes = Convert.ToInt32(cmd.ExecuteScalar());
         return new MonitoringCoverage(Math.Min(monitoredMinutes, requestedMinutes), requestedMinutes);
+    }
+
+    /// <summary>
+    /// Adds one parameter per distinct disk id and returns an <c>AND NOT EXISTS</c> clause that drops
+    /// rows whose <paramref name="minuteColumn"/> is a gap minute for any of them; empty without disks.
+    /// </summary>
+    private static string DiskGapFilter(SqliteCommand cmd, IReadOnlyCollection<string>? diskIds, string minuteColumn)
+    {
+        if (diskIds is null || diskIds.Count == 0)
+            return "";
+        var names = new List<string>();
+        foreach (string diskId in diskIds.Distinct(StringComparer.Ordinal))
+        {
+            string name = $"$gap{names.Count}";
+            names.Add(name);
+            cmd.Parameters.AddWithValue(name, diskId);
+        }
+        return $"""
+            AND NOT EXISTS (
+                SELECT 1 FROM disk_gap_minute AS gap
+                WHERE gap.disk_id IN ({string.Join(", ", names)}) AND gap.ts_min = {minuteColumn})
+            """;
     }
 
     public void AddDiskSamples(IReadOnlyCollection<DiskSample> samples)
@@ -974,7 +1058,8 @@ public sealed class MonitorRepository
     /// <summary>
     /// Per-minute total I/O across selected disks. Activity from disks in the same minute is
     /// summed before the values are returned, so aggregate rate statistics represent the whole
-    /// machine rather than treating each disk-minute as a separate minute.
+    /// machine rather than treating each disk-minute as a separate minute. Minutes in which any
+    /// selected disk went unmeasured are left out, as <see cref="GetMonitoringCoverage"/> leaves them out.
     /// </summary>
     public List<long> GetDiskMinuteTotals(
         IReadOnlyCollection<string> diskIds,
@@ -994,11 +1079,13 @@ public sealed class MonitorRepository
             parameterNames.Add(parameterName);
             cmd.Parameters.AddWithValue(parameterName, diskId);
         }
+        string gapFilter = DiskGapFilter(cmd, diskIds, "disk_minute.ts_min");
         cmd.CommandText = $"""
             SELECT SUM(read_bytes + write_bytes)
             FROM disk_minute
             WHERE disk_id IN ({string.Join(", ", parameterNames)})
               AND ts_min >= $from AND ts_min < $to
+              {gapFilter}
             GROUP BY ts_min
             ORDER BY ts_min;
             """;
@@ -1051,6 +1138,22 @@ public sealed class MonitorRepository
         return FromUnix(Convert.ToInt64(val));
     }
 
+    private DateTime? GetEarliestGap(string diskId)
+    {
+        using var conn = Open();
+        using var cmd = conn.CreateCommand();
+        cmd.CommandText = "SELECT MIN(ts_min) FROM disk_gap_minute WHERE disk_id = $id;";
+        cmd.Parameters.AddWithValue("$id", diskId);
+        var val = cmd.ExecuteScalar();
+        if (val is null || val is DBNull) return null;
+        return FromUnix(Convert.ToInt64(val));
+    }
+
+    /// <summary>
+    /// The disk's recent physical write rate over the configured coverage window (or since it was first
+    /// expected: its first reading or its first unmeasured minute, whichever came first), counting only
+    /// minutes in which the disk itself was measured.
+    /// </summary>
     public MonitoringRateStats GetRecentDiskWriteRate(
         string diskId,
         DateTime nowUtc,
@@ -1060,13 +1163,53 @@ public sealed class MonitorRepository
         DateTime? earliest = GetEarliestSample(diskId);
         if (earliest is null)
             return default;
+        // Minutes the disk went unmeasured before its first reading still count against its coverage.
+        if (GetEarliestGap(diskId) is DateTime firstGap && firstGap < earliest.Value)
+            earliest = firstGap;
 
         int windowDays = Math.Clamp(coverageWindowDays, 1, 365);
         DateTime fromUtc = nowUtc - earliest.Value >= TimeSpan.FromDays(windowDays)
             ? nowUtc.AddDays(-windowDays)
             : earliest.Value;
-        long writeBytes = GetDiskTotals(diskId, fromUtc, nowUtc).Write;
-        MonitoringCoverage coverage = GetMonitoringCoverage(fromUtc, nowUtc);
+        return GetDiskWriteRate([diskId], fromUtc, nowUtc, highCoveragePercent);
+    }
+
+    /// <summary>
+    /// The combined physical write rate of <paramref name="diskIds"/> over [fromUtc, toUtc). Coverage
+    /// and bytes both use only minutes in which every listed disk was measured, so a failed or missing
+    /// counter reading neither counts as idle time nor leaves a partial minute's bytes behind.
+    /// </summary>
+    public MonitoringRateStats GetDiskWriteRate(
+        IReadOnlyCollection<string> diskIds,
+        DateTime fromUtc,
+        DateTime toUtc,
+        double highCoveragePercent)
+    {
+        MonitoringCoverage coverage = GetMonitoringCoverage(fromUtc, toUtc, diskIds);
+        long writeBytes = 0;
+        if (diskIds.Count > 0 && coverage.RequestedMinutes > 0)
+        {
+            using var conn = Open();
+            using var cmd = conn.CreateCommand();
+            var parameterNames = new List<string>();
+            foreach (string diskId in diskIds.Distinct(StringComparer.Ordinal))
+            {
+                string parameterName = $"$id{parameterNames.Count}";
+                parameterNames.Add(parameterName);
+                cmd.Parameters.AddWithValue(parameterName, diskId);
+            }
+            string gapFilter = DiskGapFilter(cmd, diskIds, "disk_minute.ts_min");
+            cmd.CommandText = $"""
+                SELECT COALESCE(SUM(write_bytes), 0)
+                FROM disk_minute
+                WHERE disk_id IN ({string.Join(", ", parameterNames)})
+                  AND ts_min >= $from AND ts_min < $to
+                  {gapFilter};
+                """;
+            cmd.Parameters.AddWithValue("$from", ToUnix(fromUtc));
+            cmd.Parameters.AddWithValue("$to", ToUnix(toUtc));
+            writeBytes = Convert.ToInt64(cmd.ExecuteScalar());
+        }
         return MonitoringRateStats.Compute(
             writeBytes,
             coverage.MonitoredMinutes,
@@ -1597,7 +1740,7 @@ public sealed class MonitorRepository
         using var conn = Open();
         var cutoff = ToUnix(cutoffUtc);
         int removed = 0;
-        foreach (var (table, col) in new[] { ("disk_minute", "ts_min"), ("proc_minute", "ts_min"), ("collector_minute", "ts_min"), ("alerts", "ts_utc") })
+        foreach (var (table, col) in new[] { ("disk_minute", "ts_min"), ("proc_minute", "ts_min"), ("collector_minute", "ts_min"), ("disk_gap_minute", "ts_min"), ("alerts", "ts_utc") })
         {
             using var cmd = conn.CreateCommand();
             cmd.CommandText = $"DELETE FROM {table} WHERE {col} < $cutoff;";

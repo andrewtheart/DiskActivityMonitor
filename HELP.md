@@ -193,9 +193,10 @@ unknown; the chart does not invent writes or spread them across that gap.
 
 The throughput card shows average, median, and busiest-minute MB/s for 1 hour, 24 hours, 7 days, or 30 days.
 
-Average and median use only minutes when the collector was actually monitoring. A monitored minute
-with no disk activity counts as zero; a minute missed because the service or computer was stopped
-does not. The card shows monitoring coverage for the selected period. When coverage reaches the
+Average and median use only minutes when the collector was actually monitoring and read every
+selected disk's counters. A monitored minute with no disk activity counts as zero; a minute missed
+because the service or computer was stopped, or because a selected disk's counters could not be
+read, does not. The card shows monitoring coverage for the selected period. When coverage reaches the
 configured high-coverage threshold, it also shows a calendar-time average. Below that threshold,
 the calendar average is withheld rather than treating missing time as idle.
 
@@ -265,6 +266,15 @@ The projected years-to-TBW value uses the recent average per monitored time and 
 recent monitoring coverage reaches the configured high-coverage threshold. This prevents a long
 service shutdown from making drive life look artificially long. It is not a failure prediction or
 warranty calculation. Workload changes can materially change the projection.
+
+Coverage for a drive counts only minutes in which that drive's own performance counters were read.
+If Windows stops returning readings for one drive while the collector keeps running, those minutes
+are missing for that drive rather than idle: they lower its coverage, and its write rate is
+calculated from the minutes it was measured. A drive that is attached but idle still has full
+coverage, because its counters return valid zero readings. A drive that is disconnected is not
+expected to be read, so its absence does not lower coverage. When a drive goes unmeasured for two
+minutes in a row, the service logs a warning naming the drive and the counter error, and another
+warning when its readings resume.
 
 Once enough history exists for the configured **Endurance coverage window**, recent coverage is a
 rolling value over that many days (7 by default, configurable from 1 to 365). Each new monitored
@@ -992,6 +1002,14 @@ Also back up the per-user settings and secrets files if those preferences should
 ### Charts are empty
 
 One-minute buckets need time to accumulate. Wait several minutes, select the expected disk, and use Refresh. Verify service state with `dam status`.
+
+### One drive's coverage is low while the service is running
+
+The service could not read that drive's `PhysicalDisk` performance counters for part of the
+period, so those minutes are left out of the drive's coverage and write rate. Look in the Windows
+Application event log for a warning from the **DiskActivityMonitor.Service** source that names the
+drive and the counter error. If the counters stay broken, rebuilding them (`lodctr /R` from an
+elevated prompt) and restarting the service can restore readings.
 
 ### Process totals are absent or unexpectedly high
 
