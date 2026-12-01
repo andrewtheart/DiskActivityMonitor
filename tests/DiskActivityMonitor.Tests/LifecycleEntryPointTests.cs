@@ -448,6 +448,27 @@ public sealed class LifecycleEntryPointTests
     }
 
     [Fact]
+    public void TrayApp_ActivationOnlyProcessWarnsInAMessageBoxWhenTheToastFails()
+    {
+        RunSta(() =>
+        {
+            App app = CreateIsolatedApp();
+            (string Title, string Body)? warned = null;
+            app.StandaloneToastPresenter = _ => throw new InvalidOperationException("notifications unavailable");
+            app.StandaloneWarningPresenter = (title, body) => warned = (title, body);
+            Core.Collection.ProcessControl.ProcessIdentity[] stranded = [new(4242, 1, @"C:\Apps\writer.exe")];
+            var undo = new Core.Collection.ProcessControl.Result(1, 0, true, [], stranded);
+
+            app.ReportSuspensionNotRecorded(
+                new SuspensionNotRecordedException("writer", stranded, undo, recorded: false, new IOException("disk I/O error")));
+
+            Assert.NotNull(warned);
+            Assert.Equal("writer is suspended without a record", warned.Value.Title);
+            Assert.Contains("PID 4242", warned.Value.Body);
+        });
+    }
+
+    [Fact]
     public void TrayApp_SuspendToastReportsASuspensionItCouldNotRecord()
     {
         RunSta(() =>

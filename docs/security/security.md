@@ -415,7 +415,7 @@ Suspend and resume run under the per-session named mutex `Local\DiskActivityMoni
 
 #### Unrecorded suspension
 
-If the record write fails after the native suspend (for example a SQLite I/O error), the transaction rolls back and nothing would ever list or resume the processes that request suspended. The app therefore resumes exactly those identities again, through the same identity-checked resume. Any it cannot resume are written to the record in a second transaction, so the usual resume and expiry reach them. Either way the user is notified; if the second write fails too, the notification names the PIDs left suspended so they can be resumed by hand (see [Recovering from an unresolved suspended process](#recovering-from-an-unresolved-suspended-process)).
+If the record write fails after the native suspend (for example a SQLite I/O error), the transaction rolls back and nothing would ever list or resume the processes that request suspended. The app therefore resumes exactly those identities again, through the same identity-checked resume. Any it cannot resume are written to the record in a second transaction, so the usual resume and expiry reach them. Either way the user is notified (a toast; a message box when no tray is running and the toast cannot be shown); if the second write fails too, the notification names the PIDs left suspended so they can be resumed by hand (see [Recovering from an unresolved suspended process](#recovering-from-an-unresolved-suspended-process)). The second write prunes exited identities from the rolled-back record first, so a hold whose processes all exited does not pass its deadline on to the new ones.
 
 #### Fail-closed resume
 

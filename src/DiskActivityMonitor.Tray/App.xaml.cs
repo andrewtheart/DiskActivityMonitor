@@ -43,6 +43,8 @@ public partial class App : System.Windows.Application
     internal Action<Thread> BackgroundThreadStarter { get; set; } = thread => thread.Start();
     internal Action<TrayController> DashboardOpener { get; set; } = tray => tray.OpenDashboard();
     internal Action<SuspensionNotRecordedException> SuspensionNotRecordedReporter { get; set; }
+    internal Action<ToastContentBuilder> StandaloneToastPresenter { get; set; } = builder => builder.Show();
+    internal Action<string, string> StandaloneWarningPresenter { get; set; } = ShowWarningBox;
 
     internal delegate bool TryAcquireGuardDelegate(string name, out SingleInstanceGuard? guard);
     internal readonly record struct StartupInstanceDecision(bool ContinueStartup, bool ShouldSignalShowWindow, bool ShouldShutdown);
@@ -56,9 +58,10 @@ public partial class App : System.Windows.Application
 
     /// <summary>
     /// Tells the user a notification's Suspend could not be recorded. The running tray shows it on its
-    /// UI thread; a process Windows started only for the click shows the toast itself.
+    /// UI thread, with its own balloon fallback; a process Windows started only for the click shows
+    /// the toast itself, and a message box if toasts fail, since nothing else would tell the user.
     /// </summary>
-    private void ReportSuspensionNotRecorded(SuspensionNotRecordedException notRecorded)
+    internal void ReportSuspensionNotRecorded(SuspensionNotRecordedException notRecorded)
     {
         if (_tray is TrayController tray)
         {
@@ -67,12 +70,30 @@ public partial class App : System.Windows.Application
         }
 
         var text = TrayController.FormatSuspensionNotRecordedText(notRecorded);
-        new ToastContentBuilder()
-            .AddText(text.Title)
-            .AddText(text.Body)
-            .SetToastDuration(ToastDuration.Long)
-            .Show();
+        try
+        {
+            StandaloneToastPresenter(new ToastContentBuilder()
+                .AddText(text.Title)
+                .AddText(text.Body)
+                .SetToastDuration(ToastDuration.Long));
+        }
+        catch
+        {
+            // Keep this activation-only process open until the warning is dismissed.
+            DispatcherInvoker(() => _toastActivationTimer?.Stop());
+            StandaloneWarningPresenter(text.Title, text.Body);
+        }
     }
+
+    [ExcludeFromCodeCoverage] // shows a real modal message box; tests substitute StandaloneWarningPresenter
+    private static void ShowWarningBox(string title, string body)
+        => System.Windows.MessageBox.Show(
+            body,
+            $"Disk Activity Monitor - {title}",
+            System.Windows.MessageBoxButton.OK,
+            System.Windows.MessageBoxImage.Warning,
+            System.Windows.MessageBoxResult.OK,
+            System.Windows.MessageBoxOptions.DefaultDesktopOnly);
 
     [ExcludeFromCodeCoverage]
     protected override void OnStartup(StartupEventArgs e)

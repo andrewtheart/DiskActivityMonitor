@@ -114,48 +114,57 @@ internal sealed class AutoSuspendManager
         var from = end.AddHours(-1);
         var suspended = _repo.GetSuspendedProcessNames();
 
-        foreach (var rule in rules)
+        try
         {
-            if (!rule.Enabled || string.IsNullOrWhiteSpace(rule.ProcessName)) continue;
-            if (suspended.Contains(rule.ProcessName)) continue;       // already suspended by us
-            if (!ProcessControl.IsRunning(rule.ProcessName, rule.ExecutablePath)) continue; // nothing to act on
-
-            long written = _repo.GetProcessWrite(rule.ProcessName, from, end);
-            double thresholdBytes = rule.ThresholdGbPerHour * ByteFormat.GB;
-            if (thresholdBytes <= 0 || written < thresholdBytes) continue;
-
-            if (CanAutoSuspend(rule))
+            foreach (var rule in rules)
             {
-                ProcessControl.Result result;
-                try
+                if (!rule.Enabled || string.IsNullOrWhiteSpace(rule.ProcessName)) continue;
+                if (suspended.Contains(rule.ProcessName)) continue;       // already suspended by us
+                if (!ProcessControl.IsRunning(rule.ProcessName, rule.ExecutablePath)) continue; // nothing to act on
+
+                long written = _repo.GetProcessWrite(rule.ProcessName, from, end);
+                double thresholdBytes = rule.ThresholdGbPerHour * ByteFormat.GB;
+                if (thresholdBytes <= 0 || written < thresholdBytes) continue;
+
+                if (CanAutoSuspend(rule))
                 {
-                    using (SuspensionGate.Enter())
+                    ProcessControl.Result result;
+                    try
                     {
-                        // A notification may have suspended it since the snapshot above. A rule must not
-                        // extend or otherwise change a hold the user chose, so it only acts on untracked names.
-                        if (_repo.GetSuspendedProcessState(rule.ProcessName) is not null)
-                            continue;
-                        result = Suspend(rule.ProcessName, rule.ExecutablePath, SuspendSource.AutoRule, nowUtc);
+                        using (SuspensionGate.Enter())
+                        {
+                            // A notification may have suspended it since the snapshot above. A rule must not
+                            // extend or otherwise change a hold the user chose, so it only acts on untracked names.
+                            if (_repo.GetSuspendedProcessState(rule.ProcessName) is not null)
+                                continue;
+                            result = Suspend(rule.ProcessName, rule.ExecutablePath, SuspendSource.AutoRule, nowUtc);
+                        }
                     }
+                    catch (SuspensionNotRecordedException notRecorded)
+                    {
+                        events.Add(new SuspendEvent(rule, written, SuspendOutcome.NotRecorded, notRecorded.Undo, notRecorded));
+                        continue;
+                    }
+                    if (result.Affected == 0 && result.AlreadySuspended.Count > 0 && !result.AccessDenied)
+                        continue; // already suspended outside the app and nothing failed; nothing was done
+                    events.Add(new SuspendEvent(rule, written,
+                        result.Affected > 0 ? SuspendOutcome.AutoSuspended : SuspendOutcome.AutoSuspendFailed, result));
                 }
-                catch (SuspensionNotRecordedException notRecorded)
+                else
                 {
-                    events.Add(new SuspendEvent(rule, written, SuspendOutcome.NotRecorded, notRecorded.Undo, notRecorded));
-                    continue;
+                    // Don't re-prompt for the same process within the cooldown.
+                    if (_lastPrompt.TryGetValue(rule.ProcessName, out var last) && nowUtc - last < PromptCooldown)
+                        continue;
+                    _lastPrompt[rule.ProcessName] = nowUtc;
+                    events.Add(new SuspendEvent(rule, written, SuspendOutcome.ConfirmNeeded, default));
                 }
-                if (result.Affected == 0 && result.AlreadySuspended.Count > 0 && !result.AccessDenied)
-                    continue; // already suspended outside the app and nothing failed; nothing was done
-                events.Add(new SuspendEvent(rule, written,
-                    result.Affected > 0 ? SuspendOutcome.AutoSuspended : SuspendOutcome.AutoSuspendFailed, result));
             }
-            else
-            {
-                // Don't re-prompt for the same process within the cooldown.
-                if (_lastPrompt.TryGetValue(rule.ProcessName, out var last) && nowUtc - last < PromptCooldown)
-                    continue;
-                _lastPrompt[rule.ProcessName] = nowUtc;
-                events.Add(new SuspendEvent(rule, written, SuspendOutcome.ConfirmNeeded, default));
-            }
+        }
+        catch when (events.Count > 0)
+        {
+            // A later rule failed (typically the database). Hand back what already happened - a suspension,
+            // or one that could not be recorded - instead of losing it with the exception; the next tick
+            // evaluates the remaining rules again.
         }
 
         return events;
@@ -280,12 +289,8 @@ internal sealed class AutoSuspendManager
             // suspend the same processes between this one reading the record and writing it back.
             repo.UpdateSuspendedProcess(name, current =>
             {
-                var recorded = current?.ProcessIdentities ?? [];
-                // Verifiably exited identities (or reused PIDs) hold nothing; the rest may still be suspended.
-                var gone = recorded
-                    .Where(identity => ProcessControl.GetIdentityState(identity) == ProcessControl.IdentityState.Gone)
-                    .ToList();
-                var held = recorded.Except(gone).ToList();
+                var gone = ExitedIdentities(current);
+                var held = (current?.ProcessIdentities ?? []).Except(gone).ToList();
 
                 result = ProcessControl.Suspend(name, executablePath, held);
                 bool reachedHeld = result.AlreadySuspended.Any(found => held.Any(identity =>
@@ -333,8 +338,10 @@ internal sealed class AutoSuspendManager
         {
             try
             {
+                // The rolled-back record is read afresh and pruned the same way, so a hold whose processes
+                // all exited cannot pass its deadline on to the processes recorded here.
                 repo.UpdateSuspendedProcess(name, current => MergeSuspension(
-                    current, [], undo.Unresolved, reachedHeld: false, name, now, executablePath, resumeAtUtc, source));
+                    current, ExitedIdentities(current), undo.Unresolved, reachedHeld: false, name, now, executablePath, resumeAtUtc, source));
                 recorded = true;
             }
             catch
@@ -344,6 +351,12 @@ internal sealed class AutoSuspendManager
         }
         return new SuspensionNotRecordedException(name, suspended, undo, recorded, error);
     }
+
+    /// <summary>Recorded identities whose process verifiably exited, or whose PID was reused; they hold nothing.</summary>
+    private static List<ProcessControl.ProcessIdentity> ExitedIdentities(SuspendedProcessState? current)
+        => (current?.ProcessIdentities ?? [])
+            .Where(identity => ProcessControl.GetIdentityState(identity) == ProcessControl.IdentityState.Gone)
+            .ToList();
 
     /// <summary>
     /// Applies a suspend request to the record for <paramref name="name"/>. Recorded identities in
