@@ -330,7 +330,7 @@ traffic.
 
 ## Per-process file drill-down graphs
 
-Clicking or hovering a process row opens a drill-down based on the same completed process window.
+Clicking the info icon on a process row opens a drill-down based on the same completed process window.
 
 ### Writes by process donut
 

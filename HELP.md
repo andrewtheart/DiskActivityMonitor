@@ -555,8 +555,9 @@ So the process name cannot identify the work - the target file can.
 
 ### Which files a process wrote
 
-Hover over the small info icon on a row in **Top application write requests** to open the per-file
-breakdown for that process. You can also click the icon or focus it and press Enter. Each file shows
+Click the small info icon on a row in **Top application write requests** to open the per-file
+breakdown for that process, or move keyboard focus to the icon and press Enter. Hovering over the
+icon only shows its tooltip. Each file shows
 its size share, a classification (NTFS metadata, paging file, registry
 hive, virtual disk, search index, Defender, event log, shadow copy, temporary, log, database,
 network path) and one line explaining what causes that kind of write. Opening it for `System`

@@ -253,8 +253,6 @@ public partial class MainWindow : Window
     private TimeSpan _processWindow = TimeSpan.FromHours(24);
     private TimeSpan _throughputWindow = TimeSpan.FromHours(24);
     private IReadOnlyList<AlertRow> _alertRows = [];
-    private FrameworkElement? _fileTargetsHoverSource;
-    private FrameworkElement? _suppressedFileTargetsHoverSource;
 
     /// <summary>Editable view-model for one auto-suspend rule row.</summary>
     private sealed class SuspendRuleVm
@@ -1568,27 +1566,10 @@ public partial class MainWindow : Window
 
     private void ProcessInfo_Open(object sender, RoutedEventArgs e)
     {
-        if (sender is not FrameworkElement element
-            || (e.RoutedEvent == UIElement.MouseEnterEvent
-                && ReferenceEquals(element, _suppressedFileTargetsHoverSource))
-            || element.DataContext is not ProcessRow row)
-        {
-            return;
-        }
-
-        _fileTargetsHoverSource = element;
-        ShowFileTargets(row.Name);
-    }
-
-    private void ProcessInfo_MouseLeave(object sender, System.Windows.Input.MouseEventArgs e)
-    {
-        if (sender is not FrameworkElement element || FileTargetsOverlay.Visibility == Visibility.Visible)
-            return;
-
-        if (ReferenceEquals(element, _suppressedFileTargetsHoverSource))
-            _suppressedFileTargetsHoverSource = null;
-        if (ReferenceEquals(element, _fileTargetsHoverSource))
-            _fileTargetsHoverSource = null;
+        // Opened only by a click, Enter or Space: the panel covers the dashboard, so passing the
+        // pointer over the icon must not open it.
+        if (sender is FrameworkElement { DataContext: ProcessRow row })
+            ShowFileTargets(row.Name);
     }
 
     /// <summary>
@@ -1927,13 +1908,7 @@ public partial class MainWindow : Window
     }
 
     internal void CloseFileTargets()
-    {
-        _suppressedFileTargetsHoverSource = _fileTargetsHoverSource;
-        FileTargetsOverlay.Visibility = Visibility.Collapsed;
-    }
-
-    internal bool IsFileTargetsHoverSuppressed(FrameworkElement element)
-        => ReferenceEquals(element, _suppressedFileTargetsHoverSource);
+        => FileTargetsOverlay.Visibility = Visibility.Collapsed;
 
     internal void UpdateAlerts()
     {

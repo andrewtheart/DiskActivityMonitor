@@ -2068,7 +2068,7 @@ public sealed class MainWindowCoverageTests : IDisposable
     }
 
     [Fact]
-    public void FileTargets_InfoButtonIsOnlyProcessRowOpener()
+    public void FileTargets_OnlyAClickOnTheInfoButtonOpensTheBreakdown()
     {
         RunStaAsync(() =>
         {
@@ -2090,24 +2090,28 @@ public sealed class MainWindowCoverageTests : IDisposable
                 Assert.Equal(new Thickness(0), infoButton.BorderThickness);
                 Assert.Equal("\uE946", infoGlyph.Text);
                 Assert.Equal("Segoe MDL2 Assets", infoGlyph.FontFamily.Source);
+                Assert.Equal("Show files written by this process", infoButton.ToolTip);
 
-                var mouseEnter = new System.Windows.Input.MouseEventArgs(
-                    System.Windows.Input.Mouse.PrimaryDevice,
-                    Environment.TickCount)
-                { RoutedEvent = UIElement.MouseEnterEvent };
+                void Hover(UIElement element)
+                {
+                    foreach (RoutedEvent routedEvent in new[] { UIElement.MouseEnterEvent, UIElement.MouseMoveEvent, UIElement.MouseLeaveEvent })
+                    {
+                        element.RaiseEvent(new System.Windows.Input.MouseEventArgs(
+                            System.Windows.Input.Mouse.PrimaryDevice,
+                            Environment.TickCount)
+                        { RoutedEvent = routedEvent });
+                    }
+                }
 
-                bar.RaiseEvent(mouseEnter);
+                // Passing the pointer over any part of the row, the info icon included, opens nothing.
+                Hover(bar);
+                Hover(processTemplateRoot);
+                Hover(infoButton);
                 Assert.Equal(Visibility.Collapsed, window.FileTargetsOverlay.Visibility);
-                processTemplateRoot.RaiseEvent(new System.Windows.Input.MouseEventArgs(
-                    System.Windows.Input.Mouse.PrimaryDevice,
-                    Environment.TickCount)
-                { RoutedEvent = UIElement.MouseEnterEvent });
-                Assert.Equal(Visibility.Collapsed, window.FileTargetsOverlay.Visibility);
-                infoButton.RaiseEvent(new System.Windows.Input.MouseEventArgs(
-                    System.Windows.Input.Mouse.PrimaryDevice,
-                    Environment.TickCount)
-                { RoutedEvent = UIElement.MouseEnterEvent });
+
+                infoButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
                 Assert.Equal(Visibility.Visible, window.FileTargetsOverlay.Visibility);
+                Assert.Equal("Files written by System", window.FileTargetsTitle.Text);
 
                 var enter = new System.Windows.Input.KeyEventArgs(
                     System.Windows.Input.Keyboard.PrimaryDevice,
@@ -2118,25 +2122,12 @@ public sealed class MainWindowCoverageTests : IDisposable
                 Invoke(window, "FileTargetsOverlay_PreviewKeyDown", window.FileTargetsOverlay, enter);
                 Assert.True(enter.Handled);
                 Assert.Equal(Visibility.Collapsed, window.FileTargetsOverlay.Visibility);
-                Assert.True(window.IsFileTargetsHoverSuppressed(infoButton));
 
-                infoButton.RaiseEvent(new System.Windows.Input.MouseEventArgs(
-                    System.Windows.Input.Mouse.PrimaryDevice,
-                    Environment.TickCount)
-                { RoutedEvent = UIElement.MouseEnterEvent });
+                // The pointer is still over the icon after closing; that must not reopen the panel.
+                Hover(infoButton);
                 Assert.Equal(Visibility.Collapsed, window.FileTargetsOverlay.Visibility);
 
-                var mouseLeave = new System.Windows.Input.MouseEventArgs(
-                    System.Windows.Input.Mouse.PrimaryDevice,
-                    Environment.TickCount)
-                { RoutedEvent = UIElement.MouseLeaveEvent };
-                infoButton.RaiseEvent(mouseLeave);
-                Assert.False(window.IsFileTargetsHoverSuppressed(infoButton));
-
-                infoButton.RaiseEvent(new System.Windows.Input.MouseEventArgs(
-                    System.Windows.Input.Mouse.PrimaryDevice,
-                    Environment.TickCount)
-                { RoutedEvent = UIElement.MouseEnterEvent });
+                infoButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
                 Assert.Equal(Visibility.Visible, window.FileTargetsOverlay.Visibility);
 
                 var escape = new System.Windows.Input.KeyEventArgs(
@@ -2147,9 +2138,7 @@ public sealed class MainWindowCoverageTests : IDisposable
                 { RoutedEvent = System.Windows.Input.Keyboard.PreviewKeyDownEvent };
                 Invoke(window, "FileTargetsOverlay_PreviewKeyDown", window.FileTargetsOverlay, escape);
                 Assert.True(escape.Handled);
-
-                infoButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
-                Assert.Equal(Visibility.Visible, window.FileTargetsOverlay.Visibility);
+                Assert.Equal(Visibility.Collapsed, window.FileTargetsOverlay.Visibility);
 
                 window.ShowFileTargets("System");
                 var otherKey = new System.Windows.Input.KeyEventArgs(
@@ -2161,10 +2150,11 @@ public sealed class MainWindowCoverageTests : IDisposable
                 Invoke(window, "FileTargetsOverlay_PreviewKeyDown", window.FileTargetsOverlay, otherKey);
                 Assert.False(otherKey.Handled);
                 Assert.Equal(Visibility.Visible, window.FileTargetsOverlay.Visibility);
+                window.CloseFileTargets();
 
                 Invoke(window, "ProcessInfo_Open", new Button(), new RoutedEventArgs());
                 Invoke(window, "ProcessInfo_Open", new object(), new RoutedEventArgs());
-                Invoke(window, "ProcessInfo_MouseLeave", new object(), mouseLeave);
+                Assert.Equal(Visibility.Collapsed, window.FileTargetsOverlay.Visibility);
             }
             finally { window.ForceClose(); }
             return Task.CompletedTask;

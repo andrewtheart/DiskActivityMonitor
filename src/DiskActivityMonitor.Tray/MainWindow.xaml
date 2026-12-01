@@ -595,7 +595,7 @@
                                 </StackPanel>
                             </Grid>
                             <TextBlock Style="{StaticResource Caption}" TextWrapping="Wrap"
-                                       Text="Logical file-write bytes requested by each process - useful for finding culprits, but not physical disk writes or SSD wear. svchost shows its hosted service when known. Hover over the info icon to see which files a process wrote."
+                                       Text="Logical file-write bytes requested by each process - useful for finding culprits, but not physical disk writes or SSD wear. svchost shows its hosted service when known. Click the info icon to see which files a process wrote."
                                        Margin="0,2,0,10" />
                             <ItemsControl x:Name="ProcessList">
                                 <ItemsControl.ItemTemplate>
@@ -626,7 +626,6 @@
                                                     BorderThickness="0" Cursor="Hand"
                                                     ToolTip="Show files written by this process"
                                                     AutomationProperties.Name="{Binding AutomationName}"
-                                                    MouseEnter="ProcessInfo_Open" MouseLeave="ProcessInfo_MouseLeave"
                                                     Click="ProcessInfo_Open">
                                                 <TextBlock Text="&#xE946;" FontFamily="Segoe MDL2 Assets" FontSize="13"
                                                            Foreground="{StaticResource Accent}"
