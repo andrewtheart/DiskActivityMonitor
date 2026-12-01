@@ -29,6 +29,11 @@ public sealed class CollectorWorker : BackgroundService
     private readonly Func<IProcessIoReader> _fallbackFactory;
     private DateTime? _lastEtwRestartUtc;
 
+    // Attribution status and fallback alert not yet written; a failed write is retried each sample.
+    private (DateTime SinceUtc, string? Interruption)? _pendingAttribution;
+    private (DateTime SwitchedUtc, DateTime StoppedUtc, string Reason)? _pendingFallbackAlert;
+    private bool _attributionWriteFailing;
+
     /// <summary>
     /// An ETW session that stops again within this long of being restarted is not restarted again:
     /// the collector switches to the Win32 counters until the service restarts.
@@ -163,6 +168,7 @@ public sealed class CollectorWorker : BackgroundService
         ProcessDiskDeltas(nowUtc, elapsedSeconds, diskDeltas, cfg);
 
         ReplaceStoppedProcessReader(nowUtc, cfg);
+        PublishPendingProcessAttribution(cfg);
         _procReader.ConfigureFileTargets(cfg.TrackFileTargets, cfg.FileTargetTrackingLimit);
         AccumulateProcessDeltas(_procReader);
     }
@@ -184,12 +190,12 @@ public sealed class CollectorWorker : BackgroundService
     /// When the process reader has stopped on its own (the ETW session died), keeps what it had
     /// already counted, logs the failure, and restarts ETW. If ETW cannot start, or stopped again
     /// within <see cref="EtwRestartWindow"/> of its last restart, switches to the Win32 counters
-    /// for the rest of the service's run and raises an alert. The new mode is published for the
-    /// tray and CLI either way.
+    /// for the rest of the service's run and raises an alert. The new mode, and when process I/O
+    /// went unrecorded, is published for the tray and CLI either way.
     /// </summary>
     internal void ReplaceStoppedProcessReader(DateTime nowUtc, AppConfig cfg)
     {
-        if (_procReader.Failure is not Exception failure)
+        if (_procReader.Failure is not ProcessIoReaderFailure failure)
             return;
 
         IProcessIoReader stopped = _procReader;
@@ -198,10 +204,12 @@ public sealed class CollectorWorker : BackgroundService
         try { stopped.Dispose(); }
         catch (Exception ex) { _log.LogWarning(ex, "Error disposing the stopped per-process I/O reader."); }
 
-        string reason = $"{failure.GetType().Name}: {failure.Message}";
-        _log.LogError(failure,
-            "Per-process I/O attribution stopped unexpectedly ({Mode}): {Reason}. Process I/O since the previous sample was not recorded.",
-            stopped.Description, reason);
+        string reason = $"{failure.Error.GetType().Name}: {failure.Error.Message}";
+        DateTime stoppedUtc = failure.StoppedUtc < nowUtc ? failure.StoppedUtc : nowUtc;
+        string stoppedAt = FormatEventTime(stoppedUtc);
+        _log.LogError(failure.Error,
+            "Per-process I/O attribution ({Mode}) stopped unexpectedly at {Stopped}: {Reason}. Process I/O from then until it is replaced is not recorded.",
+            stopped.Description, stoppedAt, reason);
 
         bool mayRestart = _lastEtwRestartUtc is not DateTime lastRestart || nowUtc - lastRestart >= EtwRestartWindow;
         IProcessIoReader? restarted = null;
@@ -212,28 +220,60 @@ public sealed class CollectorWorker : BackgroundService
             catch (Exception ex) { _log.LogWarning(ex, "Could not restart the ETW kernel I/O session."); }
         }
 
+        string replacedAt = FormatEventTime(nowUtc);
         if (restarted is not null)
         {
             _procReader = restarted;
-            _log.LogWarning("Restarted per-process I/O attribution: {Mode}.", _procReader.Description);
-            PublishProcessAttribution(nowUtc, $"ETW stopped ({reason}); the ETW session was restarted");
+            _log.LogWarning("Restarted per-process I/O attribution at {Restarted}: {Mode}.", replacedAt, _procReader.Description);
+            PublishProcessAttribution(nowUtc,
+                $"ETW stopped at {stoppedAt} ({reason}) and was restarted at {replacedAt}; process I/O in between was not recorded", cfg);
             return;
         }
 
         _procReader = _fallbackFactory();
         string why = mayRestart ? "the ETW session could not be restarted" : "it stopped again within an hour of a restart";
         _log.LogWarning(
-            "Per-process I/O attribution switched to {Mode} because {Why}. It stays on this fallback, without per-file attribution, until the service restarts.",
-            _procReader.Description, why);
-        PublishProcessAttribution(nowUtc, $"ETW stopped ({reason}) and {why}; switched to Win32 counters");
-        try { _alertEngine.ReportProcessAttributionFallback(cfg, nowUtc, reason); }
-        catch (Exception ex) { _log.LogWarning(ex, "Could not record the process attribution alert."); }
+            "Per-process I/O attribution switched to {Mode} at {Switched} because {Why}. It stays on this fallback, without per-file attribution, until the service restarts.",
+            _procReader.Description, replacedAt, why);
+        _pendingFallbackAlert = (nowUtc, stoppedUtc, reason);
+        PublishProcessAttribution(nowUtc,
+            $"ETW stopped at {stoppedAt} ({reason}) and {why}; switched to Win32 counters at {replacedAt}; process I/O in between was not recorded", cfg);
     }
 
-    private void PublishProcessAttribution(DateTime sinceUtc, string? interruption)
+    private static string FormatEventTime(DateTime utc) => LocalTimeDisplay.FormatUtcWithZone(utc, "MMM d, h:mm:ss tt");
+
+    private void PublishProcessAttribution(DateTime sinceUtc, string? interruption, AppConfig? cfg = null)
     {
-        try { _repo.SetProcessAttribution(_procReader.Description, sinceUtc, interruption); }
-        catch (Exception ex) { _log.LogWarning(ex, "Could not record the per-process I/O attribution mode."); }
+        _pendingAttribution = (sinceUtc, interruption);
+        PublishPendingProcessAttribution(cfg ?? _configStore.Current);
+    }
+
+    /// <summary>
+    /// Writes the attribution status and fallback alert that are still pending. A write that fails
+    /// (the database is busy, say) is retried on the next sample, so the status never stays stale.
+    /// </summary>
+    internal void PublishPendingProcessAttribution(AppConfig cfg)
+    {
+        try
+        {
+            if (_pendingAttribution is { } status)
+            {
+                _repo.SetProcessAttribution(_procReader.Description, status.SinceUtc, status.Interruption);
+                _pendingAttribution = null;
+            }
+            if (_pendingFallbackAlert is { } alert)
+            {
+                _alertEngine.ReportProcessAttributionFallback(cfg, alert.SwitchedUtc, alert.StoppedUtc, alert.Reason);
+                _pendingFallbackAlert = null;
+            }
+            _attributionWriteFailing = false;
+        }
+        catch (Exception ex)
+        {
+            if (!_attributionWriteFailing)
+                _log.LogWarning(ex, "Could not record the per-process I/O attribution change; retrying on the next sample.");
+            _attributionWriteFailing = true;
+        }
     }
 
     internal void ProcessDiskDeltas(

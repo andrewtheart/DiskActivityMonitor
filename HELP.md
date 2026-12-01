@@ -543,11 +543,11 @@ For accurate ETW-based attribution, run the collector as the installed LocalSyst
 
 If a running ETW session stops on its own, the collector notices at its next sample, logs an error
 in the Windows Application event log (source **DiskActivityMonitor.Service**), keeps the I/O already
-counted, and starts a new ETW session. Process I/O between the stop and the restart, at most one
-sampling interval, is not recorded. If ETW cannot be restarted, or stops again within an hour of a
-restart, the collector switches to the Win32 counters until the service restarts and raises a
-**Process write tracking switched to Win32 counters** alert. `dam status` shows the tracking mode in
-use and the last interruption.
+counted, and starts a new ETW session. Process I/O from the moment the session stopped until it is
+replaced is not recorded; the log and `dam status` give both times, so the gap is identifiable. If
+ETW cannot be restarted, or stops again within an hour of a restart, the collector switches to the
+Win32 counters until the service restarts and raises a **Process write tracking switched to Win32
+counters** alert. `dam status` shows the tracking mode in use and the last interruption.
 
 ### Why so much is attributed to "System"
 

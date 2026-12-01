@@ -1,16 +1,18 @@
+using DiskActivityMonitor.Core.Collection;
+
 namespace DiskActivityMonitor.Service;
 
 /// <summary>
 /// Runs a blocking event-processing loop, such as <c>TraceEventSource.Process()</c>, on a background
-/// thread, and records why it ended when nobody asked it to stop. The loop's owner can then tell a
-/// session that died from one it shut down.
+/// thread, and records why and when it ended when nobody asked it to stop. The loop's owner can then
+/// tell a session that died from one it shut down.
 /// </summary>
 internal sealed class EventPump
 {
     private readonly Action _process;
     private readonly Thread _thread;
     private volatile bool _stopRequested;
-    private volatile Exception? _failure;
+    private volatile ProcessIoReaderFailure? _failure;
 
     public EventPump(Action process, string threadName)
     {
@@ -19,10 +21,11 @@ internal sealed class EventPump
     }
 
     /// <summary>
-    /// Why the loop ended although <see cref="RequestStop"/> was not called: the exception it threw,
-    /// or an <see cref="InvalidOperationException"/> when it returned normally. Null while it runs.
+    /// Why the loop ended although <see cref="RequestStop"/> was not called (the exception it threw,
+    /// or an <see cref="InvalidOperationException"/> when it returned normally), and when. Null while
+    /// it runs.
     /// </summary>
-    public Exception? Failure => _failure;
+    public ProcessIoReaderFailure? Failure => _failure;
 
     public void Start() => _thread.Start();
 
@@ -37,12 +40,12 @@ internal sealed class EventPump
         {
             _process();
             if (!_stopRequested)
-                _failure = new InvalidOperationException("Event processing returned although nothing asked it to stop.");
+                _failure = new(new InvalidOperationException("Event processing returned although nothing asked it to stop."), DateTime.UtcNow);
         }
         catch (Exception ex)
         {
             if (!_stopRequested)
-                _failure = ex;
+                _failure = new(ex, DateTime.UtcNow);
         }
     }
 }

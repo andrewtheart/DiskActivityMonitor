@@ -52,8 +52,11 @@ public interface IProcessIoReader : IDisposable
     IReadOnlyCollection<FileTargetDelta> SampleFileTargetDeltas() => [];
 
     /// <summary>
-    /// Why the reader stopped collecting, or null while it is collecting. A reader that has failed
-    /// records no further I/O; the collector replaces it.
+    /// Why the reader stopped collecting, and when, or null while it is collecting. A reader that
+    /// has failed records no further I/O; the collector replaces it.
     /// </summary>
-    Exception? Failure => null;
+    ProcessIoReaderFailure? Failure => null;
 }
+
+/// <summary>Why and when a process I/O reader stopped collecting without being asked to.</summary>
+public sealed record ProcessIoReaderFailure(Exception Error, DateTime StoppedUtc);

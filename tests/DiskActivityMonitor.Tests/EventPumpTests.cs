@@ -1,3 +1,4 @@
+using DiskActivityMonitor.Core.Collection;
 using DiskActivityMonitor.Service;
 
 namespace DiskActivityMonitor.Tests;
@@ -12,11 +13,13 @@ public sealed class EventPumpTests
         // Issue #11: the ETW pump swallowed every exception, so a dead session looked idle.
         var error = new IOException("session lost");
         var pump = new EventPump(() => throw error, "test-pump");
+        DateTime before = DateTime.UtcNow;
 
         pump.Start();
 
         Assert.True(pump.Join(Wait));
-        Assert.Same(error, pump.Failure);
+        Assert.Same(error, pump.Failure!.Error);
+        Assert.InRange(pump.Failure.StoppedUtc, before, DateTime.UtcNow);
     }
 
     [Fact]
@@ -27,7 +30,7 @@ public sealed class EventPumpTests
         pump.Start();
 
         Assert.True(pump.Join(Wait));
-        Assert.IsType<InvalidOperationException>(pump.Failure);
+        Assert.IsType<InvalidOperationException>(pump.Failure!.Error);
     }
 
     [Theory]
@@ -49,5 +52,68 @@ public sealed class EventPumpTests
 
         Assert.True(pump.Join(Wait));
         Assert.Null(pump.Failure);
+    }
+
+    // The ETW reader itself must surface its pump's failure through IProcessIoReader.Failure, whose
+    // default is null: these go through the interface, without starting a kernel session.
+
+    [Fact]
+    public void EtwReader_SessionLoopThatThrows_ReportsAFailure()
+    {
+        var error = new IOException("session lost");
+        using var stopCalled = new ManualResetEventSlim();
+        IProcessIoReader reader = new EtwProcessIoReader(() => throw error, stopCalled.Set);
+        try
+        {
+            Assert.True(SpinWait.SpinUntil(() => reader.Failure is not null, Wait));
+            Assert.Same(error, reader.Failure!.Error);
+        }
+        finally
+        {
+            reader.Dispose();
+        }
+        Assert.True(stopCalled.IsSet);
+    }
+
+    [Fact]
+    public void EtwReader_SessionLoopThatReturns_ReportsAFailure()
+    {
+        IProcessIoReader reader = new EtwProcessIoReader(() => { }, () => { });
+        try
+        {
+            Assert.True(SpinWait.SpinUntil(() => reader.Failure is not null, Wait));
+            Assert.IsType<InvalidOperationException>(reader.Failure!.Error);
+        }
+        finally
+        {
+            reader.Dispose();
+        }
+    }
+
+    [Fact]
+    public void EtwReader_Dispose_EndsTheSessionWithoutReportingAFailure()
+    {
+        using var release = new ManualResetEventSlim();
+        using var returned = new ManualResetEventSlim();
+        IProcessIoReader reader = new EtwProcessIoReader(
+            () =>
+            {
+                release.Wait(Wait);
+                returned.Set();
+            },
+            // Stopping the session ends Process(); give the loop time to finish before Dispose goes on,
+            // so a stop that was not marked as intended first would be reported.
+            () =>
+            {
+                release.Set();
+                returned.Wait(Wait);
+                Thread.Sleep(200);
+            });
+        Assert.Null(reader.Failure);
+
+        reader.Dispose();
+
+        Assert.True(returned.IsSet);
+        Assert.Null(reader.Failure);
     }
 }

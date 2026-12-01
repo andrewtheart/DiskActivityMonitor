@@ -27,8 +27,8 @@ public sealed class EtwProcessIoReader : IProcessIoReader
 {
     private const string SessionName = "DiskActivityMonitorKernel";
 
-    private readonly TraceEventSession _session;
     private readonly EventPump _pump;
+    private readonly Action _stopSession;
     private readonly ServiceHostNameResolver _serviceNames = new();
     private readonly object _gate = new();
     private Dictionary<string, (long Read, long Write)> _accum = new(StringComparer.OrdinalIgnoreCase);
@@ -43,22 +43,33 @@ public sealed class EtwProcessIoReader : IProcessIoReader
     public string Description => "ETW logical file-I/O requests (per process/service; excludes pipe/device I/O)";
 
     private EtwProcessIoReader(TraceEventSession session)
+        : this(() => session.Source.Process(), session.Dispose, session)
     {
-        _session = session;
-        _session.EnableKernelProvider(
-            KernelTraceEventParser.Keywords.FileIO | KernelTraceEventParser.Keywords.FileIOInit);
+    }
 
-        _session.Source.Kernel.FileIOWrite += d => Record(d, isWrite: true);
-        _session.Source.Kernel.FileIORead += d => Record(d, isWrite: false);
+    /// <summary>
+    /// Runs <paramref name="process"/> (the session's blocking event loop) on the pump thread, after
+    /// enabling <paramref name="session"/>'s kernel file-I/O events when there is one.
+    /// <paramref name="stopSession"/> ends that loop on purpose; any other end (a throw, or a return
+    /// while the session should be running) becomes <see cref="Failure"/>. Tests pass their own loop.
+    /// </summary>
+    internal EtwProcessIoReader(Action process, Action stopSession, TraceEventSession? session = null)
+    {
+        _stopSession = stopSession;
+        if (session is not null)
+        {
+            session.EnableKernelProvider(
+                KernelTraceEventParser.Keywords.FileIO | KernelTraceEventParser.Keywords.FileIOInit);
+            session.Source.Kernel.FileIOWrite += d => Record(d, isWrite: true);
+            session.Source.Kernel.FileIORead += d => Record(d, isWrite: false);
+        }
 
-        // Process() blocks until the session stops. Disposing the session ends it on purpose; any
-        // other end (a throw, or a return while the session should be running) is a Failure.
-        _pump = new EventPump(() => _session.Source.Process(), "DAM-ETW");
+        _pump = new EventPump(process, "DAM-ETW");
         _pump.Start();
     }
 
     /// <inheritdoc />
-    public Exception? Failure => _pump.Failure;
+    public ProcessIoReaderFailure? Failure => _pump.Failure;
 
     /// <summary>
     /// Attempts to start a real-time kernel file-I/O session. Returns the reader on success, or
@@ -187,8 +198,9 @@ public sealed class EtwProcessIoReader : IProcessIoReader
 
     public void Dispose()
     {
+        // Mark the stop as intended before ending the session, so the pump does not report it as a failure.
         _pump.RequestStop();
-        try { _session.Dispose(); } catch { /* best effort */ }
+        try { _stopSession(); } catch { /* best effort */ }
         try { if (!_pump.Join(TimeSpan.FromSeconds(2))) { /* daemon thread, let it die with the process */ } }
         catch { /* ignore */ }
         _serviceNames.Dispose();

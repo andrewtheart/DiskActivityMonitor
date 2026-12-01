@@ -183,21 +183,23 @@ public sealed class AlertEngine
     public const string ProcessAttributionRuleKey = "process-attribution";
 
     /// <summary>
-    /// Raises a warning that ETW per-process attribution stopped and the collector switched to the
-    /// Win32 process I/O counters, which measure differently and have no per-file breakdown.
-    /// Returns the persisted alert, or null when alerts are snoozed or the rule is in cooldown.
+    /// Raises a warning that ETW per-process attribution stopped at <paramref name="stoppedUtc"/> and
+    /// the collector switched to the Win32 process I/O counters at <paramref name="switchedUtc"/>; those
+    /// counters measure differently and have no per-file breakdown. Returns the persisted alert, or
+    /// null when alerts are snoozed or the rule is in cooldown.
     /// </summary>
-    public AlertRecord? ReportProcessAttributionFallback(AppConfig cfg, DateTime nowUtc, string reason)
+    public AlertRecord? ReportProcessAttributionFallback(AppConfig cfg, DateTime switchedUtc, DateTime stoppedUtc, string reason)
     {
-        if (_repo.IsGlobalSnoozeActive(nowUtc))
+        if (_repo.IsGlobalSnoozeActive(switchedUtc))
             return null;
 
+        const string format = "MMM d, h:mm:ss tt";
         var raised = new List<AlertRecord>();
-        Emit(raised, TimeSpan.FromMinutes(Math.Max(1, cfg.AlertCooldownMinutes)), nowUtc,
+        Emit(raised, TimeSpan.FromMinutes(Math.Max(1, cfg.AlertCooldownMinutes)), switchedUtc,
             ruleKey: ProcessAttributionRuleKey,
             severity: AlertSeverity.Warning,
             title: "Process write tracking switched to Win32 counters",
-            message: $"The ETW kernel file-I/O session that attributes writes to processes stopped ({reason}), and the collector could not keep it running. Since {LocalTimeDisplay.FormatUtcWithZone(nowUtc, "MMM d, h:mm tt")}, process totals come from Win32 process I/O counters: they also count pipe and device I/O, so they read higher, and per-file breakdowns are unavailable. Up to one sampling interval of process I/O before the switch was not recorded. Restart the DiskActivityMonitor service to return to ETW.",
+            message: $"The ETW kernel file-I/O session that attributes writes to processes stopped at {LocalTimeDisplay.FormatUtcWithZone(stoppedUtc, format)} ({reason}), and the collector could not keep it running. Since {LocalTimeDisplay.FormatUtcWithZone(switchedUtc, format)}, process totals come from Win32 process I/O counters: they also count pipe and device I/O, so they read higher, and per-file breakdowns are unavailable. Process I/O between those two times was not recorded. Restart the DiskActivityMonitor service to return to ETW.",
             value: 1,
             threshold: 1);
         return raised.FirstOrDefault();
