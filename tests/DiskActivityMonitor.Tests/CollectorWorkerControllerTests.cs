@@ -498,12 +498,15 @@ public sealed class CollectorWorkerControllerTests : IDisposable
     {
         var restarted = new FakeProcessReader("ETW (restarted)");
         using var harness = CreateWithReaders(() => restarted, () => throw new InvalidOperationException("no fallback expected"));
-        var stopped = new FakeProcessReader("ETW") { Failure = Stopped(new IOException("lost"), DateTime.UtcNow) };
+        var recoveryMinute = new DateTime(2026, 12, 1, 12, 35, 0, DateTimeKind.Utc);
+        harness.Worker.UtcNow = () => recoveryMinute.AddSeconds(5);
+        var stopped = new FakeProcessReader("ETW") { Failure = Stopped(new IOException("lost"), recoveryMinute.AddSeconds(2)) };
         stopped.Pending["before-stop"] = (0, 3_000_000);
         stopped.PendingFiles.Add(new("before-stop", @"C:\data.bin", 0, 3_000_000));
         SetField(harness.Worker, "_procReader", stopped);
-        DateTime previousMinute = DateTime.UtcNow.AddMinutes(-1);
+        DateTime previousMinute = recoveryMinute.AddMinutes(-1);
         SetField(harness.Worker, "_currentMinuteUtc", previousMinute);
+        GetField<Dictionary<string, (long Read, long Write)>>(harness.Worker, "_procAccum")["earlier"] = (0, 1_000_000);
         using (var conn = new Microsoft.Data.Sqlite.SqliteConnection($"Data Source={_dbPath}"))
         {
             conn.Open();
@@ -516,8 +519,11 @@ public sealed class CollectorWorkerControllerTests : IDisposable
         harness.Repo.EnsureSchema();
         harness.Worker.FlushOnShutdown();
 
-        Assert.Equal(3_000_000, harness.Repo.GetProcessWrite("before-stop", previousMinute.AddMinutes(-1), previousMinute.AddMinutes(1)));
-        Assert.Equal(3_000_000, Assert.Single(harness.Repo.GetTopFileTargets("before-stop", previousMinute.AddMinutes(-1), previousMinute.AddMinutes(1), 5)).WriteBytes);
+        // The older minute keeps its own I/O; what recovery took is in the minute it happened in.
+        Assert.Equal(1_000_000, harness.Repo.GetProcessWrite("earlier", previousMinute, recoveryMinute));
+        Assert.Equal(0, harness.Repo.GetProcessWrite("before-stop", previousMinute, recoveryMinute));
+        Assert.Equal(3_000_000, harness.Repo.GetProcessWrite("before-stop", recoveryMinute, recoveryMinute.AddMinutes(1)));
+        Assert.Equal(3_000_000, Assert.Single(harness.Repo.GetTopFileTargets("before-stop", recoveryMinute, recoveryMinute.AddMinutes(1), 5)).WriteBytes);
     }
 
     private static readonly DateTime StoppedAt = new(2026, 12, 1, 11, 59, 30, DateTimeKind.Utc);

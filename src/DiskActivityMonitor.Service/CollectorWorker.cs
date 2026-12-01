@@ -38,6 +38,7 @@ public sealed class CollectorWorker : BackgroundService
     // held until the sample's minute flush is done so it lands in the same minute as the rest of the sample.
     private readonly Dictionary<string, (long Read, long Write)> _recoveredProcDeltas = new(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<(string Process, string Path), (long Read, long Write)> _recoveredFileDeltas = new(FileTargetKeyComparer.Instance);
+    private DateTime _recoveredMinuteUtc;
 
     /// <summary>
     /// An ETW session that stops again within this long of being restarted is not restarted again:
@@ -212,8 +213,17 @@ public sealed class CollectorWorker : BackgroundService
     {
         try
         {
+            var cfg = _configStore.Current;
+            bool recovered = _recoveredProcDeltas.Count > 0 || _recoveredFileDeltas.Count > 0;
+            if (recovered && _currentMinuteUtc != _recoveredMinuteUtc)
+            {
+                // A failed sample never flushed the older minute: write it first, without the I/O
+                // recovery took, which belongs to the minute the recovery happened in.
+                FlushBuckets(cfg, _currentMinuteUtc);
+                _currentMinuteUtc = _recoveredMinuteUtc;
+            }
             AddRecoveredProcessIo();
-            FlushBuckets(_configStore.Current, _currentMinuteUtc);
+            FlushBuckets(cfg, _currentMinuteUtc);
         }
         catch (Exception ex)
         {
@@ -264,6 +274,7 @@ public sealed class CollectorWorker : BackgroundService
             return;
 
         DateTime detectedUtc = UtcNow();
+        _recoveredMinuteUtc = new DateTime(detectedUtc.Year, detectedUtc.Month, detectedUtc.Day, detectedUtc.Hour, detectedUtc.Minute, 0, DateTimeKind.Utc);
         IProcessIoReader stopped = _procReader;
         try { AccumulateProcessDeltas(stopped, _recoveredProcDeltas, _recoveredFileDeltas); }
         catch (Exception ex) { _log.LogWarning(ex, "Could not read the I/O counted before per-process attribution stopped."); }
