@@ -738,6 +738,96 @@ public class MonitorRepositoryTests : IDisposable
     }
 
     [Fact]
+    public void SuspendedProcesses_CaseVariantRowsReadAsOneHoldAndAreFoldedOnWrite()
+    {
+        var repo = CreateRepo();
+        var older = new DateTime(2026, 8, 4, 9, 0, 0, DateTimeKind.Utc);
+        var a = new ProcessControl.ProcessIdentity(11, 100, @"C:\Apps\Writer.exe");
+        var b = new ProcessControl.ProcessIdentity(22, 200, @"C:\Apps\Writer.exe");
+        var reusedPid = new ProcessControl.ProcessIdentity(11, 50, @"C:\Apps\Writer.exe");
+
+        // Older versions upserted by exact name, so "Writer" and "writer" could both exist.
+        using (var conn = new Microsoft.Data.Sqlite.SqliteConnection($"Data Source={_dbPath}"))
+        {
+            conn.Open();
+            foreach (var (name, at, identities, resumeAt, source) in new[]
+                     {
+                         ("Writer", older, new[] { a }, (DateTime?)older.AddMinutes(5), SuspendSource.AutoRule),
+                         ("writer", older.AddMinutes(1), new[] { b, reusedPid }, (DateTime?)null, SuspendSource.Manual),
+                     })
+            {
+                using var insert = conn.CreateCommand();
+                insert.CommandText = """
+                    INSERT INTO suspended_processes(name, suspended_utc, executable_path, process_identities, resume_at_utc, source)
+                    VALUES($n, $u, $p, $i, $r, $s);
+                    """;
+                insert.Parameters.AddWithValue("$n", name);
+                insert.Parameters.AddWithValue("$u", new DateTimeOffset(at).ToUnixTimeSeconds());
+                insert.Parameters.AddWithValue("$p", @"C:\Apps\Writer.exe");
+                insert.Parameters.AddWithValue("$i", System.Text.Json.JsonSerializer.Serialize(identities));
+                insert.Parameters.AddWithValue("$r", resumeAt is DateTime due ? new DateTimeOffset(due).ToUnixTimeSeconds() : DBNull.Value);
+                insert.Parameters.AddWithValue("$s", (int)source);
+                insert.ExecuteNonQuery();
+            }
+        }
+
+        var merged = Assert.Single(repo.GetSuspendedProcessStates());
+        Assert.Equal("Writer", merged.Name);
+        Assert.Equal(older, merged.SuspendedUtc);
+        Assert.Equal(SuspendSource.AutoRule, merged.Source);
+        Assert.Null(merged.ResumeAtUtc); // the indefinite hold wins, so the older row is not resumed early
+        Assert.Equal(new[] { a, b }.OrderBy(i => i.ProcessId), merged.ProcessIdentities.OrderBy(i => i.ProcessId));
+        var byName = Assert.IsType<SuspendedProcessState>(repo.GetSuspendedProcessState("WRITER"));
+        Assert.Equal("Writer", byName.Name);
+        Assert.Equal(2, byName.ProcessIdentities.Count);
+
+        repo.UpdateSuspendedProcess("WRITER", current => current);
+
+        using var check = new Microsoft.Data.Sqlite.SqliteConnection($"Data Source={_dbPath}");
+        check.Open();
+        using var count = check.CreateCommand();
+        count.CommandText = "SELECT COUNT(*) FROM suspended_processes;";
+        Assert.Equal(1L, (long)count.ExecuteScalar()!);
+
+        repo.RemoveSuspendedProcess("wRiTeR");
+        Assert.Empty(repo.GetSuspendedProcessStates());
+    }
+
+    [Fact]
+    public void UpdateSuspendedProcess_ConcurrentWritersFromSeparateConnectionsKeepEveryIdentity()
+    {
+        CreateRepo();
+        const int writers = 8;
+        var failures = new Exception?[writers];
+        using var start = new Barrier(writers);
+        var threads = Enumerable.Range(0, writers)
+            .Select(index => new Thread(() =>
+            {
+                try
+                {
+                    // A separate repository per thread stands in for trays in other sessions.
+                    var repo = new MonitorRepository(databasePath: _dbPath);
+                    var mine = new ProcessControl.ProcessIdentity(1000 + index, index, @"C:\Apps\writer.exe");
+                    start.SignalAndWait();
+                    repo.UpdateSuspendedProcess("writer", current => current is null
+                        ? new SuspendedProcessState("writer", DateTime.UtcNow, null, [mine])
+                        : current with { ProcessIdentities = [.. current.ProcessIdentities, mine] });
+                }
+                catch (Exception ex)
+                {
+                    failures[index] = ex;
+                }
+            }))
+            .ToList();
+        threads.ForEach(thread => thread.Start());
+        threads.ForEach(thread => thread.Join());
+
+        Assert.All(failures, Assert.Null);
+        var state = Assert.IsType<SuspendedProcessState>(CreateRepo().GetSuspendedProcessState("writer"));
+        Assert.Equal(writers, state.ProcessIdentities.Count);
+    }
+
+    [Fact]
     public void AcknowledgeProcessAlerts_OnlyAffectsMatchingProcess()
     {
         var repo = CreateRepo();

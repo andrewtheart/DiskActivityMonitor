@@ -2697,7 +2697,14 @@ public partial class MainWindow : Window
     {
         if ((sender as FrameworkElement)?.DataContext is not SuspendedProcessRow row)
             return;
-        ReportResume(row.Name, AutoSuspendManager.ResumeTracked(_repo, row.Name));
+        try
+        {
+            ReportResume(row.Name, AutoSuspendManager.ResumeTracked(_repo, row.Name));
+        }
+        catch (Exception ex)
+        {
+            SetSuspendedStatus($"Could not resume '{row.Name}': {ex.Message}");
+        }
         RefreshSuspended();
     }
 
@@ -2710,9 +2717,16 @@ public partial class MainWindow : Window
         var failed = new List<string>();
         foreach (var name in names)
         {
-            var result = AutoSuspendManager.ResumeTracked(_repo, name);
-            if (result.Affected > 0) resumed++;
-            else failed.Add(name);
+            try
+            {
+                var result = AutoSuspendManager.ResumeTracked(_repo, name);
+                if (result.Affected > 0) resumed++;
+                else failed.Add(name);
+            }
+            catch
+            {
+                failed.Add(name); // e.g. another suspend or resume held the suspension lock too long
+            }
         }
 
         SetSuspendedStatus(failed.Count == 0
@@ -2819,7 +2833,16 @@ public partial class MainWindow : Window
     {
         if ((sender as FrameworkElement)?.DataContext is SuspendedRow row)
         {
-            var result = AutoSuspendManager.ResumeTracked(_repo, row.Name);
+            ProcessControl.Result result;
+            try
+            {
+                result = AutoSuspendManager.ResumeTracked(_repo, row.Name);
+            }
+            catch (Exception ex)
+            {
+                SuspendStatus.Text = $"Could not resume '{row.Name}': {ex.Message}";
+                return;
+            }
             RefreshSuspended();
             SuspendStatus.Text = result.IdentityUnavailable
                 ? $"Could not safely resume '{row.Name}' because its exact process identity is unavailable."

@@ -204,6 +204,7 @@ public sealed class ProcessControlTests
         {
             live = Assert.Single(ProcessControl.Suspend(fixture.Name, fixture.Path).Processes);
             Assert.Equal(1, ProcessControl.Resume([live]).Affected);
+            Assert.True(SpinWait.SpinUntil(() => !IsSuspended(probe), TimeSpan.FromSeconds(5)));
             Assert.Equal(ProcessControl.IdentityState.Running, ProcessControl.GetIdentityState(live));
 
             // The same PID with another creation time is a process that exited before the PID was reused.
@@ -246,7 +247,125 @@ public sealed class ProcessControlTests
         var now = new DateTime(2026, 11, 30, 12, 0, 0, DateTimeKind.Utc);
         DateTime? At(int? minutes) => minutes is int value ? now.AddMinutes(value) : null;
 
-        Assert.Equal(At(expectedMinutes), AutoSuspendManager.LaterResumeTime(At(currentMinutes), At(requestedMinutes)));
+        Assert.Equal(At(expectedMinutes), SuspendedProcessState.LaterResumeTime(At(currentMinutes), At(requestedMinutes)));
+    }
+
+    [Fact]
+    public void SuspendTracked_LeavesAProcessThatIsAlreadySuspendedAlone()
+    {
+        using var fixture = new TrackedProbeFixture();
+        using var probe = fixture.Start();
+        IReadOnlyList<ProcessControl.ProcessIdentity> external = [];
+        try
+        {
+            // Suspended without a usable record: by another tool, or by a record that was lost or unreadable.
+            external = ProcessControl.Suspend(fixture.Name, fixture.Path).Processes;
+            Assert.True(SpinWait.SpinUntil(() => IsSuspended(probe), TimeSpan.FromSeconds(5)));
+
+            var result = AutoSuspendManager.SuspendTracked(fixture.Repo, fixture.Name, fixture.Path);
+
+            Assert.Equal(0, result.Affected);
+            Assert.Equal(probe.Id, Assert.Single(result.AlreadySuspended).ProcessId);
+            Assert.Null(fixture.Repo.GetSuspendedProcessState(fixture.Name));
+
+            Assert.Equal(1, ProcessControl.Resume(external).Affected);
+            external = [];
+            Assert.True(SpinWait.SpinUntil(() => !IsSuspended(probe), TimeSpan.FromSeconds(5)));
+        }
+        finally
+        {
+            if (external.Count > 0)
+                ProcessControl.Resume(external);
+            StopProbe(probe);
+        }
+    }
+
+    [Fact]
+    public void Suspend_NeverSuspendsTheExcludedCallingProcess()
+    {
+        using var fixture = new TrackedProbeFixture();
+        using var probe = fixture.Start();
+        try
+        {
+            var result = ProcessControl.Suspend(fixture.Name, fixture.Path, null, excludedProcessId: probe.Id);
+
+            Assert.Equal(0, result.Matched);
+            Assert.Equal(0, result.Affected);
+            Assert.False(IsSuspended(probe));
+        }
+        finally
+        {
+            StopProbe(probe);
+        }
+    }
+
+    [Fact]
+    public void GetIdentityState_TreatsAnExitedProcessAsGoneWhateverItsExitCode()
+    {
+        string root = Path.Combine(Path.GetTempPath(), $"dam_exit_{Guid.NewGuid():N}");
+        Directory.CreateDirectory(root);
+        string shell = Path.Combine(root, $"dam-exit-{Guid.NewGuid():N}.exe");
+        File.Copy(Path.Combine(Environment.SystemDirectory, "cmd.exe"), shell);
+        string name = Path.GetFileNameWithoutExtension(shell);
+        using var process = Process.Start(new ProcessStartInfo
+        {
+            FileName = shell,
+            Arguments = "/d /c \"ping -n 3 127.0.0.1 >nul & exit 259\"",
+            UseShellExecute = false,
+            CreateNoWindow = true,
+        })!;
+        try
+        {
+            var identity = Assert.Single(ProcessControl.Suspend(name, shell).Processes);
+            Assert.Equal(1, ProcessControl.Resume([identity]).Affected);
+
+            // 259 is STILL_ACTIVE, and this test's handle keeps the exited process object alive.
+            Assert.True(process.WaitForExit(15000));
+            Assert.Equal(259, process.ExitCode);
+            Assert.Equal(ProcessControl.IdentityState.Gone, ProcessControl.GetIdentityState(identity));
+        }
+        finally
+        {
+            if (!process.HasExited)
+                process.Kill(entireProcessTree: true);
+            process.WaitForExit(5000);
+            try { Directory.Delete(root, recursive: true); } catch { }
+        }
+    }
+
+    [Theory]
+    [InlineData(@"C:\Apps\chrome.exe", "chrome", true)]
+    [InlineData(@"C:\Apps\CHROME.EXE", "chrome", true)]
+    [InlineData(@"C:\Apps\screen.scr", "screen.scr", true)]
+    [InlineData(@"C:\Apps\notchrome.exe", "chrome", false)]
+    [InlineData(@"C:\Apps\chrome.exe.bak", "chrome", false)]
+    public void ImageNameMatches_RequiresTheRequestedImage(string path, string name, bool expected)
+        => Assert.Equal(expected, ProcessControl.ImageNameMatches(path, name));
+
+    [Fact]
+    public void MergeSuspension_FoldsNewInstancesIntoALiveHoldAndStartsAfreshOtherwise()
+    {
+        var then = new DateTime(2026, 11, 30, 9, 0, 0, DateTimeKind.Utc);
+        var now = then.AddHours(1);
+        var held = new ProcessControl.ProcessIdentity(10, 100, @"C:\Apps\w.exe");
+        var exited = new ProcessControl.ProcessIdentity(20, 200, @"C:\Apps\w.exe");
+        var reused = new ProcessControl.ProcessIdentity(20, 900, @"C:\Apps\w.exe");
+        var current = new SuspendedProcessState("w", then, @"C:\Apps\w.exe", [held, exited], then.AddMinutes(30), SuspendSource.AutoRule);
+
+        var merged = AutoSuspendManager.MergeSuspension(current, [exited], [reused], "W", now, null, now.AddMinutes(5), SuspendSource.Manual)!;
+        Assert.Equal(("w", then, SuspendSource.AutoRule), (merged.Name, merged.SuspendedUtc, merged.Source));
+        Assert.Equal(now.AddMinutes(5), merged.ResumeAtUtc);
+        Assert.Equal(new[] { held, reused }, merged.ProcessIdentities.OrderBy(identity => identity.ProcessId));
+
+        // Every recorded identity is gone, or unreadable (empty): the request's own terms apply.
+        foreach (var stale in new[] { current, current with { ProcessIdentities = [] } })
+        {
+            var fresh = AutoSuspendManager.MergeSuspension(stale, [held, exited], [reused], "W", now, "path", null, SuspendSource.Manual)!;
+            Assert.Equal(("w", now, "path", (DateTime?)null, SuspendSource.Manual), (fresh.Name, fresh.SuspendedUtc, fresh.ExecutablePath, fresh.ResumeAtUtc, fresh.Source));
+            Assert.Equal(reused, Assert.Single(fresh.ProcessIdentities));
+        }
+
+        Assert.Null(AutoSuspendManager.MergeSuspension(null, [], [], "w", now, null, null, SuspendSource.Manual));
     }
 
     private static bool IsSuspended(Process process)
@@ -282,8 +401,17 @@ public sealed class ProcessControlTests
         public Process Start()
         {
             var process = StartProbe(Path);
-            Assert.True(SpinWait.SpinUntil(() => IsListed(process.Id), TimeSpan.FromSeconds(5)));
-            return process;
+            try
+            {
+                Assert.True(SpinWait.SpinUntil(() => IsListed(process.Id), TimeSpan.FromSeconds(5)));
+                return process;
+            }
+            catch
+            {
+                StopProbe(process);
+                process.Dispose();
+                throw;
+            }
         }
 
         private bool IsListed(int processId)

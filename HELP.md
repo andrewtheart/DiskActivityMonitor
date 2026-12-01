@@ -692,11 +692,13 @@ raised by an auto-suspend rule offers the same picker.
 When the chosen interval elapses, the app resumes the process automatically and posts a
 notification. Suspensions chosen as "until I resume it" are never released automatically.
 
-Suspending a process that the app already holds suspended, for example from an older
-notification, does not suspend it a second time: Windows counts nested suspensions, and a single
-Resume would leave the process frozen. New instances of the same program are added to the existing
-entry, and the entry keeps the later of its current and the newly chosen resume time ("until I
-resume it" is the latest).
+Suspending a process that is already suspended, for example from an older notification, does
+not suspend it a second time: Windows counts nested suspensions, and a single Resume would leave
+the process frozen. New instances of the same program are added to the existing entry, and the
+entry keeps the later of its current and the newly chosen resume time ("until I resume it" is the
+latest). An auto-suspend rule never changes an entry that already exists. A process suspended by
+another tool is left as it is and is not listed, so the app never resumes a suspension it did not
+make.
 
 ### Resume a process
 

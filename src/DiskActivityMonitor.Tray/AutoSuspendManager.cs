@@ -65,9 +65,17 @@ internal sealed class AutoSuspendManager
 
             if (CanAutoSuspend(rule))
             {
-                var result = Suspend(rule.ProcessName, rule.ExecutablePath, SuspendSource.AutoRule, nowUtc);
+                ProcessControl.Result result;
+                using (SuspensionGate.Enter())
+                {
+                    // A notification may have suspended it since the snapshot above. A rule must not
+                    // extend or otherwise change a hold the user chose, so it only acts on untracked names.
+                    if (_repo.GetSuspendedProcessState(rule.ProcessName) is not null)
+                        continue;
+                    result = Suspend(rule.ProcessName, rule.ExecutablePath, SuspendSource.AutoRule, nowUtc);
+                }
                 if (result.Affected == 0 && result.AlreadySuspended.Count > 0)
-                    continue; // suspended meanwhile (e.g. from a notification); nothing new to report
+                    continue; // already suspended outside the app; nothing was done
                 events.Add(new SuspendEvent(rule, written,
                     result.Affected > 0 ? SuspendOutcome.AutoSuspended : SuspendOutcome.AutoSuspendFailed, result));
             }
@@ -143,13 +151,9 @@ internal sealed class AutoSuspendManager
 
             // Some threads could not be released (typically access denied). Back off rather than
             // retrying - and re-notifying - on every tick.
-            _repo.AddSuspendedProcess(
-                remaining.Name,
-                remaining.SuspendedUtc,
-                remaining.ExecutablePath,
-                remaining.ProcessIdentities,
-                nowUtc + ResumeRetryInterval,
-                remaining.Source);
+            _repo.UpdateSuspendedProcess(
+                state.Name,
+                current => current is null ? null : current with { ResumeAtUtc = nowUtc + ResumeRetryInterval });
             if (_failedResumes.Add(state.Name))
                 resumed.Add(new ExpiredSuspension(state.Name, state.Source, result));
         }
@@ -172,49 +176,54 @@ internal sealed class AutoSuspendManager
         DateTime? nowUtc = null)
     {
         using var gate = SuspensionGate.Enter();
-        var existing = repo.GetSuspendedProcessState(name);
+        var recorded = repo.GetSuspendedProcessState(name)?.ProcessIdentities ?? [];
 
-        // Identities that might still be suspended: verifiably exited ones (or reused PIDs) hold nothing.
-        var held = existing?.ProcessIdentities
-            .Where(identity => ProcessControl.GetIdentityState(identity) != ProcessControl.IdentityState.Gone)
-            .ToList() ?? [];
+        // Verifiably exited identities (or reused PIDs) hold nothing; the rest may still be suspended.
+        var gone = recorded
+            .Where(identity => ProcessControl.GetIdentityState(identity) == ProcessControl.IdentityState.Gone)
+            .ToList();
+        var held = recorded.Except(gone).ToList();
 
         var result = ProcessControl.Suspend(name, executablePath, held);
         if (result.Affected == 0 && result.AlreadySuspended.Count == 0)
             return result;
 
-        if (existing is null || held.Count == 0)
-        {
-            repo.AddSuspendedProcess(
-                existing?.Name ?? name,
-                nowUtc ?? DateTime.UtcNow,
-                executablePath,
-                result.Processes,
-                resumeAtUtc,
-                source);
-            return result;
-        }
-
-        // A newly suspended PID that matches a held one means that held process exited and its PID was reused.
-        var identities = held
-            .Where(identity => result.Processes.All(added => added.ProcessId != identity.ProcessId))
-            .Concat(result.Processes)
-            .ToList();
-        repo.AddSuspendedProcess(
-            existing.Name,
-            existing.SuspendedUtc,
-            existing.ExecutablePath,
-            identities,
-            LaterResumeTime(existing.ResumeAtUtc, resumeAtUtc),
-            existing.Source);
+        // Merge into the record as it is now: a tray in another Windows session may have written it meanwhile.
+        var now = nowUtc ?? DateTime.UtcNow;
+        repo.UpdateSuspendedProcess(name, current =>
+            MergeSuspension(current, gone, result.Processes, name, now, executablePath, resumeAtUtc, source));
         return result;
     }
 
-    /// <summary>The later of two resume times, where null means "until the user resumes it".</summary>
-    internal static DateTime? LaterResumeTime(DateTime? current, DateTime? requested)
-        => current is DateTime currentUtc && requested is DateTime requestedUtc
-            ? (currentUtc >= requestedUtc ? currentUtc : requestedUtc)
-            : null;
+    /// <summary>
+    /// Adds newly suspended identities to the record for <paramref name="name"/>. Recorded identities
+    /// in <paramref name="gone"/> are dropped. If none remain, the record starts afresh on the
+    /// request's terms; otherwise it keeps its origin and suspension time and takes the later resume time.
+    /// </summary>
+    internal static SuspendedProcessState? MergeSuspension(
+        SuspendedProcessState? current,
+        IReadOnlyCollection<ProcessControl.ProcessIdentity> gone,
+        IReadOnlyList<ProcessControl.ProcessIdentity> added,
+        string name,
+        DateTime nowUtc,
+        string? executablePath,
+        DateTime? resumeAtUtc,
+        SuspendSource source)
+    {
+        var kept = (current?.ProcessIdentities ?? []).Where(identity => !gone.Contains(identity)).ToList();
+        if (current is null || kept.Count == 0)
+        {
+            return added.Count == 0
+                ? current
+                : new SuspendedProcessState(current?.Name ?? name, nowUtc, executablePath, added, resumeAtUtc, source);
+        }
+
+        return current with
+        {
+            ProcessIdentities = SuspendedProcessState.OnePerProcessId(kept.Concat(added)),
+            ResumeAtUtc = SuspendedProcessState.LaterResumeTime(current.ResumeAtUtc, resumeAtUtc),
+        };
+    }
 
     internal static ProcessControl.Result ResumeTracked(MonitorRepository repo, string name)
     {
@@ -224,16 +233,15 @@ internal sealed class AutoSuspendManager
             return new ProcessControl.Result(0, 0, false, IdentityUnavailable: true);
 
         var result = ProcessControl.Resume(state.ProcessIdentities);
-        if (result.Unresolved.Count > 0)
-            repo.AddSuspendedProcess(
-                state.Name,
-                state.SuspendedUtc,
-                state.ExecutablePath,
-                result.Unresolved,
-                state.ResumeAtUtc,
-                state.Source);
-        else
-            repo.RemoveSuspendedProcess(state.Name);
+
+        // Drop only what this call settled: unresolved identities, and any another writer added
+        // meanwhile, stay recorded.
+        var settled = state.ProcessIdentities.Except(result.Unresolved).ToList();
+        repo.UpdateSuspendedProcess(state.Name, current =>
+        {
+            var remaining = current?.ProcessIdentities.Where(identity => !settled.Contains(identity)).ToList();
+            return remaining is { Count: > 0 } ? current! with { ProcessIdentities = remaining } : null;
+        });
         return result;
     }
 

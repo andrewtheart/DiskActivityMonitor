@@ -24,13 +24,14 @@ public static class ProcessControl
 
     private const int PROCESS_SUSPEND_RESUME = 0x0800;
     private const int PROCESS_QUERY_LIMITED_INFORMATION = 0x1000;
+    private const int SYNCHRONIZE = 0x00100000;
     private const int ERROR_ACCESS_DENIED = 5;
     private const int ERROR_INVALID_PARAMETER = 87;
-    private const uint STILL_ACTIVE = 259;
+    private const uint WAIT_OBJECT_0 = 0;
+    private const uint WAIT_TIMEOUT = 0x102;
 
     [DllImport("kernel32.dll", SetLastError = true)]
-    [return: MarshalAs(UnmanagedType.Bool)]
-    private static extern bool GetExitCodeProcess(IntPtr processHandle, out uint exitCode);
+    private static extern uint WaitForSingleObject(IntPtr handle, uint milliseconds);
 
     [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
     [return: MarshalAs(UnmanagedType.Bool)]
@@ -67,7 +68,10 @@ public static class ProcessControl
     /// <param name="Matched">How many running processes carried the image name.</param>
     /// <param name="Affected">How many were successfully suspended/resumed.</param>
     /// <param name="AccessDenied">True when instances were found but none could be opened/changed.</param>
-    /// <param name="AlreadySuspendedProcesses">Matching processes a suspend left alone because the caller already holds them suspended.</param>
+    /// <param name="AlreadySuspendedProcesses">
+    /// Matching processes a suspend left alone because they are already suspended: the caller holds
+    /// them, or every one of their threads is already suspended.
+    /// </param>
     public readonly record struct Result(
         int Matched,
         int Affected,
@@ -83,15 +87,25 @@ public static class ProcessControl
     }
 
     /// <summary>
-    /// Suspends matching processes, optionally constrained to one executable path. A process whose
-    /// exact identity is in <paramref name="alreadySuspended"/> is not suspended again: Windows
-    /// counts nested suspensions per thread, so a second suspend would need a second resume.
+    /// Suspends matching processes, optionally constrained to one executable path. Windows counts
+    /// nested suspensions per thread, so a process is never suspended a second time: one whose exact
+    /// identity is in <paramref name="alreadySuspended"/>, or whose threads are all suspended already,
+    /// is reported in <see cref="Result.AlreadySuspended"/> instead. The calling process is never
+    /// suspended.
     /// </summary>
     public static Result Suspend(
         string processName,
         string? executablePath = null,
         IReadOnlyCollection<ProcessIdentity>? alreadySuspended = null)
-        => ForEach(processName, executablePath, suspend: true, alreadySuspended);
+        => Suspend(processName, executablePath, alreadySuspended, Environment.ProcessId);
+
+    /// <summary>Test seam for <see cref="Suspend(string, string?, IReadOnlyCollection{ProcessIdentity}?)"/> with another PID excluded.</summary>
+    internal static Result Suspend(
+        string processName,
+        string? executablePath,
+        IReadOnlyCollection<ProcessIdentity>? alreadySuspended,
+        int excludedProcessId)
+        => ForEach(processName, executablePath, suspend: true, alreadySuspended, excludedProcessId);
 
     /// <summary>Resumes matching processes, optionally constrained to one executable path.</summary>
     public static Result Resume(string processName, string? executablePath = null)
@@ -169,7 +183,7 @@ public static class ProcessControl
     public static IdentityState GetIdentityState(ProcessIdentity identity)
     {
         ArgumentNullException.ThrowIfNull(identity);
-        IntPtr handle = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, false, identity.ProcessId);
+        IntPtr handle = OpenProcess(SYNCHRONIZE | PROCESS_QUERY_LIMITED_INFORMATION, false, identity.ProcessId);
         if (handle == IntPtr.Zero)
         {
             // OpenProcess reports ERROR_INVALID_PARAMETER for a PID that does not exist.
@@ -180,14 +194,23 @@ public static class ProcessControl
 
         try
         {
+            // An exited process stays openable while any handle to it remains open, and its exit
+            // code can be any value (even STILL_ACTIVE), so ask whether the process object is
+            // signaled. A PID belongs to one process object at a time, so a signaled object means
+            // no running process has this PID.
+            switch (WaitForSingleObject(handle, 0))
+            {
+                case WAIT_OBJECT_0:
+                    return IdentityState.Gone;
+                case WAIT_TIMEOUT:
+                    break;
+                default:
+                    return IdentityState.Unknown;
+            }
+
             if (!TryReadIdentity(handle, identity.ProcessId, out var current))
                 return IdentityState.Unknown;
-            if (!SameIdentity(current, identity))
-                return IdentityState.Gone;
-            // An exited process stays openable while any handle to it remains open.
-            return GetExitCodeProcess(handle, out uint exitCode) && exitCode != STILL_ACTIVE
-                ? IdentityState.Gone
-                : IdentityState.Running;
+            return SameIdentity(current, identity) ? IdentityState.Running : IdentityState.Gone;
         }
         finally
         {
@@ -234,7 +257,8 @@ public static class ProcessControl
         string processName,
         string? executablePath,
         bool suspend,
-        IReadOnlyCollection<ProcessIdentity>? alreadySuspended = null)
+        IReadOnlyCollection<ProcessIdentity>? alreadySuspended = null,
+        int excludedProcessId = 0)
     {
         var procs = Process.GetProcessesByName(processName);
         int affected = 0;
@@ -247,6 +271,13 @@ public static class ProcessControl
             : NormalizePath(executablePath);
         foreach (var process in procs)
         {
+            // Suspending the calling process would freeze the very thread that has to resume it.
+            if (suspend && process.Id == excludedProcessId)
+            {
+                process.Dispose();
+                continue;
+            }
+
             IntPtr handle = OpenProcess(
                 PROCESS_SUSPEND_RESUME | PROCESS_QUERY_LIMITED_INFORMATION,
                 false,
@@ -264,12 +295,15 @@ public static class ProcessControl
                     anyDenied = true;
                     continue;
                 }
+                // The PID can have been reused by another program since the process list was taken.
+                if (!ImageNameMatches(identity.ExecutablePath, processName))
+                    continue;
                 if (expectedPath is not null && !PathsEqual(identity.ExecutablePath, expectedPath))
                     continue;
 
                 matched++;
-                if (suspend && alreadySuspended is not null
-                    && alreadySuspended.Any(held => SameIdentity(identity, held)))
+                if (suspend
+                    && (alreadySuspended?.Any(held => SameIdentity(identity, held)) == true || IsFullySuspended(process)))
                 {
                     alreadySuspendedProcesses.Add(identity);
                     continue;
@@ -320,6 +354,36 @@ public static class ProcessControl
         => current.ProcessId == expected.ProcessId
             && current.CreationTimeFileTimeUtc == expected.CreationTimeFileTimeUtc
             && PathsEqual(current.ExecutablePath, expected.ExecutablePath);
+
+    /// <summary>True when <paramref name="path"/> is an image that <see cref="Process.ProcessName"/> reports as <paramref name="processName"/>.</summary>
+    internal static bool ImageNameMatches(string path, string processName)
+    {
+        string file = Path.GetFileName(path);
+        return string.Equals(file, processName, StringComparison.OrdinalIgnoreCase)
+            || string.Equals(file, processName + ".exe", StringComparison.OrdinalIgnoreCase);
+    }
+
+    /// <summary>True when every thread in the process-list snapshot is waiting because it is suspended.</summary>
+    private static bool IsFullySuspended(Process process)
+    {
+        try
+        {
+            var threads = process.Threads;
+            if (threads.Count == 0)
+                return false;
+            foreach (ProcessThread thread in threads)
+            {
+                if (thread.ThreadState != System.Diagnostics.ThreadState.Wait
+                    || thread.WaitReason != ThreadWaitReason.Suspended)
+                    return false;
+            }
+            return true;
+        }
+        catch
+        {
+            return false; // the snapshot cannot say, so fall back to the identity check alone
+        }
+    }
 
     private static bool PathsEqual(string left, string right)
         => string.Equals(NormalizePath(left), NormalizePath(right), StringComparison.OrdinalIgnoreCase);

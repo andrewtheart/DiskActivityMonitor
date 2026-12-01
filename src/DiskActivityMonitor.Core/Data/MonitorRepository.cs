@@ -15,6 +15,43 @@ public sealed record SuspendedProcessState(
 {
     /// <summary>True when the suspension has a scheduled end that has already passed.</summary>
     public bool IsDue(DateTime nowUtc) => ResumeAtUtc is DateTime due && due <= nowUtc;
+
+    /// <summary>The later of two resume times, where null means "until the user resumes it".</summary>
+    public static DateTime? LaterResumeTime(DateTime? current, DateTime? requested)
+        => current is DateTime currentUtc && requested is DateTime requestedUtc
+            ? (currentUtc >= requestedUtc ? currentUtc : requestedUtc)
+            : null;
+
+    /// <summary>
+    /// Keeps one identity per PID. Two recorded identities share a PID only when the older process
+    /// exited and Windows reused the PID, so the most recently created one is the one still running.
+    /// </summary>
+    public static IReadOnlyList<ProcessControl.ProcessIdentity> OnePerProcessId(
+        IEnumerable<ProcessControl.ProcessIdentity> identities)
+        => identities
+            .GroupBy(identity => identity.ProcessId)
+            .Select(group => group.MaxBy(identity => identity.CreationTimeFileTimeUtc)!)
+            .ToList();
+
+    /// <summary>
+    /// Folds the rows recorded for one process name into a single hold: the oldest row's name,
+    /// suspension time and origin, every identity, and the latest resume time.
+    /// </summary>
+    internal static SuspendedProcessState? Merge(IReadOnlyList<SuspendedProcessState> rows)
+    {
+        if (rows.Count <= 1)
+            return rows.FirstOrDefault();
+
+        var oldest = rows.MinBy(row => row.SuspendedUtc)!;
+        return oldest with
+        {
+            ExecutablePath = rows.All(row => string.Equals(row.ExecutablePath, oldest.ExecutablePath, StringComparison.OrdinalIgnoreCase))
+                ? oldest.ExecutablePath
+                : null,
+            ProcessIdentities = OnePerProcessId(rows.SelectMany(row => row.ProcessIdentities)),
+            ResumeAtUtc = rows.Skip(1).Aggregate(rows[0].ResumeAtUtc, (later, row) => LaterResumeTime(later, row.ResumeAtUtc)),
+        };
+    }
 }
 
 public readonly record struct MonitoringCoverage(int MonitoredMinutes, int RequestedMinutes)
@@ -1156,7 +1193,10 @@ public sealed class MonitorRepository
         return list;
     }
 
-    /// <summary>Records the exact processes currently suspended by the app.</summary>
+    /// <summary>
+    /// Records the exact processes currently suspended by the app, replacing whatever was recorded
+    /// for <paramref name="name"/> (matched case-insensitively).
+    /// </summary>
     public void AddSuspendedProcess(
         string name,
         DateTime suspendedUtc,
@@ -1164,41 +1204,66 @@ public sealed class MonitorRepository
         IReadOnlyList<ProcessControl.ProcessIdentity>? processIdentities = null,
         DateTime? resumeAtUtc = null,
         SuspendSource source = SuspendSource.Manual)
-    {
-        using var conn = Open();
-        using var cmd = conn.CreateCommand();
-        cmd.CommandText = """
-            INSERT INTO suspended_processes(
-                name, suspended_utc, executable_path, process_identities, resume_at_utc, source)
-            VALUES($n, $u, $p, $i, $r, $s)
-            ON CONFLICT(name) DO UPDATE SET
-                suspended_utc = excluded.suspended_utc,
-                executable_path = excluded.executable_path,
-                process_identities = excluded.process_identities,
-                resume_at_utc = excluded.resume_at_utc,
-                source = excluded.source;
-            """;
-        cmd.Parameters.AddWithValue("$n", name);
-        cmd.Parameters.AddWithValue("$u", ToUnix(suspendedUtc));
-        cmd.Parameters.AddWithValue("$p", (object?)executablePath ?? DBNull.Value);
-        cmd.Parameters.AddWithValue(
-            "$i",
-            processIdentities is { Count: > 0 }
-                ? JsonSerializer.Serialize(processIdentities)
-                : DBNull.Value);
-        cmd.Parameters.AddWithValue("$r", resumeAtUtc is DateTime due ? ToUnix(due) : DBNull.Value);
-        cmd.Parameters.AddWithValue("$s", (int)source);
-        cmd.ExecuteNonQuery();
-    }
+        => UpdateSuspendedProcess(name, _ => new SuspendedProcessState(
+            name, suspendedUtc, executablePath, processIdentities ?? [], resumeAtUtc, source));
 
     /// <summary>Clears the suspended record for a process (call after resuming it).</summary>
-    public void RemoveSuspendedProcess(string name)
+    public void RemoveSuspendedProcess(string name) => UpdateSuspendedProcess(name, _ => null);
+
+    /// <summary>
+    /// Atomically rewrites the suspension record for <paramref name="name"/>. Every row matching it
+    /// case-insensitively (older versions could store case variants) is read and merged, passed to
+    /// <paramref name="update"/>, and replaced by the result in one write transaction; null deletes
+    /// the record. Trays in other Windows sessions and notification processes write this table too,
+    /// so a read-modify-write must not interleave with theirs.
+    /// </summary>
+    public SuspendedProcessState? UpdateSuspendedProcess(
+        string name,
+        Func<SuspendedProcessState?, SuspendedProcessState?> update)
     {
+        ArgumentNullException.ThrowIfNull(update);
         using var conn = Open();
-        using var cmd = conn.CreateCommand();
-        cmd.CommandText = "DELETE FROM suspended_processes WHERE name = $n;";
-        cmd.Parameters.AddWithValue("$n", name);
-        cmd.ExecuteNonQuery();
+        using var tx = conn.BeginTransaction(deferred: false);
+        var rows = ReadSuspendedRows(conn, tx)
+            .Where(row => string.Equals(row.Name, name, StringComparison.OrdinalIgnoreCase))
+            .ToList();
+        var next = update(SuspendedProcessState.Merge(rows));
+        if (next is not null && !string.Equals(next.Name, name, StringComparison.OrdinalIgnoreCase))
+            throw new ArgumentException($"A suspension record for '{name}' cannot be renamed to '{next.Name}'.", nameof(update));
+
+        foreach (var row in rows)
+        {
+            using var delete = conn.CreateCommand();
+            delete.Transaction = tx;
+            delete.CommandText = "DELETE FROM suspended_processes WHERE name = $n;";
+            delete.Parameters.AddWithValue("$n", row.Name);
+            delete.ExecuteNonQuery();
+        }
+
+        if (next is not null)
+        {
+            using var insert = conn.CreateCommand();
+            insert.Transaction = tx;
+            insert.CommandText = """
+                INSERT INTO suspended_processes(
+                    name, suspended_utc, executable_path, process_identities, resume_at_utc, source)
+                VALUES($n, $u, $p, $i, $r, $s);
+                """;
+            insert.Parameters.AddWithValue("$n", next.Name);
+            insert.Parameters.AddWithValue("$u", ToUnix(next.SuspendedUtc));
+            insert.Parameters.AddWithValue("$p", (object?)next.ExecutablePath ?? DBNull.Value);
+            insert.Parameters.AddWithValue(
+                "$i",
+                next.ProcessIdentities is { Count: > 0 }
+                    ? JsonSerializer.Serialize(next.ProcessIdentities)
+                    : DBNull.Value);
+            insert.Parameters.AddWithValue("$r", next.ResumeAtUtc is DateTime due ? ToUnix(due) : DBNull.Value);
+            insert.Parameters.AddWithValue("$s", (int)next.Source);
+            insert.ExecuteNonQuery();
+        }
+
+        tx.Commit();
+        return next;
     }
 
     /// <summary>Processes the app currently considers suspended, with the time each was suspended.</summary>
@@ -1207,10 +1272,25 @@ public sealed class MonitorRepository
             .Select(state => (state.Name, state.SuspendedUtc))
             .ToList();
 
+    /// <summary>One merged state per process name (case-insensitive), most recently suspended first.</summary>
     public List<SuspendedProcessState> GetSuspendedProcessStates()
     {
         using var conn = Open();
+        return ReadSuspendedRows(conn, null)
+            .GroupBy(row => row.Name, StringComparer.OrdinalIgnoreCase)
+            .Select(group => SuspendedProcessState.Merge(group.ToList())!)
+            .OrderByDescending(state => state.SuspendedUtc)
+            .ToList();
+    }
+
+    public SuspendedProcessState? GetSuspendedProcessState(string name)
+        => GetSuspendedProcessStates()
+            .FirstOrDefault(state => string.Equals(state.Name, name, StringComparison.OrdinalIgnoreCase));
+
+    private static List<SuspendedProcessState> ReadSuspendedRows(SqliteConnection conn, SqliteTransaction? tx)
+    {
         using var cmd = conn.CreateCommand();
+        cmd.Transaction = tx;
         cmd.CommandText = """
             SELECT name, suspended_utc, executable_path, process_identities, resume_at_utc, source
             FROM suspended_processes
@@ -1230,10 +1310,6 @@ public sealed class MonitorRepository
         }
         return list;
     }
-
-    public SuspendedProcessState? GetSuspendedProcessState(string name)
-        => GetSuspendedProcessStates()
-            .FirstOrDefault(state => string.Equals(state.Name, name, StringComparison.OrdinalIgnoreCase));
 
     private static IReadOnlyList<ProcessControl.ProcessIdentity> DeserializeProcessIdentities(string? json)
     {
