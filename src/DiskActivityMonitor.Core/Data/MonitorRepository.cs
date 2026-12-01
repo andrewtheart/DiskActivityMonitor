@@ -1032,7 +1032,8 @@ public sealed class MonitorRepository
         cmd.Parameters.AddWithValue("$n", filter ? -1 : topN);
         var list = new List<ProcessRank>();
         using var r = cmd.ExecuteReader();
-        while ((!filter || list.Count < topN) && r.Read())
+        // A negative topN means no limit, as SQLite's LIMIT treats it.
+        while ((!filter || topN < 0 || list.Count < topN) && r.Read())
         {
             string name = r.GetString(0);
             if (filter && excludedNames!.Contains(name)) continue;

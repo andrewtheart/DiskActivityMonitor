@@ -430,6 +430,28 @@ public class MonitorRepositoryTests : IDisposable
     }
 
     [Fact]
+    public void GetTopProcesses_ExcludedNamesSkipBeforeTheLimit_AndKeepNegativeLimitUnlimited()
+    {
+        var repo = CreateRepo();
+        var now = new DateTime(2025, 6, 1, 12, 0, 0, DateTimeKind.Utc);
+        repo.AddProcessSamples([
+            new ProcessIoSample { TimestampUtc = now, ProcessName = "éditeur", WriteBytes = 900 },
+            new ProcessIoSample { TimestampUtc = now, ProcessName = "chrome", WriteBytes = 800 },
+            new ProcessIoSample { TimestampUtc = now, ProcessName = "vscode", WriteBytes = 700 },
+            new ProcessIoSample { TimestampUtc = now, ProcessName = "notepad", WriteBytes = 600 },
+        ]);
+        DateTime from = now.AddMinutes(-1), to = now.AddMinutes(1);
+        string[] Names(List<ProcessRank> ranks) => ranks.Select(rank => rank.ProcessName).ToArray();
+        var excluded = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "Éditeur", "absent" };
+
+        Assert.Equal(["chrome", "vscode"], Names(repo.GetTopProcesses(from, to, topN: 2, excludedNames: excluded)));
+        Assert.Empty(repo.GetTopProcesses(from, to, topN: 0, excludedNames: excluded));
+        Assert.Equal(["chrome", "vscode", "notepad"], Names(repo.GetTopProcesses(from, to, topN: -1, excludedNames: excluded)));
+        Assert.Equal(4, repo.GetTopProcesses(from, to, topN: -1, excludedNames: new HashSet<string>()).Count);
+        Assert.Equal(4, repo.GetTopProcesses(from, to, topN: -1).Count);
+    }
+
+    [Fact]
     public void GetProcessWrite_ReturnsSumForNamedProcess()
     {
         var repo = CreateRepo();

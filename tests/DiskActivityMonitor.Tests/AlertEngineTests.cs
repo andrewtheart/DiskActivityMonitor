@@ -831,11 +831,13 @@ public class AlertEngineTests : IDisposable
     [Fact]
     public void Evaluate_SnoozeMatchesEveryLetterCaseOfAName_BeforeTheTopThreeLimit()
     {
-        // Samples group by exact name, so one snoozed process can occupy several ranked rows.
+        // Samples group by exact name, so one snoozed process can occupy several ranked rows. The
+        // match ignores case beyond ASCII too (SQLite's NOCASE would not match "éditeur").
         var cfg = new AppConfig { ProcessWarnGbPerHour = 5 };
         var now = new DateTime(2025, 6, 1, 12, 0, 0, DateTimeKind.Utc);
-        AddHourWrites(now, ("chrome", 12), ("Chrome", 11), ("CHROME", 10), ("cHROME", 9), ("backup", 7));
+        AddHourWrites(now, ("chrome", 12), ("Chrome", 11), ("CHROME", 10), ("cHROME", 9), ("éditeur", 8), ("backup", 7));
         _repo.SnoozeProcess("Chrome", now.AddHours(1));
+        _repo.SnoozeProcess("Éditeur", now.AddHours(1));
 
         var alerts = _engine.Evaluate([MakeSsd()], cfg, now);
 
