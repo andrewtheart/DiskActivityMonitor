@@ -82,6 +82,30 @@ public sealed class SuspensionControlTests : IDisposable
     }
 
     [Fact]
+    public void ResumeExpired_KeepsOnlyUnreleasedIdentitiesAndBacksOff()
+    {
+        var repo = new MonitorRepository(_db);
+        repo.EnsureSchema();
+        var now = new DateTime(2026, 11, 30, 12, 0, 0, DateTimeKind.Utc);
+        // The System process (PID 4) cannot be opened for resume, so releasing it fails with access denied.
+        var protectedIdentity = new ProcessControl.ProcessIdentity(4, 1, @"C:\Windows\System32\ntoskrnl.exe");
+        repo.AddSuspendedProcess("kernel", now.AddHours(-1), null, [protectedIdentity], now.AddMinutes(-1), SuspendSource.Manual);
+        var manager = new AutoSuspendManager(repo, new UserSettingsStore(_settings));
+
+        var first = Assert.Single(manager.ResumeExpired(now));
+        Assert.Equal("kernel", first.ProcessName);
+        Assert.True(first.Result.AccessDenied);
+        var state = Assert.IsType<SuspendedProcessState>(repo.GetSuspendedProcessState("kernel"));
+        Assert.Equal(protectedIdentity, Assert.Single(state.ProcessIdentities));
+        Assert.Equal(now.AddMinutes(5), state.ResumeAtUtc);
+
+        // Not due again until the back-off elapses, and a repeat failure is not re-announced.
+        Assert.Empty(manager.ResumeExpired(now.AddMinutes(4)));
+        Assert.Empty(manager.ResumeExpired(now.AddMinutes(6)));
+        Assert.Equal(now.AddMinutes(11), repo.GetSuspendedProcessState("kernel")!.ResumeAtUtc);
+    }
+
+    [Fact]
     public void SuspendTracked_RecordsDeadlineAndOrigin()
     {
         var repo = new MonitorRepository(_db);

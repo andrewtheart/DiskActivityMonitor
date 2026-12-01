@@ -310,14 +310,20 @@ public sealed class ProcessControlTests
         using var process = Process.Start(new ProcessStartInfo
         {
             FileName = shell,
-            Arguments = "/d /c \"ping -n 3 127.0.0.1 >nul & exit 259\"",
+            Arguments = "/d /q",
             UseShellExecute = false,
             CreateNoWindow = true,
+            RedirectStandardInput = true,
+            RedirectStandardOutput = true,
         })!;
+        _ = process.StandardOutput.ReadToEndAsync();
         try
         {
+            // The shell waits for input, so its identity is captured before it is told to exit.
             var identity = Assert.Single(ProcessControl.Suspend(name, shell).Processes);
             Assert.Equal(1, ProcessControl.Resume([identity]).Affected);
+            process.StandardInput.WriteLine("exit 259");
+            process.StandardInput.Flush();
 
             // 259 is STILL_ACTIVE, and this test's handle keeps the exited process object alive.
             Assert.True(process.WaitForExit(15000));
@@ -337,6 +343,8 @@ public sealed class ProcessControlTests
     [InlineData(@"C:\Apps\chrome.exe", "chrome", true)]
     [InlineData(@"C:\Apps\CHROME.EXE", "chrome", true)]
     [InlineData(@"C:\Apps\screen.scr", "screen.scr", true)]
+    [InlineData(@"C:\Apps\writer.exe.exe", "writer.exe", true)]
+    [InlineData(@"C:\Apps\writer.exe", "writer.exe", false)]
     [InlineData(@"C:\Apps\notchrome.exe", "chrome", false)]
     [InlineData(@"C:\Apps\chrome.exe.bak", "chrome", false)]
     public void ImageNameMatches_RequiresTheRequestedImage(string path, string name, bool expected)
@@ -352,20 +360,94 @@ public sealed class ProcessControlTests
         var reused = new ProcessControl.ProcessIdentity(20, 900, @"C:\Apps\w.exe");
         var current = new SuspendedProcessState("w", then, @"C:\Apps\w.exe", [held, exited], then.AddMinutes(30), SuspendSource.AutoRule);
 
-        var merged = AutoSuspendManager.MergeSuspension(current, [exited], [reused], "W", now, null, now.AddMinutes(5), SuspendSource.Manual)!;
+        var merged = AutoSuspendManager.MergeSuspension(current, [exited], [reused], false, "W", now, null, now.AddMinutes(5), SuspendSource.Manual)!;
         Assert.Equal(("w", then, SuspendSource.AutoRule), (merged.Name, merged.SuspendedUtc, merged.Source));
         Assert.Equal(now.AddMinutes(5), merged.ResumeAtUtc);
         Assert.Equal(new[] { held, reused }, merged.ProcessIdentities.OrderBy(identity => identity.ProcessId));
 
+        // Only processes another tool suspended were found: the hold is neither extended nor changed beyond pruning.
+        var untouched = AutoSuspendManager.MergeSuspension(current, [exited], [], false, "w", now, null, null, SuspendSource.Manual)!;
+        Assert.Equal(then.AddMinutes(30), untouched.ResumeAtUtc);
+        Assert.Equal(held, Assert.Single(untouched.ProcessIdentities));
+        var extended = AutoSuspendManager.MergeSuspension(current, [exited], [], true, "w", now, null, null, SuspendSource.Manual)!;
+        Assert.Null(extended.ResumeAtUtc);
+
         // Every recorded identity is gone, or unreadable (empty): the request's own terms apply.
         foreach (var stale in new[] { current, current with { ProcessIdentities = [] } })
         {
-            var fresh = AutoSuspendManager.MergeSuspension(stale, [held, exited], [reused], "W", now, "path", null, SuspendSource.Manual)!;
+            var fresh = AutoSuspendManager.MergeSuspension(stale, [held, exited], [reused], false, "W", now, "path", null, SuspendSource.Manual)!;
             Assert.Equal(("w", now, "path", (DateTime?)null, SuspendSource.Manual), (fresh.Name, fresh.SuspendedUtc, fresh.ExecutablePath, fresh.ResumeAtUtc, fresh.Source));
             Assert.Equal(reused, Assert.Single(fresh.ProcessIdentities));
         }
 
-        Assert.Null(AutoSuspendManager.MergeSuspension(null, [], [], "w", now, null, null, SuspendSource.Manual));
+        // Nothing new: a record whose processes all exited is deleted; an unreadable one is kept.
+        Assert.Null(AutoSuspendManager.MergeSuspension(current, [held, exited], [], true, "w", now, null, null, SuspendSource.Manual));
+        var unreadable = current with { ProcessIdentities = [] };
+        Assert.Same(unreadable, AutoSuspendManager.MergeSuspension(unreadable, [], [], false, "w", now, null, null, SuspendSource.Manual));
+        Assert.Null(AutoSuspendManager.MergeSuspension(null, [], [], false, "w", now, null, null, SuspendSource.Manual));
+    }
+
+    [Fact]
+    public void Suspend_SkipsAHeldIdentityEvenWhileItIsRunning()
+    {
+        using var fixture = new TrackedProbeFixture();
+        using var probe = fixture.Start();
+        try
+        {
+            var identity = Assert.Single(ProcessControl.Suspend(fixture.Name, fixture.Path).Processes);
+            Assert.Equal(1, ProcessControl.Resume([identity]).Affected);
+            Assert.True(SpinWait.SpinUntil(() => !IsSuspended(probe), TimeSpan.FromSeconds(5)));
+
+            var result = ProcessControl.Suspend(fixture.Name, fixture.Path, [identity]);
+
+            Assert.Equal(0, result.Affected);
+            Assert.Equal(identity, Assert.Single(result.AlreadySuspended));
+            Assert.False(IsSuspended(probe));
+        }
+        finally
+        {
+            StopProbe(probe);
+        }
+    }
+
+    [Fact]
+    public async Task SuspendTracked_DoesNotSuspendWhileAnotherTrayHoldsTheRecordTransaction()
+    {
+        using var fixture = new TrackedProbeFixture();
+        using var probe = fixture.Start();
+        using var inside = new ManualResetEventSlim();
+        using var release = new ManualResetEventSlim();
+
+        // A tray in another Windows session shares the database but not this session's mutex.
+        var otherSession = new Thread(() => new MonitorRepository(fixture.DatabasePath).UpdateSuspendedProcess(
+            fixture.Name,
+            current =>
+            {
+                inside.Set();
+                release.Wait(TimeSpan.FromSeconds(20));
+                return current;
+            }));
+        otherSession.Start();
+        try
+        {
+            Assert.True(inside.Wait(TimeSpan.FromSeconds(10)));
+            var suspend = Task.Run(() => AutoSuspendManager.SuspendTracked(fixture.Repo, fixture.Name, fixture.Path));
+
+            await Task.Delay(750);
+            Assert.False(suspend.IsCompleted);
+            Assert.False(IsSuspended(probe));
+
+            release.Set();
+            var result = await suspend.WaitAsync(TimeSpan.FromSeconds(30));
+            Assert.Equal(1, result.Affected);
+            Assert.Equal(1, AutoSuspendManager.ResumeTracked(fixture.Repo, fixture.Name).Affected);
+        }
+        finally
+        {
+            release.Set();
+            otherSession.Join();
+            StopProbe(probe);
+        }
     }
 
     private static bool IsSuspended(Process process)
@@ -397,6 +479,7 @@ public sealed class ProcessControlTests
         public string Path { get; }
         public string Name { get; }
         public MonitorRepository Repo { get; }
+        public string DatabasePath => _database;
 
         public Process Start()
         {

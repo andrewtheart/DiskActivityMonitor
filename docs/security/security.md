@@ -407,11 +407,11 @@ Windows keeps a suspend count for every thread, so a process suspended twice nee
 
 - Identities that verifiably exited, or whose PID now belongs to another process, are dropped. A process object that has exited (signaled) counts as exited whatever its exit code.
 - A running process whose exact identity is still recorded is not suspended again.
-- A process whose threads are all already suspended is not suspended again either, even without a record (for example one suspended by another tool, or whose record was lost or unreadable). It is left out of the record, so the app never resumes a suspension it did not make.
+- A process whose threads are all already suspended is not suspended again either, even without a record (for example one suspended by another tool, or whose record was lost or unreadable). It is left out of the record, so the app never resumes a suspension it did not make, and a request that only finds such processes does not change the app's record.
 - The image name read from the action handle must match the requested process name, so a PID reused between listing and opening is not acted on, and the app never suspends its own process.
-- Newly suspended instances join the record, which keeps its origin and suspension time and takes the later of the two resume times.
+- Newly suspended instances join the record, which keeps its origin and suspension time and takes the later of the two resume times. A record whose processes have all exited is deleted.
 
-Suspend and resume bookkeeping runs under the per-session named mutex `Local\DiskActivityMonitor.ProcessSuspension`, so the tray, the process Windows starts for a notification click, and their threads cannot interleave a read-suspend-write sequence. Records are keyed by process name case-insensitively (rows that older versions stored under case variants are read as one record and folded together on the next write), and every record update is a single SQLite write transaction that re-reads the row, so trays in other Windows sessions sharing the database cannot overwrite each other's identities.
+Suspend and resume run under the per-session named mutex `Local\DiskActivityMonitor.ProcessSuspension`, and the record read, the native suspend or resume, and the record write all happen inside one SQLite write transaction. The database is shared by every Windows session, so trays in different sessions and the process Windows starts for a notification click cannot interleave a read-suspend-write sequence or suspend the same process twice. Records are keyed by process name case-insensitively; rows that older versions stored under case variants are read as one record and folded together on the next write.
 
 #### Fail-closed resume
 

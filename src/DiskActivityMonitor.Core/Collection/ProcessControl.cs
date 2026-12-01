@@ -355,12 +355,16 @@ public static class ProcessControl
             && current.CreationTimeFileTimeUtc == expected.CreationTimeFileTimeUtc
             && PathsEqual(current.ExecutablePath, expected.ExecutablePath);
 
-    /// <summary>True when <paramref name="path"/> is an image that <see cref="Process.ProcessName"/> reports as <paramref name="processName"/>.</summary>
+    /// <summary>
+    /// True when <paramref name="path"/> is an image that <see cref="Process.ProcessName"/> reports as
+    /// <paramref name="processName"/>: .NET strips exactly one trailing ".exe" from the file name.
+    /// </summary>
     internal static bool ImageNameMatches(string path, string processName)
     {
         string file = Path.GetFileName(path);
-        return string.Equals(file, processName, StringComparison.OrdinalIgnoreCase)
-            || string.Equals(file, processName + ".exe", StringComparison.OrdinalIgnoreCase);
+        if (file.EndsWith(".exe", StringComparison.OrdinalIgnoreCase))
+            file = file[..^4];
+        return string.Equals(file, processName, StringComparison.OrdinalIgnoreCase);
     }
 
     /// <summary>True when every thread in the process-list snapshot is waiting because it is suspended.</summary>
