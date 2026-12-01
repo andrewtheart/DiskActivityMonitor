@@ -42,6 +42,7 @@ public partial class App : System.Windows.Application
         () => new EventWaitHandle(false, EventResetMode.AutoReset, ShowEventName);
     internal Action<Thread> BackgroundThreadStarter { get; set; } = thread => thread.Start();
     internal Action<TrayController> DashboardOpener { get; set; } = tray => tray.OpenDashboard();
+    internal Action<SuspensionNotRecordedException> SuspensionNotRecordedReporter { get; set; }
 
     internal delegate bool TryAcquireGuardDelegate(string name, out SingleInstanceGuard? guard);
     internal readonly record struct StartupInstanceDecision(bool ContinueStartup, bool ShouldSignalShowWindow, bool ShouldShutdown);
@@ -50,6 +51,27 @@ public partial class App : System.Windows.Application
     {
         ShutdownRequester = Shutdown;
         DispatcherInvoker = action => Dispatcher.Invoke(action);
+        SuspensionNotRecordedReporter = ReportSuspensionNotRecorded;
+    }
+
+    /// <summary>
+    /// Tells the user a notification's Suspend could not be recorded. The running tray shows it on its
+    /// UI thread; a process Windows started only for the click shows the toast itself.
+    /// </summary>
+    private void ReportSuspensionNotRecorded(SuspensionNotRecordedException notRecorded)
+    {
+        if (_tray is TrayController tray)
+        {
+            DispatcherInvoker(() => tray.ShowSuspensionNotRecordedToast(notRecorded));
+            return;
+        }
+
+        var text = TrayController.FormatSuspensionNotRecordedText(notRecorded);
+        new ToastContentBuilder()
+            .AddText(text.Title)
+            .AddText(text.Body)
+            .SetToastDuration(ToastDuration.Long)
+            .Show();
     }
 
     [ExcludeFromCodeCoverage]
@@ -196,13 +218,20 @@ public partial class App : System.Windows.Application
                 {
                     var now = DateTime.UtcNow;
                     var chosen = GetSuspendDuration(e);
-                    AutoSuspendManager.SuspendTracked(
-                        _repo,
-                        suspendName,
-                        string.IsNullOrWhiteSpace(executablePath) ? null : executablePath,
-                        chosen is TimeSpan span ? now + span : null,
-                        SuspendOriginArguments.ToSource(origin),
-                        now);
+                    try
+                    {
+                        AutoSuspendManager.SuspendTracked(
+                            _repo,
+                            suspendName,
+                            string.IsNullOrWhiteSpace(executablePath) ? null : executablePath,
+                            chosen is TimeSpan span ? now + span : null,
+                            SuspendOriginArguments.ToSource(origin),
+                            now);
+                    }
+                    catch (SuspensionNotRecordedException notRecorded)
+                    {
+                        SuspensionNotRecordedReporter(notRecorded);
+                    }
                 }
             }
             else if (action == "resume" && args.TryGetValue("process", out var resumeName) && !string.IsNullOrEmpty(resumeName))

@@ -106,6 +106,56 @@ public sealed class SuspensionControlTests : IDisposable
     }
 
     [Fact]
+    public void ResumeExpiredAndResumeTracked_KeepAnUnresolvedIdentityWhenAnotherIsStale()
+    {
+        var repo = new MonitorRepository(_db);
+        repo.EnsureSchema();
+        var now = new DateTime(2026, 11, 30, 12, 0, 0, DateTimeKind.Utc);
+        // This test process recorded with another creation time: that process exited and its PID was reused.
+        var stale = new ProcessControl.ProcessIdentity(Environment.ProcessId, 1, Environment.ProcessPath!);
+        // The System process (PID 4) cannot be opened for resume, so releasing it fails with access denied.
+        var denied = new ProcessControl.ProcessIdentity(4, 1, @"C:\Windows\System32\ntoskrnl.exe");
+        repo.AddSuspendedProcess("expiring", now.AddHours(-1), null, [stale, denied], now.AddMinutes(-1), SuspendSource.AutoRule);
+        repo.AddSuspendedProcess("manual", now.AddHours(-1), null, [stale, denied], null, SuspendSource.Manual);
+        var manager = new AutoSuspendManager(repo, new UserSettingsStore(_settings));
+
+        var expired = Assert.Single(manager.ResumeExpired(now));
+        var resumed = AutoSuspendManager.ResumeTracked(repo, "manual");
+
+        foreach (var result in new[] { expired.Result, resumed })
+        {
+            Assert.Equal(stale, Assert.Single(result.Exited));
+            Assert.Equal(denied, Assert.Single(result.Unresolved));
+            Assert.True(result.AccessDenied);
+        }
+        var expiring = Assert.IsType<SuspendedProcessState>(repo.GetSuspendedProcessState("expiring"));
+        Assert.Equal(denied, Assert.Single(expiring.ProcessIdentities));
+        Assert.Equal(now.AddMinutes(5), expiring.ResumeAtUtc);
+        Assert.Equal(denied, Assert.Single(repo.GetSuspendedProcessState("manual")!.ProcessIdentities));
+        Assert.Equal("expiring still suspended", TrayController.FormatResumeText("expiring", expired.Result).Title);
+    }
+
+    [Fact]
+    public void ResumeExpired_KeepsWhatCouldNotBeVerifiedEvenWhenAnIdentityIsUnavailable()
+    {
+        var repo = new MonitorRepository(_db);
+        repo.EnsureSchema();
+        var now = new DateTime(2026, 11, 30, 12, 0, 0, DateTimeKind.Utc);
+        var unverified = new ProcessControl.ProcessIdentity(11, 1, @"C:\Apps\w.exe");
+        var exited = new ProcessControl.ProcessIdentity(12, 1, @"C:\Apps\w.exe");
+        repo.AddSuspendedProcess("w", now.AddHours(-1), null, [unverified, exited], now.AddMinutes(-1), SuspendSource.Manual);
+        var manager = new AutoSuspendManager(repo, new UserSettingsStore(_settings), _ => new ProcessControl.Result(
+            0, 0, false, [], [unverified], IdentityUnavailable: true, ExitedProcesses: [exited]));
+
+        var expired = Assert.Single(manager.ResumeExpired(now));
+
+        Assert.True(expired.Result.IdentityUnavailable);
+        var state = Assert.IsType<SuspendedProcessState>(repo.GetSuspendedProcessState("w"));
+        Assert.Equal(unverified, Assert.Single(state.ProcessIdentities));
+        Assert.Equal(now.AddMinutes(5), state.ResumeAtUtc);
+    }
+
+    [Fact]
     public void SuspendTracked_RecordsDeadlineAndOrigin()
     {
         var repo = new MonitorRepository(_db);

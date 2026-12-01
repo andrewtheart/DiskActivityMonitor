@@ -413,14 +413,18 @@ Windows keeps a suspend count for every thread, so a process suspended twice nee
 
 Suspend and resume run under the per-session named mutex `Local\DiskActivityMonitor.ProcessSuspension`, and the record read, the native suspend or resume, and the record write all happen inside one SQLite write transaction. The database is shared by every Windows session, so trays in different sessions and the process Windows starts for a notification click cannot interleave a read-suspend-write sequence or suspend the same process twice. Records are keyed by process name case-insensitively; rows that older versions stored under case variants are read as one record and folded together on the next write.
 
+#### Unrecorded suspension
+
+If the record write fails after the native suspend (for example a SQLite I/O error), the transaction rolls back and nothing would ever list or resume the processes that request suspended. The app therefore resumes exactly those identities again, through the same identity-checked resume. Any it cannot resume are written to the record in a second transaction, so the usual resume and expiry reach them. Either way the user is notified; if the second write fails too, the notification names the PIDs left suspended so they can be resumed by hand (see [Recovering from an unresolved suspended process](#recovering-from-an-unresolved-suspended-process)).
+
 #### Fail-closed resume
 
 Resume opens the recorded PID, rereads its current identity from that handle, and requires all three identity fields to match.
 
 - Missing or corrupt exact identity state does not fall back to process name.
-- A mismatched identity remains unresolved.
-- Access-denied and native resume failures remain tracked.
-- Successfully resumed identities are removed while unresolved identities are retained.
+- An identity leaves the record only when it was resumed or its process verifiably exited: the PID no longer exists, now belongs to a process with another creation time (a reused PID), or names a process object that has exited.
+- Everything else remains tracked: access denied, a failed identity query, a failed native resume, and a PID whose creation time matches but whose path does not.
+- Each identity is judged on its own, so one exited or mismatched identity never discards another that could not be resumed. An expired suspension keeps its unresolved identities and retries every 5 minutes.
 - Persisted identity JSON is bounded to 64 KiB when read.
 
 If no exact identity is available, the UI reports that it cannot safely resume rather than guessing.
@@ -681,9 +685,9 @@ PowerShell 5.1 compatibility must be checked for installer scripts because produ
 
 ### Recovering from an unresolved suspended process
 
-When exact identity is unavailable, DAM intentionally refuses to resume by name. The affected process can be recovered by:
+When exact identity is unavailable, or the app suspended a process but could neither record nor resume it, DAM intentionally refuses to resume by name. The affected process can be recovered by:
 
-- Using a trusted process-management tool after verifying the exact PID and executable path.
+- Using a trusted process-management tool after verifying the exact PID and executable path (for example Resource Monitor's Resume Process).
 - Closing/restarting that application if possible.
 - Rebooting Windows if safe recovery is otherwise unavailable.
 

@@ -254,6 +254,8 @@ internal sealed class TrayController : IDisposable
             {
                 if (ev.Outcome == SuspendOutcome.ConfirmNeeded)
                     ShowSuspendConfirmToast(ev.Rule, ev.WrittenBytes);
+                else if (ev.NotRecorded is not null)
+                    ShowSuspensionNotRecordedToast(ev.NotRecorded);
                 else
                     ShowAutoSuspendedToast(ev.Rule, ev.WrittenBytes, ev.Result);
             }
@@ -566,9 +568,53 @@ internal sealed class TrayController : IDisposable
     }
 
     internal static (string Title, string Body) FormatResumeText(string processName, ProcessControl.Result result)
-        => result.Affected > 0
+    {
+        if (result.Unresolved.Count > 0)
+        {
+            string resumed = result.Affected > 0 ? $"{result.Affected} instance(s) resumed; " : "";
+            return ($"{processName} still suspended",
+                $"Suspension expired. {resumed}{result.Unresolved.Count} could not be resumed and stay listed; DAM retries every 5 minutes.");
+        }
+
+        return result.Affected > 0
             ? ($"{processName} resumed", "Suspension expired; process resumed automatically.")
             : ($"{processName} no longer suspended", "Suspension expired; process exited or was already resumed.");
+    }
+
+    /// <summary>Tells the user a suspension could not be recorded, and what became of the processes.</summary>
+    internal void ShowSuspensionNotRecordedToast(SuspensionNotRecordedException notRecorded)
+    {
+        var text = FormatSuspensionNotRecordedText(notRecorded);
+        try
+        {
+            ToastPresenter(new ToastContentBuilder()
+                .AddText(text.Title)
+                .AddText(text.Body)
+                .SetToastDuration(ToastDuration.Long));
+        }
+        catch (Exception ex)
+        {
+            ToastErrorLogger($"suspend-not-recorded:{notRecorded.ProcessName}", ex);
+            if (!_notifyIcon.Visible) _notifyIcon.Visible = true;
+            BalloonPresenter(8000, text.Title, text.Body, ToolTipIcon.Warning);
+        }
+    }
+
+    internal static (string Title, string Body) FormatSuspensionNotRecordedText(SuspensionNotRecordedException notRecorded)
+    {
+        string name = notRecorded.ProcessName;
+        var stillSuspended = notRecorded.StillSuspended;
+        if (stillSuspended.Count == 0)
+            return ($"{name} not suspended",
+                "DAM could not save the suspension to its database, so it resumed the process again.");
+
+        string pids = string.Join(", ", stillSuspended.Select(identity => identity.ProcessId));
+        return notRecorded.Recorded
+            ? ($"{name} is still suspended",
+                $"DAM could not save the suspension at first or undo it. PID {pids} is now listed as suspended; resume it from the dashboard.")
+            : ($"{name} is suspended without a record",
+                $"DAM could not save the suspension or undo it, so it cannot resume PID {pids}. Resume it in Resource Monitor (right-click > Resume Process) or restart it.");
+    }
 
     private static void LogToastError(string context, Exception ex)
     {

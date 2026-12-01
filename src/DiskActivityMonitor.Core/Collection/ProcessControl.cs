@@ -60,7 +60,10 @@ public static class ProcessControl
         Running,
         /// <summary>The process exited, or its PID now belongs to a different process.</summary>
         Gone,
-        /// <summary>The process could not be inspected (typically access denied); it may still be running.</summary>
+        /// <summary>
+        /// The process could not be inspected (typically access denied), or its PID and creation time
+        /// match but its path does not; it may still be the recorded process.
+        /// </summary>
         Unknown,
     }
 
@@ -68,9 +71,20 @@ public static class ProcessControl
     /// <param name="Matched">How many running processes carried the image name.</param>
     /// <param name="Affected">How many were successfully suspended/resumed.</param>
     /// <param name="AccessDenied">True when instances were found but none could be opened/changed.</param>
+    /// <param name="UnresolvedProcesses">
+    /// Recorded identities a resume did not release and that may still be suspended: access was
+    /// denied, the identity could not be verified, or the native resume failed.
+    /// </param>
+    /// <param name="IdentityUnavailable">
+    /// True when no exact identity was available, or a recorded one could not be verified.
+    /// </param>
     /// <param name="AlreadySuspendedProcesses">
     /// Matching processes a suspend left alone because they are already suspended: the caller holds
     /// them, or every one of their threads is already suspended.
+    /// </param>
+    /// <param name="ExitedProcesses">
+    /// Recorded identities a resume found had exited: the PID no longer exists, now belongs to a
+    /// later process, or names a process object that has exited. Nothing is left to resume.
     /// </param>
     public readonly record struct Result(
         int Matched,
@@ -79,11 +93,13 @@ public static class ProcessControl
         IReadOnlyList<ProcessIdentity>? AffectedProcesses = null,
         IReadOnlyList<ProcessIdentity>? UnresolvedProcesses = null,
         bool IdentityUnavailable = false,
-        IReadOnlyList<ProcessIdentity>? AlreadySuspendedProcesses = null)
+        IReadOnlyList<ProcessIdentity>? AlreadySuspendedProcesses = null,
+        IReadOnlyList<ProcessIdentity>? ExitedProcesses = null)
     {
         public IReadOnlyList<ProcessIdentity> Processes => AffectedProcesses ?? [];
         public IReadOnlyList<ProcessIdentity> Unresolved => UnresolvedProcesses ?? [];
         public IReadOnlyList<ProcessIdentity> AlreadySuspended => AlreadySuspendedProcesses ?? [];
+        public IReadOnlyList<ProcessIdentity> Exited => ExitedProcesses ?? [];
     }
 
     /// <summary>
@@ -111,38 +127,69 @@ public static class ProcessControl
     public static Result Resume(string processName, string? executablePath = null)
         => ForEach(processName, executablePath, suspend: false);
 
-    /// <summary>Resumes only processes whose PID, creation time, and executable path still match.</summary>
+    /// <summary>
+    /// Resumes only processes whose PID, creation time, and executable path still match. A recorded
+    /// identity leaves <see cref="Result.Unresolved"/> only when it was resumed
+    /// (<see cref="Result.Processes"/>) or its process is known to have exited
+    /// (<see cref="Result.Exited"/>). Anything that cannot be verified - access denied, a failed
+    /// identity query, a failed native resume - stays unresolved, since the process may still be
+    /// suspended. Each identity is judged on its own.
+    /// </summary>
     public static Result Resume(IReadOnlyCollection<ProcessIdentity> identities)
+        => Resume(identities, Win32ResumeApi.Instance);
+
+    /// <summary>Test seam for <see cref="Resume(IReadOnlyCollection{ProcessIdentity})"/> with substitute native calls.</summary>
+    internal static Result Resume(IReadOnlyCollection<ProcessIdentity> identities, IResumeApi api)
     {
         ArgumentNullException.ThrowIfNull(identities);
+        ArgumentNullException.ThrowIfNull(api);
         int matched = 0;
         int affected = 0;
         bool anyDenied = false;
         bool identityUnavailable = false;
         var affectedProcesses = new List<ProcessIdentity>();
         var unresolvedProcesses = new List<ProcessIdentity>();
+        var exitedProcesses = new List<ProcessIdentity>();
+
+        // An identity that was not resumed is dropped only when its process verifiably exited.
+        void NotResumed(ProcessIdentity expected, bool denied)
+        {
+            if (api.GetIdentityState(expected) == IdentityState.Gone)
+            {
+                exitedProcesses.Add(expected);
+                return;
+            }
+            unresolvedProcesses.Add(expected);
+            if (denied)
+                anyDenied = true;
+            else
+                identityUnavailable = true;
+        }
 
         foreach (var expected in identities.DistinctBy(identity => identity.ProcessId))
         {
-            IntPtr handle = OpenProcess(
-                PROCESS_SUSPEND_RESUME | PROCESS_QUERY_LIMITED_INFORMATION,
-                false,
-                expected.ProcessId);
+            IntPtr handle = api.Open(expected.ProcessId, out int openError);
             if (handle == IntPtr.Zero)
             {
-                if (Marshal.GetLastWin32Error() == ERROR_ACCESS_DENIED)
-                {
-                    anyDenied = true;
-                    unresolvedProcesses.Add(expected);
-                }
+                NotResumed(expected, denied: openError == ERROR_ACCESS_DENIED);
                 continue;
             }
 
             try
             {
-                if (!TryReadIdentity(handle, expected.ProcessId, out var current))
+                if (!api.TryReadIdentity(handle, expected.ProcessId, out var current))
+                {
+                    NotResumed(expected, denied: false);
                     continue;
-                if (!SameIdentity(current, expected))
+                }
+
+                var state = CompareIdentity(current, expected);
+                if (state == IdentityState.Gone)
+                {
+                    exitedProcesses.Add(expected);
+                    continue;
+                }
+                if (state == IdentityState.Unknown)
                 {
                     identityUnavailable = true;
                     unresolvedProcesses.Add(expected);
@@ -150,20 +197,19 @@ public static class ProcessControl
                 }
 
                 matched++;
-                if (NtResumeProcess(handle) == 0)
+                if (api.Resume(handle) == 0)
                 {
                     affected++;
                     affectedProcesses.Add(current);
                 }
                 else
                 {
-                    anyDenied = true;
-                    unresolvedProcesses.Add(expected);
+                    NotResumed(expected, denied: true);
                 }
             }
             finally
             {
-                CloseHandle(handle);
+                api.Close(handle);
             }
         }
 
@@ -173,7 +219,41 @@ public static class ProcessControl
             anyDenied,
             affectedProcesses,
             unresolvedProcesses,
-            identityUnavailable);
+            identityUnavailable,
+            ExitedProcesses: exitedProcesses);
+    }
+
+    /// <summary>The native calls <see cref="Resume(IReadOnlyCollection{ProcessIdentity})"/> makes.</summary>
+    internal interface IResumeApi
+    {
+        /// <summary>Opens a PID for resume and identity queries; zero on failure, with the Win32 error.</summary>
+        IntPtr Open(int processId, out int error);
+        bool TryReadIdentity(IntPtr handle, int processId, out ProcessIdentity identity);
+        /// <summary>NtResumeProcess; zero (STATUS_SUCCESS) when the process was resumed.</summary>
+        int Resume(IntPtr handle);
+        IdentityState GetIdentityState(ProcessIdentity identity);
+        void Close(IntPtr handle);
+    }
+
+    internal sealed class Win32ResumeApi : IResumeApi
+    {
+        public static readonly Win32ResumeApi Instance = new();
+
+        public IntPtr Open(int processId, out int error)
+        {
+            IntPtr handle = OpenProcess(PROCESS_SUSPEND_RESUME | PROCESS_QUERY_LIMITED_INFORMATION, false, processId);
+            error = handle == IntPtr.Zero ? Marshal.GetLastWin32Error() : 0;
+            return handle;
+        }
+
+        public bool TryReadIdentity(IntPtr handle, int processId, out ProcessIdentity identity)
+            => ProcessControl.TryReadIdentity(handle, processId, out identity);
+
+        public int Resume(IntPtr handle) => NtResumeProcess(handle);
+
+        public IdentityState GetIdentityState(ProcessIdentity identity) => ProcessControl.GetIdentityState(identity);
+
+        public void Close(IntPtr handle) => CloseHandle(handle);
     }
 
     /// <summary>
@@ -210,12 +290,28 @@ public static class ProcessControl
 
             if (!TryReadIdentity(handle, identity.ProcessId, out var current))
                 return IdentityState.Unknown;
-            return SameIdentity(current, identity) ? IdentityState.Running : IdentityState.Gone;
+            return CompareIdentity(current, identity);
         }
         finally
         {
             CloseHandle(handle);
         }
+    }
+
+    /// <summary>
+    /// Compares an identity read from a live handle with a recorded one. Another creation time means
+    /// the recorded process exited and its PID now belongs to a later process. The same PID and
+    /// creation time with another path cannot be told apart from the recorded process, so it is
+    /// <see cref="IdentityState.Unknown"/>: neither acted on nor treated as exited.
+    /// </summary>
+    private static IdentityState CompareIdentity(ProcessIdentity current, ProcessIdentity expected)
+    {
+        if (current.ProcessId != expected.ProcessId
+            || current.CreationTimeFileTimeUtc != expected.CreationTimeFileTimeUtc)
+            return IdentityState.Gone;
+        return PathsEqual(current.ExecutablePath, expected.ExecutablePath)
+            ? IdentityState.Running
+            : IdentityState.Unknown;
     }
 
     /// <summary>True when at least one matching process is currently running.</summary>

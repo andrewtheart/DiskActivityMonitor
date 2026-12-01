@@ -136,6 +136,42 @@ public sealed class NotificationTextTests
             TrayController.FormatResumeText("HandBrake", new ProcessControl.Result(0, 0, false)));
     }
 
+    [Fact]
+    public void ResumeText_SaysWhenInstancesStaySuspended()
+    {
+        ProcessControl.ProcessIdentity[] unresolved = [new(7, 1, @"C:\Apps\HandBrake.exe")];
+        Assert.Equal(
+            ("HandBrake still suspended", "Suspension expired. 1 could not be resumed and stay listed; DAM retries every 5 minutes."),
+            TrayController.FormatResumeText("HandBrake", new ProcessControl.Result(1, 0, true, [], unresolved)));
+        Assert.Equal(
+            ("HandBrake still suspended", "Suspension expired. 2 instance(s) resumed; 1 could not be resumed and stay listed; DAM retries every 5 minutes."),
+            TrayController.FormatResumeText("HandBrake", new ProcessControl.Result(3, 2, true, [], unresolved)));
+    }
+
+    [Fact]
+    public void SuspensionNotRecordedText_SaysWhatBecameOfTheProcess()
+    {
+        ProcessControl.ProcessIdentity[] suspended = [new(7, 1, @"C:\Apps\HandBrake.exe")];
+        var error = new IOException("disk I/O error");
+        SuspensionNotRecordedException NotRecorded(ProcessControl.Result undo, bool recorded)
+            => new("HandBrake", suspended, undo, recorded, error);
+
+        var released = NotRecorded(new ProcessControl.Result(1, 1, false, suspended), recorded: false);
+        Assert.Equal(
+            ("HandBrake not suspended", "DAM could not save the suspension to its database, so it resumed the process again."),
+            TrayController.FormatSuspensionNotRecordedText(released));
+        Assert.Same(error, released.InnerException);
+
+        var stuck = new ProcessControl.Result(1, 0, true, [], suspended);
+        var listed = TrayController.FormatSuspensionNotRecordedText(NotRecorded(stuck, recorded: true));
+        Assert.Equal("HandBrake is still suspended", listed.Title);
+        Assert.Contains("PID 7 is now listed as suspended", listed.Body);
+        var stranded = TrayController.FormatSuspensionNotRecordedText(NotRecorded(stuck, recorded: false));
+        Assert.Equal("HandBrake is suspended without a record", stranded.Title);
+        Assert.Contains("cannot resume PID 7", stranded.Body);
+        Assert.Contains("Resource Monitor", stranded.Body);
+    }
+
     private static AutoSuspendRule Rule() => new()
     {
         ProcessName = "HandBrake",

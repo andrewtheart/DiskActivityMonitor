@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using DiskActivityMonitor.Core;
 using DiskActivityMonitor.Core.Collection;
 using DiskActivityMonitor.Core.Configuration;
 using DiskActivityMonitor.Core.Data;
@@ -43,11 +44,13 @@ public sealed class ProcessControlTests
             Assert.Equal(Path.GetFullPath(targetPath), identity.ExecutablePath, ignoreCase: true);
             Assert.False(other.HasExited);
 
+            // The same PID with another creation time is a later process: the recorded one exited.
             var forged = identity with { CreationTimeFileTimeUtc = identity.CreationTimeFileTimeUtc + 1 };
             var forgedResult = ProcessControl.Resume([forged]);
             Assert.Equal(0, forgedResult.Affected);
-            Assert.True(forgedResult.IdentityUnavailable);
-            Assert.Equal(forged, Assert.Single(forgedResult.Unresolved));
+            Assert.Empty(forgedResult.Unresolved);
+            Assert.Equal(forged, Assert.Single(forgedResult.Exited));
+            Assert.True(IsSuspended(target));
 
             var resumeResult = ProcessControl.Resume(suspended);
             Assert.Equal(1, resumeResult.Matched);
@@ -459,6 +462,333 @@ public sealed class ProcessControlTests
             && thread.WaitReason == ThreadWaitReason.Suspended);
     }
 
+    // Issue #8: an identity leaves Unresolved only when it was resumed or its process verifiably exited.
+    [Theory]
+    // open error, identity read, creation-time delta, path matches, NtResumeProcess status, state when not resumed,
+    // expected outcome, access denied, identity unavailable
+    [InlineData(5, false, 0, true, 0, ProcessControl.IdentityState.Running, "unresolved", true, false)]
+    [InlineData(5, false, 0, true, 0, ProcessControl.IdentityState.Gone, "exited", false, false)]
+    [InlineData(87, false, 0, true, 0, ProcessControl.IdentityState.Gone, "exited", false, false)]
+    [InlineData(31, false, 0, true, 0, ProcessControl.IdentityState.Unknown, "unresolved", false, true)]
+    [InlineData(0, false, 0, true, 0, ProcessControl.IdentityState.Unknown, "unresolved", false, true)]
+    [InlineData(0, false, 0, true, 0, ProcessControl.IdentityState.Running, "unresolved", false, true)]
+    [InlineData(0, false, 0, true, 0, ProcessControl.IdentityState.Gone, "exited", false, false)]
+    [InlineData(0, true, 0, true, 0, ProcessControl.IdentityState.Running, "resumed", false, false)]
+    [InlineData(0, true, 0, true, unchecked((int)0xC0000022), ProcessControl.IdentityState.Running, "unresolved", true, false)]
+    [InlineData(0, true, 0, true, unchecked((int)0xC000010A), ProcessControl.IdentityState.Gone, "exited", false, false)]
+    [InlineData(0, true, 1, true, 0, ProcessControl.IdentityState.Running, "exited", false, false)]
+    [InlineData(0, true, 0, false, 0, ProcessControl.IdentityState.Running, "unresolved", false, true)]
+    public void Resume_KeepsAnIdentityItCouldNotReleaseUnlessItsProcessExited(
+        int openError,
+        bool identityRead,
+        int creationDelta,
+        bool pathMatches,
+        int resumeStatus,
+        ProcessControl.IdentityState stateWhenNotResumed,
+        string expected,
+        bool accessDenied,
+        bool identityUnavailable)
+    {
+        var recorded = new ProcessControl.ProcessIdentity(4242, 1_000, @"C:\Apps\writer.exe");
+        var current = identityRead
+            ? recorded with
+            {
+                CreationTimeFileTimeUtc = recorded.CreationTimeFileTimeUtc + creationDelta,
+                ExecutablePath = pathMatches ? recorded.ExecutablePath : @"C:\Other\writer.exe",
+            }
+            : null;
+        var api = new ScriptedResumeApi(openError, current, resumeStatus, stateWhenNotResumed);
+
+        var result = ProcessControl.Resume([recorded], api);
+
+        ProcessControl.ProcessIdentity[] When(string outcome)
+            => expected == outcome ? new[] { recorded } : Array.Empty<ProcessControl.ProcessIdentity>();
+        Assert.Equal(When("resumed"), result.Processes);
+        Assert.Equal(When("exited"), result.Exited);
+        Assert.Equal(When("unresolved"), result.Unresolved);
+        Assert.Equal(accessDenied, result.AccessDenied);
+        Assert.Equal(identityUnavailable, result.IdentityUnavailable);
+        Assert.Equal(openError == 0 ? 1 : 0, api.Closed);
+    }
+
+    [Fact]
+    public void ResumeTracked_KeepsAnIdentityWhoseQueryFailsAfterItsHandleOpened()
+    {
+        using var fixture = new TrackedProbeFixture();
+        using var probe = fixture.Start();
+        try
+        {
+            var identity = Assert.Single(AutoSuspendManager.SuspendTracked(fixture.Repo, fixture.Name, fixture.Path).Processes);
+            var failingQuery = new FailingIdentityQueryApi(identity.ProcessId);
+
+            var result = AutoSuspendManager.ResumeTracked(
+                fixture.Repo, fixture.Name, identities => ProcessControl.Resume(identities, failingQuery));
+
+            Assert.True(failingQuery.QueriedAfterOpening);
+            Assert.Equal(0, result.Affected);
+            Assert.True(result.IdentityUnavailable);
+            Assert.Equal(identity, Assert.Single(result.Unresolved));
+            Assert.Empty(result.Exited);
+            Assert.Equal(identity, Assert.Single(fixture.Repo.GetSuspendedProcessState(fixture.Name)!.ProcessIdentities));
+            Assert.True(IsSuspended(probe));
+
+            // Once the identity can be read again, the kept record releases it.
+            Assert.Equal(1, AutoSuspendManager.ResumeTracked(fixture.Repo, fixture.Name).Affected);
+            Assert.Null(fixture.Repo.GetSuspendedProcessState(fixture.Name));
+            Assert.True(SpinWait.SpinUntil(() => !IsSuspended(probe), TimeSpan.FromSeconds(5)));
+        }
+        finally
+        {
+            StopProbe(probe);
+        }
+    }
+
+    [Fact]
+    public void ResumeExpired_RemovesTheRecordOfAProcessThatExited()
+    {
+        using var fixture = new TrackedProbeFixture();
+        var now = new DateTime(2026, 11, 30, 12, 0, 0, DateTimeKind.Utc);
+        var probe = fixture.Start();
+        ProcessControl.ProcessIdentity identity;
+        try
+        {
+            identity = Assert.Single(AutoSuspendManager.SuspendTracked(
+                fixture.Repo, fixture.Name, fixture.Path, now.AddMinutes(5), SuspendSource.Manual, now).Processes);
+        }
+        finally
+        {
+            StopProbe(probe);
+            probe.Dispose();
+        }
+        Assert.True(SpinWait.SpinUntil(
+            () => ProcessControl.GetIdentityState(identity) == ProcessControl.IdentityState.Gone,
+            TimeSpan.FromSeconds(5)));
+        var manager = new AutoSuspendManager(fixture.Repo, new UserSettingsStore(System.IO.Path.Combine(fixture.Root, "settings.json")));
+
+        var expired = Assert.Single(manager.ResumeExpired(now.AddMinutes(6)));
+
+        Assert.Equal(identity, Assert.Single(expired.Result.Exited));
+        Assert.Empty(expired.Result.Unresolved);
+        Assert.Null(fixture.Repo.GetSuspendedProcessState(fixture.Name));
+        Assert.Equal($"{fixture.Name} no longer suspended", TrayController.FormatResumeText(fixture.Name, expired.Result).Title);
+    }
+
+    // Issue #7: a suspension whose record cannot be written must not leave the process frozen and untracked.
+    [Fact]
+    public void SuspendTracked_ResumesWhatItSuspendedWhenTheRecordCannotBeWritten()
+    {
+        using var fixture = new TrackedProbeFixture();
+        using var probe = fixture.Start();
+        try
+        {
+            fixture.FailRecordWrites();
+
+            var error = Assert.Throws<SuspensionNotRecordedException>(
+                () => AutoSuspendManager.SuspendTracked(fixture.Repo, fixture.Name, fixture.Path));
+
+            Assert.Equal(probe.Id, Assert.Single(error.Suspended).ProcessId);
+            Assert.Equal(1, error.Undo.Affected);
+            Assert.Empty(error.StillSuspended);
+            Assert.False(error.Recorded);
+            Assert.IsType<Microsoft.Data.Sqlite.SqliteException>(error.InnerException);
+            Assert.True(SpinWait.SpinUntil(() => !IsSuspended(probe), TimeSpan.FromSeconds(5)));
+            Assert.Null(fixture.Repo.GetSuspendedProcessState(fixture.Name));
+        }
+        finally
+        {
+            StopProbe(probe);
+        }
+    }
+
+    [Fact]
+    public void SuspendTracked_UndoesOnlyTheNewInstanceWhenItsRecordCannotBeWritten()
+    {
+        using var fixture = new TrackedProbeFixture();
+        var now = new DateTime(2026, 11, 30, 12, 0, 0, DateTimeKind.Utc);
+        using var first = fixture.Start();
+        Process? second = null;
+        try
+        {
+            var held = Assert.Single(AutoSuspendManager.SuspendTracked(
+                fixture.Repo, fixture.Name, fixture.Path, now.AddMinutes(5), SuspendSource.Manual, now).Processes);
+            second = fixture.Start();
+            fixture.FailRecordWrites();
+
+            var error = Assert.Throws<SuspensionNotRecordedException>(() => AutoSuspendManager.SuspendTracked(
+                fixture.Repo, fixture.Name, fixture.Path, now.AddMinutes(30), SuspendSource.Manual, now.AddMinutes(1)));
+
+            Assert.Equal(second.Id, Assert.Single(error.Suspended).ProcessId);
+            Assert.True(SpinWait.SpinUntil(() => !IsSuspended(second), TimeSpan.FromSeconds(5)));
+            Assert.True(IsSuspended(first));
+            var state = fixture.Repo.GetSuspendedProcessState(fixture.Name)!;
+            Assert.Equal(held, Assert.Single(state.ProcessIdentities));
+            Assert.Equal(now.AddMinutes(5), state.ResumeAtUtc);
+
+            fixture.AllowRecordWrites();
+            Assert.Equal(1, AutoSuspendManager.ResumeTracked(fixture.Repo, fixture.Name).Affected);
+        }
+        finally
+        {
+            StopProbe(first);
+            if (second is not null)
+            {
+                StopProbe(second);
+                second.Dispose();
+            }
+        }
+    }
+
+    [Fact]
+    public void SuspendTracked_RecordsWhatItCouldNotResumeOnASecondWrite()
+    {
+        using var fixture = new TrackedProbeFixture();
+        var now = new DateTime(2026, 11, 30, 12, 0, 0, DateTimeKind.Utc);
+        using var probe = fixture.Start();
+        try
+        {
+            fixture.FailRecordWrites();
+
+            var error = Assert.Throws<SuspensionNotRecordedException>(() => AutoSuspendManager.SuspendTracked(
+                fixture.Repo, fixture.Name, fixture.Path, now.AddMinutes(15), SuspendSource.AutoRule, now,
+                identities =>
+                {
+                    // The undo fails, and the database has recovered by the second write.
+                    fixture.AllowRecordWrites();
+                    return new ProcessControl.Result(identities.Count, 0, true, UnresolvedProcesses: identities.ToList());
+                }));
+
+            var identity = Assert.Single(error.StillSuspended);
+            Assert.Equal(probe.Id, identity.ProcessId);
+            Assert.True(error.Recorded);
+            Assert.True(IsSuspended(probe));
+            var state = fixture.Repo.GetSuspendedProcessState(fixture.Name)!;
+            Assert.Equal(identity, Assert.Single(state.ProcessIdentities));
+            Assert.Equal(now.AddMinutes(15), state.ResumeAtUtc);
+            Assert.Equal(SuspendSource.AutoRule, state.Source);
+
+            Assert.Equal(1, AutoSuspendManager.ResumeTracked(fixture.Repo, fixture.Name).Affected);
+            Assert.True(SpinWait.SpinUntil(() => !IsSuspended(probe), TimeSpan.FromSeconds(5)));
+        }
+        finally
+        {
+            StopProbe(probe);
+        }
+    }
+
+    [Fact]
+    public void SuspendTracked_ReportsThePidItCouldNeitherResumeNorRecord()
+    {
+        using var fixture = new TrackedProbeFixture();
+        using var probe = fixture.Start();
+        IReadOnlyList<ProcessControl.ProcessIdentity> stranded = [];
+        try
+        {
+            fixture.FailRecordWrites();
+
+            var error = Assert.Throws<SuspensionNotRecordedException>(() => AutoSuspendManager.SuspendTracked(
+                fixture.Repo, fixture.Name, fixture.Path, null, SuspendSource.Manual, null,
+                identities => new ProcessControl.Result(identities.Count, 0, true, UnresolvedProcesses: identities.ToList())));
+            stranded = error.StillSuspended;
+
+            Assert.Equal(probe.Id, Assert.Single(stranded).ProcessId);
+            Assert.False(error.Recorded);
+            Assert.Contains($"PID {probe.Id}", error.Message);
+            Assert.Contains($"PID {probe.Id}", TrayController.FormatSuspensionNotRecordedText(error).Body);
+            Assert.Null(fixture.Repo.GetSuspendedProcessState(fixture.Name));
+            Assert.True(IsSuspended(probe));
+        }
+        finally
+        {
+            if (stranded.Count > 0)
+                ProcessControl.Resume(stranded);
+            StopProbe(probe);
+        }
+    }
+
+    [Fact]
+    public void Evaluate_ReportsAnAutoSuspensionThatCouldNotBeRecorded()
+    {
+        using var fixture = new TrackedProbeFixture();
+        using var probe = fixture.Start();
+        try
+        {
+            var now = DateTime.UtcNow;
+            var minute = new DateTime(now.Year, now.Month, now.Day, now.Hour, now.Minute, 0, DateTimeKind.Utc).AddMinutes(-5);
+            fixture.Repo.AddProcessSamples([new ProcessIoSample { TimestampUtc = minute, ProcessName = fixture.Name, WriteBytes = (long)(2 * ByteFormat.GB) }]);
+            var settings = new UserSettingsStore(System.IO.Path.Combine(fixture.Root, "settings.json"));
+            settings.Update(s => s.AutoSuspendRules =
+            [
+                new AutoSuspendRule { ProcessName = fixture.Name, ExecutablePath = fixture.Path, ThresholdGbPerHour = 1, Mode = SuspendMode.Auto, Enabled = true },
+            ]);
+            fixture.FailRecordWrites();
+
+            var ev = Assert.Single(new AutoSuspendManager(fixture.Repo, settings).Evaluate(now));
+
+            Assert.Equal(SuspendOutcome.NotRecorded, ev.Outcome);
+            Assert.NotNull(ev.NotRecorded);
+            Assert.Equal(probe.Id, Assert.Single(ev.NotRecorded.Suspended).ProcessId);
+            Assert.Empty(ev.NotRecorded.StillSuspended);
+            Assert.True(SpinWait.SpinUntil(() => !IsSuspended(probe), TimeSpan.FromSeconds(5)));
+        }
+        finally
+        {
+            StopProbe(probe);
+        }
+    }
+
+    /// <summary>Scripted native calls for one recorded identity.</summary>
+    private sealed class ScriptedResumeApi(
+        int openError,
+        ProcessControl.ProcessIdentity? current,
+        int resumeStatus,
+        ProcessControl.IdentityState state) : ProcessControl.IResumeApi
+    {
+        public int Closed { get; private set; }
+
+        public IntPtr Open(int processId, out int error)
+        {
+            error = openError;
+            return openError == 0 ? new IntPtr(0x1234) : IntPtr.Zero;
+        }
+
+        public bool TryReadIdentity(IntPtr handle, int processId, out ProcessControl.ProcessIdentity identity)
+        {
+            identity = current!;
+            return current is not null;
+        }
+
+        public int Resume(IntPtr handle) => resumeStatus;
+
+        public ProcessControl.IdentityState GetIdentityState(ProcessControl.ProcessIdentity identity) => state;
+
+        public void Close(IntPtr handle) => Closed++;
+    }
+
+    /// <summary>The real native calls, except that reading one PID's identity fails after its handle opened.</summary>
+    private sealed class FailingIdentityQueryApi(int processId) : ProcessControl.IResumeApi
+    {
+        private readonly ProcessControl.IResumeApi _win32 = ProcessControl.Win32ResumeApi.Instance;
+
+        public bool QueriedAfterOpening { get; private set; }
+
+        public IntPtr Open(int pid, out int error) => _win32.Open(pid, out error);
+
+        public bool TryReadIdentity(IntPtr handle, int pid, out ProcessControl.ProcessIdentity identity)
+        {
+            if (pid != processId)
+                return _win32.TryReadIdentity(handle, pid, out identity);
+            QueriedAfterOpening = handle != IntPtr.Zero;
+            identity = null!;
+            return false;
+        }
+
+        public int Resume(IntPtr handle) => _win32.Resume(handle);
+
+        public ProcessControl.IdentityState GetIdentityState(ProcessControl.ProcessIdentity identity) => _win32.GetIdentityState(identity);
+
+        public void Close(IntPtr handle) => _win32.Close(handle);
+    }
+
     /// <summary>A uniquely named copy of ping.exe plus a private database for tracked suspend tests.</summary>
     private sealed class TrackedProbeFixture : IDisposable
     {
@@ -480,6 +810,24 @@ public sealed class ProcessControlTests
         public string Name { get; }
         public MonitorRepository Repo { get; }
         public string DatabasePath => _database;
+        public string Root => _root;
+
+        /// <summary>Makes every write of a suspension record fail, as a SQLite I/O error would.</summary>
+        public void FailRecordWrites() => Execute("""
+            CREATE TRIGGER IF NOT EXISTS dam_test_fail_record BEFORE INSERT ON suspended_processes
+            BEGIN SELECT RAISE(ABORT, 'simulated disk I/O error'); END;
+            """);
+
+        public void AllowRecordWrites() => Execute("DROP TRIGGER IF EXISTS dam_test_fail_record;");
+
+        private void Execute(string sql)
+        {
+            using var connection = new Microsoft.Data.Sqlite.SqliteConnection($"Data Source={_database}");
+            connection.Open();
+            using var command = connection.CreateCommand();
+            command.CommandText = sql;
+            command.ExecuteNonQuery();
+        }
 
         public Process Start()
         {

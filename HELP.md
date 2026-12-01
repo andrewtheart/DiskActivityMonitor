@@ -750,7 +750,10 @@ minutes; set it to `0` to make suspensions last until you resume them. The confi
 raised by an auto-suspend rule offers the same picker.
 
 When the chosen interval elapses, the app resumes the process automatically and posts a
-notification. Suspensions chosen as "until I resume it" are never released automatically.
+notification. Suspensions chosen as "until I resume it" are never released automatically. If an
+instance cannot be resumed (for example access is denied), it stays listed, the notification
+says so, and the app tries again every 5 minutes; instances that were resumed or have exited
+leave the list.
 
 Suspending a process that is already suspended, for example from an older notification, does
 not suspend it a second time: Windows counts nested suspensions, and a single Resume would leave
@@ -773,9 +776,14 @@ suspension toasts carry a **Resume** action.
 - Rules created from the seen-process list match the executable image name and can affect
   multiple processes with that name. Browsed rules match only the selected executable path.
 - Resume actions validate the recorded process ID, creation time, and executable path so a
-  recycled process ID or same-name executable is not resumed accidentally.
+  recycled process ID or same-name executable is not resumed accidentally. A recorded process
+  leaves the list only once it was resumed or has verifiably exited; one that cannot be checked
+  or resumed stays listed.
 - If an older or damaged suspended record lacks exact identities, resume fails closed and keeps
   the record instead of selecting a process by name.
+- If the app suspends a process but cannot save that to its database, it resumes the process
+  again and says so in a notification. If it cannot resume it either, the notification gives the
+  process ID; resume it in Resource Monitor (right-click > Resume Process) or restart it.
 - Suspending system, security, storage, or shell processes can destabilize Windows or interrupt data operations.
 - The tray can control ordinary processes owned by the current user. Elevated or other-user processes may require an elevated tray instance.
 - Prefer Confirm mode until a rule has been validated.

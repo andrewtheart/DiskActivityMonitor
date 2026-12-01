@@ -448,6 +448,64 @@ public sealed class LifecycleEntryPointTests
     }
 
     [Fact]
+    public void TrayApp_SuspendToastReportsASuspensionItCouldNotRecord()
+    {
+        RunSta(() =>
+        {
+            string root = Path.Combine(Path.GetTempPath(), $"dam_toast_suspend_{Guid.NewGuid():N}");
+            Directory.CreateDirectory(root);
+            string executable = Path.Combine(root, $"dam-probe-{Guid.NewGuid():N}.exe");
+            File.Copy(Path.Combine(Environment.SystemDirectory, "ping.exe"), executable);
+            string name = Path.GetFileNameWithoutExtension(executable);
+            string database = Path.Combine(root, "monitor.db");
+            using var probe = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
+            {
+                FileName = executable,
+                Arguments = "127.0.0.1 -n 30",
+                UseShellExecute = false,
+                CreateNoWindow = true,
+            })!;
+            try
+            {
+                Assert.True(SpinWait.SpinUntil(
+                    () => Core.Collection.ProcessControl.IsRunning(name, executable),
+                    TimeSpan.FromSeconds(5)));
+                var repo = new MonitorRepository(database);
+                repo.EnsureSchema();
+                using (var connection = new Microsoft.Data.Sqlite.SqliteConnection($"Data Source={database}"))
+                {
+                    connection.Open();
+                    using var command = connection.CreateCommand();
+                    command.CommandText = """
+                        CREATE TRIGGER fail_record BEFORE INSERT ON suspended_processes
+                        BEGIN SELECT RAISE(ABORT, 'simulated disk I/O error'); END;
+                        """;
+                    command.ExecuteNonQuery();
+                }
+                App app = CreateIsolatedApp();
+                typeof(App).GetField("_repo", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(app, repo);
+                SuspensionNotRecordedException? reported = null;
+                app.SuspensionNotRecordedReporter = notRecorded => reported = notRecorded;
+
+                InvokeToast(app, $"action=suspend;process={name};path={executable}");
+
+                Assert.NotNull(reported);
+                Assert.Equal(probe.Id, Assert.Single(reported.Suspended).ProcessId);
+                Assert.Empty(reported.StillSuspended);
+                Assert.Null(repo.GetSuspendedProcessState(name));
+            }
+            finally
+            {
+                if (!probe.HasExited)
+                    probe.Kill(entireProcessTree: true);
+                probe.WaitForExit(5000);
+                Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
+                try { Directory.Delete(root, recursive: true); } catch { }
+            }
+        });
+    }
+
+    [Fact]
     public void TrayApp_ExitDisposesItsOwnedGuard()
     {
         RunSta(() =>
