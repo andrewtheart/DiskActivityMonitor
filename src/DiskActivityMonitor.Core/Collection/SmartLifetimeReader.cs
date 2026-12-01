@@ -164,10 +164,109 @@ public static class SmartLifetimeReader
 
     // ---------------------------------------------------------------- ATA / SATA
 
-    // ATA_PASS_THROUGH_EX (x64) field offsets.
-    private const int AtaPteSize = 56;
+    /// <summary>
+    /// Byte layout of the Windows SDK <c>ATA_PASS_THROUGH_EX</c> structure for a process whose
+    /// pointers are <see cref="PointerSize"/> bytes wide:
+    /// <code>
+    /// USHORT Length; USHORT AtaFlags; UCHAR PathId, TargetId, Lun, ReservedAsUchar;
+    /// ULONG DataTransferLength; ULONG TimeOutValue; ULONG ReservedAsUlong;
+    /// ULONG_PTR DataBufferOffset; UCHAR PreviousTaskFile[8]; UCHAR CurrentTaskFile[8];
+    /// </code>
+    /// <c>DataBufferOffset</c> is pointer-sized and aligned to its size, so the structure is 48
+    /// bytes in a 64-bit process and 40 in a 32-bit one. Windows reads a 32-bit (WOW64) caller's
+    /// request with the 32-bit layout, so the layout follows the process, not the OS.
+    /// </summary>
+    internal readonly record struct AtaPassThroughLayout(int PointerSize)
+    {
+        public int LengthOffset => 0;
+        public int AtaFlagsOffset => 2;
+        public int DataTransferLengthOffset => 8;
+        public int TimeOutValueOffset => 12;
+
+        public int DataBufferOffsetOffset => PointerSize == 8 ? 24 : 20;
+        public int PreviousTaskFileOffset => DataBufferOffsetOffset + PointerSize;
+        public int CurrentTaskFileOffset => PreviousTaskFileOffset + AtaTaskFileLength;
+        public int Size => CurrentTaskFileOffset + AtaTaskFileLength;
+
+        /// <summary>The layout for the running process.</summary>
+        public static AtaPassThroughLayout Current => new(IntPtr.Size);
+    }
+
+    private const int AtaTaskFileLength = 8;
     private const ushort ATA_FLAGS_DATA_IN = 0x02;
     private const int SMART_DATA_LEN = 512;
+    private const uint AtaTimeoutSeconds = 10;
+    private const byte AtaStatusError = 0x01;
+
+    // IDEREGS order within a task file: Features, SectorCount, SectorNumber (LBA low),
+    // CylLow (LBA mid), CylHigh (LBA high), DriveHead (device), Command on input / Status on output.
+    private const int TaskFileFeatures = 0;
+    private const int TaskFileSectorCount = 1;
+    private const int TaskFileLbaMid = 3;
+    private const int TaskFileLbaHigh = 4;
+    private const int TaskFileCommandOrStatus = 6;
+
+    /// <summary>
+    /// Builds an <c>IOCTL_ATA_PASS_THROUGH</c> SMART READ DATA request: an <c>ATA_PASS_THROUGH_EX</c>
+    /// laid out for <paramref name="layout"/>, followed directly by the 512-byte data buffer.
+    /// </summary>
+    internal static byte[] BuildSmartReadDataRequest(AtaPassThroughLayout layout)
+    {
+        var request = new byte[layout.Size + SMART_DATA_LEN];
+        var span = request.AsSpan();
+        BinaryPrimitives.WriteUInt16LittleEndian(span[layout.LengthOffset..], (ushort)layout.Size);
+        BinaryPrimitives.WriteUInt16LittleEndian(span[layout.AtaFlagsOffset..], ATA_FLAGS_DATA_IN);
+        BinaryPrimitives.WriteUInt32LittleEndian(span[layout.DataTransferLengthOffset..], SMART_DATA_LEN);
+        BinaryPrimitives.WriteUInt32LittleEndian(span[layout.TimeOutValueOffset..], AtaTimeoutSeconds);
+        if (layout.PointerSize == 8)
+            BinaryPrimitives.WriteUInt64LittleEndian(span[layout.DataBufferOffsetOffset..], (ulong)layout.Size);
+        else
+            BinaryPrimitives.WriteUInt32LittleEndian(span[layout.DataBufferOffsetOffset..], (uint)layout.Size);
+
+        var taskFile = span.Slice(layout.CurrentTaskFileOffset, AtaTaskFileLength);
+        taskFile[TaskFileFeatures] = 0xD0;        // SMART READ DATA
+        taskFile[TaskFileSectorCount] = 0x01;
+        taskFile[TaskFileLbaMid] = 0x4F;          // SMART signature
+        taskFile[TaskFileLbaHigh] = 0xC2;
+        taskFile[TaskFileCommandOrStatus] = 0xB0; // SMART
+        return request;
+    }
+
+    /// <summary>
+    /// Decodes the buffer a SMART READ DATA request returns: the structure with the device's output
+    /// registers, then the data at the offset the request set. A set error bit in the returned
+    /// status register means the drive rejected the command, so the data is not read.
+    /// </summary>
+    internal static SmartLifetime? ParseSmartReadDataResponse(ReadOnlySpan<byte> response, AtaPassThroughLayout layout)
+    {
+        if (response.Length < layout.Size + SMART_DATA_LEN)
+            return null;
+        if ((response[layout.CurrentTaskFileOffset + TaskFileCommandOrStatus] & AtaStatusError) != 0)
+            return null;
+        return ParseAtaSmartData(response.Slice(layout.Size, SMART_DATA_LEN));
+    }
+
+    /// <summary>Reads attributes 241 (Total LBAs Written) and 242 (Total LBAs Read) from SMART data.</summary>
+    internal static SmartLifetime? ParseAtaSmartData(ReadOnlySpan<byte> data)
+    {
+        if (data.Length < SMART_DATA_LEN)
+            return null;
+
+        long? written = null, read = null;
+        // SMART attribute table: 30 entries x 12 bytes, starting 2 bytes into the data block.
+        for (int i = 0; i < 30; i++)
+        {
+            int e = 2 + i * 12;
+            int id = data[e];
+            if (id == 0) continue;
+            long raw = (long)(BinaryPrimitives.ReadUInt64LittleEndian(data.Slice(e + 5, 8)) & 0xFFFFFFFFFFFFUL); // 48-bit raw value
+            if (id == 241) written = raw * 512L;
+            else if (id == 242) read = raw * 512L;
+        }
+
+        if (written is null && read is null) return null;
+        return new SmartLifetime(written ?? 0, read ?? 0, null);
+    }
 
     private static SmartLifetime? ReadAta(string path)
     {
@@ -177,43 +276,18 @@ public static class SmartLifetimeReader
 
         try
         {
-            int total = AtaPteSize + SMART_DATA_LEN;
-            IntPtr buf = Marshal.AllocHGlobal(total);
+            var layout = AtaPassThroughLayout.Current;
+            byte[] request = BuildSmartReadDataRequest(layout);
+            IntPtr buf = Marshal.AllocHGlobal(request.Length);
             try
             {
-                for (int i = 0; i < total; i++) Marshal.WriteByte(buf, i, 0);
-                Marshal.WriteInt16(buf, 0, (short)AtaPteSize);          // Length
-                Marshal.WriteInt16(buf, 2, (short)ATA_FLAGS_DATA_IN);   // AtaFlags
-                Marshal.WriteInt32(buf, 8, SMART_DATA_LEN);             // DataTransferLength
-                Marshal.WriteInt64(buf, 16, 10);                       // TimeOutValue (seconds)
-                Marshal.WriteInt64(buf, 32, AtaPteSize);              // DataBufferOffset
-
-                // CurrentTaskFile (IDE registers) at offset 48: SMART READ DATA.
-                int tf = 48;
-                Marshal.WriteByte(buf, tf + 0, 0xD0); // Features = SMART READ DATA
-                Marshal.WriteByte(buf, tf + 1, 0x01); // SectorCount
-                Marshal.WriteByte(buf, tf + 3, 0x4F); // LBA Mid (Cylinder Low)
-                Marshal.WriteByte(buf, tf + 4, 0xC2); // LBA High (Cylinder High)
-                Marshal.WriteByte(buf, tf + 6, 0xB0); // Command = SMART
-
-                if (!DeviceIoControl(h, IOCTL_ATA_PASS_THROUGH, buf, (uint)total, buf, (uint)total, out _, IntPtr.Zero))
+                Marshal.Copy(request, 0, buf, request.Length);
+                if (!DeviceIoControl(h, IOCTL_ATA_PASS_THROUGH, buf, (uint)request.Length, buf, (uint)request.Length, out _, IntPtr.Zero))
                     return null;
 
-                int dataStart = AtaPteSize;
-                long? written = null, read = null;
-                // SMART attribute table: 30 entries x 12 bytes, starting 2 bytes into the data block.
-                for (int i = 0; i < 30; i++)
-                {
-                    int e = dataStart + 2 + i * 12;
-                    int id = Marshal.ReadByte(buf, e);
-                    if (id == 0) continue;
-                    long raw = Marshal.ReadInt64(buf, e + 5) & 0xFFFFFFFFFFFFL; // 48-bit raw value
-                    if (id == 241) written = raw * 512L;       // Total LBAs Written
-                    else if (id == 242) read = raw * 512L;     // Total LBAs Read
-                }
-
-                if (written is null && read is null) return null;
-                return new SmartLifetime(written ?? 0, read ?? 0, null);
+                var response = new byte[request.Length];
+                Marshal.Copy(buf, response, 0, response.Length);
+                return ParseSmartReadDataResponse(response, layout);
             }
             finally { Marshal.FreeHGlobal(buf); }
         }

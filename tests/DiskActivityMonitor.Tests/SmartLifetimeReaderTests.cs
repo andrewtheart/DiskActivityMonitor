@@ -1,4 +1,5 @@
 using System.Buffers.Binary;
+using System.Runtime.InteropServices;
 using DiskActivityMonitor.Core.Collection;
 
 namespace DiskActivityMonitor.Tests;
@@ -102,6 +103,142 @@ public class SmartLifetimeReaderTests
     {
         Assert.Null(SmartLifetimeReader.Read(int.MaxValue));
         _ = SmartLifetimeReader.Read(0);
+    }
+
+    // Windows SDK ntddscsi.h ATA_PASS_THROUGH_EX: size, TimeOutValue, DataBufferOffset, CurrentTaskFile.
+    [Theory]
+    [InlineData(8, 48, 12, 24, 40)]
+    [InlineData(4, 40, 12, 20, 32)]
+    public void AtaPassThroughLayout_MatchesTheWindowsSdk(
+        int pointerSize, int size, int timeOutValue, int dataBufferOffset, int currentTaskFile)
+    {
+        var layout = new SmartLifetimeReader.AtaPassThroughLayout(pointerSize);
+
+        Assert.Equal(size, layout.Size);
+        Assert.Equal(timeOutValue, layout.TimeOutValueOffset);
+        Assert.Equal(dataBufferOffset, layout.DataBufferOffsetOffset);
+        Assert.Equal(currentTaskFile - 8, layout.PreviousTaskFileOffset);
+        Assert.Equal(currentTaskFile, layout.CurrentTaskFileOffset);
+    }
+
+    [Fact]
+    public void AtaPassThroughLayout_ForThisProcess_MatchesTheMarshalledSdkStructure()
+    {
+        var layout = SmartLifetimeReader.AtaPassThroughLayout.Current;
+
+        Assert.Equal(IntPtr.Size, layout.PointerSize);
+        Assert.Equal(Marshal.SizeOf<SdkAtaPassThroughEx>(), layout.Size);
+        Assert.Equal(Offset(nameof(SdkAtaPassThroughEx.Length)), layout.LengthOffset);
+        Assert.Equal(Offset(nameof(SdkAtaPassThroughEx.AtaFlags)), layout.AtaFlagsOffset);
+        Assert.Equal(Offset(nameof(SdkAtaPassThroughEx.DataTransferLength)), layout.DataTransferLengthOffset);
+        Assert.Equal(Offset(nameof(SdkAtaPassThroughEx.TimeOutValue)), layout.TimeOutValueOffset);
+        Assert.Equal(Offset(nameof(SdkAtaPassThroughEx.DataBufferOffset)), layout.DataBufferOffsetOffset);
+        Assert.Equal(Offset(nameof(SdkAtaPassThroughEx.PreviousTaskFile)), layout.PreviousTaskFileOffset);
+        Assert.Equal(Offset(nameof(SdkAtaPassThroughEx.CurrentTaskFile)), layout.CurrentTaskFileOffset);
+
+        static int Offset(string field) => (int)Marshal.OffsetOf<SdkAtaPassThroughEx>(field);
+    }
+
+    [Theory]
+    [InlineData(8)]
+    [InlineData(4)]
+    public void BuildSmartReadDataRequest_FillsTheSdkFieldsAndSmartReadDataRegisters(int pointerSize)
+    {
+        var layout = new SmartLifetimeReader.AtaPassThroughLayout(pointerSize);
+
+        byte[] request = SmartLifetimeReader.BuildSmartReadDataRequest(layout);
+
+        Assert.Equal(layout.Size + 512, request.Length);
+        Assert.Equal(layout.Size, BinaryPrimitives.ReadUInt16LittleEndian(request.AsSpan(0, 2)));
+        Assert.Equal(0x02, BinaryPrimitives.ReadUInt16LittleEndian(request.AsSpan(2, 2)));            // ATA_FLAGS_DATA_IN
+        Assert.Equal(new byte[4], request[4..8]);                                                      // PathId, TargetId, Lun, reserved
+        Assert.Equal(512u, BinaryPrimitives.ReadUInt32LittleEndian(request.AsSpan(8, 4)));             // DataTransferLength
+        Assert.Equal(10u, BinaryPrimitives.ReadUInt32LittleEndian(request.AsSpan(12, 4)));             // TimeOutValue is a 32-bit ULONG
+        Assert.Equal(new byte[layout.DataBufferOffsetOffset - 16], request[16..layout.DataBufferOffsetOffset]); // ReservedAsUlong (+ x64 padding)
+        ulong dataBufferOffset = pointerSize == 8
+            ? BinaryPrimitives.ReadUInt64LittleEndian(request.AsSpan(layout.DataBufferOffsetOffset, 8))
+            : BinaryPrimitives.ReadUInt32LittleEndian(request.AsSpan(layout.DataBufferOffsetOffset, 4));
+        Assert.Equal((ulong)layout.Size, dataBufferOffset);
+        Assert.Equal(new byte[8], request[layout.PreviousTaskFileOffset..layout.CurrentTaskFileOffset]);
+        // Features D0h (SMART READ DATA), count 1, LBA mid/high 4Fh/C2h (SMART signature), command B0h.
+        Assert.Equal(
+            new byte[] { 0xD0, 0x01, 0x00, 0x4F, 0xC2, 0x00, 0xB0, 0x00 },
+            request[layout.CurrentTaskFileOffset..layout.Size]);
+        Assert.All(request[layout.Size..], b => Assert.Equal(0, b));
+    }
+
+    [Theory]
+    [InlineData(8)]
+    [InlineData(4)]
+    public void ParseSmartReadDataResponse_ReadsTheDataAtTheRequestedOffset(int pointerSize)
+    {
+        var layout = new SmartLifetimeReader.AtaPassThroughLayout(pointerSize);
+        byte[] response = SmartLifetimeReader.BuildSmartReadDataRequest(layout);
+        response[layout.CurrentTaskFileOffset + 6] = 0x50; // status: ready, no error
+        WriteAttribute(response.AsSpan(layout.Size), slot: 3, id: 241, raw: 1_000);
+        WriteAttribute(response.AsSpan(layout.Size), slot: 4, id: 242, raw: 2_000);
+
+        var value = SmartLifetimeReader.ParseSmartReadDataResponse(response, layout);
+
+        Assert.NotNull(value);
+        Assert.Equal(512_000, value.Value.BytesWritten);
+        Assert.Equal(1_024_000, value.Value.BytesRead);
+        Assert.Null(value.Value.PercentUsed);
+    }
+
+    [Fact]
+    public void ParseSmartReadDataResponse_DriveErrorOrShortBuffer_ReturnsNull()
+    {
+        var layout = new SmartLifetimeReader.AtaPassThroughLayout(8);
+        byte[] response = SmartLifetimeReader.BuildSmartReadDataRequest(layout);
+        WriteAttribute(response.AsSpan(layout.Size), slot: 0, id: 241, raw: 1);
+        response[layout.CurrentTaskFileOffset + 6] = 0x51; // status ERR bit set: the drive aborted the command
+
+        Assert.Null(SmartLifetimeReader.ParseSmartReadDataResponse(response, layout));
+        Assert.Null(SmartLifetimeReader.ParseSmartReadDataResponse(response.AsSpan(0, response.Length - 1), layout));
+    }
+
+    [Fact]
+    public void ParseAtaSmartData_ReadsTheFortyEightBitRawValueAndIgnoresOtherAttributes()
+    {
+        var data = new byte[512];
+        WriteAttribute(data, slot: 0, id: 9, raw: 12_345);                  // power-on hours, not lifetime I/O
+        WriteAttribute(data, slot: 29, id: 241, raw: 0xFFFF_FFFF_FFFF);     // last slot, widest raw value
+        data[2 + 29 * 12 + 11] = 0xFF;                                      // reserved byte after the raw value is ignored
+
+        var value = SmartLifetimeReader.ParseAtaSmartData(data);
+
+        Assert.NotNull(value);
+        Assert.Equal(0xFFFF_FFFF_FFFFL * 512, value.Value.BytesWritten);
+        Assert.Equal(0, value.Value.BytesRead);
+        Assert.Null(SmartLifetimeReader.ParseAtaSmartData(new byte[512]));
+        Assert.Null(SmartLifetimeReader.ParseAtaSmartData(new byte[511]));
+    }
+
+    private static void WriteAttribute(Span<byte> data, int slot, byte id, long raw)
+    {
+        int e = 2 + slot * 12;
+        data[e] = id;
+        for (int i = 0; i < 6; i++)
+            data[e + 5 + i] = (byte)(raw >> (8 * i));
+    }
+
+    /// <summary>The SDK definition, marshalled by the runtime for this process's architecture.</summary>
+    [StructLayout(LayoutKind.Sequential)]
+    private struct SdkAtaPassThroughEx
+    {
+        public ushort Length;
+        public ushort AtaFlags;
+        public byte PathId;
+        public byte TargetId;
+        public byte Lun;
+        public byte ReservedAsUchar;
+        public uint DataTransferLength;
+        public uint TimeOutValue;
+        public uint ReservedAsUlong;
+        public nuint DataBufferOffset;
+        [MarshalAs(UnmanagedType.ByValArray, SizeConst = 8)] public byte[] PreviousTaskFile;
+        [MarshalAs(UnmanagedType.ByValArray, SizeConst = 8)] public byte[] CurrentTaskFile;
     }
 
     private static byte[] Log(
