@@ -25,6 +25,7 @@ public partial class App : System.Windows.Application
     private MonitorRepository? _repo;
     private EventWaitHandle? _showSignal;
     private DispatcherTimer? _toastActivationTimer;
+    private int _toastActivationsInProgress;
     private volatile bool _stoppingShowListener;
     internal Func<bool> WasToastActivated { get; set; } = ToastNotificationManagerCompat.WasCurrentProcessToastActivated;
     internal TryAcquireGuardDelegate GuardAcquirer { get; set; } = SingleInstanceGuard.TryAcquire;
@@ -79,8 +80,6 @@ public partial class App : System.Windows.Application
         }
         catch
         {
-            // Keep this activation-only process open until the warning is dismissed.
-            DispatcherInvoker(() => _toastActivationTimer?.Stop());
             StandaloneWarningPresenter(text.Title, text.Body);
         }
     }
@@ -143,7 +142,13 @@ public partial class App : System.Windows.Application
     }
 
     internal void OnToastActivationTimeout(object? sender, EventArgs e)
-        => ShutdownRequester();
+    {
+        // A handler still at work (a slow database, a suspension being undone, a warning on screen)
+        // shuts this process down itself when it ends.
+        if (Volatile.Read(ref _toastActivationsInProgress) > 0)
+            return;
+        ShutdownRequester();
+    }
 
     internal void StartShowWindowListener()
     {
@@ -205,6 +210,7 @@ public partial class App : System.Windows.Application
     /// </summary>
     private void OnToastActivated(ToastNotificationActivatedEventArgsCompat e)
     {
+        Interlocked.Increment(ref _toastActivationsInProgress);
         try
         {
             var args = ToastArguments.Parse(e.Argument);
@@ -283,6 +289,7 @@ public partial class App : System.Windows.Application
         catch { /* never crash on a toast callback */ }
         finally
         {
+            Interlocked.Decrement(ref _toastActivationsInProgress);
             // If this process exists solely to service the toast click, shut it down.
             if (WasToastActivated())
                 DispatcherInvoker(ShutdownRequester);

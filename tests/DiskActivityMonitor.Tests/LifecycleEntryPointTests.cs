@@ -448,6 +448,32 @@ public sealed class LifecycleEntryPointTests
     }
 
     [Fact]
+    public void TrayApp_ActivationWatchdogWaitsForAHandlerStillAtWork()
+    {
+        RunSta(() =>
+        {
+            App app = CreateIsolatedApp();
+            int shutdowns = 0;
+            int shutdownsWhileHandling = -1;
+            app.ShutdownRequester = () => shutdowns++;
+            app.WasToastActivated = () => true;
+            app.ShowWindowSignaler = () =>
+            {
+                // The 8-second safety timer fires while the click is still being handled.
+                app.OnToastActivationTimeout(null, EventArgs.Empty);
+                shutdownsWhileHandling = shutdowns;
+            };
+
+            InvokeToast(app, "action=open");
+
+            Assert.Equal(0, shutdownsWhileHandling);
+            Assert.Equal(1, shutdowns); // the handler shuts the process down itself when it ends
+            app.OnToastActivationTimeout(null, EventArgs.Empty);
+            Assert.Equal(2, shutdowns); // with no handler running, the safety net still fires
+        });
+    }
+
+    [Fact]
     public void TrayApp_ActivationOnlyProcessWarnsInAMessageBoxWhenTheToastFails()
     {
         RunSta(() =>

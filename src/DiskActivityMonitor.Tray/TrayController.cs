@@ -250,17 +250,40 @@ internal sealed class TrayController : IDisposable
             foreach (var expired in _autoSuspend.ResumeExpired(nowUtc))
                 ShowResumedToast(expired);
 
-            foreach (var ev in _autoSuspend.Evaluate(nowUtc))
+            ShowSuspendEvents(_autoSuspend.Evaluate(nowUtc));
+        }
+        catch { /* never crash the tray on suspend evaluation */ }
+    }
+
+    /// <summary>
+    /// Shows the toasts for one evaluation. Warnings about suspensions that could not be recorded go
+    /// first and read nothing from the database, so a failing database cannot hide them; each other
+    /// toast is isolated, so one that fails to read its write totals does not hide the rest.
+    /// </summary>
+    internal void ShowSuspendEvents(IReadOnlyList<SuspendEvent> events)
+    {
+        foreach (var ev in events)
+        {
+            if (ev.NotRecorded is not null)
+                ShowSuspensionNotRecordedToast(ev.NotRecorded);
+        }
+
+        foreach (var ev in events)
+        {
+            if (ev.NotRecorded is not null)
+                continue;
+            try
             {
                 if (ev.Outcome == SuspendOutcome.ConfirmNeeded)
                     ShowSuspendConfirmToast(ev.Rule, ev.WrittenBytes);
-                else if (ev.NotRecorded is not null)
-                    ShowSuspensionNotRecordedToast(ev.NotRecorded);
                 else
                     ShowAutoSuspendedToast(ev.Rule, ev.WrittenBytes, ev.Result);
             }
+            catch
+            {
+                // The next event's toast is still shown.
+            }
         }
-        catch { /* never crash the tray on suspend evaluation */ }
     }
 
     private void DrainToastQueue()

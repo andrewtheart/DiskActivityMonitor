@@ -165,6 +165,42 @@ public sealed class TrayLifecycleToastTests : IDisposable
     }
 
     [Fact]
+    public void SuspendEvents_ShowAnUnrecordedSuspensionEvenWhenEarlierToastsCannotReadTheDatabase()
+    {
+        using var harness = CreateController();
+        var presented = new List<ToastContentBuilder>();
+        harness.Controller.ToastPresenter = presented.Add;
+        harness.Controller.BalloonPresenter = (_, _, _, _) => { };
+        var rule = new AutoSuspendRule { ProcessName = "writer", ThresholdGbPerHour = 1, ExecutablePath = @"C:\Apps\writer.exe" };
+        ProcessControl.ProcessIdentity[] stranded = [new(4242, 1, @"C:\Apps\other.exe")];
+        var undo = new ProcessControl.Result(1, 0, true, [], stranded);
+        var notRecorded = new SuspensionNotRecordedException("other", stranded, undo, recorded: false, new IOException("disk I/O error"));
+        SuspendEvent[] events =
+        [
+            new(rule, 1, SuspendOutcome.ConfirmNeeded, default),
+            new(rule, 1, SuspendOutcome.AutoSuspended, new ProcessControl.Result(1, 1, false)),
+            new(rule, 1, SuspendOutcome.NotRecorded, undo, notRecorded),
+        ];
+
+        harness.Controller.ShowSuspendEvents(events);
+        Assert.Equal(3, presented.Count);
+
+        // The database fails: the other two toasts cannot read the write totals they show.
+        using (var connection = new Microsoft.Data.Sqlite.SqliteConnection($"Data Source={_db}"))
+        {
+            connection.Open();
+            using var command = connection.CreateCommand();
+            command.CommandText = "DROP TABLE proc_minute;";
+            command.ExecuteNonQuery();
+        }
+        presented.Clear();
+
+        harness.Controller.ShowSuspendEvents(events);
+
+        Assert.Single(presented);
+    }
+
+    [Fact]
     public void AlertWriteWindows_RoutesProcessCombinedDiskAndUnknownRules()
     {
         using var harness = CreateController();
