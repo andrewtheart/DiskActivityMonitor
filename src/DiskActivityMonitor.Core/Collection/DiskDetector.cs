@@ -10,12 +10,14 @@ namespace DiskActivityMonitor.Core.Collection;
 /// </summary>
 public static class DiskDetector
 {
-    private sealed record DiskMeta(string FriendlyName, DiskMediaType MediaType, long Size, string Serial, int? Wear, ushort BusType);
+    private sealed record DiskMeta(string FriendlyName, DiskMediaType MediaType, long Size, string Serial, int? Wear, ushort BusType, string UniqueId);
 
     /// <summary>
     /// Builds <see cref="DiskInfo"/> records from PhysicalDisk perf-counter instance names
-    /// (e.g. "0 C:", "1 D: E:"), enriched with WMI media-type / model / serial data.
-    /// The "_Total" instance is ignored by callers.
+    /// (e.g. "0 C:", "1 D: E:"), enriched with WMI media-type / model / serial / unique-id data.
+    /// The "_Total" instance is ignored by callers. Each record's <see cref="DiskInfo.DiskId"/> is
+    /// its Windows disk number until the repository binds it to the drive's persistent id
+    /// (<see cref="DiskActivityMonitor.Core.Data.MonitorRepository.RegisterDetectedDisks"/>).
     /// </summary>
     public static List<DiskInfo> BuildDiskMap(IEnumerable<string> instanceNames)
     {
@@ -28,13 +30,15 @@ public static class DiskDetector
                 continue;
 
             var (diskId, volumes) = ParseInstance(instance);
-            if (diskId is null) continue;
+            if (diskId is null || !int.TryParse(diskId, out var driveNumber)) continue;
+            if (result.Any(disk => disk.DeviceNumber == driveNumber)) continue;
 
             var info = new DiskInfo
             {
                 DiskId = diskId,
                 InstanceName = instance,
                 Volumes = volumes,
+                DeviceNumber = driveNumber,
             };
 
             meta.TryGetValue(diskId, out var m);
@@ -45,6 +49,8 @@ public static class DiskDetector
                 info.SizeBytes = m.Size;
                 info.SerialNumber = m.Serial;
                 info.WearPercent = m.Wear;
+                info.UniqueId = m.UniqueId;
+                info.HasStorageMetadata = true;
             }
 
             // Read the drive's own lifetime write/read totals (NVMe Data Units / ATA 241-242).
@@ -52,16 +58,13 @@ public static class DiskDetector
             // The ATA pass-through needs a raw read/write disk handle that Windows Controlled Folder
             // Access blocks (with a user notification) on USB / virtual disks, so it is only allowed
             // for internal ATA/SATA drives. NVMe is read via a harmless zero-access query regardless.
-            if (int.TryParse(diskId, out var driveNumber))
+            bool allowAta = m is not null && SupportsAtaSmart(m.BusType);
+            var life = SmartLifetimeReader.Read(driveNumber, allowAta);
+            if (life is { } l)
             {
-                bool allowAta = m is not null && SupportsAtaSmart(m.BusType);
-                var life = SmartLifetimeReader.Read(driveNumber, allowAta);
-                if (life is { } l)
-                {
-                    info.LifetimeBytesWritten = l.BytesWritten > 0 ? l.BytesWritten : null;
-                    info.LifetimeBytesRead = l.BytesRead > 0 ? l.BytesRead : null;
-                    info.WearPercent = l.PercentUsed ?? info.WearPercent;
-                }
+                info.LifetimeBytesWritten = l.BytesWritten > 0 ? l.BytesWritten : null;
+                info.LifetimeBytesRead = l.BytesRead > 0 ? l.BytesRead : null;
+                info.WearPercent = l.PercentUsed ?? info.WearPercent;
             }
 
             result.Add(info);
@@ -102,7 +105,7 @@ public static class DiskDetector
         {
             var scope = new ManagementScope(@"\\.\root\Microsoft\Windows\Storage");
             var query = new ObjectQuery(
-                "SELECT DeviceId, FriendlyName, MediaType, Size, SerialNumber, SpindleSpeed, BusType FROM MSFT_PhysicalDisk");
+                "SELECT DeviceId, FriendlyName, MediaType, Size, SerialNumber, SpindleSpeed, BusType, UniqueId FROM MSFT_PhysicalDisk");
             using var searcher = new ManagementObjectSearcher(scope, query);
             foreach (ManagementBaseObject mo in searcher.Get())
             {
@@ -119,7 +122,8 @@ public static class DiskDetector
                     Size: (long)ToUInt64(mo["Size"]),
                     Serial: mo["SerialNumber"]?.ToString()?.Trim() ?? "",
                     Wear: mo is ManagementObject disk ? TryReadWear(disk) : null,
-                    BusType: ToUInt16(mo["BusType"]));
+                    BusType: ToUInt16(mo["BusType"]),
+                    UniqueId: mo["UniqueId"]?.ToString()?.Trim() ?? "");
             }
         }
         catch

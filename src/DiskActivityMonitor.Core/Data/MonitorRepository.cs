@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text.Json;
 using Microsoft.Data.Sqlite;
 using DiskActivityMonitor.Core.Collection;
@@ -201,25 +202,47 @@ public sealed class MonitorRepository
         EnsureColumn(conn, "disks", "wear_percent", "INTEGER");
         EnsureColumn(conn, "disks", "life_write_bytes", "INTEGER");
         EnsureColumn(conn, "disks", "life_read_bytes", "INTEGER");
+        EnsureColumn(conn, "disks", "unique_id", "TEXT");
+        using (var tx = conn.BeginTransaction(deferred: false))
+        {
+            if (EnsureColumn(conn, "disks", "device_number", "INTEGER", tx))
+            {
+                // Rows written before drive identities were stored are keyed by the Windows disk number
+                // the drive had then. Until the collector's next scan binds them to identities, they
+                // keep meaning what they did.
+                using var backfill = conn.CreateCommand();
+                backfill.Transaction = tx;
+                backfill.CommandText = """
+                    UPDATE disks SET device_number = CAST(disk_id AS INTEGER)
+                    WHERE disk_id <> '' AND disk_id NOT GLOB '*[^0-9]*' AND length(disk_id) <= 9;
+                    """;
+                backfill.ExecuteNonQuery();
+            }
+            tx.Commit();
+        }
         EnsureColumn(conn, "suspended_processes", "executable_path", "TEXT");
         EnsureColumn(conn, "suspended_processes", "process_identities", "TEXT");
         EnsureColumn(conn, "suspended_processes", "resume_at_utc", "INTEGER");
         EnsureColumn(conn, "suspended_processes", "source", "INTEGER");
     }
 
-    private static void EnsureColumn(SqliteConnection conn, string table, string column, string definition)
+    /// <summary>Adds <paramref name="column"/> when the table lacks it, and returns true if it did.</summary>
+    private static bool EnsureColumn(SqliteConnection conn, string table, string column, string definition, SqliteTransaction? tx = null)
     {
         using var check = conn.CreateCommand();
+        check.Transaction = tx;
         check.CommandText = $"PRAGMA table_info({table});";
         using (var r = check.ExecuteReader())
         {
             while (r.Read())
                 if (string.Equals(r.GetString(1), column, StringComparison.OrdinalIgnoreCase))
-                    return;
+                    return false;
         }
         using var alter = conn.CreateCommand();
+        alter.Transaction = tx;
         alter.CommandText = $"ALTER TABLE {table} ADD COLUMN {column} {definition};";
         alter.ExecuteNonQuery();
+        return true;
     }
 
     private static long ToUnix(DateTime utc) => new DateTimeOffset(DateTime.SpecifyKind(utc, DateTimeKind.Utc)).ToUnixTimeSeconds();
@@ -227,61 +250,139 @@ public sealed class MonitorRepository
 
     // ---------------------------------------------------------------- Disks
 
+    /// <summary>
+    /// Writes disk records under the ids they carry. A record without a <see cref="DiskInfo.DeviceNumber"/>
+    /// is taken to be attached at its numeric id, as every record was before drive identities were
+    /// stored. The collector records scans with <see cref="RegisterDetectedDisks"/> instead.
+    /// </summary>
     public void UpsertDisks(IEnumerable<DiskInfo> disks)
     {
         using var conn = Open();
         using var tx = conn.BeginTransaction();
-        using var cmd = conn.CreateCommand();
-        cmd.CommandText = """
-            INSERT INTO disks(disk_id, instance_name, friendly_name, volumes, media_type, size_bytes, serial, wear_percent, life_write_bytes, life_read_bytes, first_seen_utc, last_seen_utc)
-            VALUES($id, $inst, $name, $vol, $media, $size, $serial, $wear, $lifew, $lifer, $now, $now)
-            ON CONFLICT(disk_id) DO UPDATE SET
-                instance_name = excluded.instance_name,
-                friendly_name = excluded.friendly_name,
-                volumes       = excluded.volumes,
-                media_type    = excluded.media_type,
-                size_bytes    = excluded.size_bytes,
-                serial        = excluded.serial,
-                wear_percent  = excluded.wear_percent,
-                life_write_bytes = COALESCE(excluded.life_write_bytes, disks.life_write_bytes),
-                life_read_bytes  = COALESCE(excluded.life_read_bytes, disks.life_read_bytes),
-                last_seen_utc = excluded.last_seen_utc;
-            """;
-        var pId = cmd.CreateParameter(); pId.ParameterName = "$id"; cmd.Parameters.Add(pId);
-        var pInst = cmd.CreateParameter(); pInst.ParameterName = "$inst"; cmd.Parameters.Add(pInst);
-        var pName = cmd.CreateParameter(); pName.ParameterName = "$name"; cmd.Parameters.Add(pName);
-        var pVol = cmd.CreateParameter(); pVol.ParameterName = "$vol"; cmd.Parameters.Add(pVol);
-        var pMedia = cmd.CreateParameter(); pMedia.ParameterName = "$media"; cmd.Parameters.Add(pMedia);
-        var pSize = cmd.CreateParameter(); pSize.ParameterName = "$size"; cmd.Parameters.Add(pSize);
-        var pSerial = cmd.CreateParameter(); pSerial.ParameterName = "$serial"; cmd.Parameters.Add(pSerial);
-        var pWear = cmd.CreateParameter(); pWear.ParameterName = "$wear"; cmd.Parameters.Add(pWear);
-        var pLifeW = cmd.CreateParameter(); pLifeW.ParameterName = "$lifew"; cmd.Parameters.Add(pLifeW);
-        var pLifeR = cmd.CreateParameter(); pLifeR.ParameterName = "$lifer"; cmd.Parameters.Add(pLifeR);
-        var pNow = cmd.CreateParameter(); pNow.ParameterName = "$now"; cmd.Parameters.Add(pNow);
-        pNow.Value = ToUnix(DateTime.UtcNow);
-
         foreach (var d in disks)
         {
-            pId.Value = d.DiskId;
-            pInst.Value = d.InstanceName;
-            pName.Value = d.FriendlyName;
-            pVol.Value = d.Volumes;
-            pMedia.Value = (int)d.MediaType;
-            pSize.Value = d.SizeBytes;
-            pSerial.Value = d.SerialNumber;
-            pWear.Value = (object?)d.WearPercent ?? DBNull.Value;
-            pLifeW.Value = (object?)d.LifetimeBytesWritten ?? DBNull.Value;
-            pLifeR.Value = (object?)d.LifetimeBytesRead ?? DBNull.Value;
-            cmd.ExecuteNonQuery();
+            int? deviceNumber = d.DeviceNumber
+                ?? (int.TryParse(d.DiskId, NumberStyles.None, CultureInfo.InvariantCulture, out int number) ? number : null);
+            WriteDisk(conn, tx, d, d.DiskId, deviceNumber, d.UniqueId, metadataKnown: true, ToUnix(DateTime.UtcNow));
         }
         tx.Commit();
     }
 
+    /// <summary>
+    /// Records the drives a scan found, under persistent ids that follow each physical drive rather
+    /// than its Windows disk number (see <see cref="DiskIdentityResolver"/>). Every other drive is
+    /// marked not attached. When the scan could not read a drive's storage metadata, the stored
+    /// name, media type, size, serial and unique id are kept rather than blanked. Returns the
+    /// attached drives as stored, ordered by disk number.
+    /// </summary>
+    public List<DiskInfo> RegisterDetectedDisks(IReadOnlyList<DiskInfo> detected, DateTime? nowUtc = null)
+    {
+        ArgumentNullException.ThrowIfNull(detected);
+        if (detected.Select(disk => disk.DeviceNumber).Any(number => number is null)
+            || detected.Select(disk => disk.DeviceNumber).Distinct().Count() != detected.Count)
+            throw new ArgumentException("Every detected disk needs its own Windows disk number.", nameof(detected));
+
+        long now = ToUnix(nowUtc ?? DateTime.UtcNow);
+        using var conn = Open();
+        using var tx = conn.BeginTransaction(deferred: false);
+        var known = new List<KnownDisk>();
+        using (var read = conn.CreateCommand())
+        {
+            read.Transaction = tx;
+            read.CommandText = "SELECT disk_id, unique_id, device_number, serial, size_bytes, last_seen_utc FROM disks;";
+            using var r = read.ExecuteReader();
+            while (r.Read())
+            {
+                known.Add(new KnownDisk(
+                    r.GetString(0),
+                    r.IsDBNull(1) ? null : r.GetString(1),
+                    r.IsDBNull(2) ? null : r.GetInt32(2),
+                    r.IsDBNull(3) ? "" : r.GetString(3),
+                    r.IsDBNull(4) ? 0 : r.GetInt64(4),
+                    r.IsDBNull(5) ? 0 : r.GetInt64(5)));
+            }
+        }
+
+        var assignments = DiskIdentityResolver.Resolve(known, detected);
+
+        // A drive this scan did not find is no longer attached, and two attached drives never share a number.
+        using (var detach = conn.CreateCommand())
+        {
+            detach.Transaction = tx;
+            detach.CommandText = "UPDATE disks SET device_number = NULL WHERE device_number IS NOT NULL;";
+            detach.ExecuteNonQuery();
+        }
+        foreach (var assignment in assignments)
+        {
+            var disk = assignment.Detected;
+            WriteDisk(conn, tx, disk, assignment.DiskId, disk.DeviceNumber,
+                assignment.IdentityConfirmed ? disk.UniqueId.Trim() : null, disk.HasStorageMetadata, now);
+        }
+
+        var attached = ReadDisks(conn, tx, "WHERE device_number IS NOT NULL ORDER BY device_number");
+        tx.Commit();
+        return attached;
+    }
+
+    private static void WriteDisk(
+        SqliteConnection conn,
+        SqliteTransaction tx,
+        DiskInfo d,
+        string diskId,
+        int? deviceNumber,
+        string? uniqueId,
+        bool metadataKnown,
+        long now)
+    {
+        using var cmd = conn.CreateCommand();
+        cmd.Transaction = tx;
+        // Lifetime totals are kept when a read fails: the row is the same physical drive.
+        cmd.CommandText = """
+            INSERT INTO disks(disk_id, instance_name, friendly_name, volumes, media_type, size_bytes, serial, wear_percent, life_write_bytes, life_read_bytes, unique_id, device_number, first_seen_utc, last_seen_utc)
+            VALUES($id, $inst, $name, $vol, $media, $size, $serial, $wear, $lifew, $lifer, $uid, $dev, $now, $now)
+            ON CONFLICT(disk_id) DO UPDATE SET
+                instance_name = excluded.instance_name,
+                friendly_name = CASE WHEN $meta THEN excluded.friendly_name ELSE disks.friendly_name END,
+                volumes       = excluded.volumes,
+                media_type    = CASE WHEN $meta THEN excluded.media_type ELSE disks.media_type END,
+                size_bytes    = CASE WHEN $meta THEN excluded.size_bytes ELSE disks.size_bytes END,
+                serial        = CASE WHEN $meta THEN excluded.serial ELSE disks.serial END,
+                wear_percent  = excluded.wear_percent,
+                life_write_bytes = COALESCE(excluded.life_write_bytes, disks.life_write_bytes),
+                life_read_bytes  = COALESCE(excluded.life_read_bytes, disks.life_read_bytes),
+                unique_id     = COALESCE(excluded.unique_id, disks.unique_id),
+                device_number = excluded.device_number,
+                last_seen_utc = excluded.last_seen_utc;
+            """;
+        cmd.Parameters.AddWithValue("$id", diskId);
+        cmd.Parameters.AddWithValue("$inst", d.InstanceName);
+        cmd.Parameters.AddWithValue("$name", d.FriendlyName);
+        cmd.Parameters.AddWithValue("$vol", d.Volumes);
+        cmd.Parameters.AddWithValue("$media", (int)d.MediaType);
+        cmd.Parameters.AddWithValue("$size", d.SizeBytes);
+        cmd.Parameters.AddWithValue("$serial", d.SerialNumber);
+        cmd.Parameters.AddWithValue("$wear", (object?)d.WearPercent ?? DBNull.Value);
+        cmd.Parameters.AddWithValue("$lifew", (object?)d.LifetimeBytesWritten ?? DBNull.Value);
+        cmd.Parameters.AddWithValue("$lifer", (object?)d.LifetimeBytesRead ?? DBNull.Value);
+        cmd.Parameters.AddWithValue("$uid", string.IsNullOrWhiteSpace(uniqueId) ? DBNull.Value : uniqueId);
+        cmd.Parameters.AddWithValue("$dev", (object?)deviceNumber ?? DBNull.Value);
+        cmd.Parameters.AddWithValue("$meta", metadataKnown ? 1 : 0);
+        cmd.Parameters.AddWithValue("$now", now);
+        cmd.ExecuteNonQuery();
+    }
+
+    /// <summary>Every drive ever recorded, attached or not. <see cref="DiskInfo.IsAttached"/> tells them apart.</summary>
     public List<DiskInfo> GetDisks()
     {
         using var conn = Open();
+        return ReadDisks(conn, null, "ORDER BY disk_id");
+    }
+
+    private static List<DiskInfo> ReadDisks(SqliteConnection conn, SqliteTransaction? tx, string clauses)
+    {
         using var cmd = conn.CreateCommand();
-        cmd.CommandText = "SELECT disk_id, instance_name, friendly_name, volumes, media_type, size_bytes, serial, wear_percent, life_write_bytes, life_read_bytes FROM disks ORDER BY disk_id;";
+        cmd.Transaction = tx;
+        cmd.CommandText = $"SELECT disk_id, instance_name, friendly_name, volumes, media_type, size_bytes, serial, wear_percent, life_write_bytes, life_read_bytes, unique_id, device_number FROM disks {clauses};";
         var list = new List<DiskInfo>();
         using var r = cmd.ExecuteReader();
         while (r.Read())
@@ -298,6 +399,8 @@ public sealed class MonitorRepository
                 WearPercent = r.IsDBNull(7) ? null : r.GetInt32(7),
                 LifetimeBytesWritten = r.IsDBNull(8) ? null : r.GetInt64(8),
                 LifetimeBytesRead = r.IsDBNull(9) ? null : r.GetInt64(9),
+                UniqueId = r.IsDBNull(10) ? "" : r.GetString(10),
+                DeviceNumber = r.IsDBNull(11) ? null : r.GetInt32(11),
             });
         }
         return list;

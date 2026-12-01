@@ -195,7 +195,7 @@ public static class SmartHealthScanner
             evidence.WriteErrorsTotal, evidence.WriteErrorsUncorrected);
         return new SmartHealthScanResult
         {
-            DiskId = disk.DiskId, DevicePath = $@"\\.\PhysicalDrive{disk.DiskId}", DisplayName = disk.DisplayName,
+            DiskId = disk.DiskId, DevicePath = DevicePathOf(disk), DisplayName = disk.DisplayName,
             Model = detected.FriendlyName, SerialNumber = detected.SerialNumber.Trim(), FirmwareVersion = evidence.FirmwareVersion.Trim(),
             BusType = evidence.BusType, WindowsHealth = health, OperationalStatus = operational,
             DeviceStatus = evidence.DeviceStatus, SmartAccess = smartAccess, ScannedUtc = scannedUtc,
@@ -211,9 +211,15 @@ public static class SmartHealthScanner
         };
     }
 
+    /// <summary>The disk's device path, or "Not attached" when no Windows disk number is known for it.</summary>
+    public static string DevicePathOf(DiskInfo disk)
+        => disk.DeviceNumber is int number ? $@"\\.\PhysicalDrive{number}" : "Not attached";
+
     private static Evidence ProbeWindows(DiskInfo disk)
     {
-        if (!int.TryParse(disk.DiskId, NumberStyles.None, CultureInfo.InvariantCulture, out int number))
+        // Only the current disk number reaches this drive: a stored id can be a number Windows has
+        // since given to another drive.
+        if (disk.DeviceNumber is not int number || number < 0)
             return new Evidence();
         return BuildEvidence(
             disk,
@@ -241,6 +247,7 @@ public static class SmartHealthScanner
         {
             DiskId = disk.DiskId,
             InstanceName = disk.InstanceName,
+            DeviceNumber = disk.DeviceNumber,
             Volumes = disk.Volumes,
             MediaType = disk.MediaType,
             FriendlyName = FirstNonBlank(storage?.FriendlyName, win32?.Model),

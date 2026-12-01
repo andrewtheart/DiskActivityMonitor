@@ -1599,6 +1599,47 @@ public sealed class MainWindowCoverageTests : IDisposable
     }
 
     [Fact]
+    public void ReplacedDrive_IsMarkedNotConnectedAndControllerScansReachTheDriveAttachedNow()
+    {
+        // Issue #10: drive A was disk 0; drive B now holds disk 0 and gets its own id.
+        RunStaAsync(async () =>
+        {
+            EnsureApplication();
+            var repo = new MonitorRepository(_db); repo.EnsureSchema();
+            DiskInfo Detected(string uniqueId, string serial, string name) => new()
+            {
+                DiskId = "0", InstanceName = "0 C:", DeviceNumber = 0, UniqueId = uniqueId, SerialNumber = serial,
+                FriendlyName = name, Volumes = "C:", SizeBytes = 1_000_000, MediaType = DiskMediaType.Ssd, HasStorageMetadata = true,
+            };
+            repo.RegisterDetectedDisks([Detected("eui.AAAA", "SERIAL-A", "SSD A")]);
+            var current = Assert.Single(repo.RegisterDetectedDisks([Detected("eui.BBBB", "SERIAL-B", "SSD B")]));
+            repo.InsertAlert(Alert(DateTime.UtcNow, AlertSeverity.Warning, "disk-controller:0", 4));
+            using var config = new ConfigStore(_cfg);
+            var window = new MainWindow(repo, config, new UserSettingsStore(_userSettings));
+            try
+            {
+                var choices = ((IEnumerable)window.DiskSelector.ItemsSource).Cast<object>().ToList();
+                Assert.Equal(["All disks", "C:  (SSD B)  -  SSD", "C:  (SSD A)  -  SSD  -  not connected"],
+                    choices.Select(choice => Property<string>(choice, "Display")));
+                Assert.Equal(current.DiskId, Property<DiskInfo>(window.DiskSelector.SelectedItem, "Disk").DiskId);
+
+                DiskInfo? scanned = null;
+                window.SmartScanner = (disk, errors, _) => { scanned = disk; return Result(SmartScanGrade.Healthy, errors, 40, true); };
+                window.UpdateAlerts();
+                var controllerRow = ((IEnumerable)window.AlertList.ItemsSource).Cast<object>()
+                    .First(row => (bool)row.GetType().GetProperty("CanRunSmartScan")!.GetValue(row)!);
+                Invoke(window, "RunSmartScan_Click", new MenuItem { CommandParameter = controllerRow }, new RoutedEventArgs());
+                for (int i = 0; i < 50 && scanned is null; i++) await Task.Delay(20);
+
+                Assert.Equal(current.DiskId, scanned?.DiskId);
+                Assert.Equal(0, scanned?.DeviceNumber);
+                Assert.Contains("PhysicalDrive0", window.SmartScanTargetText.Text);
+            }
+            finally { window.ForceClose(); }
+        });
+    }
+
+    [Fact]
     public void AlertHistory_RendersEmptyAndSingularStates()
     {
         RunStaAsync(() =>

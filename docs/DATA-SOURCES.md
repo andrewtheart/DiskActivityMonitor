@@ -63,8 +63,32 @@ targets per process and minute are stored individually; the rest are folded into
 ### Disk identity, lifetime, and wear
 
 `DiskDetector` correlates the numeric `PhysicalDisk` counter instance with
-`MSFT_PhysicalDisk` in `root\Microsoft\Windows\Storage`. It stores the friendly name, volume
-letters, media type, size, serial number, and bus type in `disks`.
+`MSFT_PhysicalDisk` in `root\Microsoft\Windows\Storage`. It reads the friendly name, volume
+letters, media type, size, serial number, bus type, and `UniqueId`.
+
+The Windows disk number is not a stable identity: Windows can renumber disks after a reconnect or
+restart and give a released number to a different drive. Each scan therefore binds the drives it
+finds to persistent `disks.disk_id` values (`DiskIdentityResolver`), and `disk_minute`,
+`disk_live`, the lifetime totals, and the per-drive TBW and endurance-alert settings are all keyed
+by that id. The current number is stored separately in `disks.device_number` (null when the latest
+scan did not find the drive) and is the only value used to open `\\.\PhysicalDriveN`.
+
+- A drive keeps the row that holds its `UniqueId`, whatever number it now has.
+- A row recorded before unique ids were stored is adopted by matching serial number, or else by the
+  disk number it was last seen at when its serial and size do not contradict the drive. Upgraded
+  databases first treat each existing row as attached at its numeric id.
+- A drive at a reused number that reports a different `UniqueId`, or whose serial or size
+  contradicts the stored row, gets a new id, so it does not inherit the previous drive's history,
+  lifetime totals, or settings.
+- A unique id reported by two attached drives, or a blank or placeholder serial, is not used to
+  match.
+- When the storage query fails, a drive keeps the row last seen at its number and that row's
+  stored name, media type, size, serial, and unique id: a failed query is not evidence of a
+  replacement.
+
+The collector rescans every five minutes and whenever the set of `PhysicalDisk` instances changes.
+Counter samples for a disk number that no successful scan has bound to a drive are dropped rather
+than recorded against whichever drive last had that number.
 
 Lifetime telemetry is read directly from `\\.\PhysicalDriveN`:
 
@@ -78,14 +102,17 @@ Lifetime telemetry is read directly from `\\.\PhysicalDriveN`:
 
 ATA pass-through is attempted only for internal ATAPI, ATA, or SATA buses. USB, SD, virtual, and
 other unsupported paths degrade to unavailable data instead of being treated as zero. The
-repository preserves the last known lifetime byte totals when a later scan cannot read them.
+repository preserves the last known lifetime byte totals of the same drive when a later scan
+cannot read them.
 
 ## Dashboard source map
 
 The disk selector determines the scope of physical-disk cards. A single selection queries one
-`disk_id`; **All disks** sums the selected interval across every detected disk. The live graph is
-the exception: All disks keeps separate read and write series per disk. Per-drive SMART wear,
-rated TBW, and time to TBW are never combined into a synthetic all-disk percentage.
+`disk_id`; **All disks** sums the selected interval across every recorded drive, including drives
+that are no longer attached. The live graph is the exception: All disks keeps separate read and
+write series per disk, and leaves out a drive that is not attached and has no samples in the
+window. Per-drive SMART wear, rated TBW, and time to TBW are never combined into a synthetic
+all-disk percentage.
 
 ### Written today
 
@@ -307,7 +334,7 @@ which writes it to configuration. Settings cards are configuration inputs, not t
 | Dashboard queries and calculations | `src/DiskActivityMonitor.Tray/MainWindow.xaml.cs` |
 | File drill-down graphs | `src/DiskActivityMonitor.Tray/MainWindow.FileTools.cs` |
 | Physical performance counters | `src/DiskActivityMonitor.Core/Collection/DiskPerformanceSampler.cs` |
-| Disk identity and SMART correlation | `src/DiskActivityMonitor.Core/Collection/DiskDetector.cs` |
+| Disk identity and SMART correlation | `src/DiskActivityMonitor.Core/Collection/DiskDetector.cs`, `src/DiskActivityMonitor.Core/Data/DiskIdentityResolver.cs` |
 | Direct NVMe/ATA lifetime data | `src/DiskActivityMonitor.Core/Collection/SmartLifetimeReader.cs` |
 | ETW process and file attribution | `src/DiskActivityMonitor.Service/EtwProcessIoReader.cs` |
 | Process fallback counters | `src/DiskActivityMonitor.Core/Collection/ProcessIoReader.cs` |

@@ -308,6 +308,52 @@ public sealed class CollectorWorkerControllerTests : IDisposable
         Assert.Equal(0, harness.Repo.GetProcessWrite("below-floor", minute, minute.AddMinutes(1)));
     }
 
+    [Fact]
+    public void MapToDiskIds_FollowsTheDriveWhenWindowsRenumbersIt()
+    {
+        // Issue #10: counter samples arrive keyed by Windows disk number; they must land on the drive's persistent id.
+        using var harness = Create(new FakeReader([]));
+        var now = new DateTime(2026, 11, 30, 12, 0, 0, DateTimeKind.Utc);
+        harness.Worker.ApplyDetectedDisks([Detected(0, "eui.AAAA", "SERIAL-A"), Detected(1, "eui.BBBB", "SERIAL-B")], now);
+        Assert.Equal(
+            new Dictionary<string, (long Read, long Write)> { ["0"] = (1, 2), ["1"] = (3, 4) },
+            harness.Worker.MapToDiskIds(new Dictionary<string, (long Read, long Write)> { ["0"] = (1, 2), ["1"] = (3, 4) }));
+
+        harness.Worker.ApplyDetectedDisks([Detected(0, "eui.BBBB", "SERIAL-B"), Detected(1, "eui.AAAA", "SERIAL-A")], now.AddMinutes(5));
+
+        Assert.Equal(
+            new Dictionary<string, (long Read, long Write)> { ["1"] = (5, 6), ["0"] = (7, 8) },
+            harness.Worker.MapToDiskIds(new Dictionary<string, (long Read, long Write)> { ["0"] = (5, 6), ["1"] = (7, 8), ["9"] = (9, 9) }));
+    }
+
+    [Fact]
+    public void RescanDisks_FailedScanDropsSamplesUntilTheNextScanBindsTheNumbers()
+    {
+        using var harness = Create(new FakeReader([]));
+        harness.Worker.ApplyDetectedDisks([Detected(0, "eui.AAAA", "SERIAL-A")], DateTime.UtcNow);
+
+        harness.Worker.RescanDisks(() => throw new InvalidOperationException("WMI unavailable"));
+
+        Assert.Empty(harness.Worker.MapToDiskIds(new Dictionary<string, (long Read, long Write)> { ["0"] = (1, 2) }));
+        Assert.True(GetField<bool>(harness.Worker, "_diskRescanPending"));
+
+        harness.Worker.RescanDisks(() => [Detected(0, "eui.AAAA", "SERIAL-A")]);
+
+        Assert.Equal((1L, 2L), harness.Worker.MapToDiskIds(new Dictionary<string, (long Read, long Write)> { ["0"] = (1, 2) })["0"]);
+        Assert.False(GetField<bool>(harness.Worker, "_diskRescanPending"));
+    }
+
+    private static DiskInfo Detected(int number, string uniqueId, string serial) => new()
+    {
+        DiskId = number.ToString(System.Globalization.CultureInfo.InvariantCulture),
+        InstanceName = $"{number}",
+        DeviceNumber = number,
+        UniqueId = uniqueId,
+        SerialNumber = serial,
+        SizeBytes = 1_000_000,
+        HasStorageMetadata = true,
+    };
+
     private static T GetField<T>(CollectorWorker worker, string name)
         => (T)typeof(CollectorWorker).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(worker)!;
 

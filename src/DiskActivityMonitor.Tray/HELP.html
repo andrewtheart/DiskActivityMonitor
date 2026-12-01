@@ -742,11 +742,19 @@ adds a Startup shortcut, and opens the dashboard.</p>
 <h3 id="header">Header</h3>
 <ul>
 <li><strong>Disk selector:</strong> chooses one physical disk or
-<strong>All disks</strong>. SSDs are listed first. All-disk mode sums
-summary, trend, and throughput values; the live graph retains separate
-read/write series for every disk. SMART wear, TBW percentage, and time
-to TBW stay per-drive because those health values cannot be safely
-combined.</li>
+<strong>All disks</strong>. Drives the collector currently sees are
+listed first, SSDs first among them. All-disk mode sums summary, trend,
+and throughput values; the live graph retains separate read/write series
+for every disk. SMART wear, TBW percentage, and time to TBW stay
+per-drive because those health values cannot be safely combined.</li>
+<li><strong>Drives that are replaced or unplugged:</strong> history,
+lifetime totals, and per-drive TBW and alert settings belong to the
+physical drive, recognized by the identifier Windows reports for it, not
+to its Windows disk number, which can change after a reconnect or
+restart. A drive that is no longer attached keeps its history and is
+listed as <strong>not connected</strong>; a different drive that
+receives its old disk number starts with its own history and
+settings.</li>
 <li><strong>Refresh:</strong> re-reads current data immediately.</li>
 <li><strong>Settings:</strong> switches between the dashboard and
 editable configuration.</li>
@@ -1901,6 +1909,11 @@ class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb7-
 <span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> disks</span>
 <span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> summary <span class="op">--</span>all</span>
 <span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> summary <span class="op">--</span>disk <span class="dv">0</span></span></code></pre></div>
+<p><code>--disk</code> takes the <strong>ID</strong> column from
+<code>dam disks</code>. That ID stays with the physical drive, so after
+drives are added, removed, or renumbered it can differ from the drive’s
+current Windows disk number. Drives that are no longer attached are
+listed as <strong>not connected</strong>.</p>
 <h3 id="process-activity">Process activity</h3>
 <div class="sourceCode" id="cb8"><pre
 class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> top <span class="op">--</span>minutes <span class="dv">60</span> <span class="op">--</span>count <span class="dv">15</span></span>
@@ -2081,8 +2094,9 @@ alert names the wrong volume</h3>
 <p>Windows event 11 records identify <code>HarddiskN</code>.
 Removable/USB disk numbers can change after reconnection. The alert
 preserves the original event device path but shows the
-<strong>current</strong> volume mapping. Verify the disk number and
-event timestamps before acting.</p>
+<strong>current</strong> volume mapping, and <strong>Run live SMART
+scan</strong> scans the drive attached at that number now. Verify the
+disk number and event timestamps before acting.</p>
 <h3 id="online-tbw-lookup-cannot-run">Online TBW lookup cannot run</h3>
 <p>Check:</p>
 <ol type="1">

@@ -86,7 +86,7 @@ internal static class CliRunner
         if (id is not null)
             return disks.FirstOrDefault(x => string.Equals(x.DiskId, id, StringComparison.OrdinalIgnoreCase))
                 ?? throw new InvalidOperationException($"No disk with id '{id}'. Run 'dam disks'.");
-        return disks.FirstOrDefault(x => x.IsSsd) ?? disks.FirstOrDefault();
+        return DiskInfo.PickPrimary(disks);
     }
 
     private static string MediaTag(DiskInfo d) => d.MediaType switch
@@ -150,7 +150,9 @@ internal static class CliRunner
             Console.WriteLine("  Database          : (none yet)");
         }
         Console.WriteLine($"  Monitoring since  : {(earliest == default ? "(no samples yet)" : LocalTimeDisplay.FormatUtcWithZone(earliest, "g"))}");
-        Console.WriteLine($"  Disks             : {disks.Count} ({disks.Count(d => d.IsSsd)} SSD)");
+        var attachedDisks = disks.Where(d => d.IsAttached).ToList();
+        int notConnected = disks.Count - attachedDisks.Count;
+        Console.WriteLine($"  Disks             : {attachedDisks.Count} ({attachedDisks.Count(d => d.IsSsd)} SSD){(notConnected > 0 ? $", plus {notConnected} not connected" : "")}");
         Console.WriteLine($"  Unacked alerts    : {unacked}");
         Console.WriteLine($"  Snoozes           : {(globalUntil is null ? "no global" : $"GLOBAL until {LocalTimeDisplay.FormatUtcWithZone(globalUntil.Value, "g")}")}, {procSnoozes} process(es)");
         return 0;
@@ -175,7 +177,8 @@ internal static class CliRunner
         var rows = disks.Select(d => (IReadOnlyList<string>)new[]
         {
             d.DiskId,
-            string.IsNullOrWhiteSpace(d.Volumes) ? (string.IsNullOrWhiteSpace(d.FriendlyName) ? $"Disk {d.DiskId}" : d.FriendlyName) : d.Volumes.Trim(),
+            (string.IsNullOrWhiteSpace(d.Volumes) ? (string.IsNullOrWhiteSpace(d.FriendlyName) ? d.DiskLabel : d.FriendlyName) : d.Volumes.Trim())
+                + (d.IsAttached ? "" : " (not connected)"),
             MediaTag(d),
             d.SizeBytes > 0 ? ByteFormat.Humanize(d.SizeBytes) : "-",
             d.WearPercent is int w ? $"{w}%" : "-",
@@ -584,7 +587,7 @@ internal static class CliRunner
                 Out.Header($"Disk Activity Monitor — live  ({LocalTimeDisplay.FormatUtcWithZone(nowUtc, "h:mm:ss tt")}, every {interval}s, Ctrl+C to exit)");
                 Console.WriteLine();
 
-                var disk = repo.GetDisks().FirstOrDefault(d => d.IsSsd) ?? repo.GetDisks().FirstOrDefault();
+                var disk = DiskInfo.PickPrimary(repo.GetDisks());
                 if (disk is not null)
                 {
                     var today = repo.GetDiskTotals(disk.DiskId, DateTime.Today.ToUniversalTime(), nowUtc).Write;

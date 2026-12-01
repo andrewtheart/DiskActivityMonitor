@@ -59,4 +59,24 @@ public class DiskInfoTests
         var disk = new DiskInfo { DiskId = "0", InstanceName = "0 C: D:", FriendlyName = "", Volumes = "C: D:" };
         Assert.Equal("C: D:  (Disk 0)", disk.DisplayName);
     }
+
+    [Fact]
+    public void DisplayName_UsesTheCurrentWindowsDiskNumberNotThePersistentId()
+    {
+        Assert.Equal("Disk 2", new DiskInfo { DiskId = "5", InstanceName = "2", DeviceNumber = 2 }.DisplayName);
+        Assert.Equal("Disk 5", new DiskInfo { DiskId = "5", InstanceName = "" }.DisplayName);
+    }
+
+    [Fact]
+    public void PickPrimary_PrefersAttachedDrivesThenSsds()
+    {
+        var departedSsd = new DiskInfo { DiskId = "0", InstanceName = "", MediaType = DiskMediaType.Ssd };
+        var attachedHdd = new DiskInfo { DiskId = "1", InstanceName = "", MediaType = DiskMediaType.Hdd, DeviceNumber = 0 };
+        var attachedSsd = new DiskInfo { DiskId = "2", InstanceName = "", MediaType = DiskMediaType.Ssd, DeviceNumber = 1 };
+
+        Assert.Same(attachedSsd, DiskInfo.PickPrimary([departedSsd, attachedHdd, attachedSsd]));
+        Assert.Same(attachedHdd, DiskInfo.PickPrimary([departedSsd, attachedHdd]));
+        Assert.Same(departedSsd, DiskInfo.PickPrimary([departedSsd]));
+        Assert.Null(DiskInfo.PickPrimary([]));
+    }
 }

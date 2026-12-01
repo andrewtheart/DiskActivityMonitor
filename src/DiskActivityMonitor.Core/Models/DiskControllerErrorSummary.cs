@@ -5,7 +5,10 @@ namespace DiskActivityMonitor.Core.Models;
 /// </summary>
 public sealed class DiskControllerErrorSummary
 {
-    /// <summary>Physical disk number parsed from a path such as \Device\Harddisk2\DR2.</summary>
+    /// <summary>
+    /// Windows disk number parsed from a path such as \Device\Harddisk2\DR2. This is the number the
+    /// disk had when Windows logged the event, not a persistent <see cref="DiskInfo.DiskId"/>.
+    /// </summary>
     public required string DiskId { get; init; }
 
     /// <summary>Device path reported by Windows for the most recent matching event.</summary>

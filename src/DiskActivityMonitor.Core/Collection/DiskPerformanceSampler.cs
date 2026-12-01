@@ -11,7 +11,7 @@ namespace DiskActivityMonitor.Core.Collection;
 /// </summary>
 public sealed class DiskPerformanceSampler : IDisposable
 {
-    private sealed record DiskCounters(string DiskId, PerformanceCounter Read, PerformanceCounter Write);
+    private sealed record DiskCounters(string DiskNumber, PerformanceCounter Read, PerformanceCounter Write);
 
     private List<DiskCounters> _counters = new();
 
@@ -33,7 +33,7 @@ public sealed class DiskPerformanceSampler : IDisposable
 
         foreach (var instance in instances)
         {
-            if (!DiskDetector.TryParseInstance(instance, out var diskId, out _))
+            if (!DiskDetector.TryParseInstance(instance, out var diskNumber, out _))
                 continue;
             try
             {
@@ -42,7 +42,7 @@ public sealed class DiskPerformanceSampler : IDisposable
                 // Prime: the first NextValue() of a rate counter always returns 0.
                 read.NextValue();
                 write.NextValue();
-                fresh.Add(new DiskCounters(diskId, read, write));
+                fresh.Add(new DiskCounters(diskNumber, read, write));
             }
             catch
             {
@@ -54,7 +54,25 @@ public sealed class DiskPerformanceSampler : IDisposable
     }
 
     /// <summary>
-    /// Returns bytes read/written per disk since the previous sample, computed as
+    /// True when the PhysicalDisk instances (disk numbers and their volume letters) differ from
+    /// the ones <see cref="Initialize"/> bound, i.e. a disk arrived, left or was renumbered.
+    /// False when the category cannot be read.
+    /// </summary>
+    public bool InstancesChanged()
+    {
+        try
+        {
+            var current = new PerformanceCounterCategory("PhysicalDisk").GetInstanceNames();
+            return !current.ToHashSet(StringComparer.OrdinalIgnoreCase).SetEquals(InstanceNames);
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
+    /// <summary>
+    /// Returns bytes read/written per Windows disk number since the previous sample, computed as
     /// (current rate in bytes/sec) * elapsedSeconds.
     /// </summary>
     public Dictionary<string, (long Read, long Write)> SampleBytes(double elapsedSeconds)
@@ -71,10 +89,10 @@ public sealed class DiskPerformanceSampler : IDisposable
                 if (read < 0) read = 0;
                 if (write < 0) write = 0;
 
-                if (result.TryGetValue(c.DiskId, out var cur))
-                    result[c.DiskId] = (cur.Read + read, cur.Write + write);
+                if (result.TryGetValue(c.DiskNumber, out var cur))
+                    result[c.DiskNumber] = (cur.Read + read, cur.Write + write);
                 else
-                    result[c.DiskId] = (read, write);
+                    result[c.DiskNumber] = (read, write);
             }
             catch
             {

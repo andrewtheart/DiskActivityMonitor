@@ -10,6 +10,7 @@ public class SmartHealthScannerTests
     private static DiskInfo Disk(string id = "2") => new()
     {
         DiskId = id, InstanceName = $"{id} F:", FriendlyName = "Original model",
+        DeviceNumber = int.TryParse(id, out int number) ? number : null,
         SerialNumber = "ORIGINAL", Volumes = "F:", MediaType = DiskMediaType.Ssd,
     };
 
@@ -43,6 +44,18 @@ public class SmartHealthScannerTests
         Assert.Equal(0, result.ControllerErrorCount);
         Assert.Equal("Physical disk not available", result.Headline);
         Assert.Empty(result.Findings);
+    }
+
+    [Fact]
+    public void Scan_DriveNotAttached_NeverProbesTheNumberItWasRecordedUnder()
+    {
+        // Issue #10: a stored id is not a device path; Windows may have given disk 0 to another drive.
+        var result = SmartHealthScanner.Scan(new DiskInfo { DiskId = "0", InstanceName = "0 C:", FriendlyName = "Departed SSD" });
+
+        Assert.Equal(SmartScanGrade.Unavailable, result.Grade);
+        Assert.False(result.DiskPresent);
+        Assert.Equal("0", result.DiskId);
+        Assert.Equal("Not attached", result.DevicePath);
     }
 
     [Fact]

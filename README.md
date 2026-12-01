@@ -191,7 +191,9 @@ keys remain under `%LOCALAPPDATA%\DiskActivityMonitor\`.
 - **Disk selector** (top right): choose one tagged physical disk or **All disks**. Aggregate mode
   sums physical totals, cumulative writes, and throughput across every disk. The live chart keeps
   separate read/write lines and legend colors for each disk. SMART wear, TBW percentage, and
-  time to TBW remain explicitly per-drive because combining them would be misleading.
+  time to TBW remain explicitly per-drive because combining them would be misleading. History and
+  per-drive settings follow the physical drive, not its Windows disk number; a replaced or
+  unplugged drive keeps its history and is listed as **not connected**.
 - **Summary cards**: written today, last 24h, last 7 days, and an endurance/projection card.
 - **Rated-TBW pill**: right-click the **TBW rated/estimated** badge in SSD endurance and choose
   **Look up rated TBW**. This forces a fresh lookup even if the drive already has a configured
@@ -269,7 +271,7 @@ drive capacities and TBW ratings (1 GB = 1,000,000,000 bytes); only the live-tai
 | `diskTbwRatings` | Per-disk TBW endurance rating (TB) | none |
 | `diskTbwRatingsUpper` | Optional per-disk upper TBW; when set, endurance %/projection are shown as a range | none |
 | `defaultEnduranceAlert` | All-disks profile: time-to-endurance-limit value/unit, SMART-reported remaining %, and lifetime writes as % of TBW | 1 year / 20% remaining / 80% of TBW |
-| `diskEnduranceAlertOverrides` | Optional full endurance-alert profile keyed by disk ID | none |
+| `diskEnduranceAlertOverrides` | Optional full endurance-alert profile keyed by disk ID (the **ID** column of `dam disks`, which follows the physical drive) | none |
 | `tailMaxReadKb` | Maximum decoded data per live-tail poll; total file size is unrestricted | 512 |
 | `tailMaxBufferKb` | Maximum decoded text retained by the live-tail viewer | 1024 |
 

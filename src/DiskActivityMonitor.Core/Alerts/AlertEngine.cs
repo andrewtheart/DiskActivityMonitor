@@ -1,3 +1,4 @@
+using System.Globalization;
 using DiskActivityMonitor.Core.Configuration;
 using DiskActivityMonitor.Core.Data;
 using DiskActivityMonitor.Core.Models;
@@ -131,13 +132,15 @@ public sealed class AlertEngine
         int criticalCount = cfg.ControllerErrorCriticalCount > 0
             ? Math.Max(warnCount, cfg.ControllerErrorCriticalCount)
             : int.MaxValue;
-        var disksById = disks
-            .GroupBy(d => d.DiskId, StringComparer.OrdinalIgnoreCase)
+        // Disk event 11 names the Windows disk number, so match it to the drive attached there now.
+        var disksByNumber = disks
+            .Where(d => d.DeviceNumber is not null)
+            .GroupBy(d => d.DeviceNumber!.Value.ToString(CultureInfo.InvariantCulture), StringComparer.OrdinalIgnoreCase)
             .ToDictionary(g => g.Key, g => g.First(), StringComparer.OrdinalIgnoreCase);
 
         foreach (var error in errors.Where(e => e.Count >= warnCount))
         {
-            disksById.TryGetValue(error.DiskId, out var disk);
+            disksByNumber.TryGetValue(error.DiskId, out var disk);
             bool critical = error.Count >= criticalCount;
             var severity = critical ? AlertSeverity.Critical : AlertSeverity.Warning;
             int threshold = critical ? criticalCount : warnCount;

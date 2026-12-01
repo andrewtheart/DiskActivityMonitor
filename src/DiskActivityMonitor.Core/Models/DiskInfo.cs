@@ -15,11 +15,32 @@ public enum DiskMediaType
 /// </summary>
 public sealed class DiskInfo
 {
-    /// <summary>Physical disk number, e.g. "0". Matches the leading token of the perf-counter instance.</summary>
+    /// <summary>
+    /// Persistent id of this physical drive in the database and per-drive settings. It follows the
+    /// drive when Windows gives it another disk number, and a different drive at a reused number gets
+    /// its own id. A drive first recorded before identities were tracked keeps the Windows disk number
+    /// it had then, e.g. "0". Use <see cref="DeviceNumber"/> to reach the device.
+    /// </summary>
     public required string DiskId { get; init; }
 
     /// <summary>The raw PhysicalDisk perf-counter instance name, e.g. "0 C:".</summary>
     public required string InstanceName { get; init; }
+
+    /// <summary>
+    /// Current Windows disk number (<c>\\.\PhysicalDriveN</c>), or null when the collector's latest
+    /// scan did not find this drive. Windows can renumber disks across reconnects and restarts.
+    /// </summary>
+    public int? DeviceNumber { get; set; }
+
+    /// <summary>Windows' persistent device identifier (MSFT_PhysicalDisk.UniqueId), or empty when not reported.</summary>
+    public string UniqueId { get; set; } = "";
+
+    /// <summary>
+    /// True when this record came from a scan that read the drive's Windows storage metadata
+    /// (name, media type, size, serial and unique id). False when that query failed, so those
+    /// fields are blank because they are unknown, not because the drive has none.
+    /// </summary>
+    public bool HasStorageMetadata { get; set; }
 
     /// <summary>Friendly model name from WMI, e.g. "Samsung SSD 990 PRO 2TB".</summary>
     public string FriendlyName { get; set; } = "";
@@ -48,8 +69,26 @@ public sealed class DiskInfo
 
     public bool IsSsd => MediaType is DiskMediaType.Ssd or DiskMediaType.Scm;
 
+    /// <summary>True when the collector's latest scan found this drive attached.</summary>
+    public bool IsAttached => DeviceNumber is not null;
+
+    /// <summary>"Disk N" with the current Windows disk number, or with the stored id when the drive is not attached.</summary>
+    public string DiskLabel => DeviceNumber is int number ? $"Disk {number}" : $"Disk {DiskId}";
+
     public string DisplayName =>
         string.IsNullOrWhiteSpace(Volumes)
-            ? (string.IsNullOrWhiteSpace(FriendlyName) ? $"Disk {DiskId}" : FriendlyName)
-            : $"{Volumes.Trim()}  ({(string.IsNullOrWhiteSpace(FriendlyName) ? $"Disk {DiskId}" : FriendlyName)})";
+            ? (string.IsNullOrWhiteSpace(FriendlyName) ? DiskLabel : FriendlyName)
+            : $"{Volumes.Trim()}  ({(string.IsNullOrWhiteSpace(FriendlyName) ? DiskLabel : FriendlyName)})";
+
+    /// <summary>
+    /// The drive to show when the user has not picked one: the first attached SSD, else the first
+    /// attached drive. Recorded drives that are not attached are considered only when none is.
+    /// </summary>
+    public static DiskInfo? PickPrimary(IReadOnlyList<DiskInfo> disks)
+    {
+        ArgumentNullException.ThrowIfNull(disks);
+        var attached = disks.Where(disk => disk.IsAttached).ToList();
+        var candidates = attached.Count > 0 ? attached : disks;
+        return candidates.FirstOrDefault(disk => disk.IsSsd) ?? candidates.FirstOrDefault();
+    }
 }

@@ -516,10 +516,12 @@ public partial class MainWindow : Window
     private void LoadDisks()
     {
         var disks = _repo.GetDisks();
+        // Drives the collector currently sees come first; a replaced or unplugged drive keeps its history below them.
         var choices = disks
-            .OrderByDescending(d => d.IsSsd)
+            .OrderByDescending(d => d.IsAttached)
+            .ThenByDescending(d => d.IsSsd)
             .ThenBy(d => d.DiskId)
-            .Select(d => new DiskChoice(d, $"{d.DisplayName}  -  {MediaTag(d)}"))
+            .Select(d => new DiskChoice(d, $"{d.DisplayName}  -  {MediaTag(d)}{(d.IsAttached ? "" : "  -  not connected")}"))
             .ToList();
 
         var previousChoice = DiskSelector.SelectedItem as DiskChoice;
@@ -787,6 +789,9 @@ public partial class MainWindow : Window
             IReadOnlyList<LiveDiskPoint> points = BuildLiveDiskPoints(
                 _repo.GetLiveDiskSamples(disk.DiskId, fromUtc),
                 maxPoints: 120);
+            // A drive that is gone and left no samples in the window has nothing to plot.
+            if (!disk.IsAttached && points.Count == 0)
+                continue;
             string label = DiskChartLabel(disk);
             Brush readBrush = ChartBrush(LiveColorKey(disk.DiskId, "read"), SeriesPalette[(diskIndex * 2) % SeriesPalette.Length]);
             Brush writeBrush = ChartBrush(LiveColorKey(disk.DiskId, "write"), SeriesPalette[((diskIndex * 2) + 1) % SeriesPalette.Length]);
@@ -1317,7 +1322,7 @@ public partial class MainWindow : Window
     private static string DiskChartLabel(DiskInfo disk)
         => !string.IsNullOrWhiteSpace(disk.Volumes) ? disk.Volumes.Trim()
             : !string.IsNullOrWhiteSpace(disk.FriendlyName) ? disk.FriendlyName.Trim()
-            : $"Disk {disk.DiskId}";
+            : disk.DiskLabel;
 
     private static string LiveColorKey(string diskId, string metric) => $"live:{diskId}:{metric}";
 
@@ -1609,7 +1614,8 @@ public partial class MainWindow : Window
         _fileTargetsProcess = "";
 
         _fileTargetDiskFilters = _repo.GetDisks()
-            .OrderByDescending(disk => disk.IsSsd)
+            .OrderByDescending(disk => disk.IsAttached)
+            .ThenByDescending(disk => disk.IsSsd)
             .ThenBy(disk => disk.DisplayName, StringComparer.OrdinalIgnoreCase)
             .Select(disk => new FileTargetDiskFilterRow(disk))
             .ToList();
@@ -1754,7 +1760,7 @@ public partial class MainWindow : Window
             foreach (string root in FileTargetVolumeRoots([disk]))
             {
                 if (path.StartsWith(root + "\\", StringComparison.OrdinalIgnoreCase))
-                    return string.IsNullOrWhiteSpace(disk.Volumes) ? $"Disk {disk.DiskId}" : disk.Volumes.Trim();
+                    return string.IsNullOrWhiteSpace(disk.Volumes) ? disk.DiskLabel : disk.Volumes.Trim();
             }
         }
 
@@ -2033,15 +2039,17 @@ public partial class MainWindow : Window
     {
         var menuItem = sender as System.Windows.Controls.MenuItem;
         var row = menuItem?.CommandParameter as AlertRow ?? menuItem?.DataContext as AlertRow;
-        if (row is not { CanRunSmartScan: true } || string.IsNullOrWhiteSpace(row.DiskId))
+        if (row is not { CanRunSmartScan: true }
+            || !int.TryParse(row.DiskId, NumberStyles.None, CultureInfo.InvariantCulture, out int number))
             return;
 
-        var disk = _repo.GetDisks().FirstOrDefault(d =>
-            string.Equals(d.DiskId, row.DiskId, StringComparison.OrdinalIgnoreCase)) ?? new DiskInfo
+        // The alert names the Windows disk number from the event log, so scan the drive attached there now.
+        var disk = _repo.GetDisks().FirstOrDefault(d => d.DeviceNumber == number) ?? new DiskInfo
         {
             DiskId = row.DiskId,
             InstanceName = row.DiskId,
-            FriendlyName = $"Physical disk {row.DiskId}",
+            DeviceNumber = number,
+            FriendlyName = $"Physical disk {number}",
         };
 
         await StartSmartScanAsync(disk, row.ControllerErrorCount);
@@ -2053,7 +2061,7 @@ public partial class MainWindow : Window
         _smartScanControllerErrors = Math.Max(0, controllerErrorCount);
         int generation = ++_smartScanGeneration;
 
-        SmartScanTargetText.Text = $"{disk.DisplayName}  \u00b7  PhysicalDrive{disk.DiskId}";
+        SmartScanTargetText.Text = $"{disk.DisplayName}  \u00b7  {(disk.DeviceNumber is int number ? $"PhysicalDrive{number}" : "not attached")}";
         SmartScanProgressText.Text = "Preparing scan...";
         SmartScanProgressPanel.Visibility = Visibility.Visible;
         SmartScanResultPanel.Visibility = Visibility.Collapsed;
@@ -2143,7 +2151,7 @@ public partial class MainWindow : Window
         RenderSmartScanResult(new SmartHealthScanResult
         {
             DiskId = disk.DiskId,
-            DevicePath = $@"\\.\PhysicalDrive{disk.DiskId}",
+            DevicePath = SmartHealthScanner.DevicePathOf(disk),
             DisplayName = disk.DisplayName,
             Model = disk.FriendlyName,
             SerialNumber = disk.SerialNumber,
@@ -2249,7 +2257,7 @@ public partial class MainWindow : Window
         }
         TbwSettingsSection.Visibility = Visibility.Visible;
         var cfg = _config.Current;
-        var label = string.IsNullOrWhiteSpace(disk.Volumes) ? $"Disk {disk.DiskId}" : disk.Volumes.Trim();
+        var label = string.IsNullOrWhiteSpace(disk.Volumes) ? disk.DiskLabel : disk.Volumes.Trim();
         TbwLabel.Text = $"TBW setting for {label}";
         double lower = cfg.EffectiveTbw(disk.DiskId);
         var upper = cfg.EffectiveTbwUpper(disk.DiskId);

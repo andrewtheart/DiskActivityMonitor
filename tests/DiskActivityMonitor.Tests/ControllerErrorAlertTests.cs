@@ -30,6 +30,7 @@ public sealed class ControllerErrorAlertTests : IDisposable
     {
         DiskId = id,
         InstanceName = $"{id} {volumes}",
+        DeviceNumber = int.Parse(id),
         FriendlyName = "Test USB Disk",
         Volumes = volumes,
         MediaType = DiskMediaType.Hdd,
@@ -115,6 +116,30 @@ public sealed class ControllerErrorAlertTests : IDisposable
 
         Assert.Contains("Harddisk3", alert.Title);
         Assert.Contains("not currently present", alert.Message);
+    }
+
+    [Fact]
+    public void EvaluateControllerErrors_MapsTheEventNumberToTheDriveAttachedThereNow()
+    {
+        // Issue #10: the event log names Windows disk 2. A drive recorded under id "2" that is no longer
+        // attached must not be blamed; the drive Windows numbers 2 today is the one at that path.
+        var now = DateTime.UtcNow;
+        var departed = new DiskInfo
+        {
+            DiskId = "2", InstanceName = "2 E:", FriendlyName = "Departed USB Disk", Volumes = "E:", MediaType = DiskMediaType.Hdd,
+        };
+        var current = new DiskInfo
+        {
+            DiskId = "5", InstanceName = "2 F:", DeviceNumber = 2, FriendlyName = "Current USB Disk", Volumes = "F:", MediaType = DiskMediaType.Hdd,
+        };
+
+        var alert = Assert.Single(_engine.EvaluateControllerErrors(
+            [departed, current], [MakeErrors(now, 3)], new AppConfig { ControllerErrorWarnCount = 3 }, now));
+
+        Assert.Equal("disk-controller:2", alert.RuleKey);
+        Assert.Contains("F:", alert.Title);
+        Assert.Contains("Current USB Disk", alert.Message);
+        Assert.DoesNotContain("Departed", alert.Message);
     }
 
     [Fact]

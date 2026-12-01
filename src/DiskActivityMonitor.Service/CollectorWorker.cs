@@ -36,6 +36,9 @@ public sealed class CollectorWorker : BackgroundService
     private DateTime _lastDiskScanUtc = DateTime.MinValue;
     private DateTime _lastCheckpointUtc = DateTime.MinValue;
     private List<DiskInfo> _disks = new();
+    // Windows disk number (the counter instance's leading token) -> persistent drive id, from the latest scan.
+    private Dictionary<string, string> _diskIdsByNumber = new(StringComparer.Ordinal);
+    private bool _diskRescanPending;
 
     public CollectorWorker(ILogger<CollectorWorker> log, ConfigStore configStore, MonitorRepository repo)
         : this(log, configStore, repo, new DiskControllerErrorReader(), EtwProcessIoReader.TryStart)
@@ -140,7 +143,7 @@ public sealed class CollectorWorker : BackgroundService
         }
 
         // Accumulate this interval's bytes.
-        var diskDeltas = _diskSampler.SampleBytes(elapsedSeconds);
+        var diskDeltas = MapToDiskIds(_diskSampler.SampleBytes(elapsedSeconds));
         ProcessDiskDeltas(nowUtc, elapsedSeconds, diskDeltas, cfg);
 
         _procReader.ConfigureFileTargets(cfg.TrackFileTargets, cfg.FileTargetTrackingLimit);
@@ -165,6 +168,20 @@ public sealed class CollectorWorker : BackgroundService
         foreach (var (diskId, bytes) in diskDeltas)
             Accumulate(_diskAccum, diskId, bytes.Read, bytes.Write);
         RecordLiveDiskSamples(timestampUtc, elapsedSeconds, diskDeltas, cfg);
+    }
+
+    /// <summary>
+    /// Re-keys per-disk-number counter deltas by persistent drive id. A number the latest scan did
+    /// not bind to a drive is dropped: Windows may have given it to a different drive.
+    /// </summary>
+    internal Dictionary<string, (long Read, long Write)> MapToDiskIds(
+        IReadOnlyDictionary<string, (long Read, long Write)> deltasByNumber)
+    {
+        var result = new Dictionary<string, (long Read, long Write)>();
+        foreach (var (number, bytes) in deltasByNumber)
+            if (_diskIdsByNumber.TryGetValue(number, out var diskId))
+                result[diskId] = bytes;
+        return result;
     }
 
     internal void FlushBuckets(AppConfig cfg, DateTime minuteUtc)
@@ -284,8 +301,10 @@ public sealed class CollectorWorker : BackgroundService
 
     internal void RunPeriodicTasks(AppConfig cfg, DateTime nowUtc)
     {
-        // Re-scan disks every five minutes (handles removable media / new drives).
-        if (nowUtc - _lastDiskScanUtc > TimeSpan.FromMinutes(5))
+        // Re-scan disks every five minutes, and as soon as the set of disks changes, so a drive
+        // plugged in under a number another drive just released is identified before its writes
+        // are recorded. A failed scan is retried on the next tick.
+        if (_diskRescanPending || nowUtc - _lastDiskScanUtc > TimeSpan.FromMinutes(5) || _diskSampler.InstancesChanged())
             RescanDisks();
 
         // Evaluate alert rules each minute.
@@ -358,19 +377,42 @@ public sealed class CollectorWorker : BackgroundService
         => MonitorControllerErrors(_configStore.Current, nowUtc);
 
     private void RescanDisks()
+        => RescanDisks(() =>
+        {
+            _diskSampler.Initialize();
+            return DiskDetector.BuildDiskMap(_diskSampler.InstanceNames);
+        });
+
+    internal void RescanDisks(Func<IReadOnlyList<DiskInfo>> scan)
     {
         _lastDiskScanUtc = DateTime.UtcNow;
         try
         {
-            _diskSampler.Initialize();
-            _disks = DiskDetector.BuildDiskMap(_diskSampler.InstanceNames);
-            if (_disks.Count > 0)
-                _repo.UpsertDisks(_disks);
+            ApplyDetectedDisks(scan(), DateTime.UtcNow);
         }
         catch (Exception ex)
         {
+            // The counters now follow the current disk numbers, which the old binding may not match.
+            _diskIdsByNumber = new(StringComparer.Ordinal);
+            _diskRescanPending = true;
             _log.LogWarning(ex, "Error rescanning disks.");
         }
+    }
+
+    /// <summary>
+    /// Records a scan's drives under their persistent ids and binds each current disk number to
+    /// its drive for sampling.
+    /// </summary>
+    internal void ApplyDetectedDisks(IReadOnlyList<DiskInfo> detected, DateTime nowUtc)
+    {
+        _disks = detected.Count > 0 ? _repo.RegisterDetectedDisks(detected, nowUtc) : new List<DiskInfo>();
+        _diskIdsByNumber = _disks
+            .Where(disk => disk.DeviceNumber is not null)
+            .ToDictionary(
+                disk => disk.DeviceNumber!.Value.ToString(System.Globalization.CultureInfo.InvariantCulture),
+                disk => disk.DiskId,
+                StringComparer.Ordinal);
+        _diskRescanPending = false;
     }
 
     private static void Accumulate(Dictionary<string, (long Read, long Write)> map, string key, long read, long write)

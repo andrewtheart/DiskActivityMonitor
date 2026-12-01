@@ -195,13 +195,13 @@ internal sealed class TrayController : IDisposable
         if (_iconSeverity != severity)
             SetIcon(color, severity);
 
-        // Tooltip: today's writes on the primary (first SSD) disk.
-        var primary = disks.FirstOrDefault(d => d.IsSsd) ?? disks.FirstOrDefault();
+        // Tooltip: today's writes on the primary disk.
+        var primary = DiskInfo.PickPrimary(disks);
         if (primary is not null)
         {
             var midnightUtc = DateTime.Now.Date.ToUniversalTime();
             var todayWrite = _repo.GetDiskTotals(primary.DiskId, midnightUtc, DateTime.UtcNow).Write;
-            var label = string.IsNullOrWhiteSpace(primary.Volumes) ? $"Disk {primary.DiskId}" : primary.Volumes.Trim();
+            var label = string.IsNullOrWhiteSpace(primary.Volumes) ? primary.DiskLabel : primary.Volumes.Trim();
             SetTooltip($"Disk Activity Monitor\n{label} today: {ByteFormat.Humanize(todayWrite)} written");
         }
 

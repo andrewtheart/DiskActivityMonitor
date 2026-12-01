@@ -133,10 +133,15 @@ This publishes staging files under the repository's `publish` directory, copies 
 
 ### Header
 
-- **Disk selector:** chooses one physical disk or **All disks**. SSDs are listed first. All-disk
-  mode sums summary, trend, and throughput values; the live graph retains separate read/write
-  series for every disk. SMART wear, TBW percentage, and time to TBW stay per-drive because those
-  health values cannot be safely combined.
+- **Disk selector:** chooses one physical disk or **All disks**. Drives the collector currently
+  sees are listed first, SSDs first among them. All-disk mode sums summary, trend, and throughput
+  values; the live graph retains separate read/write series for every disk. SMART wear, TBW
+  percentage, and time to TBW stay per-drive because those health values cannot be safely combined.
+- **Drives that are replaced or unplugged:** history, lifetime totals, and per-drive TBW and alert
+  settings belong to the physical drive, recognized by the identifier Windows reports for it, not
+  to its Windows disk number, which can change after a reconnect or restart. A drive that is no
+  longer attached keeps its history and is listed as **not connected**; a different drive that
+  receives its old disk number starts with its own history and settings.
 - **Refresh:** re-reads current data immediately.
 - **Settings:** switches between the dashboard and editable configuration.
 
@@ -824,6 +829,10 @@ Installed or published builds can call `dam.exe` directly.
 .\dam.ps1 summary --disk 0
 ```
 
+`--disk` takes the **ID** column from `dam disks`. That ID stays with the physical drive, so after
+drives are added, removed, or renumbered it can differ from the drive's current Windows disk
+number. Drives that are no longer attached are listed as **not connected**.
+
 ### Process activity
 
 ```powershell
@@ -961,7 +970,7 @@ One-minute buckets need time to accumulate. Wait several minutes, select the exp
 
 ### Controller-error alert names the wrong volume
 
-Windows event 11 records identify `HarddiskN`. Removable/USB disk numbers can change after reconnection. The alert preserves the original event device path but shows the **current** volume mapping. Verify the disk number and event timestamps before acting.
+Windows event 11 records identify `HarddiskN`. Removable/USB disk numbers can change after reconnection. The alert preserves the original event device path but shows the **current** volume mapping, and **Run live SMART scan** scans the drive attached at that number now. Verify the disk number and event timestamps before acting.
 
 ### Online TBW lookup cannot run
 
