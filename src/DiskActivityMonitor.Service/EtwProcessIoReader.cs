@@ -20,14 +20,15 @@ namespace DiskActivityMonitor.Service;
 ///
 /// Requires the process to run elevated (the Windows Service runs as LocalSystem). When a
 /// session cannot be started, <see cref="TryStart"/> returns <c>null</c> and the collector
-/// falls back to the API-counter reader.
+/// falls back to the API-counter reader. When a running session stops on its own,
+/// <see cref="Failure"/> says why, and the collector restarts ETW or falls back.
 /// </summary>
 public sealed class EtwProcessIoReader : IProcessIoReader
 {
     private const string SessionName = "DiskActivityMonitorKernel";
 
     private readonly TraceEventSession _session;
-    private readonly Thread _pumpThread;
+    private readonly EventPump _pump;
     private readonly ServiceHostNameResolver _serviceNames = new();
     private readonly object _gate = new();
     private Dictionary<string, (long Read, long Write)> _accum = new(StringComparer.OrdinalIgnoreCase);
@@ -50,9 +51,14 @@ public sealed class EtwProcessIoReader : IProcessIoReader
         _session.Source.Kernel.FileIOWrite += d => Record(d, isWrite: true);
         _session.Source.Kernel.FileIORead += d => Record(d, isWrite: false);
 
-        _pumpThread = new Thread(PumpEvents) { IsBackground = true, Name = "DAM-ETW" };
-        _pumpThread.Start();
+        // Process() blocks until the session stops. Disposing the session ends it on purpose; any
+        // other end (a throw, or a return while the session should be running) is a Failure.
+        _pump = new EventPump(() => _session.Source.Process(), "DAM-ETW");
+        _pump.Start();
     }
+
+    /// <inheritdoc />
+    public Exception? Failure => _pump.Failure;
 
     /// <summary>
     /// Attempts to start a real-time kernel file-I/O session. Returns the reader on success, or
@@ -75,12 +81,6 @@ public sealed class EtwProcessIoReader : IProcessIoReader
             try { session?.Dispose(); } catch { /* best effort */ }
             return null;
         }
-    }
-
-    private void PumpEvents()
-    {
-        try { _session.Source.Process(); }
-        catch (Exception) { /* session disposed -> Process() returns/throws; nothing to do */ }
     }
 
     private void Record(FileIOReadWriteTraceData data, bool isWrite)
@@ -187,8 +187,9 @@ public sealed class EtwProcessIoReader : IProcessIoReader
 
     public void Dispose()
     {
+        _pump.RequestStop();
         try { _session.Dispose(); } catch { /* best effort */ }
-        try { if (!_pumpThread.Join(TimeSpan.FromSeconds(2))) { /* daemon thread, let it die with the process */ } }
+        try { if (!_pump.Join(TimeSpan.FromSeconds(2))) { /* daemon thread, let it die with the process */ } }
         catch { /* ignore */ }
         _serviceNames.Dispose();
     }

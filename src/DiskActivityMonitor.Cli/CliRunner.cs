@@ -155,6 +155,10 @@ internal static class CliRunner
         Console.WriteLine($"  Disks             : {attachedDisks.Count} ({attachedDisks.Count(d => d.IsSsd)} SSD){(notConnected > 0 ? $", plus {notConnected} not connected" : "")}");
         Console.WriteLine($"  Unacked alerts    : {unacked}");
         Console.WriteLine($"  Snoozes           : {(globalUntil is null ? "no global" : $"GLOBAL until {LocalTimeDisplay.FormatUtcWithZone(globalUntil.Value, "g")}")}, {procSnoozes} process(es)");
+        var attribution = repo.GetProcessAttribution();
+        Console.WriteLine($"  Process tracking  : {(attribution is null ? "(not recorded yet)" : $"{attribution.Mode}, since {LocalTimeDisplay.FormatUtcWithZone(attribution.SinceUtc, "g")}")}");
+        if (attribution?.Interruption is string interruption)
+            Console.WriteLine($"  Last interruption : {interruption}");
         return 0;
     }
 
@@ -630,7 +634,7 @@ internal static class CliRunner
 Usage: dam <command> [options]
 
 Status & data
-  status                       Service/DB status, disk count, alerts, snoozes
+  status                       Service/DB status, disks, alerts, snoozes, process tracking mode
   disks                        List monitored disks (media, size, SMART wear)
   summary [--disk ID] [--all]  Writes today / last 24h / last 7d
   top [--minutes N] [--count N]  Top processes by writes in a window (default 60m, 10)

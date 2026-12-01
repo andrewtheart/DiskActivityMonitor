@@ -26,6 +26,14 @@ public sealed class CollectorWorker : BackgroundService
     private readonly AlertEngine _alertEngine;
     private readonly IDiskControllerErrorReader _controllerErrorReader;
     private readonly Func<ILogger<CollectorWorker>, IProcessIoReader?> _etwFactory;
+    private readonly Func<IProcessIoReader> _fallbackFactory;
+    private DateTime? _lastEtwRestartUtc;
+
+    /// <summary>
+    /// An ETW session that stops again within this long of being restarted is not restarted again:
+    /// the collector switches to the Win32 counters until the service restarts.
+    /// </summary>
+    internal static readonly TimeSpan EtwRestartWindow = TimeSpan.FromHours(1);
 
     private readonly Dictionary<string, (long Read, long Write)> _diskAccum = new();
     private readonly Dictionary<string, (long Read, long Write)> _procAccum = new(StringComparer.OrdinalIgnoreCase);
@@ -50,15 +58,20 @@ public sealed class CollectorWorker : BackgroundService
         ConfigStore configStore,
         MonitorRepository repo,
         IDiskControllerErrorReader controllerErrorReader,
-        Func<ILogger<CollectorWorker>, IProcessIoReader?>? etwFactory = null)
+        Func<ILogger<CollectorWorker>, IProcessIoReader?>? etwFactory = null,
+        Func<IProcessIoReader>? fallbackFactory = null)
     {
         _log = log;
         _configStore = configStore;
         _repo = repo;
         _controllerErrorReader = controllerErrorReader;
         _etwFactory = etwFactory ?? (_ => null);
+        _fallbackFactory = fallbackFactory ?? (() => new ProcessIoReader());
         _alertEngine = new AlertEngine(repo);
     }
+
+    /// <summary>The reader currently attributing I/O to processes.</summary>
+    internal IProcessIoReader ProcessReader => _procReader;
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
@@ -82,6 +95,7 @@ public sealed class CollectorWorker : BackgroundService
         if (etw is not null)
             _procReader = etw;
         _log.LogInformation("Per-process I/O attribution: {Mode}.", _procReader.Description);
+        PublishProcessAttribution(DateTime.UtcNow, interruption: null);
 
         // Surface already-active conditions (including historical Disk event 11 errors)
         // immediately after startup instead of waiting for the first minute rollover.
@@ -148,17 +162,78 @@ public sealed class CollectorWorker : BackgroundService
         ForgetFailedDiskNumbers(failedNumbers);
         ProcessDiskDeltas(nowUtc, elapsedSeconds, diskDeltas, cfg);
 
+        ReplaceStoppedProcessReader(nowUtc, cfg);
         _procReader.ConfigureFileTargets(cfg.TrackFileTargets, cfg.FileTargetTrackingLimit);
+        AccumulateProcessDeltas(_procReader);
+    }
 
-        foreach (var (name, bytes) in _procReader.SampleDeltas())
+    private void AccumulateProcessDeltas(IProcessIoReader reader)
+    {
+        foreach (var (name, bytes) in reader.SampleDeltas())
             Accumulate(_procAccum, name, bytes.Read, bytes.Write);
 
-        foreach (var delta in _procReader.SampleFileTargetDeltas())
+        foreach (var delta in reader.SampleFileTargetDeltas())
         {
             var key = (delta.ProcessName, delta.Path);
             _fileAccum.TryGetValue(key, out var cur);
             _fileAccum[key] = (cur.Read + delta.Read, cur.Write + delta.Write);
         }
+    }
+
+    /// <summary>
+    /// When the process reader has stopped on its own (the ETW session died), keeps what it had
+    /// already counted, logs the failure, and restarts ETW. If ETW cannot start, or stopped again
+    /// within <see cref="EtwRestartWindow"/> of its last restart, switches to the Win32 counters
+    /// for the rest of the service's run and raises an alert. The new mode is published for the
+    /// tray and CLI either way.
+    /// </summary>
+    internal void ReplaceStoppedProcessReader(DateTime nowUtc, AppConfig cfg)
+    {
+        if (_procReader.Failure is not Exception failure)
+            return;
+
+        IProcessIoReader stopped = _procReader;
+        try { AccumulateProcessDeltas(stopped); }
+        catch (Exception ex) { _log.LogWarning(ex, "Could not read the I/O counted before per-process attribution stopped."); }
+        try { stopped.Dispose(); }
+        catch (Exception ex) { _log.LogWarning(ex, "Error disposing the stopped per-process I/O reader."); }
+
+        string reason = $"{failure.GetType().Name}: {failure.Message}";
+        _log.LogError(failure,
+            "Per-process I/O attribution stopped unexpectedly ({Mode}): {Reason}. Process I/O since the previous sample was not recorded.",
+            stopped.Description, reason);
+
+        bool mayRestart = _lastEtwRestartUtc is not DateTime lastRestart || nowUtc - lastRestart >= EtwRestartWindow;
+        IProcessIoReader? restarted = null;
+        if (mayRestart)
+        {
+            _lastEtwRestartUtc = nowUtc;
+            try { restarted = _etwFactory(_log); }
+            catch (Exception ex) { _log.LogWarning(ex, "Could not restart the ETW kernel I/O session."); }
+        }
+
+        if (restarted is not null)
+        {
+            _procReader = restarted;
+            _log.LogWarning("Restarted per-process I/O attribution: {Mode}.", _procReader.Description);
+            PublishProcessAttribution(nowUtc, $"ETW stopped ({reason}); the ETW session was restarted");
+            return;
+        }
+
+        _procReader = _fallbackFactory();
+        string why = mayRestart ? "the ETW session could not be restarted" : "it stopped again within an hour of a restart";
+        _log.LogWarning(
+            "Per-process I/O attribution switched to {Mode} because {Why}. It stays on this fallback, without per-file attribution, until the service restarts.",
+            _procReader.Description, why);
+        PublishProcessAttribution(nowUtc, $"ETW stopped ({reason}) and {why}; switched to Win32 counters");
+        try { _alertEngine.ReportProcessAttributionFallback(cfg, nowUtc, reason); }
+        catch (Exception ex) { _log.LogWarning(ex, "Could not record the process attribution alert."); }
+    }
+
+    private void PublishProcessAttribution(DateTime sinceUtc, string? interruption)
+    {
+        try { _repo.SetProcessAttribution(_procReader.Description, sinceUtc, interruption); }
+        catch (Exception ex) { _log.LogWarning(ex, "Could not record the per-process I/O attribution mode."); }
     }
 
     internal void ProcessDiskDeltas(

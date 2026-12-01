@@ -541,6 +541,14 @@ Selectable windows range from the last minute through the past year. `svchost` e
 
 For accurate ETW-based attribution, run the collector as the installed LocalSystem service or run development collection elevated. If ETW startup fails, the collector logs a warning and uses cumulative Win32 process I/O counters, which also include pipe/device I/O and therefore over-count disk-related activity.
 
+If a running ETW session stops on its own, the collector notices at its next sample, logs an error
+in the Windows Application event log (source **DiskActivityMonitor.Service**), keeps the I/O already
+counted, and starts a new ETW session. Process I/O between the stop and the restart, at most one
+sampling interval, is not recorded. If ETW cannot be restarted, or stops again within an hour of a
+restart, the collector switches to the Win32 counters until the service restarts and raises a
+**Process write tracking switched to Win32 counters** alert. `dam status` shows the tracking mode in
+use and the last interruption.
+
 ### Why so much is attributed to "System"
 
 `System` is the Windows kernel itself (PID 4), not an application. Its writes are issued by kernel
@@ -858,6 +866,11 @@ Installed or published builds can call `dam.exe` directly.
 drives are added, removed, or renumbered it can differ from the drive's current Windows disk
 number. Drives that are no longer attached are listed as **not connected**.
 
+`dam status` also shows **Process tracking**: whether the collector attributes I/O to processes with
+ETW or with the Win32 fallback counters, and since when. After the ETW session stopped on its own,
+**Last interruption** says why and whether ETW was restarted or the collector switched to the
+fallback.
+
 ### Process activity
 
 ```powershell
@@ -984,6 +997,8 @@ One-minute buckets need time to accumulate. Wait several minutes, select the exp
 
 - Install/run the collector as the Windows service for elevated ETW access.
 - When ETW is unavailable, fallback counters include non-file handles such as pipes and devices.
+- Run `dam status` and check **Process tracking**: if it names Win32 counters after a
+  **Process write tracking switched to Win32 counters** alert, restart the service to return to ETW.
 - Process totals are logical requests, not physical disk writes.
 
 ### SMART data is unavailable

@@ -1,4 +1,5 @@
 using System.Reflection;
+using DiskActivityMonitor.Core.Alerts;
 using DiskActivityMonitor.Core.Configuration;
 using DiskActivityMonitor.Core.Data;
 using DiskActivityMonitor.Core.Models;
@@ -386,6 +387,106 @@ public sealed class CollectorWorkerControllerTests : IDisposable
         Assert.True(GetField<bool>(harness.Worker, "_diskRescanPending"));
     }
 
+    [Fact]
+    public void StoppedEtwReader_KeepsWhatItCounted_LogsTheFailure_AndIsRestarted()
+    {
+        // Issue #11: a dead ETW session used to leave the collector reading an empty accumulator forever.
+        var restarted = new FakeProcessReader("ETW (restarted)");
+        using var harness = CreateWithReaders(() => restarted, () => throw new InvalidOperationException("no fallback expected"));
+        var stopped = new FakeProcessReader("ETW") { Failure = new IOException("session lost") };
+        stopped.Pending["writer"] = (0, 500);
+        stopped.PendingFiles.Add(new("writer", @"C:\data.bin", 0, 500));
+        SetField(harness.Worker, "_procReader", stopped);
+        var now = new DateTime(2026, 12, 1, 12, 0, 0, DateTimeKind.Utc);
+
+        harness.Worker.ReplaceStoppedProcessReader(now, new AppConfig());
+
+        Assert.Same(restarted, harness.Worker.ProcessReader);
+        Assert.True(stopped.Disposed);
+        Assert.Equal((0L, 500L), GetField<Dictionary<string, (long Read, long Write)>>(harness.Worker, "_procAccum")["writer"]);
+        Assert.Equal((0L, 500L), GetField<Dictionary<(string Process, string Path), (long Read, long Write)>>(harness.Worker, "_fileAccum")[("writer", @"C:\data.bin")]);
+        LogEntry error = Assert.Single(harness.Logger.Entries, entry => entry.Level == LogLevel.Error);
+        Assert.Contains("session lost", error.Message, StringComparison.Ordinal);
+        ProcessAttributionStatus status = harness.Repo.GetProcessAttribution()!;
+        Assert.Equal("ETW (restarted)", status.Mode);
+        Assert.Equal(now, status.SinceUtc);
+        Assert.Contains("session lost", status.Interruption, StringComparison.Ordinal);
+        Assert.Contains("restarted", status.Interruption, StringComparison.Ordinal);
+        Assert.DoesNotContain(harness.Repo.GetRecentAlerts(10), alert => alert.RuleKey == AlertEngine.ProcessAttributionRuleKey);
+    }
+
+    [Fact]
+    public void EtwStoppingAgainWithinAnHourOfARestart_SwitchesToTheWin32Fallback_AndRaisesAnAlert()
+    {
+        var first = new FakeProcessReader("ETW 1");
+        var second = new FakeProcessReader("ETW 2");
+        var etwStarts = new Queue<FakeProcessReader>([first, second]);
+        var fallback = new FakeProcessReader("Win32 fallback");
+        using var harness = CreateWithReaders(() => etwStarts.Dequeue(), () => fallback);
+        SetField(harness.Worker, "_procReader", new FakeProcessReader("ETW 0") { Failure = new IOException("lost once") });
+        var now = new DateTime(2026, 12, 1, 12, 0, 0, DateTimeKind.Utc);
+        var cfg = new AppConfig();
+
+        harness.Worker.ReplaceStoppedProcessReader(now, cfg);
+        Assert.Same(first, harness.Worker.ProcessReader);
+
+        // A stop more than an hour after the last restart is restarted again.
+        first.Failure = new IOException("lost twice");
+        harness.Worker.ReplaceStoppedProcessReader(now.AddHours(2), cfg);
+        Assert.Same(second, harness.Worker.ProcessReader);
+
+        // Within an hour of that restart, the collector stops relying on ETW.
+        second.Failure = new InvalidOperationException("Process returned");
+        harness.Worker.ReplaceStoppedProcessReader(now.AddHours(2).AddMinutes(30), cfg);
+
+        Assert.Same(fallback, harness.Worker.ProcessReader);
+        Assert.True(second.Disposed);
+        Assert.Empty(etwStarts);
+        ProcessAttributionStatus status = harness.Repo.GetProcessAttribution()!;
+        Assert.Equal("Win32 fallback", status.Mode);
+        Assert.Contains("within an hour", status.Interruption, StringComparison.Ordinal);
+        AlertRecord alert = Assert.Single(harness.Repo.GetRecentAlerts(10), alert => alert.RuleKey == AlertEngine.ProcessAttributionRuleKey);
+        Assert.Equal(AlertSeverity.Warning, alert.Severity);
+        Assert.Contains("Process returned", alert.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void EtwThatCannotBeRestarted_FallsBackAtOnce()
+    {
+        var fallback = new FakeProcessReader("Win32 fallback");
+        using var harness = CreateWithReaders(() => null, () => fallback);
+        SetField(harness.Worker, "_procReader", new FakeProcessReader("ETW") { Failure = new IOException("lost") });
+
+        harness.Worker.ReplaceStoppedProcessReader(new DateTime(2026, 12, 1, 12, 0, 0, DateTimeKind.Utc), new AppConfig());
+
+        Assert.Same(fallback, harness.Worker.ProcessReader);
+        Assert.Contains("could not be restarted", harness.Repo.GetProcessAttribution()!.Interruption, StringComparison.Ordinal);
+        Assert.Single(harness.Repo.GetRecentAlerts(10), alert => alert.RuleKey == AlertEngine.ProcessAttributionRuleKey);
+    }
+
+    [Fact]
+    public void RunningReaderIsLeftAlone_AndSampleOnceReplacesAStoppedOneBeforeSampling()
+    {
+        var restarted = new FakeProcessReader("ETW (restarted)");
+        restarted.Pending["after-restart"] = (0, 7);
+        int etwStarts = 0;
+        using var harness = CreateWithReaders(() => { etwStarts++; return restarted; }, () => throw new InvalidOperationException("no fallback expected"));
+        var running = new FakeProcessReader("ETW");
+        SetField(harness.Worker, "_procReader", running);
+
+        harness.Worker.ReplaceStoppedProcessReader(DateTime.UtcNow, new AppConfig());
+        Assert.Same(running, harness.Worker.ProcessReader);
+        Assert.Equal(0, etwStarts);
+        Assert.Empty(harness.Logger.Entries);
+
+        running.Failure = new IOException("lost");
+        harness.Worker.SampleOnce(1, new AppConfig { EnableControllerErrorAlerts = false });
+
+        Assert.Same(restarted, harness.Worker.ProcessReader);
+        Assert.Equal(1, etwStarts);
+        Assert.Equal((0L, 7L), GetField<Dictionary<string, (long Read, long Write)>>(harness.Worker, "_procAccum")["after-restart"]);
+    }
+
     private static DiskInfo Detected(int number, string uniqueId, string serial, string? instance = null) => new()
     {
         DiskId = number.ToString(System.Globalization.CultureInfo.InvariantCulture),
@@ -410,6 +511,17 @@ public sealed class CollectorWorkerControllerTests : IDisposable
         var config = new ConfigStore(_configPath);
         var logger = new ListLogger<CollectorWorker>();
         return new Harness(new CollectorWorker(logger, config, repo, reader, _ => null), repo, config, logger);
+    }
+
+    private Harness CreateWithReaders(
+        Func<DiskActivityMonitor.Core.Collection.IProcessIoReader?> etw,
+        Func<DiskActivityMonitor.Core.Collection.IProcessIoReader> fallback)
+    {
+        var repo = new MonitorRepository(_dbPath);
+        repo.EnsureSchema();
+        var config = new ConfigStore(_configPath);
+        var logger = new ListLogger<CollectorWorker>();
+        return new Harness(new CollectorWorker(logger, config, repo, new FakeReader([]), _ => etw(), fallback), repo, config, logger);
     }
 
     private sealed class FakeReader : IDiskControllerErrorReader
@@ -438,6 +550,32 @@ public sealed class CollectorWorkerControllerTests : IDisposable
         public string Description => "test";
         public Dictionary<string, (long Read, long Write)> SampleDeltas() => [];
         public void Dispose() { }
+    }
+
+    /// <summary>A process reader whose counted I/O and failure the test controls.</summary>
+    private sealed class FakeProcessReader(string description) : DiskActivityMonitor.Core.Collection.IProcessIoReader
+    {
+        public string Description { get; } = description;
+        public Exception? Failure { get; set; }
+        public Dictionary<string, (long Read, long Write)> Pending { get; set; } = [];
+        public List<DiskActivityMonitor.Core.Collection.FileTargetDelta> PendingFiles { get; } = [];
+        public bool Disposed { get; private set; }
+
+        public Dictionary<string, (long Read, long Write)> SampleDeltas()
+        {
+            var deltas = Pending;
+            Pending = [];
+            return deltas;
+        }
+
+        public IReadOnlyCollection<DiskActivityMonitor.Core.Collection.FileTargetDelta> SampleFileTargetDeltas()
+        {
+            var deltas = PendingFiles.ToList();
+            PendingFiles.Clear();
+            return deltas;
+        }
+
+        public void Dispose() => Disposed = true;
     }
 
     private sealed record LogEntry(LogLevel Level, string Message, Exception? Exception);

@@ -263,4 +263,44 @@ public sealed class CliCoverageTests : IDisposable
             try { File.Delete(metadataPath); } catch { }
         }
     }
+
+    [Fact]
+    public void Status_ShowsTheProcessTrackingModeAndLastInterruption()
+    {
+        // Issue #11: the active attribution mode and an ETW interruption are visible outside the service log.
+        var repo = new MonitorRepository(_db);
+        repo.EnsureSchema();
+        CliRunner.RepositoryFactory = () => new MonitorRepository(_db);
+        CliRunner.DatabaseStatusProvider = () => default;
+        DateTime since = new(2026, 12, 1, 18, 5, 0, DateTimeKind.Utc);
+
+        string Run()
+        {
+            var output = new StringWriter();
+            TextWriter original = Console.Out;
+            try
+            {
+                Console.SetOut(output);
+                Assert.Equal(0, CliRunner.Run(["status"]));
+            }
+            finally
+            {
+                Console.SetOut(original);
+            }
+            return output.ToString();
+        }
+
+        Assert.Contains("Process tracking  : (not recorded yet)", Run());
+
+        repo.SetProcessAttribution("Win32 counters", since, "ETW stopped (IOException: lost); switched to Win32 counters");
+        string text = Run();
+        Assert.Contains($"Process tracking  : Win32 counters, since {LocalTimeDisplay.FormatUtcWithZone(since, "g")}", text);
+        Assert.Contains("Last interruption : ETW stopped (IOException: lost); switched to Win32 counters", text);
+
+        // A normal collector start records its mode and clears the old interruption.
+        repo.SetProcessAttribution("ETW", since.AddHours(1));
+        text = Run();
+        Assert.Contains("Process tracking  : ETW, since", text);
+        Assert.DoesNotContain("Last interruption", text);
+    }
 }

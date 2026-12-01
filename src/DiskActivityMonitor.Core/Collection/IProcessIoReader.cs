@@ -50,4 +50,10 @@ public interface IProcessIoReader : IDisposable
     /// reader cannot attribute I/O to individual files (or the feature is disabled).
     /// </summary>
     IReadOnlyCollection<FileTargetDelta> SampleFileTargetDeltas() => [];
+
+    /// <summary>
+    /// Why the reader stopped collecting, or null while it is collecting. A reader that has failed
+    /// records no further I/O; the collector replaces it.
+    /// </summary>
+    Exception? Failure => null;
 }

@@ -66,6 +66,12 @@ public readonly record struct MonitoringCoverage(int MonitoredMinutes, int Reque
 }
 
 /// <summary>
+/// How the collector attributes I/O to processes, since when, and what interrupted the previous
+/// mode (null after a normal collector start).
+/// </summary>
+public sealed record ProcessAttributionStatus(string Mode, DateTime SinceUtc, string? Interruption);
+
+/// <summary>
 /// The result of recording a disk scan: the attached drives as stored, ordered by disk number, and
 /// the disk numbers of drives the scan could not resolve (nothing was read about them and their
 /// counter instance did not match a recorded drive), which are neither recorded nor sampled.
@@ -168,6 +174,14 @@ public sealed class MonitorRepository
 
             CREATE TABLE IF NOT EXISTS collector_minute(
                 ts_min INTEGER PRIMARY KEY
+            );
+
+            -- Small named facts the collector publishes for the tray and CLI, such as the active
+            -- per-process attribution mode.
+            CREATE TABLE IF NOT EXISTS collector_state(
+                key TEXT PRIMARY KEY,
+                value TEXT NOT NULL,
+                updated_utc INTEGER NOT NULL
             );
 
             CREATE TABLE IF NOT EXISTS alerts(
@@ -452,6 +466,64 @@ public sealed class MonitorRepository
     }
 
     // ---------------------------------------------------------------- Samples
+
+    private const string ProcessAttributionKey = "process_attribution";
+    private const string ProcessAttributionInterruptionKey = "process_attribution_interruption";
+
+    /// <summary>
+    /// Records how the collector attributes I/O to processes from <paramref name="sinceUtc"/> on,
+    /// and the interruption that led to it, or none (which clears an earlier one).
+    /// </summary>
+    public void SetProcessAttribution(string mode, DateTime sinceUtc, string? interruption = null)
+    {
+        using var conn = Open();
+        using var tx = conn.BeginTransaction();
+        using (var set = conn.CreateCommand())
+        {
+            set.Transaction = tx;
+            set.CommandText = """
+                INSERT INTO collector_state(key, value, updated_utc) VALUES($key, $value, $ts)
+                ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_utc = excluded.updated_utc;
+                """;
+            set.Parameters.AddWithValue("$key", ProcessAttributionKey);
+            set.Parameters.AddWithValue("$value", mode);
+            set.Parameters.AddWithValue("$ts", ToUnix(sinceUtc));
+            set.ExecuteNonQuery();
+            set.Parameters["$key"].Value = ProcessAttributionInterruptionKey;
+            if (interruption is not null)
+            {
+                set.Parameters["$value"].Value = interruption;
+                set.ExecuteNonQuery();
+            }
+            else
+            {
+                set.CommandText = "DELETE FROM collector_state WHERE key = $key;";
+                set.ExecuteNonQuery();
+            }
+        }
+        tx.Commit();
+    }
+
+    /// <summary>The attribution mode the collector last recorded, or null if it never has.</summary>
+    public ProcessAttributionStatus? GetProcessAttribution()
+    {
+        using var conn = Open();
+        using var cmd = conn.CreateCommand();
+        cmd.CommandText = "SELECT key, value, updated_utc FROM collector_state WHERE key IN ($mode, $interruption);";
+        cmd.Parameters.AddWithValue("$mode", ProcessAttributionKey);
+        cmd.Parameters.AddWithValue("$interruption", ProcessAttributionInterruptionKey);
+        (string Value, DateTime Utc)? mode = null, interruption = null;
+        using var r = cmd.ExecuteReader();
+        while (r.Read())
+        {
+            var entry = (r.GetString(1), FromUnix(r.GetInt64(2)));
+            if (r.GetString(0) == ProcessAttributionKey) mode = entry;
+            else interruption = entry;
+        }
+        return mode is null
+            ? null
+            : new ProcessAttributionStatus(mode.Value.Value, mode.Value.Utc, interruption?.Value);
+    }
 
     public void AddCollectorHeartbeat(DateTime minuteUtc)
     {

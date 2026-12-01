@@ -1228,6 +1228,16 @@ installed LocalSystem service or run development collection elevated. If
 ETW startup fails, the collector logs a warning and uses cumulative
 Win32 process I/O counters, which also include pipe/device I/O and
 therefore over-count disk-related activity.</p>
+<p>If a running ETW session stops on its own, the collector notices at
+its next sample, logs an error in the Windows Application event log
+(source <strong>DiskActivityMonitor.Service</strong>), keeps the I/O
+already counted, and starts a new ETW session. Process I/O between the
+stop and the restart, at most one sampling interval, is not recorded. If
+ETW cannot be restarted, or stops again within an hour of a restart, the
+collector switches to the Win32 counters until the service restarts and
+raises a <strong>Process write tracking switched to Win32
+counters</strong> alert. <code>dam status</code> shows the tracking mode
+in use and the last interruption.</p>
 <h3 id="why-so-much-is-attributed-to-system">Why so much is attributed
 to “System”</h3>
 <p><code>System</code> is the Windows kernel itself (PID 4), not an
@@ -1962,6 +1972,11 @@ class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb7-
 drives are added, removed, or renumbered it can differ from the drive’s
 current Windows disk number. Drives that are no longer attached are
 listed as <strong>not connected</strong>.</p>
+<p><code>dam status</code> also shows <strong>Process tracking</strong>:
+whether the collector attributes I/O to processes with ETW or with the
+Win32 fallback counters, and since when. After the ETW session stopped
+on its own, <strong>Last interruption</strong> says why and whether ETW
+was restarted or the collector switched to the fallback.</p>
 <h3 id="process-activity">Process activity</h3>
 <div class="sourceCode" id="cb8"><pre
 class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> top <span class="op">--</span>minutes <span class="dv">60</span> <span class="op">--</span>count <span class="dv">15</span></span>
@@ -2126,6 +2141,10 @@ are absent or unexpectedly high</h3>
 access.</li>
 <li>When ETW is unavailable, fallback counters include non-file handles
 such as pipes and devices.</li>
+<li>Run <code>dam status</code> and check <strong>Process
+tracking</strong>: if it names Win32 counters after a <strong>Process
+write tracking switched to Win32 counters</strong> alert, restart the
+service to return to ETW.</li>
 <li>Process totals are logical requests, not physical disk writes.</li>
 </ul>
 <h3 id="smart-data-is-unavailable">SMART data is unavailable</h3>
