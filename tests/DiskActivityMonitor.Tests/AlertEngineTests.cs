@@ -829,6 +829,19 @@ public class AlertEngineTests : IDisposable
     }
 
     [Fact]
+    public void Evaluate_SnoozeSavedWhileRanking_IsHonouredAndFreesItsPlace()
+    {
+        var cfg = new AppConfig { ProcessWarnGbPerHour = 5 };
+        var now = new DateTime(2025, 6, 1, 12, 0, 0, DateTimeKind.Utc);
+        AddHourWrites(now, ("A", 10), ("B", 9), ("C", 8), ("D", 7));
+        _engine.AfterProcessRanking = () => _repo.SnoozeProcess("a", now.AddHours(1));
+
+        var alerts = _engine.Evaluate([MakeSsd()], cfg, now);
+
+        Assert.Equal(["B", "C", "D"], ProcessAlertNames(alerts));
+    }
+
+    [Fact]
     public void Evaluate_SnoozeMatchesEveryLetterCaseOfAName_BeforeTheTopThreeLimit()
     {
         // Samples group by exact name, so one snoozed process can occupy several ranked rows. The

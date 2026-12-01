@@ -15,6 +15,9 @@ public sealed class AlertEngine
 
     public AlertEngine(MonitorRepository repo) => _repo = repo;
 
+    /// <summary>Runs after the per-process ranking query, before snoozes are checked again (tests only).</summary>
+    internal Action? AfterProcessRanking { get; set; }
+
     /// <summary>
     /// Checks all rules at <paramref name="nowUtc"/> and returns the alerts that were newly
     /// raised (already persisted). Returns an empty list when nothing tripped or everything
@@ -78,8 +81,15 @@ public sealed class AlertEngine
 
         // The three heaviest writers in the last hour that the user has not snoozed. Snoozed
         // processes are left out before the limit, so they never hide another heavy writer.
+        var rankFromUtc = nowUtc.AddHours(-1);
         var snoozedProcs = _repo.GetActiveProcessSnoozes(nowUtc);
-        var topProcs = _repo.GetTopProcesses(nowUtc.AddHours(-1), nowUtc, topN: 3, excludedNames: snoozedProcs);
+        var topProcs = _repo.GetTopProcesses(rankFromUtc, nowUtc, topN: 3, excludedNames: snoozedProcs);
+        AfterProcessRanking?.Invoke();
+        // A snooze saved while the ranking ran is honoured too; rank again so the next writer
+        // takes the place it frees.
+        var latestSnoozes = _repo.GetActiveProcessSnoozes(nowUtc);
+        if (topProcs.Any(p => latestSnoozes.Contains(p.ProcessName)))
+            topProcs = _repo.GetTopProcesses(rankFromUtc, nowUtc, topN: 3, excludedNames: latestSnoozes);
         var procThreshold = cfg.ProcessWarnGbPerHour * ByteFormat.GB;
         string? physicalDiskWrites = null;
         string PhysicalDiskWrites() => physicalDiskWrites ??= FormatPhysicalDiskWrites(diskList, nowUtc);
