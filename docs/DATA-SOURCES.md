@@ -87,6 +87,11 @@ specification reserves for solid state), so:
 The dashboard's initial drive and the tray tooltip use `DiskInfo.PickPrimary`: a drive the user
 chose (`trayDiskId`, tray only) while it is attached; else, among attached drives, the SSD that
 holds `%SystemDrive%`, the first SSD, the drive that holds `%SystemDrive%`, then the first drive.
+The tray choice is per user, but disk ids belong to the machine-wide database, so the user's
+settings also keep the chosen drive's identity (`trayDiskIdentity`), and saving records it in
+`diskIdentities` like other per-drive settings. If the drive recorded under `trayDiskId`
+contradicts that identity (`DiskIdentity.Contradicts`: a different unique id or serial, or without
+a matching serial a different size or model), the choice is ignored and the tooltip is automatic.
 
 The Windows disk number is not a stable identity: Windows can renumber disks after a reconnect or
 restart and give a released number to a different drive. Each scan therefore binds the drives it

@@ -513,6 +513,40 @@ public sealed class DiskIdentityTests : IDisposable
         Assert.Equal(("eui.AAAA", "SERIAL-A", 5L, "SSD A"), (identity.UniqueId, identity.Serial, identity.SizeBytes, identity.Model));
     }
 
+    [Fact]
+    public void RememberDiskIdentity_AWeakerRecordOfTheSameDriveKeepsWhatWasKnown()
+    {
+        var config = new AppConfig();
+        config.RememberDiskIdentity(new DiskInfo { DiskId = "4", InstanceName = "2 E:", UniqueId = "eui.AAAA", SerialNumber = "SERIAL-A", SizeBytes = 5, FriendlyName = "SSD A" });
+
+        // A scan behind a bridge restored the drive by its unique id but without the serial or size.
+        config.RememberDiskIdentity(new DiskInfo { DiskId = "4", InstanceName = "2 E:", UniqueId = "eui.AAAA", FriendlyName = "SSD A" });
+        var kept = config.DiskIdentities["4"];
+        Assert.Equal(("eui.AAAA", "SERIAL-A", 5L, "SSD A"), (kept.UniqueId, kept.Serial, kept.SizeBytes, kept.Model));
+
+        // A different drive under the same id replaces the record outright.
+        config.RememberDiskIdentity(new DiskInfo { DiskId = "4", InstanceName = "2 E:", SerialNumber = "SERIAL-B", FriendlyName = "SSD A" });
+        var replaced = config.DiskIdentities["4"];
+        Assert.Equal(("", "SERIAL-B", 0L, "SSD A"), (replaced.UniqueId, replaced.Serial, replaced.SizeBytes, replaced.Model));
+    }
+
+    [Fact]
+    public void VerifiedTrayDiskId_IgnoresAChoiceWhoseIdNowNamesAnotherDrive()
+    {
+        var chosen = new DiskIdentity { Serial = "SERIAL-A", SizeBytes = 5, Model = "SSD A" };
+        DiskInfo Record(string serial, long size = 5, string model = "SSD A")
+            => new() { DiskId = "4", InstanceName = "1 E:", DeviceNumber = 1, SerialNumber = serial, SizeBytes = size, FriendlyName = model };
+        var settings = new UserSettings { TrayDiskId = " 4 ", TrayDiskIdentity = chosen };
+
+        Assert.Equal("4", settings.VerifiedTrayDiskId([Record("SERIAL-A")]));
+        Assert.Equal("4", settings.VerifiedTrayDiskId([Record("")]));                       // nothing contradicts it
+        Assert.Equal("4", settings.VerifiedTrayDiskId([]));                                 // not recorded: kept, not attached
+        Assert.Null(settings.VerifiedTrayDiskId([Record("SERIAL-B")]));
+        Assert.Null(settings.VerifiedTrayDiskId([Record("", size: 9)]));
+        Assert.Equal("4", settings.VerifiedTrayDiskId([Record("SERIAL-A", size: 9, model: "renamed")]));
+        Assert.Null(new UserSettings { TrayDiskId = " " }.VerifiedTrayDiskId([Record("SERIAL-A")]));
+    }
+
     private void CreateLegacyDatabase(string inserts)
     {
         using var conn = new SqliteConnection($"Data Source={_dbPath};Pooling=False");

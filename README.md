@@ -272,7 +272,7 @@ drive capacities and TBW ratings (1 GB = 1,000,000,000 bytes); only the live-tai
 | `diskTbwRatingsUpper` | Optional per-disk upper TBW; when set, endurance %/projection are shown as a range | none |
 | `defaultEnduranceAlert` | All-disks profile: time-to-endurance-limit value/unit, SMART-reported remaining %, and lifetime writes as % of TBW | 1 year / 20% remaining / 80% of TBW |
 | `diskEnduranceAlertOverrides` | Optional full endurance-alert profile keyed by disk ID (the **ID** column of `dam disks`, which follows the physical drive) | none |
-| `diskIdentities` | Written by the dashboard when a per-drive setting is saved: the unique id, serial, size, and model of the drive each disk ID belongs to, so a new database gives that drive the same ID | none |
+| `diskIdentities` | Written by the dashboard when a per-drive setting or the tray tooltip drive is saved: the unique id, serial, size, and model of the drive each disk ID belongs to, so a new database gives that drive the same ID | none |
 | `tailMaxReadKb` | Maximum decoded data per live-tail poll; total file size is unrestricted | 512 |
 | `tailMaxBufferKb` | Maximum decoded text retained by the live-tail viewer | 1024 |
 

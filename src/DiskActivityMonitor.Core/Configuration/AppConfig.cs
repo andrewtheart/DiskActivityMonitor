@@ -11,6 +11,60 @@ public sealed class DiskIdentity
     public string Serial { get; set; } = "";
     public long SizeBytes { get; set; }
     public string Model { get; set; } = "";
+
+    /// <summary>The identifying fields of a drive record.</summary>
+    public static DiskIdentity Of(DiskInfo disk)
+    {
+        ArgumentNullException.ThrowIfNull(disk);
+        return new DiskIdentity
+        {
+            UniqueId = disk.UniqueId ?? "",
+            Serial = disk.SerialNumber ?? "",
+            SizeBytes = disk.SizeBytes,
+            Model = disk.FriendlyName ?? "",
+        };
+    }
+
+    public DiskIdentity Clone() => new()
+    {
+        UniqueId = UniqueId ?? "",
+        Serial = Serial ?? "",
+        SizeBytes = SizeBytes,
+        Model = Model ?? "",
+    };
+
+    /// <summary>
+    /// True when the two cannot be the same drive: they report different unique ids or serials, or,
+    /// without a matching serial, a different capacity or model. A field only one of them has
+    /// decides nothing.
+    /// </summary>
+    public bool Contradicts(DiskIdentity other)
+    {
+        ArgumentNullException.ThrowIfNull(other);
+        static bool Differ(string? a, string? b) => !string.IsNullOrWhiteSpace(a) && !string.IsNullOrWhiteSpace(b)
+            && !string.Equals(a.Trim(), b.Trim(), StringComparison.OrdinalIgnoreCase);
+        static bool Same(string? a, string? b) => !string.IsNullOrWhiteSpace(a) && !string.IsNullOrWhiteSpace(b)
+            && string.Equals(a.Trim(), b.Trim(), StringComparison.OrdinalIgnoreCase);
+
+        if (Differ(UniqueId, other.UniqueId) || Differ(Serial, other.Serial))
+            return true;
+        if (Same(Serial, other.Serial))
+            return false;
+        return (SizeBytes > 0 && other.SizeBytes > 0 && SizeBytes != other.SizeBytes) || Differ(Model, other.Model);
+    }
+
+    /// <summary>This identity with the fields it lacks taken from <paramref name="known"/>.</summary>
+    public DiskIdentity FilledFrom(DiskIdentity known)
+    {
+        ArgumentNullException.ThrowIfNull(known);
+        return new DiskIdentity
+        {
+            UniqueId = string.IsNullOrWhiteSpace(UniqueId) ? known.UniqueId ?? "" : UniqueId,
+            Serial = string.IsNullOrWhiteSpace(Serial) ? known.Serial ?? "" : Serial,
+            SizeBytes = SizeBytes > 0 ? SizeBytes : known.SizeBytes,
+            Model = string.IsNullOrWhiteSpace(Model) ? known.Model ?? "" : Model,
+        };
+    }
 }
 
 public enum EnduranceAlertTimeUnit
@@ -217,17 +271,18 @@ public sealed class AppConfig
     /// </summary>
     public Dictionary<string, DiskIdentity> DiskIdentities { get; set; } = new();
 
-    /// <summary>Records which physical drive <paramref name="disk"/>'s per-drive settings belong to.</summary>
+    /// <summary>
+    /// Records which physical drive <paramref name="disk"/>'s per-drive settings belong to. Fields the
+    /// record lacks now (a scan without the serial, say) are kept from an earlier record of the same
+    /// drive, so a weaker record never replaces a stronger one.
+    /// </summary>
     public void RememberDiskIdentity(DiskInfo disk)
     {
         ArgumentNullException.ThrowIfNull(disk);
-        DiskIdentities[disk.DiskId] = new DiskIdentity
-        {
-            UniqueId = disk.UniqueId,
-            Serial = disk.SerialNumber,
-            SizeBytes = disk.SizeBytes,
-            Model = disk.FriendlyName,
-        };
+        var identity = DiskIdentity.Of(disk);
+        if (DiskIdentities.TryGetValue(disk.DiskId, out DiskIdentity? known) && known is not null && !identity.Contradicts(known))
+            identity = identity.FilledFrom(known);
+        DiskIdentities[disk.DiskId] = identity;
     }
 
     public EnduranceAlertThreshold EffectiveEnduranceAlert(string diskId)

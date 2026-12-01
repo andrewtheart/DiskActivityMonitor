@@ -185,13 +185,7 @@ public sealed class ConfigStore : IDisposable
                 .Where(pair => pair.Value is not null)
                 .ToDictionary(
                     pair => pair.Key,
-                    pair => new DiskIdentity
-                    {
-                        UniqueId = pair.Value.UniqueId ?? "",
-                        Serial = pair.Value.Serial ?? "",
-                        SizeBytes = pair.Value.SizeBytes,
-                        Model = pair.Value.Model ?? "",
-                    },
+                    pair => pair.Value.Clone(),
                     StringComparer.OrdinalIgnoreCase),
     };
 

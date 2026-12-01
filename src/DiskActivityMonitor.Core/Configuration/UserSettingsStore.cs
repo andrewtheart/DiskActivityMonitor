@@ -1,4 +1,5 @@
 using System.Text.Json;
+using DiskActivityMonitor.Core.Models;
 using DiskActivityMonitor.Core.Updates;
 
 namespace DiskActivityMonitor.Core.Configuration;
@@ -38,6 +39,29 @@ public sealed class UserSettings
     /// that holds Windows). A chosen drive that is not attached falls back to the automatic choice.
     /// </summary>
     public string? TrayDiskId { get; set; }
+
+    /// <summary>
+    /// The drive <see cref="TrayDiskId"/> named when it was chosen. Disk ids live in the machine-wide
+    /// database, which another user or a reinstall can reset; the id is used only while the drive
+    /// recorded under it does not contradict this identity.
+    /// </summary>
+    public DiskIdentity? TrayDiskIdentity { get; set; }
+
+    /// <summary>
+    /// <see cref="TrayDiskId"/> when the drive recorded under it in <paramref name="disks"/> is still
+    /// the drive that was chosen (or is not recorded), otherwise null, which means automatic.
+    /// </summary>
+    public string? VerifiedTrayDiskId(IReadOnlyList<DiskInfo> disks)
+    {
+        ArgumentNullException.ThrowIfNull(disks);
+        if (string.IsNullOrWhiteSpace(TrayDiskId))
+            return null;
+        string id = TrayDiskId.Trim();
+        var record = disks.FirstOrDefault(disk => string.Equals(disk.DiskId, id, StringComparison.OrdinalIgnoreCase));
+        return record is not null && TrayDiskIdentity is not null && DiskIdentity.Of(record).Contradicts(TrayDiskIdentity)
+            ? null
+            : id;
+    }
 }
 
 /// <summary>Persists action-bearing settings beneath the current user's LocalAppData directory.</summary>
@@ -194,6 +218,7 @@ public sealed class UserSettingsStore
             ? new(StringComparer.OrdinalIgnoreCase)
             : new HashSet<string>(source.CollapsedPanels, StringComparer.OrdinalIgnoreCase),
         TrayDiskId = string.IsNullOrWhiteSpace(source.TrayDiskId) ? null : source.TrayDiskId.Trim(),
+        TrayDiskIdentity = string.IsNullOrWhiteSpace(source.TrayDiskId) ? null : source.TrayDiskIdentity?.Clone(),
         AutoSuspendRules = source.AutoSuspendRules?.Select(rule => new AutoSuspendRule
         {
             ProcessName = rule.ProcessName,

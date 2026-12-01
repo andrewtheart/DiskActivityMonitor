@@ -472,13 +472,18 @@ The tray icon reflects the worst non-dismissed alert in the recent one-hour wind
 Hovering over the icon shows how much was written today to one drive. Choose that drive in
 **Settings -> Write activity alerts -> Drive shown in the tray icon tooltip**. **Automatic** picks
 the SSD that holds Windows; without one, the first connected SSD; without any SSD, the drive that
-holds Windows. A chosen drive that is not connected falls back to Automatic until it returns.
+holds Windows. A chosen drive that is not connected falls back to Automatic until it returns. A
+drive that reports neither a serial number nor a unique identifier cannot be recognized after it
+is unplugged, so choose it again after reconnecting it. If the monitoring database is reset and
+the drive recorded under your choice turns out to be a different drive, the tooltip goes back to
+Automatic.
 
 The SSD/HDD label comes from the media type Windows reports. Older drives often report no media
 type; the monitor then uses the drive's rotation rate, then asks the drive whether it has a seek
-penalty (only rotating disks do). When none of these answers, the drive is shown as **unknown
-media** rather than guessed to be an SSD. Like hard disks, drives of unknown media get no SSD
-write-volume or endurance alerts, even when an alert setting is saved for them.
+penalty (only rotating disks do). Without an answer, a drive Windows calls rotating at an unknown
+speed is an HDD and an NVMe drive is an SSD. Otherwise the drive is shown as **unknown media**
+rather than guessed to be an SSD. Like hard disks, drives of unknown media get no SSD write-volume
+or endurance alerts, even when an alert setting is saved for them.
 
 ---
 
@@ -782,7 +787,7 @@ Machine-wide collector settings are stored in `%ProgramData%\DiskActivityMonitor
 | `diskTbwRatingsUpper` | empty | Per-disk upper TBW values. |
 | `defaultEnduranceAlert` | 1 year / 20% / 80% | Global profile: projected time to the endurance limit, SMART-reported endurance remaining, and lifetime writes as a share of the TBW rating (`enableTbwConsumed`, `tbwConsumedPercent`). |
 | `diskEnduranceAlertOverrides` | empty | Full per-disk profiles that replace the global endurance conditions. |
-| `diskIdentities` | empty | Written when a per-drive setting is saved: which physical drive each disk ID belongs to, so a new monitoring database gives that drive the same ID. |
+| `diskIdentities` | empty | Written when a per-drive setting or the tray tooltip drive is saved: which physical drive each disk ID belongs to, so a new monitoring database gives that drive the same ID. Fields a later save lacks are kept from the earlier record. |
 | `highCoveragePercent` | `90` | Minimum monitoring coverage required for calendar-rate and endurance projection claims. |
 | `enduranceCoverageWindowDays` | `7` | Rolling history window used to validate endurance projections (1-365 days). |
 | `trackFileTargets` | `true` | Master switch for per-file attribution. |
@@ -821,6 +826,7 @@ Session behavior and network-use preferences are stored per Windows user in `%LO
 | `chartColors` | empty | Per-chart, per-disk/metric color overrides as `#RRGGBB`. |
 | `collapsedPanels` | empty | IDs of dashboard/settings panels this user collapsed. |
 | `trayDiskId` | automatic | Drive whose writes today the tray tooltip shows; empty means the SSD that holds Windows. |
+| `trayDiskIdentity` | empty | Serial, unique id, size and model of that drive when it was chosen; the choice is ignored if the drive now recorded under `trayDiskId` contradicts it. |
 
 On the first launch after upgrading from a machine-wide settings version, notification and online-lookup preferences are copied to the current user's file. Legacy auto-suspend rules are not imported; recreate them deliberately in each user's dashboard.
 

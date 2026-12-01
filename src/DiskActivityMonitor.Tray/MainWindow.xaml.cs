@@ -529,6 +529,11 @@ public partial class MainWindow : Window
     {
         var disks = _repo.GetDisks();
         _loadedDisksSignature = DisksSignature(disks);
+        // Keep the tray picker current too (Settings may be open), without losing a choice not saved yet.
+        if (TrayDiskSelector.ItemsSource is not null)
+            LoadTrayDiskChoices(disks,
+                TrayDiskSelector.SelectedItem is TrayDiskChoice draft ? draft.DiskId : _userSettings.Current.VerifiedTrayDiskId(disks),
+                _userSettings.Current.VerifiedTrayDiskId(disks));
         // Drives the collector currently sees come first; a replaced or unplugged drive keeps its history below them.
         var choices = disks
             .OrderByDescending(d => d.IsAttached)
@@ -570,12 +575,8 @@ public partial class MainWindow : Window
     /// </summary>
     private void ReloadDisksIfChanged()
     {
-        if (DisksSignature(_repo.GetDisks()) == _loadedDisksSignature)
-            return;
-        LoadDisks();
-        // Keep the tray picker current too, without losing a choice the user has not saved yet.
-        if (TrayDiskSelector.ItemsSource is not null)
-            LoadTrayDiskChoices(TrayDiskSelector.SelectedItem is TrayDiskChoice choice ? choice.DiskId : _userSettings.Current.TrayDiskId);
+        if (DisksSignature(_repo.GetDisks()) != _loadedDisksSignature)
+            LoadDisks();
     }
 
     private static string DisksSignature(IEnumerable<DiskInfo> disks)
@@ -2283,25 +2284,29 @@ public partial class MainWindow : Window
     // ----------------------------------------------------------- Settings
 
     /// <summary>
-    /// Fills the tray-tooltip drive picker: Automatic, then every recorded drive. A saved choice the
-    /// database no longer holds stays listed so saving other settings does not silently drop it.
+    /// Fills the tray-tooltip drive picker: Automatic, then every recorded drive, and selects
+    /// <paramref name="selectedDiskId"/>. The saved choice and the selected one stay listed even when
+    /// the database no longer holds them, so neither is silently dropped.
     /// </summary>
-    private void LoadTrayDiskChoices(string? savedDiskId)
+    private void LoadTrayDiskChoices(IReadOnlyList<DiskInfo> disks, string? selectedDiskId, string? savedDiskId)
     {
         var choices = new List<TrayDiskChoice> { new(null, "Automatic (the SSD that holds Windows)") };
-        choices.AddRange(_repo.GetDisks()
+        choices.AddRange(disks
             .OrderByDescending(disk => disk.IsAttached)
             .ThenByDescending(disk => disk.IsSsd)
             .ThenBy(disk => disk.DiskId)
             .Select(disk => new TrayDiskChoice(disk.DiskId,
                 $"{TrayDiskName(disk)}  -  {MediaTag(disk)}{(disk.IsAttached ? "" : "  -  not connected")}")));
-        if (!string.IsNullOrWhiteSpace(savedDiskId)
-            && !choices.Any(choice => string.Equals(choice.DiskId, savedDiskId, StringComparison.OrdinalIgnoreCase)))
-            choices.Add(new TrayDiskChoice(savedDiskId, $"Disk ID {savedDiskId} (not recorded)"));
+        foreach (string? kept in new[] { savedDiskId, selectedDiskId })
+        {
+            if (!string.IsNullOrWhiteSpace(kept)
+                && !choices.Any(choice => string.Equals(choice.DiskId, kept, StringComparison.OrdinalIgnoreCase)))
+                choices.Add(new TrayDiskChoice(kept, $"Disk ID {kept} (not recorded)"));
+        }
 
         TrayDiskSelector.ItemsSource = choices;
         TrayDiskSelector.SelectedItem = choices.FirstOrDefault(choice =>
-            string.Equals(choice.DiskId, savedDiskId, StringComparison.OrdinalIgnoreCase)) ?? choices[0];
+            string.Equals(choice.DiskId, selectedDiskId, StringComparison.OrdinalIgnoreCase)) ?? choices[0];
     }
 
     /// <summary>The tooltip calls a drive without letters "Disk N", so the picker names it the same way.</summary>
@@ -2330,7 +2335,9 @@ public partial class MainWindow : Window
         TxtEnduranceCoverageWindowDays.Text = cfg.EnduranceCoverageWindowDays.ToString(CultureInfo.InvariantCulture);
         ChkControllerErrors.IsChecked = cfg.EnableControllerErrorAlerts;
         ChkNotify.IsChecked = userSettings.EnableNotifications;
-        LoadTrayDiskChoices(userSettings.TrayDiskId);
+        var recordedDisks = _repo.GetDisks();
+        string? savedTrayDiskId = userSettings.VerifiedTrayDiskId(recordedDisks);
+        LoadTrayDiskChoices(recordedDisks, savedTrayDiskId, savedTrayDiskId);
         TxtDatabaseSizeWarnGb.Text = cfg.DatabaseSizeWarnGb.ToString(CultureInfo.InvariantCulture);
         TxtDatabaseSizeCooldown.Text = cfg.DatabaseSizeAlertCooldownHours.ToString(CultureInfo.InvariantCulture);
         TxtBinaryExtensions.Text = cfg.BinaryExtensions;
@@ -2752,6 +2759,7 @@ public partial class MainWindow : Window
         _userSettings.Update(settings =>
         {
             settings.EnableNotifications = enableNotifications;
+            settings.TrayDiskIdentity = TrayDiskIdentityToSave(settings, trayDiskId, trayDisk);
             settings.TrayDiskId = trayDiskId;
             settings.EnableTbwWebLookup = enableTbwWebLookup;
             settings.TbwLookupMethod = lookupMethod;
@@ -2767,6 +2775,18 @@ public partial class MainWindow : Window
         ApplyLiveDiskRefreshInterval();
         LoadSettingsFields();
         RefreshAll();
+    }
+
+    /// <summary>The tray drive's identity as of this save, completed from what was known when it was chosen.</summary>
+    private static DiskIdentity? TrayDiskIdentityToSave(UserSettings settings, string? trayDiskId, DiskInfo? trayDisk)
+    {
+        bool sameChoice = trayDiskId is not null
+            && string.Equals(settings.TrayDiskId, trayDiskId, StringComparison.OrdinalIgnoreCase);
+        DiskIdentity? known = sameChoice ? settings.TrayDiskIdentity : null;
+        if (trayDisk is null)
+            return known;
+        var identity = DiskIdentity.Of(trayDisk);
+        return known is not null && !identity.Contradicts(known) ? identity.FilledFrom(known) : identity;
     }
 
     private static double ParseOr(string text, double fallback)

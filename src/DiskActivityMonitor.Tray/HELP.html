@@ -1150,14 +1150,20 @@ Drive shown in the tray icon tooltip</strong>.
 <strong>Automatic</strong> picks the SSD that holds Windows; without
 one, the first connected SSD; without any SSD, the drive that holds
 Windows. A chosen drive that is not connected falls back to Automatic
-until it returns.</p>
+until it returns. A drive that reports neither a serial number nor a
+unique identifier cannot be recognized after it is unplugged, so choose
+it again after reconnecting it. If the monitoring database is reset and
+the drive recorded under your choice turns out to be a different drive,
+the tooltip goes back to Automatic.</p>
 <p>The SSD/HDD label comes from the media type Windows reports. Older
 drives often report no media type; the monitor then uses the drive’s
 rotation rate, then asks the drive whether it has a seek penalty (only
-rotating disks do). When none of these answers, the drive is shown as
-<strong>unknown media</strong> rather than guessed to be an SSD. Like
-hard disks, drives of unknown media get no SSD write-volume or endurance
-alerts, even when an alert setting is saved for them.</p>
+rotating disks do). Without an answer, a drive Windows calls rotating at
+an unknown speed is an HDD and an NVMe drive is an SSD. Otherwise the
+drive is shown as <strong>unknown media</strong> rather than guessed to
+be an SSD. Like hard disks, drives of unknown media get no SSD
+write-volume or endurance alerts, even when an alert setting is saved
+for them.</p>
 <hr />
 <h2 id="live-smart-scan">Live SMART scan</h2>
 <p>Controller-error alerts have a context action named <strong>Run live
@@ -1753,9 +1759,10 @@ conditions.</td>
 <tr>
 <td><code>diskIdentities</code></td>
 <td style="text-align: right;">empty</td>
-<td>Written when a per-drive setting is saved: which physical drive each
-disk ID belongs to, so a new monitoring database gives that drive the
-same ID.</td>
+<td>Written when a per-drive setting or the tray tooltip drive is saved:
+which physical drive each disk ID belongs to, so a new monitoring
+database gives that drive the same ID. Fields a later save lacks are
+kept from the earlier record.</td>
 </tr>
 <tr>
 <td><code>highCoveragePercent</code></td>
@@ -1921,6 +1928,13 @@ user in
 <td style="text-align: right;">automatic</td>
 <td>Drive whose writes today the tray tooltip shows; empty means the SSD
 that holds Windows.</td>
+</tr>
+<tr>
+<td><code>trayDiskIdentity</code></td>
+<td style="text-align: right;">empty</td>
+<td>Serial, unique id, size and model of that drive when it was chosen;
+the choice is ignored if the drive now recorded under
+<code>trayDiskId</code> contradicts it.</td>
 </tr>
 </tbody>
 </table>

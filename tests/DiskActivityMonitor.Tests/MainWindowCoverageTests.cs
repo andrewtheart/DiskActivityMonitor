@@ -1609,14 +1609,14 @@ public sealed class MainWindowCoverageTests : IDisposable
             var repo = new MonitorRepository(_db); repo.EnsureSchema();
             // The persistent ids differ from the Windows disk numbers on purpose.
             repo.UpsertDisks([
-                new DiskInfo { DiskId = "8", DeviceNumber = 0, InstanceName = "0 Q:", FriendlyName = "Data SSD", Volumes = "Q:", MediaType = DiskMediaType.Ssd, SerialNumber = "DATA-1", SizeBytes = 1_000_000 },
-                new DiskInfo { DiskId = "5", DeviceNumber = 1, InstanceName = $"1 {system}", FriendlyName = "Windows SSD", Volumes = system, MediaType = DiskMediaType.Ssd },
+                new DiskInfo { DiskId = "4", DeviceNumber = 0, InstanceName = "0 Q:", FriendlyName = "Data SSD", Volumes = "Q:", MediaType = DiskMediaType.Ssd, SerialNumber = "DATA-1", SizeBytes = 1_000_000 },
+                new DiskInfo { DiskId = "9", DeviceNumber = 1, InstanceName = $"1 {system}", FriendlyName = "Windows SSD", Volumes = system, MediaType = DiskMediaType.Ssd },
             ]);
             var minute = DateTime.UtcNow.AddSeconds(-1);
             minute = new DateTime(minute.Year, minute.Month, minute.Day, minute.Hour, minute.Minute, 0, DateTimeKind.Utc);
             repo.AddDiskSamples([
-                new DiskSample { TimestampUtc = minute, DiskId = "8", WriteBytes = 7_000_000 },
-                new DiskSample { TimestampUtc = minute, DiskId = "5", WriteBytes = 3_000_000 },
+                new DiskSample { TimestampUtc = minute, DiskId = "4", WriteBytes = 7_000_000 },
+                new DiskSample { TimestampUtc = minute, DiskId = "9", WriteBytes = 3_000_000 },
             ]);
             using var config = new ConfigStore(_cfg);
             var userSettings = new UserSettingsStore(_userSettings);
@@ -1632,7 +1632,8 @@ public sealed class MainWindowCoverageTests : IDisposable
             }
             try
             {
-                Assert.Equal("5", Property<DiskInfo>(window.DiskSelector.SelectedItem, "Disk").DiskId);
+                // The data SSD sorts first in the selector; the dashboard still opens on the Windows SSD.
+                Assert.Equal("9", Property<DiskInfo>(window.DiskSelector.SelectedItem, "Disk").DiskId);
                 Assert.Contains($"{system} today: {ByteFormat.Humanize(3_000_000)} written", Tooltip());
 
                 // With the dashboard on All disks, saving still records which drive the tray id means.
@@ -1640,13 +1641,22 @@ public sealed class MainWindowCoverageTests : IDisposable
                 window.LoadSettingsFields();
                 var choices = ((IEnumerable)window.TrayDiskSelector.ItemsSource).Cast<object>().ToList();
                 Assert.Null(Property<string?>(window.TrayDiskSelector.SelectedItem, "DiskId"));
-                window.TrayDiskSelector.SelectedItem = choices.Single(choice => Property<string?>(choice, "DiskId") == "8");
+                window.TrayDiskSelector.SelectedItem = choices.Single(choice => Property<string?>(choice, "DiskId") == "4");
                 window.Save_Click(window, new RoutedEventArgs());
 
                 Assert.Equal("Saved \u2713", window.SaveStatus.Text);
-                Assert.Equal("8", new UserSettingsStore(_userSettings).Current.TrayDiskId);
-                Assert.Equal("DATA-1", config.Current.DiskIdentities["8"].Serial);
+                var saved = new UserSettingsStore(_userSettings).Current;
+                Assert.Equal("4", saved.TrayDiskId);
+                Assert.Equal("DATA-1", saved.TrayDiskIdentity!.Serial);
+                Assert.Equal("DATA-1", config.Current.DiskIdentities["4"].Serial);
                 Assert.Contains($"Q: today: {ByteFormat.Humanize(7_000_000)} written", Tooltip());
+
+                // After a database reset id 4 names another drive: the tooltip goes back to automatic.
+                repo.UpsertDisks([new DiskInfo { DiskId = "4", DeviceNumber = 0, InstanceName = "0 Q:", FriendlyName = "Data SSD", Volumes = "Q:", MediaType = DiskMediaType.Ssd, SerialNumber = "OTHER-2", SizeBytes = 1_000_000, HasStorageMetadata = true }]);
+                Assert.Equal("OTHER-2", repo.GetDisks().Single(d => d.DiskId == "4").SerialNumber);
+                Assert.Contains($"{system} today: {ByteFormat.Humanize(3_000_000)} written", Tooltip());
+                window.LoadSettingsFields();
+                Assert.Null(Property<string?>(window.TrayDiskSelector.SelectedItem, "DiskId"));
             }
             finally { window.ForceClose(); }
             return Task.CompletedTask;
@@ -1666,24 +1676,26 @@ public sealed class MainWindowCoverageTests : IDisposable
             ]);
             using var config = new ConfigStore(_cfg);
             var userSettings = new UserSettingsStore(_userSettings);
-            UpdateUserSettings(userSettings, settings => { settings.EnableTbwWebLookup = false; settings.TrayDiskId = "2"; });
+            UpdateUserSettings(userSettings, settings => { settings.EnableTbwWebLookup = false; settings.TrayDiskId = "7"; });
             var window = new MainWindow(repo, config, userSettings);
             List<object> Choices() => ((IEnumerable)window.TrayDiskSelector.ItemsSource).Cast<object>().ToList();
             string? Selected() => Property<string?>(window.TrayDiskSelector.SelectedItem, "DiskId");
             try
             {
                 window.LoadSettingsFields();
-                Assert.Equal("2", Selected());
+                Assert.Equal("7", Selected());
+                Assert.Equal("Disk ID 7 (not recorded)", Property<string>(window.TrayDiskSelector.SelectedItem, "Display"));
                 window.TrayDiskSelector.SelectedItem = Choices()[0];   // Automatic, not saved yet
 
-                // An identical letterless drive arrives while Settings is open.
+                // An identical letterless drive arrives while Settings is open, and the user clicks Refresh.
                 repo.UpsertDisks([new DiskInfo { DiskId = "3", DeviceNumber = 3, InstanceName = "3", FriendlyName = "WD Game Drive", MediaType = DiskMediaType.Hdd }]);
-                Invoke(window, "ReloadDisksIfChanged");
+                Invoke(window, "Refresh_Click", window, new RoutedEventArgs());
 
                 Assert.Null(Selected());
                 var labels = Choices().Select(choice => Property<string>(choice, "Display")).ToList();
                 Assert.Contains(labels, label => label.StartsWith("Disk 2  (WD Game Drive)", StringComparison.Ordinal));
                 Assert.Contains(labels, label => label.StartsWith("Disk 3  (WD Game Drive)", StringComparison.Ordinal));
+                Assert.Contains("Disk ID 7 (not recorded)", labels);
 
                 window.TrayDiskSelector.SelectedItem = Choices().Single(choice => Property<string?>(choice, "DiskId") == "3");
                 repo.UpsertDisks([new DiskInfo { DiskId = "3", DeviceNumber = 3, InstanceName = "3 G:", FriendlyName = "WD Game Drive", Volumes = "G:", MediaType = DiskMediaType.Hdd }]);
