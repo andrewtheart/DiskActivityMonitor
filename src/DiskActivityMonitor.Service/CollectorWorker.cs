@@ -79,7 +79,7 @@ public sealed class CollectorWorker : BackgroundService
         {
             _repo.EnsureSchema();
             _configStore.StartWatching();
-            ExpectDisksLastRecordedAttached();
+            ExpectDisksFromLastRun();
             RescanDisks();
             _log.LogInformation("Disk Activity Monitor collector started. Tracking {Count} disk(s); data at {Db}.",
                 _disks.Count, Paths.DatabasePath);
@@ -214,19 +214,22 @@ public sealed class CollectorWorker : BackgroundService
     }
 
     /// <summary>
-    /// Until the first scan succeeds, expects the drives the database last recorded as attached, so a
-    /// scan that fails after a restart leaves them unmeasured rather than untracked.
+    /// Until a scan accounts for them, expects the drives the collector was expecting when it last ran:
+    /// those recorded as attached, and those with a reading or a gap in the latest recorded minute (a
+    /// scan that could not identify a drive clears its attached flag but still records its gaps). A
+    /// scan that fails after a restart therefore leaves them unmeasured rather than untracked.
     /// </summary>
-    internal void ExpectDisksLastRecordedAttached()
+    internal void ExpectDisksFromLastRun()
     {
         try
         {
-            foreach (var disk in _repo.GetDisks().Where(disk => disk.IsAttached))
+            HashSet<string> lastMinute = _repo.GetDisksExpectedInLatestMinute();
+            foreach (var disk in _repo.GetDisks().Where(disk => disk.IsAttached || lastMinute.Contains(disk.DiskId)))
                 _expectedDisks[disk.DiskId] = disk;
         }
         catch (Exception ex)
         {
-            _log.LogWarning(ex, "Could not read the drives recorded as attached.");
+            _log.LogWarning(ex, "Could not read the drives the collector expected when it last ran.");
         }
     }
 

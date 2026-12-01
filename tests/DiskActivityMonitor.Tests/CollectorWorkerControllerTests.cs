@@ -454,7 +454,7 @@ public sealed class CollectorWorkerControllerTests : IDisposable
         {
             using var config = new ConfigStore(restartConfig);
             var restarted = new CollectorWorker(harness.Logger, config, harness.Repo, new FakeReader([]), _ => null);
-            restarted.ExpectDisksLastRecordedAttached();
+            restarted.ExpectDisksFromLastRun();
             restarted.RescanDisks(() => throw new InvalidOperationException("WMI unavailable"));
 
             for (int sample = 1; sample <= 4; sample++)
@@ -492,6 +492,44 @@ public sealed class CollectorWorkerControllerTests : IDisposable
         harness.Worker.ProcessDiskDeltas(start.AddSeconds(90), 30, new Dictionary<string, (long Read, long Write)> { [driveB] = (0, 0) }, new AppConfig());
         harness.Worker.FlushBuckets(new AppConfig(), start.AddMinutes(1));
         Assert.Equal(1, harness.Repo.GetMonitoringCoverage(start.AddMinutes(1), start.AddMinutes(2), [driveA]).MonitoredMinutes);
+    }
+
+    [Fact]
+    public void RestartWhileADriveIsUnidentified_KeepsExpectingIt()
+    {
+        using var harness = Create(new FakeReader([]));
+        var start = new DateTime(2026, 12, 1, 12, 0, 0, DateTimeKind.Utc);
+        var cfg = new AppConfig();
+        var unidentified = new DiskInfo { DiskId = "2", InstanceName = "2 F:", DeviceNumber = 2, Volumes = "F:" };
+        harness.Worker.ApplyDetectedDisks([Detected(2, "usb.AAAA", "SERIAL-A", "2 E:")], start);
+        string driveA = Assert.Single(harness.Repo.GetDisks(), disk => disk.SerialNumber == "SERIAL-A").DiskId;
+        harness.Worker.ProcessDiskDeltas(start.AddSeconds(30), 30, new Dictionary<string, (long Read, long Write)> { [driveA] = (0, 0) }, cfg);
+        harness.Worker.FlushBuckets(cfg, start);
+        // Disk 2 can no longer be identified, which also clears drive A's attached flag.
+        harness.Worker.ApplyDetectedDisks([unidentified], start.AddMinutes(1));
+        harness.Worker.ProcessDiskDeltas(start.AddSeconds(90), 30, new Dictionary<string, (long Read, long Write)>(), cfg);
+        harness.Worker.FlushBuckets(cfg, start.AddMinutes(1));
+        Assert.False(Assert.Single(harness.Repo.GetDisks(), disk => disk.DiskId == driveA).IsAttached);
+
+        // The service restarts, and disk 2 still cannot be identified.
+        DateTime minute2 = start.AddMinutes(2);
+        string restartConfig = _configPath + ".restart";
+        try
+        {
+            using var config = new ConfigStore(restartConfig);
+            var restarted = new CollectorWorker(harness.Logger, config, harness.Repo, new FakeReader([]), _ => null);
+            restarted.ExpectDisksFromLastRun();
+            restarted.ApplyDetectedDisks([unidentified], minute2);
+            restarted.ProcessDiskDeltas(minute2.AddSeconds(30), 30, new Dictionary<string, (long Read, long Write)>(), cfg);
+            restarted.FlushBuckets(cfg, minute2);
+        }
+        finally
+        {
+            try { File.Delete(restartConfig); } catch { }
+        }
+
+        Assert.Equal(1, harness.Repo.GetMonitoringCoverage(minute2, minute2.AddMinutes(1)).MonitoredMinutes);
+        Assert.Equal(0, harness.Repo.GetMonitoringCoverage(minute2, minute2.AddMinutes(1), [driveA]).MonitoredMinutes);
     }
 
     [Fact]

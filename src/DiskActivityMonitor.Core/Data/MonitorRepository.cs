@@ -494,6 +494,27 @@ public sealed class MonitorRepository
     }
 
     /// <summary>
+    /// The disks the collector expected to read in the latest minute it recorded: each one left a
+    /// <c>disk_minute</c> row (it was read) or a <c>disk_gap_minute</c> row (it was not) for that minute.
+    /// </summary>
+    public HashSet<string> GetDisksExpectedInLatestMinute()
+    {
+        using var conn = Open();
+        using var cmd = conn.CreateCommand();
+        cmd.CommandText = """
+            WITH latest AS (SELECT MAX(ts_min) AS ts FROM collector_minute)
+            SELECT disk_id FROM disk_minute WHERE ts_min = (SELECT ts FROM latest)
+            UNION
+            SELECT disk_id FROM disk_gap_minute WHERE ts_min = (SELECT ts FROM latest);
+            """;
+        var ids = new HashSet<string>(StringComparer.Ordinal);
+        using var r = cmd.ExecuteReader();
+        while (r.Read())
+            ids.Add(r.GetString(0));
+        return ids;
+    }
+
+    /// <summary>
     /// Completed minutes in [fromUtc, toUtc) when the collector was monitoring. With
     /// <paramref name="diskIds"/>, a minute counts only if none of those disks went unmeasured in it,
     /// so a failed counter read is missing data rather than an idle minute.

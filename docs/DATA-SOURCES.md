@@ -41,10 +41,11 @@ pressure.
    are not bound, or a failed disk scan left it unmatched to a disk number) gets a
    `disk_gap_minute` row for that minute. Expected disks are the latest scan's attached drives,
    plus drives that a failed scan, or a scan that could not identify every disk number, has not
-   accounted for; after a service restart, until a scan succeeds, they are the drives last recorded
-   as attached. Per-disk coverage and write rates leave gap minutes out, so missing readings are
-   not treated as an idle disk. After two such minutes in a row the collector logs a warning naming
-   the disk and the counter error, and logs again when readings resume.
+   accounted for. After a service restart they start as the drives last recorded as attached plus
+   those with a reading or a gap in the latest recorded minute. Per-disk coverage and write rates
+   leave gap minutes out, so missing readings are not treated as an idle disk. After two such
+   minutes in a row the collector logs a warning naming the disk and the counter error, and logs
+   again when readings resume.
 
 The configured sample interval is clamped to 1 through 60 seconds. Live samples are retained for
 the configured live-graph window, clamped to 1 through 120 minutes. Minute history is retained for
