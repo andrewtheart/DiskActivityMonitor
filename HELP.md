@@ -455,7 +455,9 @@ Dismissed records remain stored until normal retention pruning removes them.
 ### Snooze versus dismiss
 
 - **Dismiss** hides recorded alert occurrences.
-- **Snooze process** suppresses new alerts for one process until a chosen time.
+- **Snooze process** suppresses new alerts for one process until a chosen time. Per-process alerts
+  check the three heaviest writers of the last hour that are not snoozed, so a snoozed process never
+  hides another process that is over the threshold.
 - **Snooze endurance warning** suppresses only that disk's endurance rule until the chosen time.
 - **Snooze all** suppresses all new alert evaluation until a chosen time.
 

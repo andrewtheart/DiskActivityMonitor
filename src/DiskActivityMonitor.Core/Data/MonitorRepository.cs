@@ -1002,8 +1002,18 @@ public sealed class MonitorRepository
             highCoveragePercent);
     }
 
-    public List<ProcessRank> GetTopProcesses(DateTime fromUtc, DateTime toUtc, int topN)
+    /// <summary>
+    /// The <paramref name="topN"/> heaviest writers within [fromUtc, toUtc), heaviest first. Names in
+    /// <paramref name="excludedNames"/> are skipped before the limit applies, so an excluded process
+    /// never takes a place that another process could fill.
+    /// </summary>
+    public List<ProcessRank> GetTopProcesses(
+        DateTime fromUtc,
+        DateTime toUtc,
+        int topN,
+        IReadOnlySet<string>? excludedNames = null)
     {
+        bool filter = excludedNames is { Count: > 0 };
         using var conn = Open();
         using var cmd = conn.CreateCommand();
         cmd.CommandText = """
@@ -1016,11 +1026,18 @@ public sealed class MonitorRepository
             """;
         cmd.Parameters.AddWithValue("$from", ToUnix(fromUtc));
         cmd.Parameters.AddWithValue("$to", ToUnix(toUtc));
-        cmd.Parameters.AddWithValue("$n", topN);
+        // Exclusions are applied while reading, not in SQL, so names compare with the caller's set
+        // (process snoozes ignore case, and SQLite's NOCASE folds only ASCII). LIMIT -1 is no limit;
+        // the loop stops as soon as topN rows are kept.
+        cmd.Parameters.AddWithValue("$n", filter ? -1 : topN);
         var list = new List<ProcessRank>();
         using var r = cmd.ExecuteReader();
-        while (r.Read())
-            list.Add(new ProcessRank { ProcessName = r.GetString(0), WriteBytes = r.GetInt64(1), ReadBytes = r.GetInt64(2) });
+        while ((!filter || list.Count < topN) && r.Read())
+        {
+            string name = r.GetString(0);
+            if (filter && excludedNames!.Contains(name)) continue;
+            list.Add(new ProcessRank { ProcessName = name, WriteBytes = r.GetInt64(1), ReadBytes = r.GetInt64(2) });
+        }
         return list;
     }
 

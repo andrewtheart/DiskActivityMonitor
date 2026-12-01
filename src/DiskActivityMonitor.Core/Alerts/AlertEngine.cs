@@ -76,17 +76,15 @@ public sealed class AlertEngine
 
         }
 
-        // Noisiest process in the last hour.
-        var topProcs = _repo.GetTopProcesses(nowUtc.AddHours(-1), nowUtc, topN: 3);
-        var procThreshold = cfg.ProcessWarnGbPerHour * ByteFormat.GB;
+        // The three heaviest writers in the last hour that the user has not snoozed. Snoozed
+        // processes are left out before the limit, so they never hide another heavy writer.
         var snoozedProcs = _repo.GetActiveProcessSnoozes(nowUtc);
+        var topProcs = _repo.GetTopProcesses(nowUtc.AddHours(-1), nowUtc, topN: 3, excludedNames: snoozedProcs);
+        var procThreshold = cfg.ProcessWarnGbPerHour * ByteFormat.GB;
         string? physicalDiskWrites = null;
         string PhysicalDiskWrites() => physicalDiskWrites ??= FormatPhysicalDiskWrites(diskList, nowUtc);
         foreach (var p in topProcs)
         {
-            // Skip processes the user has snoozed from a toast.
-            if (snoozedProcs.Contains(p.ProcessName)) continue;
-
             TryRaise(raised, cfg, cooldown, nowUtc,
                 ruleKey: $"proc-1h:{p.ProcessName}",
                 value: p.WriteBytes,

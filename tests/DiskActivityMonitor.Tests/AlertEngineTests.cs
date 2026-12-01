@@ -787,6 +787,61 @@ public class AlertEngineTests : IDisposable
         Assert.DoesNotContain(alerts, a => a.RuleKey == "proc-1h:chrome");
     }
 
+    private void AddHourWrites(DateTime now, params (string Name, double Gb)[] writes)
+        => _repo.AddProcessSamples(writes.Select(w => new ProcessIoSample
+        {
+            TimestampUtc = now.AddMinutes(-10),
+            ProcessName = w.Name,
+            WriteBytes = (long)(w.Gb * ByteFormat.GB),
+        }).ToList());
+
+    private static string[] ProcessAlertNames(IEnumerable<AlertRecord> alerts)
+        => alerts.Where(a => a.RuleKey.StartsWith("proc-1h:", StringComparison.Ordinal))
+            .Select(a => a.RuleKey["proc-1h:".Length..])
+            .Order(StringComparer.Ordinal)
+            .ToArray();
+
+    [Fact]
+    public void Evaluate_SnoozedTopWriters_DoNotHideTheNextHeavyWriter()
+    {
+        var cfg = new AppConfig { ProcessWarnGbPerHour = 5 };
+        var now = new DateTime(2025, 6, 1, 12, 0, 0, DateTimeKind.Utc);
+        AddHourWrites(now, ("A", 10), ("B", 9), ("C", 8), ("D", 7));
+        foreach (string name in new[] { "A", "B", "C" })
+            _repo.SnoozeProcess(name, now.AddHours(1));
+
+        var alerts = _engine.Evaluate([MakeSsd()], cfg, now);
+
+        Assert.Equal(["D"], ProcessAlertNames(alerts));
+    }
+
+    [Fact]
+    public void Evaluate_OneSnoozedWriter_FreesItsSlotForTheNextUnsnoozedWriters()
+    {
+        var cfg = new AppConfig { ProcessWarnGbPerHour = 5 };
+        var now = new DateTime(2025, 6, 1, 12, 0, 0, DateTimeKind.Utc);
+        AddHourWrites(now, ("A", 10), ("B", 9), ("C", 8), ("D", 7), ("E", 6));
+        _repo.SnoozeProcess("A", now.AddHours(1));
+
+        var alerts = _engine.Evaluate([MakeSsd()], cfg, now);
+
+        Assert.Equal(["B", "C", "D"], ProcessAlertNames(alerts));
+    }
+
+    [Fact]
+    public void Evaluate_SnoozeMatchesEveryLetterCaseOfAName_BeforeTheTopThreeLimit()
+    {
+        // Samples group by exact name, so one snoozed process can occupy several ranked rows.
+        var cfg = new AppConfig { ProcessWarnGbPerHour = 5 };
+        var now = new DateTime(2025, 6, 1, 12, 0, 0, DateTimeKind.Utc);
+        AddHourWrites(now, ("chrome", 12), ("Chrome", 11), ("CHROME", 10), ("cHROME", 9), ("backup", 7));
+        _repo.SnoozeProcess("Chrome", now.AddHours(1));
+
+        var alerts = _engine.Evaluate([MakeSsd()], cfg, now);
+
+        Assert.Equal(["backup"], ProcessAlertNames(alerts));
+    }
+
     // ────────────────────────────────────────── Per-process threshold
 
     [Fact]
