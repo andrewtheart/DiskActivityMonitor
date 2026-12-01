@@ -31,6 +31,14 @@ public sealed class CollectorWorker : BackgroundService
     private readonly Dictionary<string, (long Read, long Write)> _procAccum = new(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<(string Process, string Path), (long Read, long Write)> _fileAccum = new(FileTargetKeyComparer.Instance);
 
+    // Attached disks that went unmeasured in at least one sampling interval of the current minute,
+    // with the latest reason; and how many flushed minutes in a row each has gone unmeasured.
+    private readonly Dictionary<string, string> _diskGaps = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, int> _diskGapStreaks = new(StringComparer.Ordinal);
+
+    /// <summary>Consecutive unmeasured minutes before a disk's counter outage is logged.</summary>
+    internal const int SustainedDiskGapMinutes = 2;
+
     private DateTime _currentMinuteUtc;
     private DateTime _lastPruneUtc = DateTime.MinValue;
     private DateTime _lastDiskScanUtc = DateTime.MinValue;
@@ -169,7 +177,32 @@ public sealed class CollectorWorker : BackgroundService
     {
         foreach (var (diskId, bytes) in diskDeltas)
             Accumulate(_diskAccum, diskId, bytes.Read, bytes.Write);
+        NoteUnmeasuredDisks(elapsedSeconds, diskDeltas);
         RecordLiveDiskSamples(timestampUtc, elapsedSeconds, diskDeltas, cfg);
+    }
+
+    /// <summary>
+    /// An attached disk without a reading for this interval was not measured: its counters failed or
+    /// are not bound, or no scan has matched it to a disk number. Its minute becomes a gap minute, so
+    /// the missing reading is not counted as an idle disk.
+    /// </summary>
+    internal void NoteUnmeasuredDisks(double elapsedSeconds, IReadOnlyDictionary<string, (long Read, long Write)> diskDeltas)
+    {
+        if (!double.IsFinite(elapsedSeconds) || elapsedSeconds <= 0)
+            return;
+        foreach (var disk in _disks)
+            if (!diskDeltas.ContainsKey(disk.DiskId))
+                _diskGaps[disk.DiskId] = DescribeUnmeasured(disk);
+    }
+
+    private string DescribeUnmeasured(DiskInfo disk)
+    {
+        if (disk.DeviceNumber is not int deviceNumber)
+            return "the last disk scan failed, so no counter is matched to the drive";
+        string number = deviceNumber.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        return _diskSampler.GetCounterError(number) is string error
+            ? $"Windows disk {number}: {error}"
+            : $"no counter reading was returned for Windows disk {number}";
     }
 
     /// <summary>
@@ -204,6 +237,8 @@ public sealed class CollectorWorker : BackgroundService
         if (minuteUtc == default)
             return;
 
+        // Gaps before the heartbeat: a minute must never count as monitored for a disk nobody read.
+        RecordDiskGaps(minuteUtc);
         RecordCollectorHeartbeat(minuteUtc);
 
         if (_diskAccum.Count > 0)
@@ -292,6 +327,45 @@ public sealed class CollectorWorker : BackgroundService
 
     internal void RecordCollectorHeartbeat(DateTime minuteUtc)
         => _repo.AddCollectorHeartbeat(minuteUtc);
+
+    /// <summary>
+    /// Persists the minute's unmeasured disks and logs a disk whose readings have been missing for
+    /// <see cref="SustainedDiskGapMinutes"/> minutes in a row, and again when its readings resume.
+    /// </summary>
+    internal void RecordDiskGaps(DateTime minuteUtc)
+    {
+        if (_diskGaps.Count > 0)
+            _repo.AddDiskGapMinutes(minuteUtc, _diskGaps.Keys.ToList());
+
+        foreach (var (diskId, reason) in _diskGaps)
+        {
+            int minutes = _diskGapStreaks.GetValueOrDefault(diskId) + 1;
+            _diskGapStreaks[diskId] = minutes;
+            if (minutes == SustainedDiskGapMinutes)
+                _log.LogWarning(
+                    "Disk {DiskId} ({Disk}) has returned no physical-disk counter readings for {Minutes} minutes: {Reason}. Until readings resume, these minutes are left out of its monitoring coverage and write rate instead of being counted as idle.",
+                    diskId, DiskLabel(diskId), minutes, reason);
+        }
+
+        foreach (string diskId in _diskGapStreaks.Keys.Where(id => !_diskGaps.ContainsKey(id)).ToList())
+        {
+            int minutes = _diskGapStreaks[diskId];
+            _diskGapStreaks.Remove(diskId);
+            if (minutes < SustainedDiskGapMinutes)
+                continue;
+            if (_disks.Any(disk => disk.DiskId == diskId))
+                _log.LogInformation("Physical-disk counter readings for disk {DiskId} ({Disk}) resumed after {Minutes} unmeasured minutes.",
+                    diskId, DiskLabel(diskId), minutes);
+            else
+                _log.LogInformation("Disk {DiskId} is no longer attached; it went unmeasured for {Minutes} minutes before it left.",
+                    diskId, minutes);
+        }
+
+        _diskGaps.Clear();
+    }
+
+    private string DiskLabel(string diskId)
+        => _disks.FirstOrDefault(disk => disk.DiskId == diskId)?.DisplayName ?? diskId;
 
     internal void RecordLiveDiskSamples(
         DateTime timestampUtc,

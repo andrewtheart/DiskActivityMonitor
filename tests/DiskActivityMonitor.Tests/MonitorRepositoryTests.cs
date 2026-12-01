@@ -314,6 +314,46 @@ public class MonitorRepositoryTests : IDisposable
     }
 
     [Fact]
+    public void DiskGapMinutes_LeaveTheDisksMinutesOutOfCoverageRateAndThroughput()
+    {
+        // Issue #12: a minute a disk went unmeasured is missing data for that disk, not idle time.
+        var repo = CreateRepo();
+        var start = new DateTime(2025, 6, 1, 12, 0, 0, DateTimeKind.Utc);
+        for (int minute = 0; minute < 4; minute++)
+        {
+            repo.AddCollectorHeartbeat(start.AddMinutes(minute));
+            repo.AddDiskSamples([
+                new DiskSample { TimestampUtc = start.AddMinutes(minute), DiskId = "0", WriteBytes = 100 },
+                new DiskSample { TimestampUtc = start.AddMinutes(minute), DiskId = "1", WriteBytes = 10 },
+            ]);
+        }
+        // Disk 1 was read for part of minute 2 (its bytes are stored) and not at all in minute 3.
+        repo.AddDiskGapMinutes(start.AddMinutes(2), ["1"]);
+        repo.AddDiskGapMinutes(start.AddMinutes(3), ["1", "1"]);
+        DateTime end = start.AddMinutes(4);
+
+        Assert.Equal(4, repo.GetMonitoringCoverage(start, end).MonitoredMinutes);
+        Assert.Equal(4, repo.GetMonitoringCoverage(start, end, ["0"]).MonitoredMinutes);
+        Assert.Equal(2, repo.GetMonitoringCoverage(start, end, ["1"]).MonitoredMinutes);
+        Assert.Equal(2, repo.GetMonitoringCoverage(start, end, ["0", "1"]).MonitoredMinutes);
+
+        MonitoringRateStats disk1 = repo.GetRecentDiskWriteRate("1", end, 90);
+        Assert.Equal(20, disk1.TotalBytes);
+        Assert.Equal(2, disk1.MonitoredMinutes);
+        Assert.Equal(600, disk1.MonitoredBytesPerHour);
+        Assert.False(disk1.HasHighCoverage);
+        MonitoringRateStats both = repo.GetDiskWriteRate(["0", "1"], start, end, 50);
+        Assert.Equal(220, both.TotalBytes);
+        Assert.True(both.HasHighCoverage);
+        Assert.Equal([110L, 110L], repo.GetDiskMinuteTotals(["0", "1"], start, end));
+        Assert.Equal(4, repo.GetDiskMinuteTotals(["0"], start, end).Count);
+
+        // 6 disk rows and 3 heartbeats from minutes 0-2, plus disk 1's gap row for minute 2.
+        Assert.Equal(10, repo.PruneOlderThan(start.AddMinutes(3)));
+        Assert.Equal(0, repo.GetMonitoringCoverage(start, end, ["1"]).MonitoredMinutes);
+    }
+
+    [Fact]
     public void RecentDiskWriteRate_NoHistory_ReturnsDefault()
     {
         var repo = CreateRepo();

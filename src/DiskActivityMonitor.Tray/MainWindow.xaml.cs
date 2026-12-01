@@ -752,8 +752,9 @@ public partial class MainWindow : Window
     {
         var nowUtc = DateTime.UtcNow;
         var fromUtc = nowUtc - _throughputWindow;
-        var perMinute = _repo.GetDiskMinuteTotals(disks.Select(disk => disk.DiskId).ToArray(), fromUtc, nowUtc);
-        MonitoringCoverage coverage = _repo.GetMonitoringCoverage(fromUtc, nowUtc);
+        string[] diskIds = disks.Select(disk => disk.DiskId).ToArray();
+        var perMinute = _repo.GetDiskMinuteTotals(diskIds, fromUtc, nowUtc);
+        MonitoringCoverage coverage = _repo.GetMonitoringCoverage(fromUtc, nowUtc, diskIds);
         var stats = ThroughputStats.Compute(perMinute, coverage.MonitoredMinutes);
         double totalBytes = perMinute.Sum(value => (double)value);
         var rates = MonitoringRateStats.Compute(
@@ -933,12 +934,10 @@ public partial class MainWindow : Window
             fromUtc = first;
         }
 
-        var recent = SumDiskTotals(disks, fromUtc, nowUtc);
-        MonitoringCoverage coverage = _repo.GetMonitoringCoverage(fromUtc, nowUtc);
-        MonitoringRateStats rates = MonitoringRateStats.Compute(
-            recent.Write,
-            coverage.MonitoredMinutes,
-            coverage.RequestedMinutes,
+        MonitoringRateStats rates = _repo.GetDiskWriteRate(
+            disks.Select(disk => disk.DiskId).ToArray(),
+            fromUtc,
+            nowUtc,
             _config.Current.HighCoveragePercent);
         double perHour = rates.MonitoredBytesPerHour;
         double perDay = perHour * 24;

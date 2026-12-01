@@ -33,9 +33,16 @@ pressure.
    `interval bytes = counter bytes/second * actual elapsed seconds`
 
 4. `CollectorWorker` stores each interval in `disk_live` for the rolling live graph and
-   accumulates the intervals into one-minute rows in `disk_minute`.
+   accumulates the intervals into one-minute rows in `disk_minute`. An idle disk whose counters
+   were read gets a row with zero bytes.
 5. A row in `collector_minute` records each completed minute so the UI can distinguish missing
    monitoring time from an idle monitored minute.
+6. An attached disk that returns no reading in any interval of a minute (its counters failed or
+   are not bound, or a failed disk scan left it unmatched to a disk number) gets a
+   `disk_gap_minute` row for that minute. Per-disk coverage and write rates leave those minutes
+   out, so missing readings are not treated as an idle disk. After two such minutes in a row the
+   collector logs a warning naming the disk and the counter error, and logs again when readings
+   resume.
 
 The configured sample interval is clamped to 1 through 60 seconds. Live samples are retained for
 the configured live-graph window, clamped to 1 through 120 minutes. Minute history is retained for
@@ -202,7 +209,8 @@ total when available (otherwise writes recorded since monitoring began), and the
 write rate from `disk_minute`.
 
 For All disks, the card shows the number of disks and their combined recent physical writes per
-day. It intentionally says that time to TBW remains drive-specific.
+day, counted over the minutes in which every selected disk was measured. It intentionally says that
+time to TBW remains drive-specific.
 
 ### SSD endurance detail
 
@@ -214,9 +222,9 @@ day. It intentionally says that time to TBW remains drive-specific.
 | SMART context | `Percentage Used` from NVMe log page `0x02`, or `MSFT_StorageReliabilityCounter.Wear`, when available. |
 | Lifetime written/read | Direct NVMe Data Units Written/Read or ATA SMART 241/242. These are whole-drive lifetime values, not sums from SQLite. |
 | Time to TBW rating | Remaining rated bytes (rating minus lifetime writes, or minus recorded writes when the drive exposes no lifetime counter) divided by the recent physical write rate. Shows **Reached** when writes already exceed the rating, or **Lower bound reached** for a range, even when the projection itself is withheld; notes the upper-bound time once a range's lower bound has been passed, and says the value may be optimistic when it relies on recorded writes. The time is withheld when the write rate is zero or monitoring coverage is below the configured high-coverage threshold. A TBW rating is a write budget, not an end-of-life prediction. |
-| Average per hour/day/week | Physical writes from the most recent seven days, or all history when less than seven days exists, divided by monitored minutes. Day and week values are scaled from the monitored-hour rate. |
+| Average per hour/day/week | Physical writes from the most recent seven days, or all history when less than seven days exists, divided by the minutes in which this disk was measured. Writes recorded in the disk's `disk_gap_minute` minutes are left out with those minutes. Day and week values are scaled from the monitored-hour rate. |
 | Recorded-by-this-app footnote | Sum of `disk_minute.write_bytes` from the disk's earliest retained sample through now. |
-| Monitoring coverage | Distinct completed minutes in `collector_minute` or `disk_minute`, divided by requested calendar minutes. |
+| Monitoring coverage | Distinct completed minutes in `collector_minute` or `disk_minute`, minus the disk's `disk_gap_minute` minutes, divided by requested calendar minutes. |
 
 For a configured TBW range, the consumed percentage and time to TBW are displayed as
 ranges. The lower TBW rating gives the higher consumed percentage and shorter time.
@@ -270,7 +278,8 @@ to disks that expose it, which the graph caption states.
 ### Disk throughput graph and metrics
 
 This card queries `disk_minute` and first sums `read_bytes + write_bytes` for each UTC minute
-across the selected disks. It therefore reports total physical I/O, not writes alone.
+across the selected disks. It therefore reports total physical I/O, not writes alone. A minute in
+which any selected disk has a `disk_gap_minute` row is left out of every value and of coverage.
 
 | Display | Calculation |
 |---|---|

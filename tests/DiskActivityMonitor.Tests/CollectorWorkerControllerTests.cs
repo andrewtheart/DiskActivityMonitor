@@ -1,4 +1,5 @@
 using System.Reflection;
+using DiskActivityMonitor.Core;
 using DiskActivityMonitor.Core.Configuration;
 using DiskActivityMonitor.Core.Data;
 using DiskActivityMonitor.Core.Models;
@@ -384,6 +385,91 @@ public sealed class CollectorWorkerControllerTests : IDisposable
         Assert.Equal(["1"], harness.Worker.MapToDiskIds(
             new Dictionary<string, (long Read, long Write)> { ["0"] = (1, 2), ["1"] = (3, 4) }).Keys.ToArray());
         Assert.True(GetField<bool>(harness.Worker, "_diskRescanPending"));
+    }
+
+    [Fact]
+    public void FailedDiskCounter_LowersOnlyThatDisksCoverage_AndIsNotCountedAsIdle()
+    {
+        // Issue #12: disk 1's counter stops returning readings after 5 of 10 minutes; disk 0 stays idle.
+        using var harness = Create(new FakeReader([]));
+        var start = new DateTime(2026, 12, 1, 12, 0, 0, DateTimeKind.Utc);
+        var cfg = new AppConfig();
+        harness.Worker.ApplyDetectedDisks([Detected(0, "eui.AAAA", "SERIAL-A"), Detected(1, "eui.BBBB", "SERIAL-B")], start);
+
+        for (int minute = 0; minute < 10; minute++)
+            RunMinute(harness.Worker, start.AddMinutes(minute), cfg, disk1Read: minute < 5);
+        DateTime end = start.AddMinutes(10);
+
+        // 1. Collector uptime stays accurate.
+        Assert.Equal(new MonitoringCoverage(10, 10), harness.Repo.GetMonitoringCoverage(start, end));
+        // 2. The affected disk's measured coverage falls to the five minutes it was read.
+        MonitoringRateStats disk1 = harness.Repo.GetRecentDiskWriteRate("1", end, 90);
+        Assert.Equal(5, disk1.MonitoredMinutes);
+        Assert.Equal(10, disk1.RequestedMinutes);
+        // 3. The missing readings are not zero activity: 4 MB a minute while measured stays 4 MB a minute.
+        Assert.Equal(4_000_000 * 60.0, disk1.MonitoredBytesPerHour);
+        // 4. Its endurance projection is withheld below the high-coverage threshold.
+        Assert.False(disk1.HasHighCoverage);
+        // 5. A genuinely idle disk with valid zero readings keeps full coverage.
+        MonitoringRateStats disk0 = harness.Repo.GetRecentDiskWriteRate("0", end, 90);
+        Assert.Equal(10, disk0.MonitoredMinutes);
+        Assert.Equal(0, disk0.MonitoredBytesPerHour);
+        Assert.True(disk0.HasHighCoverage);
+        // The sustained outage is logged once, naming the disk.
+        LogEntry warning = Assert.Single(harness.Logger.Entries, entry => entry.Level == LogLevel.Warning);
+        Assert.Contains("Disk 1 ", warning.Message, StringComparison.Ordinal);
+        Assert.Contains("Windows disk 1", warning.Message, StringComparison.Ordinal);
+
+        RunMinute(harness.Worker, end, cfg, disk1Read: true);
+        Assert.Contains(harness.Logger.Entries, entry => entry.Level == LogLevel.Information
+            && entry.Message.Contains("disk 1 ", StringComparison.Ordinal) && entry.Message.Contains("resumed after 5 unmeasured minutes", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void FailedDiskScan_LeavesEveryDiskUnmeasuredUntilAScanSucceeds()
+    {
+        using var harness = Create(new FakeReader([]));
+        var minute = new DateTime(2026, 12, 1, 12, 0, 0, DateTimeKind.Utc);
+        harness.Worker.ApplyDetectedDisks([Detected(0, "eui.AAAA", "SERIAL-A")], minute);
+        harness.Worker.RescanDisks(() => throw new InvalidOperationException("WMI unavailable"));
+
+        // No number is bound, so the sampled counters map to no drive.
+        var deltas = harness.Worker.MapToDiskIds(new Dictionary<string, (long Read, long Write)> { ["0"] = (0, 0) });
+        harness.Worker.ProcessDiskDeltas(minute.AddSeconds(30), 30, deltas, new AppConfig());
+        harness.Worker.FlushBuckets(new AppConfig(), minute);
+
+        Assert.Equal(1, harness.Repo.GetMonitoringCoverage(minute, minute.AddMinutes(1)).MonitoredMinutes);
+        Assert.Equal(0, harness.Repo.GetMonitoringCoverage(minute, minute.AddMinutes(1), ["0"]).MonitoredMinutes);
+    }
+
+    [Fact]
+    public void OneUnmeasuredMinute_IsRecordedButNotLoggedAsAnOutage()
+    {
+        // A removable disk pulled mid-minute misses that minute's later readings, then leaves at the next scan.
+        using var harness = Create(new FakeReader([]));
+        var start = new DateTime(2026, 12, 1, 12, 0, 0, DateTimeKind.Utc);
+        harness.Worker.ApplyDetectedDisks([Detected(0, "eui.AAAA", "SERIAL-A"), Detected(1, "usb.BBBB", "SERIAL-B")], start);
+
+        RunMinute(harness.Worker, start, new AppConfig(), disk1Read: false);
+        harness.Worker.ApplyDetectedDisks([Detected(0, "eui.AAAA", "SERIAL-A")], start.AddMinutes(1));
+        RunMinute(harness.Worker, start.AddMinutes(1), new AppConfig(), disk1Read: false);
+
+        Assert.Equal(0, harness.Repo.GetMonitoringCoverage(start, start.AddMinutes(1), ["1"]).MonitoredMinutes);
+        Assert.Equal(1, harness.Repo.GetMonitoringCoverage(start.AddMinutes(1), start.AddMinutes(2), ["1"]).MonitoredMinutes);
+        Assert.DoesNotContain(harness.Logger.Entries, entry => entry.Level >= LogLevel.Information && entry.Message.Contains("disk 1", StringComparison.OrdinalIgnoreCase));
+    }
+
+    /// <summary>Four 15-second samples (disk 0 idle; disk 1 writing 1 MB each when read) and the minute's flush.</summary>
+    private static void RunMinute(CollectorWorker worker, DateTime minuteUtc, AppConfig cfg, bool disk1Read)
+    {
+        for (int sample = 1; sample <= 4; sample++)
+        {
+            var deltas = new Dictionary<string, (long Read, long Write)> { ["0"] = (0, 0) };
+            if (disk1Read)
+                deltas["1"] = (0, 1_000_000);
+            worker.ProcessDiskDeltas(minuteUtc.AddSeconds(sample * 15 - 1), 15, deltas, cfg);
+        }
+        worker.FlushBuckets(cfg, minuteUtc);
     }
 
     private static DiskInfo Detected(int number, string uniqueId, string serial, string? instance = null) => new()
