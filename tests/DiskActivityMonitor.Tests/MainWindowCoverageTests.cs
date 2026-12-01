@@ -780,6 +780,13 @@ public sealed class MainWindowCoverageTests : IDisposable
                     Assert.EndsWith($"({LocalTimeDisplay.ZoneId()})", window.SmartScanTimeValue.Text);
                 }
                 window.RenderSmartScanResult(Result(SmartScanGrade.Healthy, 0, 49, true, maximum: 70));
+                Assert.Equal("rated up to 70\u00B0C", window.SmartScanTempSub.Text);
+
+                // A critical grade from direct SMART must not recolour what Windows itself reported.
+                window.RenderSmartScanResult(Result(SmartScanGrade.Critical, 0, 60, true, windowsHealth: "Healthy"));
+                Assert.Equal(Color.FromRgb(0x3F, 0xB9, 0x50), ((SolidColorBrush)window.SmartScanWindowsValue.Foreground).Color);
+                window.RenderSmartScanResult(Result(SmartScanGrade.Attention, 0, 40, true, windowsHealth: "Warning"));
+                Assert.Equal(Color.FromRgb(0xF0, 0xA0, 0x20), ((SolidColorBrush)window.SmartScanWindowsValue.Foreground).Color);
                 window.RenderSmartScanFailure(Disk(), "boom");
                 Assert.Contains("boom", window.SmartScanStatusText.Text);
                 window.SmartScanOverlay.Visibility = Visibility.Collapsed;
@@ -1571,10 +1578,10 @@ public sealed class MainWindowCoverageTests : IDisposable
     };
 
     private static SmartHealthScanResult Result(SmartScanGrade grade, int controllerErrors, int? temperature,
-        bool telemetry, int? maximum = null) => new()
+        bool telemetry, int? maximum = null, string? windowsHealth = null) => new()
     {
         DiskId = "2", DevicePath = @"\\.\PhysicalDrive2", DisplayName = "F:", Model = "Model", SerialNumber = "Serial",
-        FirmwareVersion = "FW", BusType = "USB", WindowsHealth = grade == SmartScanGrade.Critical ? "Unhealthy" : "Healthy",
+        FirmwareVersion = "FW", BusType = "USB", WindowsHealth = windowsHealth ?? (grade == SmartScanGrade.Critical ? "Unhealthy" : "Healthy"),
         OperationalStatus = "OK", DeviceStatus = "OK", SmartAccess = telemetry ? "Direct" : "Limited", ScannedUtc = DateTime.UtcNow,
         DiskPresent = grade != SmartScanGrade.Unavailable, SmartTelemetryAvailable = telemetry, ControllerErrorCount = controllerErrors,
         TemperatureC = temperature, TemperatureMaxC = maximum, LifetimeBytesWritten = 1, LifetimeBytesRead = 2,

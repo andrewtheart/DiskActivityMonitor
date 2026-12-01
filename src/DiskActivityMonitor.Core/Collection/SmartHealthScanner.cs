@@ -126,7 +126,7 @@ public static class SmartHealthScanner
     private static readonly ushort[] CriticalOperationalStatuses =
         [5, 6, 7, 13, 16, 0xD004 /* Failed media */, 0xD007 /* IO error */, 0xD018 /* Device hardware error */, 0xD019 /* Not usable */];
     private static readonly ushort[] AttentionOperationalStatuses =
-        [3, 4, 12, 0xD005 /* Split */, 0xD006 /* Stale metadata */, 0xD008 /* Unrecognized metadata */,
+        [3, 4, 12, 14 /* Aborted: an unexpected stop */, 0xD005 /* Split */, 0xD006 /* Stale metadata */, 0xD008 /* Unrecognized metadata */,
          0xD01A /* Transient error */, 0xD025 /* Threshold exceeded */, 0xD026 /* Abnormal latency */];
 
     // How long each Windows query waits for its results. The Storage provider can take tens of
@@ -190,8 +190,9 @@ public static class SmartHealthScanner
         var findings = BuildFindings(present, health, operational, evidence.OperationalDetails ?? [],
             evidence.DeviceStatus, evidence.BusType, smartAvailable, evidence.ReliabilityQueried, controllerErrorCount,
             direct?.TemperatureC, direct?.PercentUsed, direct?.AvailableSparePercent,
-            direct?.CriticalWarning, direct?.MediaErrors, evidence.ReadErrorsUncorrected,
-            evidence.WriteErrorsUncorrected);
+            direct?.CriticalWarning, direct?.MediaErrors, evidence.ReliabilityAvailable,
+            evidence.ReadErrorsTotal, evidence.ReadErrorsUncorrected,
+            evidence.WriteErrorsTotal, evidence.WriteErrorsUncorrected);
         return new SmartHealthScanResult
         {
             DiskId = disk.DiskId, DevicePath = $@"\\.\PhysicalDrive{disk.DiskId}", DisplayName = disk.DisplayName,
@@ -234,14 +235,16 @@ public static class SmartHealthScanner
         if (storage is null && win32 is null && direct is null)
             return new Evidence();
 
+        // Identity comes from live sources only: the repository's record for this disk number may
+        // describe a drive that has since been replaced.
         var detected = new DiskInfo
         {
             DiskId = disk.DiskId,
             InstanceName = disk.InstanceName,
             Volumes = disk.Volumes,
             MediaType = disk.MediaType,
-            FriendlyName = FirstNonBlank(storage?.FriendlyName, win32?.Model, disk.FriendlyName),
-            SerialNumber = FirstNonBlank(storage?.SerialNumber, win32?.SerialNumber, disk.SerialNumber),
+            FriendlyName = FirstNonBlank(storage?.FriendlyName, win32?.Model),
+            SerialNumber = FirstNonBlank(storage?.SerialNumber, win32?.SerialNumber),
         };
         var reliability = storage?.Reliability;
         return new Evidence(
@@ -295,72 +298,76 @@ public static class SmartHealthScanner
 
     /// <summary>
     /// Finds the MSFT_PhysicalDisk that is local disk <paramref name="number"/> (\\.\PhysicalDriveN).
-    /// MSFT_PhysicalDisk.DeviceId only names the disk within its storage subsystem; the node-local disk
-    /// number is on MSFT_StorageNodeToPhysicalDisk.DiskNumber. Returns null when no disk or more than
-    /// one disk matches, so Windows health is never attributed to another drive.
+    /// MSFT_PhysicalDisk.DeviceId only names the disk within its storage subsystem; the disk number is
+    /// MSFT_StorageNodeToPhysicalDisk.DiskNumber, which is scoped to the association's storage node, so
+    /// only associations of this computer's node count. Returns null when that cannot be established
+    /// or when no disk or more than one disk matches, so Windows health is never attributed to another drive.
     /// </summary>
     private static ManagementObject? FindPhysicalDisk(ManagementScope scope, int number)
     {
-        var matches = new List<(long DiskNumber, string PhysicalDisk)>();
-        int associationsRead = 0;
-        try
+        var localNodes = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        using (var nodeSearcher = new ManagementObjectSearcher(scope, new ObjectQuery("SELECT * FROM MSFT_StorageNode"), BoundedEnumeration()))
+        using (var nodes = nodeSearcher.Get())
         {
-            // The provider rejects a WHERE clause on this association, so filter here.
-            using var searcher = new ManagementObjectSearcher(
-                scope, new ObjectQuery("SELECT * FROM MSFT_StorageNodeToPhysicalDisk"), BoundedEnumeration());
-            using var associations = searcher.Get();
-            foreach (ManagementBaseObject association in associations)
+            foreach (ManagementObject node in nodes)
             {
-                using (association)
+                using (node)
                 {
-                    associationsRead++;
-                    if (Property(association, "DiskNumber") is { } diskNumber
-                        && Property(association, "PhysicalDisk") is string path)
-                        matches.Add((Convert.ToInt64(diskNumber, CultureInfo.InvariantCulture), path));
+                    if (IsThisComputer(Text(Property(node, "Name"))))
+                        localNodes.Add(node.Path.RelativePath);
                 }
             }
         }
-        catch when (associationsRead == 0)
-        {
-            // The association is unavailable on this build or provider; fall back to DeviceId below.
-        }
 
-        if (associationsRead > 0)
+        // The provider rejects a WHERE clause on this association, so filter here.
+        var associations = new List<(long DiskNumber, string PhysicalDisk)>();
+        using (var searcher = new ManagementObjectSearcher(
+                   scope, new ObjectQuery("SELECT * FROM MSFT_StorageNodeToPhysicalDisk"), BoundedEnumeration()))
+        using (var links = searcher.Get())
         {
-            string? match = SelectLocalDiskPath(matches, number);
-            if (match is null)
-                return null;
-            var disk = new ManagementObject(scope, new ManagementPath(match), new ObjectGetOptions(null, WmiQueryTimeout, false));
-            try
+            foreach (ManagementBaseObject link in links)
             {
-                disk.Get();
-                return disk;
-            }
-            catch
-            {
-                disk.Dispose();
-                throw;
+                using (link)
+                {
+                    if (Property(link, "DiskNumber") is { } diskNumber
+                        && Property(link, "PhysicalDisk") is string disk
+                        && Property(link, "StorageNode") is string node
+                        && localNodes.Contains(new ManagementPath(node).RelativePath))
+                        associations.Add((Convert.ToInt64(diskNumber, CultureInfo.InvariantCulture), new ManagementPath(disk).RelativePath));
+                }
             }
         }
 
-        // Older builds without the association: on a standalone computer DeviceId is the disk number.
-        using var fallback = new ManagementObjectSearcher(
-            scope,
-            new ObjectQuery($"SELECT * FROM MSFT_PhysicalDisk WHERE DeviceId = '{number.ToString(CultureInfo.InvariantCulture)}'"),
-            BoundedEnumeration());
-        using var disks = fallback.Get();
+        string? match = SelectLocalDiskPath(associations, number);
+        if (match is null)
+            return null;
+
+        // Fetch it through a bounded enumeration: ManagementObject.Get() does not honour a timeout.
+        using var diskSearcher = new ManagementObjectSearcher(scope, new ObjectQuery("SELECT * FROM MSFT_PhysicalDisk"), BoundedEnumeration());
+        using var disks = diskSearcher.Get();
         ManagementObject? found = null;
         foreach (ManagementObject candidate in disks)
         {
-            if (found is not null)
-            {
+            if (found is null && string.Equals(candidate.Path.RelativePath, match, StringComparison.OrdinalIgnoreCase))
+                found = candidate;
+            else
                 candidate.Dispose();
-                found.Dispose();
-                return null;
-            }
-            found = candidate;
         }
         return found;
+    }
+
+    /// <summary>True when a storage node name is this computer's NetBIOS name, DNS host name or a fully qualified form of either.</summary>
+    private static bool IsThisComputer(string name)
+    {
+        if (string.IsNullOrWhiteSpace(name))
+            return false;
+        foreach (string local in new[] { Environment.MachineName, System.Net.Dns.GetHostName() })
+        {
+            if (string.Equals(name, local, StringComparison.OrdinalIgnoreCase)
+                || name.StartsWith(local + ".", StringComparison.OrdinalIgnoreCase))
+                return true;
+        }
+        return false;
     }
 
     /// <summary>
@@ -620,7 +627,10 @@ public static class SmartHealthScanner
         int? spare,
         int? criticalWarning,
         long? mediaErrors,
+        bool reliabilityAvailable,
+        long? readErrorsTotal,
         long? readErrorsUncorrected,
+        long? writeErrorsTotal,
         long? writeErrorsUncorrected)
     {
         var findings = new List<string>();
@@ -647,8 +657,8 @@ public static class SmartHealthScanner
             findings.Add($"NVMe critical warning 0x{warning:X2} (direct SMART): {DescribeNvmeCriticalWarning(warning)}.");
         if (mediaErrors is long media)
             findings.Add($"Direct NVMe SMART reports {media:N0} media/data-integrity error(s).");
-        if (readErrorsUncorrected > 0 || writeErrorsUncorrected > 0)
-            findings.Add($"Windows reliability counters report uncorrected errors - read: {Reported(readErrorsUncorrected)}, write: {Reported(writeErrorsUncorrected)}.");
+        if (reliabilityAvailable || readErrorsUncorrected > 0 || writeErrorsUncorrected > 0)
+            findings.Add($"Windows reliability counters - read errors: total {Reported(readErrorsTotal)}, uncorrected {Reported(readErrorsUncorrected)}; write errors: total {Reported(writeErrorsTotal)}, uncorrected {Reported(writeErrorsUncorrected)}.");
         if (controllerErrorCount > 0)
             findings.Add("Recommended: back up important data, reseat or replace the cable, try another port and power source, and test the enclosure/controller.");
         return findings;

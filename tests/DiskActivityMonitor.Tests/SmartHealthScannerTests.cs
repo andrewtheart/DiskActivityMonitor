@@ -71,40 +71,49 @@ public class SmartHealthScannerTests
     {
         try
         {
-            var options = new System.Management.EnumerationOptions
-            {
-                Timeout = TimeSpan.FromSeconds(10),
-                ReturnImmediately = true,
-                Rewindable = false,
-            };
             var scope = new System.Management.ManagementScope(@"\\.\root\Microsoft\Windows\Storage");
-            string? path = null;
-            using (var searcher = new System.Management.ManagementObjectSearcher(
-                       scope, new System.Management.ObjectQuery("SELECT * FROM MSFT_StorageNodeToPhysicalDisk"), options))
-            using (var associations = searcher.Get())
-            {
-                foreach (var association in associations)
-                {
-                    using (association)
-                    {
-                        if (association["DiskNumber"] is { } number && Convert.ToInt64(number) == 0)
-                            path = association["PhysicalDisk"] as string;
-                    }
-                }
-            }
-            if (path is null)
+            var localNodes = Enumerate(scope, "MSFT_StorageNode")
+                .Where(node => node["Name"] is string name
+                    && (string.Equals(name, Environment.MachineName, StringComparison.OrdinalIgnoreCase)
+                        || string.Equals(name, System.Net.Dns.GetHostName(), StringComparison.OrdinalIgnoreCase)
+                        || name.StartsWith(Environment.MachineName + ".", StringComparison.OrdinalIgnoreCase)))
+                .Select(node => node.Path.RelativePath)
+                .ToHashSet(StringComparer.OrdinalIgnoreCase);
+            var disk0 = Enumerate(scope, "MSFT_StorageNodeToPhysicalDisk")
+                .Where(link => link["DiskNumber"] is { } number && Convert.ToInt64(number) == 0
+                    && link["StorageNode"] is string node
+                    && localNodes.Contains(new System.Management.ManagementPath(node).RelativePath))
+                .Select(link => new System.Management.ManagementPath((string)link["PhysicalDisk"]).RelativePath)
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .ToList();
+            // The scanner reports an ambiguous or missing match as "Not reported", so only a single
+            // verified local disk 0 is compared.
+            if (disk0.Count != 1)
                 return null;
-
-            using var disk = new System.Management.ManagementObject(
-                scope, new System.Management.ManagementPath(path),
-                new System.Management.ObjectGetOptions(null, TimeSpan.FromSeconds(10), false));
-            disk.Get();
-            return (disk["HealthStatus"] as ushort?, disk["OperationalStatus"] as ushort[] ?? [], disk["BusType"] as ushort?);
+            var disk = Enumerate(scope, "MSFT_PhysicalDisk")
+                .SingleOrDefault(candidate => string.Equals(candidate.Path.RelativePath, disk0[0], StringComparison.OrdinalIgnoreCase));
+            return disk is null
+                ? null
+                : (disk["HealthStatus"] as ushort?, disk["OperationalStatus"] as ushort[] ?? [], disk["BusType"] as ushort?);
         }
         catch (Exception ex) when (ex is System.Management.ManagementException or System.Runtime.InteropServices.COMException or UnauthorizedAccessException)
         {
             return null;
         }
+    }
+
+    private static List<System.Management.ManagementObject> Enumerate(System.Management.ManagementScope scope, string className)
+    {
+        var options = new System.Management.EnumerationOptions
+        {
+            Timeout = TimeSpan.FromSeconds(10),
+            ReturnImmediately = true,
+            Rewindable = false,
+        };
+        using var searcher = new System.Management.ManagementObjectSearcher(
+            scope, new System.Management.ObjectQuery($"SELECT * FROM {className}"), options);
+        using var results = searcher.Get();
+        return results.Cast<System.Management.ManagementObject>().ToList();
     }
 
     [Fact]
@@ -157,7 +166,7 @@ public class SmartHealthScannerTests
         Assert.Contains(result.Findings, f => f.Contains("91%"));
         Assert.Contains(result.Findings, f => f.Contains("0x03") && f.Contains("available spare below threshold; temperature outside its threshold"));
         Assert.Contains(result.Findings, f => f.Contains("4 media"));
-        Assert.Contains(result.Findings, f => f.Contains("read: 2, write: 3"));
+        Assert.Contains("Windows reliability counters - read errors: total 11, uncorrected 2; write errors: total 12, uncorrected 3.", result.Findings);
         Assert.Contains(result.Findings, f => f.StartsWith("Recommended:"));
     }
 
@@ -257,6 +266,7 @@ public class SmartHealthScannerTests
     [InlineData((ushort)0xD01A, SmartScanGrade.Attention, "Transient error")]
     [InlineData((ushort)0xD025, SmartScanGrade.Attention, "Threshold exceeded")]
     [InlineData((ushort)0xD026, SmartScanGrade.Attention, "Abnormal latency")]
+    [InlineData((ushort)14, SmartScanGrade.Attention, "Aborted")]
     [InlineData((ushort)0xD017, SmartScanGrade.Healthy, "Updating firmware")]
     public void Assess_GradesWindowsStorageOperationalStatusCodes(ushort code, SmartScanGrade expected, string name)
     {
@@ -289,7 +299,20 @@ public class SmartHealthScannerTests
         Assert.Equal(6, result.WriteErrorsTotal);
         Assert.Equal(3, result.WriteErrorsUncorrected);
         Assert.Equal(SmartScanGrade.Critical, result.Grade);
-        Assert.Contains("Windows reliability counters report uncorrected errors - read: 2, write: 3.", result.Findings);
+        Assert.Contains("Windows reliability counters - read errors: total 5, uncorrected 2; write errors: total 6, uncorrected 3.", result.Findings);
+    }
+
+    [Fact]
+    public void BuildEvidence_ReportsOnlyLiveIdentityNotTheStoredRecord()
+    {
+        // Disk 2 was replaced: Windows now reports the new model but no serial, and the repository
+        // still holds the old drive's identity for that number.
+        var replacement = new SmartHealthScanner.WindowsStorageDisk("New model", "", "", 17, 0, [2], [], null);
+
+        var result = SmartHealthScanner.Assess(Disk(), 0, SmartHealthScanner.BuildEvidence(Disk(), replacement, null, null), ScanTime);
+
+        Assert.Equal("New model", result.Model);
+        Assert.Equal("", result.SerialNumber);
     }
 
     [Fact]
@@ -306,7 +329,13 @@ public class SmartHealthScannerTests
         var readOnly = limitOnly with { Reliability = new SmartHealthScanner.WindowsReliability(null, null, 3, null, null) };
         var critical = SmartHealthScanner.Assess(Disk(), 0, SmartHealthScanner.BuildEvidence(Disk(), readOnly, null, null), ScanTime);
         Assert.Equal(SmartScanGrade.Critical, critical.Grade);
-        Assert.Contains("Windows reliability counters report uncorrected errors - read: 3, write: not reported.", critical.Findings);
+        Assert.Contains("Windows reliability counters - read errors: total not reported, uncorrected 3; write errors: total not reported, uncorrected not reported.", critical.Findings);
+
+        // A reported total is shown even when it does not change the grade.
+        var totalOnly = limitOnly with { Reliability = new SmartHealthScanner.WindowsReliability(null, 27, null, null, null) };
+        var healthy = SmartHealthScanner.Assess(Disk(), 0, SmartHealthScanner.BuildEvidence(Disk(), totalOnly, null, null), ScanTime);
+        Assert.Equal(SmartScanGrade.Healthy, healthy.Grade);
+        Assert.Contains("Windows reliability counters - read errors: total 27, uncorrected not reported; write errors: total not reported, uncorrected not reported.", healthy.Findings);
     }
 
     [Theory]
