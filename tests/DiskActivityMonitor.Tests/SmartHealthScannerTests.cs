@@ -48,38 +48,63 @@ public class SmartHealthScannerTests
     [Fact]
     public void Scan_DefaultProbe_ReportsWhatWindowsStorageReports()
     {
-        ushort? health = null;
-        ushort[] operational = [];
-        ushort? bus = null;
-        using (var searcher = new System.Management.ManagementObjectSearcher(
-                   @"root\Microsoft\Windows\Storage",
-                   "SELECT HealthStatus, OperationalStatus, BusType FROM MSFT_PhysicalDisk WHERE DeviceId = '0'"))
-        using (var disks = searcher.Get())
-        {
-            foreach (var disk in disks)
-            {
-                using (disk)
-                {
-                    health = (ushort)disk["HealthStatus"];
-                    operational = (ushort[])disk["OperationalStatus"];
-                    bus = (ushort)disk["BusType"];
-                }
-            }
-        }
-
-        var live = SmartHealthScanner.Scan(Disk("0"));
         var invalid = SmartHealthScanner.Scan(Disk("not-a-number"));
-
-        Assert.Equal("0", live.DiskId);
-        Assert.Equal(SmartHealthScanner.DescribeHealthStatus(health), live.WindowsHealth);
-        Assert.Equal(SmartHealthScanner.DescribeOperationalStatus(operational), live.OperationalStatus);
-        if (health is not null)
-        {
-            Assert.True(live.DiskPresent);
-            Assert.Equal(SmartHealthScanner.DescribeBusType(bus), live.BusType);
-        }
         Assert.Equal("not-a-number", invalid.DiskId);
         Assert.Equal(SmartScanGrade.Unavailable, invalid.Grade);
+
+        // An independent, bounded read of local disk 0 through its node-local disk number. Machines
+        // where the Storage provider is unavailable or slow skip the comparison.
+        var independent = ReadLocalDisk0();
+        if (independent is null)
+            return;
+        var (health, operational, bus) = independent.Value;
+
+        var live = SmartHealthScanner.Scan(Disk("0"));
+        Assert.Equal("0", live.DiskId);
+        Assert.True(live.DiskPresent);
+        Assert.Equal(SmartHealthScanner.DescribeHealthStatus(health), live.WindowsHealth);
+        Assert.Equal(SmartHealthScanner.DescribeOperationalStatus(operational), live.OperationalStatus);
+        Assert.Equal(SmartHealthScanner.DescribeBusType(bus), live.BusType);
+    }
+
+    private static (ushort? Health, ushort[] Operational, ushort? Bus)? ReadLocalDisk0()
+    {
+        try
+        {
+            var options = new System.Management.EnumerationOptions
+            {
+                Timeout = TimeSpan.FromSeconds(10),
+                ReturnImmediately = true,
+                Rewindable = false,
+            };
+            var scope = new System.Management.ManagementScope(@"\\.\root\Microsoft\Windows\Storage");
+            string? path = null;
+            using (var searcher = new System.Management.ManagementObjectSearcher(
+                       scope, new System.Management.ObjectQuery("SELECT * FROM MSFT_StorageNodeToPhysicalDisk"), options))
+            using (var associations = searcher.Get())
+            {
+                foreach (var association in associations)
+                {
+                    using (association)
+                    {
+                        if (association["DiskNumber"] is { } number && Convert.ToInt64(number) == 0)
+                            path = association["PhysicalDisk"] as string;
+                    }
+                }
+            }
+            if (path is null)
+                return null;
+
+            using var disk = new System.Management.ManagementObject(
+                scope, new System.Management.ManagementPath(path),
+                new System.Management.ObjectGetOptions(null, TimeSpan.FromSeconds(10), false));
+            disk.Get();
+            return (disk["HealthStatus"] as ushort?, disk["OperationalStatus"] as ushort[] ?? [], disk["BusType"] as ushort?);
+        }
+        catch (Exception ex) when (ex is System.Management.ManagementException or System.Runtime.InteropServices.COMException or UnauthorizedAccessException)
+        {
+            return null;
+        }
     }
 
     [Fact]
@@ -88,21 +113,23 @@ public class SmartHealthScannerTests
 
     [Theory]
     [MemberData(nameof(AccessModes))]
-    public void Assess_AccessModesAndGrades(bool present, bool reliability, ushort? health, ushort[] operational,
+    public void Assess_AccessModesAndGrades(bool present, bool reliability, bool queried, ushort? health, ushort[] operational,
         string status, string bus, string expectedAccess, SmartScanGrade expectedGrade)
     {
         var evidence = new SmartHealthScanner.Evidence(present ? Detected() : null, null, health, operational,
-            status, bus, ReliabilityAvailable: reliability);
+            status, bus, ReliabilityAvailable: reliability, ReliabilityQueried: queried);
         var result = SmartHealthScanner.Assess(Disk(), 0, evidence, ScanTime);
         Assert.Equal(expectedAccess, result.SmartAccess);
         Assert.Equal(expectedGrade, result.Grade);
     }
 
-    public static TheoryData<bool, bool, ushort?, ushort[], string, string, string, SmartScanGrade> AccessModes => new()
+    public static TheoryData<bool, bool, bool, ushort?, ushort[], string, string, string, SmartScanGrade> AccessModes => new()
     {
-        { false, false, null, [], "Unknown", "Unknown", "Not exposed to this process", SmartScanGrade.Unavailable },
-        { true, false, 0, [2], "OK", "USB", "Not exposed by USB bridge", SmartScanGrade.Limited },
-        { true, true, 0, [2], "OK", "SATA", "Windows reliability counters", SmartScanGrade.Healthy },
+        { false, false, false, null, [], "Unknown", "Unknown", "Not exposed to this process", SmartScanGrade.Unavailable },
+        { true, false, true, 0, [2], "OK", "USB", "Not exposed by USB bridge", SmartScanGrade.Limited },
+        // Unelevated, the counters were never asked for, so nothing is blamed on the bridge.
+        { true, false, false, 0, [2], "OK", "USB", "Not exposed to this process", SmartScanGrade.Limited },
+        { true, true, true, 0, [2], "OK", "SATA", "Windows reliability counters", SmartScanGrade.Healthy },
     };
 
     [Fact]
@@ -130,7 +157,7 @@ public class SmartHealthScannerTests
         Assert.Contains(result.Findings, f => f.Contains("91%"));
         Assert.Contains(result.Findings, f => f.Contains("0x03") && f.Contains("available spare below threshold; temperature outside its threshold"));
         Assert.Contains(result.Findings, f => f.Contains("4 media"));
-        Assert.Contains(result.Findings, f => f.Contains("2 read, 3 write"));
+        Assert.Contains(result.Findings, f => f.Contains("read: 2, write: 3"));
         Assert.Contains(result.Findings, f => f.StartsWith("Recommended:"));
     }
 
@@ -138,13 +165,17 @@ public class SmartHealthScannerTests
     public void Assess_AttentionUsesPluralAndLimitedFindings()
     {
         var usb = SmartHealthScanner.Assess(Disk(), 2,
-            new SmartHealthScanner.Evidence(Detected(), BusType: "USB", HealthStatus: 0, OperationalStatus: [2], DeviceStatus: "OK"), ScanTime);
+            new SmartHealthScanner.Evidence(Detected(), BusType: "USB", HealthStatus: 0, OperationalStatus: [2], DeviceStatus: "OK", ReliabilityQueried: true), ScanTime);
         var sata = SmartHealthScanner.Assess(Disk(), 0,
-            new SmartHealthScanner.Evidence(Detected(), BusType: "SATA", HealthStatus: 0, OperationalStatus: [2], DeviceStatus: "OK"), ScanTime);
+            new SmartHealthScanner.Evidence(Detected(), BusType: "SATA", HealthStatus: 0, OperationalStatus: [2], DeviceStatus: "OK", ReliabilityQueried: true), ScanTime);
+        var unelevatedUsb = SmartHealthScanner.Assess(Disk(), 0,
+            new SmartHealthScanner.Evidence(Detected(), BusType: "USB", HealthStatus: 0, OperationalStatus: [2], DeviceStatus: "OK"), ScanTime);
         Assert.Equal(SmartScanGrade.Attention, usb.Grade);
         Assert.Contains("2 controller errors", usb.Summary);
         Assert.Contains(usb.Findings, f => f.Contains("USB bridge"));
         Assert.Contains(sata.Findings, f => f.Contains("unavailable to this process"));
+        Assert.DoesNotContain(unelevatedUsb.Findings, f => f.Contains("USB bridge"));
+        Assert.Contains(unelevatedUsb.Findings, f => f.Contains("running as administrator"));
     }
 
     [Fact]
@@ -189,10 +220,11 @@ public class SmartHealthScannerTests
     public void BuildEvidence_WindowsPredictiveFailureIsReportedAndCritical()
     {
         // Issue #4: Windows reported Warning / Predictive Failure / Media Error while direct NVMe
-        // SMART carried no warning, and the scan used to report Healthy / OK regardless.
+        // SMART carried no warning, and the scan used to report Healthy / OK regardless. Win32 says
+        // OK here, so only the forwarded operational status can make the grade critical.
         var storage = new SmartHealthScanner.WindowsStorageDisk(
             "Samsung MZVLQ1T0HBLB-00B00", "S5XXNE0R", "FXM7301Q", 17, 1, [5], ["Media Error"], null);
-        var win32 = new SmartHealthScanner.Win32Disk("Samsung model", "ignored", "ignored", "Pred Fail");
+        var win32 = new SmartHealthScanner.Win32Disk("Samsung model", "ignored", "ignored", "OK");
         var direct = new SmartLifetimeReader.SmartLifetime(1_000, 2_000, 37, 65, 100, 0, 300, 4, 0);
 
         var evidence = SmartHealthScanner.BuildEvidence(Disk("0"), storage, win32, direct);
@@ -201,7 +233,7 @@ public class SmartHealthScannerTests
         Assert.Equal(SmartScanGrade.Critical, result.Grade);
         Assert.Equal("Warning", result.WindowsHealth);
         Assert.Equal("Predictive failure", result.OperationalStatus);
-        Assert.Equal("Pred Fail", result.DeviceStatus);
+        Assert.Equal("OK", result.DeviceStatus);
         Assert.Equal("NVMe", result.BusType);
         Assert.Equal("FXM7301Q", result.FirmwareVersion);
         Assert.Equal("Samsung MZVLQ1T0HBLB-00B00", result.Model);
@@ -209,14 +241,37 @@ public class SmartHealthScannerTests
         Assert.Equal("Direct NVMe SMART/Health", result.SmartAccess);
         Assert.Contains("Windows health is Warning; operational status is Predictive failure", result.Summary);
         Assert.Contains("Windows operational details: Media Error.", result.Findings);
-        Assert.DoesNotContain(result.Findings, f => f.Contains("media/data-integrity"));
+        // The clean direct readings stay visible next to the Windows warning.
+        Assert.Contains("NVMe critical warning 0x00 (direct SMART): none.", result.Findings);
+        Assert.Contains("Direct NVMe SMART reports 0 media/data-integrity error(s).", result.Findings);
+    }
+
+    [Theory]
+    [InlineData((ushort)0xD004, SmartScanGrade.Critical, "Failed media")]
+    [InlineData((ushort)0xD007, SmartScanGrade.Critical, "IO error")]
+    [InlineData((ushort)0xD018, SmartScanGrade.Critical, "Device hardware error")]
+    [InlineData((ushort)0xD019, SmartScanGrade.Critical, "Not usable")]
+    [InlineData((ushort)0xD005, SmartScanGrade.Attention, "Split")]
+    [InlineData((ushort)0xD006, SmartScanGrade.Attention, "Stale metadata")]
+    [InlineData((ushort)0xD008, SmartScanGrade.Attention, "Unrecognized metadata")]
+    [InlineData((ushort)0xD01A, SmartScanGrade.Attention, "Transient error")]
+    [InlineData((ushort)0xD025, SmartScanGrade.Attention, "Threshold exceeded")]
+    [InlineData((ushort)0xD026, SmartScanGrade.Attention, "Abnormal latency")]
+    [InlineData((ushort)0xD017, SmartScanGrade.Healthy, "Updating firmware")]
+    public void Assess_GradesWindowsStorageOperationalStatusCodes(ushort code, SmartScanGrade expected, string name)
+    {
+        var result = SmartHealthScanner.Assess(Disk(), 0,
+            new SmartHealthScanner.Evidence(Detected(), Direct(), null, [code], "OK", "NVMe"), ScanTime);
+
+        Assert.Equal(expected, result.Grade);
+        Assert.Equal(name, result.OperationalStatus);
     }
 
     [Fact]
     public void BuildEvidence_MapsReliabilityCountersAndWin32Fallbacks()
     {
         var reliability = new SmartHealthScanner.WindowsReliability(71, 5, 2, 6, 3);
-        var storage = new SmartHealthScanner.WindowsStorageDisk("", "", "", 11, 0, [2], [], reliability);
+        var storage = new SmartHealthScanner.WindowsStorageDisk("", "", "", 11, 0, [2], [], reliability, true);
         var win32 = new SmartHealthScanner.Win32Disk("WDC WDS500G2B0A", "21045Z", "411000WD", "OK");
 
         var evidence = SmartHealthScanner.BuildEvidence(Disk(), storage, win32, null);
@@ -234,7 +289,52 @@ public class SmartHealthScannerTests
         Assert.Equal(6, result.WriteErrorsTotal);
         Assert.Equal(3, result.WriteErrorsUncorrected);
         Assert.Equal(SmartScanGrade.Critical, result.Grade);
-        Assert.Contains(result.Findings, f => f.StartsWith("Windows reliability counters report uncorrected errors: 2 read, 3 write"));
+        Assert.Contains("Windows reliability counters report uncorrected errors - read: 2, write: 3.", result.Findings);
+    }
+
+    [Fact]
+    public void BuildEvidence_ReliabilityCountersNeedAMeasurementAndShowMissingOnesAsNotReported()
+    {
+        // TemperatureMax is the drive's rated operating limit, not a reading, so it proves nothing about health.
+        var limitOnly = new SmartHealthScanner.WindowsStorageDisk("", "", "", 11, 0, [2], [],
+            new SmartHealthScanner.WindowsReliability(70, null, null, null, null), true);
+        var limited = SmartHealthScanner.Assess(Disk(), 0, SmartHealthScanner.BuildEvidence(Disk(), limitOnly, null, null), ScanTime);
+        Assert.Equal(SmartScanGrade.Limited, limited.Grade);
+        Assert.False(limited.SmartTelemetryAvailable);
+        Assert.Equal(70, limited.TemperatureMaxC);
+
+        var readOnly = limitOnly with { Reliability = new SmartHealthScanner.WindowsReliability(null, null, 3, null, null) };
+        var critical = SmartHealthScanner.Assess(Disk(), 0, SmartHealthScanner.BuildEvidence(Disk(), readOnly, null, null), ScanTime);
+        Assert.Equal(SmartScanGrade.Critical, critical.Grade);
+        Assert.Contains("Windows reliability counters report uncorrected errors - read: 3, write: not reported.", critical.Findings);
+    }
+
+    [Theory]
+    [InlineData(5, "Windows storage health is Unknown")]
+    [InlineData(9, "Windows storage health is Status 9")]
+    public void Assess_HealthyOnlyCreditsWindowsWhenItReportedHealthy(int code, string expected)
+    {
+        var result = SmartHealthScanner.Assess(Disk(), 0,
+            new SmartHealthScanner.Evidence(Detected(), Direct(), (ushort)code, [2], "OK", "NVMe"), ScanTime);
+
+        Assert.Equal(SmartScanGrade.Healthy, result.Grade);
+        Assert.Contains(expected, result.Summary);
+        Assert.DoesNotContain("and Windows storage health report", result.Summary);
+    }
+
+    [Theory]
+    [InlineData(new long[] { 0, 0, 0, 1 }, 0, null)] // two different disks claim number 0
+    [InlineData(new long[] { 0, 0, 1, 1 }, 0, "a")]
+    [InlineData(new long[] { 0, 1, 0, 1 }, 0, "b")] // two paths (MPIO) to one disk
+    [InlineData(new long[] { 1, 1 }, 0, null)]
+    public void SelectLocalDiskPath_RequiresExactlyOneDiskWithTheNumber(long[] layout, int number, string? expected)
+    {
+        // layout pairs: disk number, disk index ("a", "b", ...); repeated pairs are MPIO paths to one disk.
+        var associations = Enumerable.Range(0, layout.Length / 2)
+            .Select(i => (layout[2 * i], ((char)('a' + layout[2 * i + 1])).ToString()))
+            .ToList();
+
+        Assert.Equal(expected, SmartHealthScanner.SelectLocalDiskPath(associations, number));
     }
 
     [Fact]

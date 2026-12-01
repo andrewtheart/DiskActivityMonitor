@@ -1142,9 +1142,9 @@ SMART scan</strong>.</p>
 <ul>
 <li><code>MSFT_PhysicalDisk</code> health status, operational status and
 operational details.</li>
-<li><code>MSFT_StorageReliabilityCounter</code> maximum temperature and
-error counters. Windows returns these only to an elevated process, so an
-unelevated dashboard skips them.</li>
+<li><code>MSFT_StorageReliabilityCounter</code> error counters and the
+drive’s rated maximum operating temperature. Windows returns these only
+to an elevated process, so an unelevated dashboard skips them.</li>
 <li><code>Win32_DiskDrive</code> identity/status.</li>
 <li>Direct NVMe SMART/Health log page <code>0x02</code> when
 available.</li>
@@ -1152,14 +1152,19 @@ available.</li>
 </ul>
 <p>Windows-reported values and direct SMART telemetry are shown
 separately, each labelled with its source, so you can see when they
-disagree. A value that no source reported is shown as <strong>Not
-reported</strong> rather than assumed healthy, and a disk that no source
-can locate is reported as unavailable. Each Windows query gives up after
-10 seconds, so an unresponsive USB bridge cannot stall the scan.</p>
+disagree; a measured zero from the drive is shown as zero. A value that
+no source reported is shown as <strong>Not reported</strong> rather than
+assumed healthy, and a disk that no source can locate is reported as
+unavailable. Windows health is matched to the disk by its local disk
+number, and is shown as <strong>Not reported</strong> if that match is
+ambiguous. Each Windows query stops waiting for results after 10
+seconds.</p>
 <p>An NVMe critical warning is decoded into its flags. A warning that
-only reports a temperature outside the drive’s threshold is graded
-attention, because the drive recovers once it cools; any other flag is
-graded critical.</p>
+only reports a temperature outside the drive’s threshold (too hot or too
+cold) is graded attention, because the drive recovers once its
+temperature is back within its rated range; any other flag is graded
+critical. Windows operational statuses such as failed media, IO error,
+device hardware error and not usable are graded critical.</p>
 <p>Possible result grades include healthy, attention, critical, limited,
 and unavailable.</p>
 <h3 id="usb-raid-and-virtual-disk-limitations">USB, RAID, and

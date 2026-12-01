@@ -2122,7 +2122,7 @@ public partial class MainWindow : Window
             : result.TemperatureC is >= 50 ? WarningBrush
             : result.TemperatureC is not null ? InfoBrush
             : Frozen(0x9A, 0xA0, 0xA8);
-        SmartScanTempSub.Text = result.TemperatureMaxC is int maximum ? $"maximum {maximum}\u00B0C" : result.BusType;
+        SmartScanTempSub.Text = result.TemperatureMaxC is int maximum ? $"rated up to {maximum}\u00B0C" : result.BusType;
 
         SmartScanModelValue.Text = BlankAsDash(result.Model);
         SmartScanFirmwareValue.Text = BlankAsDash(result.FirmwareVersion);

@@ -472,21 +472,25 @@ Controller-error alerts have a context action named **Run live SMART scan**.
 The scan is read-only. It combines available evidence from:
 
 - `MSFT_PhysicalDisk` health status, operational status and operational details.
-- `MSFT_StorageReliabilityCounter` maximum temperature and error counters. Windows returns these
-  only to an elevated process, so an unelevated dashboard skips them.
+- `MSFT_StorageReliabilityCounter` error counters and the drive's rated maximum operating
+  temperature. Windows returns these only to an elevated process, so an unelevated dashboard skips
+  them.
 - `Win32_DiskDrive` identity/status.
 - Direct NVMe SMART/Health log page `0x02` when available.
 - The controller-error count represented by the alert.
 
 Windows-reported values and direct SMART telemetry are shown separately, each labelled with its
-source, so you can see when they disagree. A value that no source reported is shown as **Not
-reported** rather than assumed healthy, and a disk that no source can locate is reported as
-unavailable. Each Windows query gives up after 10 seconds, so an unresponsive USB bridge cannot
-stall the scan.
+source, so you can see when they disagree; a measured zero from the drive is shown as zero. A value
+that no source reported is shown as **Not reported** rather than assumed healthy, and a disk that no
+source can locate is reported as unavailable. Windows health is matched to the disk by its local
+disk number, and is shown as **Not reported** if that match is ambiguous. Each Windows query stops
+waiting for results after 10 seconds.
 
 An NVMe critical warning is decoded into its flags. A warning that only reports a temperature
-outside the drive's threshold is graded attention, because the drive recovers once it cools; any
-other flag is graded critical.
+outside the drive's threshold (too hot or too cold) is graded attention, because the drive recovers
+once its temperature is back within its rated range; any other flag is graded critical. Windows
+operational statuses such as failed media, IO error, device hardware error and not usable are graded
+critical.
 
 Possible result grades include healthy, attention, critical, limited, and unavailable.
 

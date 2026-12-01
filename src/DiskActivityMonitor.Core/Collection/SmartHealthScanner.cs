@@ -63,7 +63,9 @@ public static class SmartHealthScanner
     /// <summary>
     /// What the probe found. <paramref name="HealthStatus"/> and <paramref name="OperationalStatus"/>
     /// are the raw MSFT_PhysicalDisk codes, null/empty when Windows did not report them, and
-    /// <paramref name="DeviceStatus"/> is the Win32_DiskDrive status text.
+    /// <paramref name="DeviceStatus"/> is the Win32_DiskDrive status text. <paramref name="ReliabilityAvailable"/>
+    /// means Windows returned reliability error counters; <paramref name="ReliabilityQueried"/> means
+    /// the scan asked for them at all (only an elevated process can read them).
     /// </summary>
     public sealed record Evidence(
         DiskInfo? DetectedDisk = null,
@@ -79,7 +81,8 @@ public static class SmartHealthScanner
         long? WriteErrorsTotal = null,
         long? WriteErrorsUncorrected = null,
         bool ReliabilityAvailable = false,
-        IReadOnlyList<string>? OperationalDetails = null);
+        IReadOnlyList<string>? OperationalDetails = null,
+        bool ReliabilityQueried = false);
 
     /// <summary>MSFT_PhysicalDisk values for one disk, as Windows Storage reported them.</summary>
     internal sealed record WindowsStorageDisk(
@@ -90,15 +93,25 @@ public static class SmartHealthScanner
         ushort? HealthStatus,
         IReadOnlyList<ushort> OperationalStatus,
         IReadOnlyList<string> OperationalDetails,
-        WindowsReliability? Reliability);
+        WindowsReliability? Reliability,
+        bool ReliabilityQueried = false);
 
-    /// <summary>MSFT_StorageReliabilityCounter values; null fields were not reported.</summary>
+    /// <summary>
+    /// MSFT_StorageReliabilityCounter values; null fields were not reported. TemperatureMaxC is the
+    /// highest temperature at which the drive is rated for normal operation, a limit rather than a reading.
+    /// </summary>
     internal sealed record WindowsReliability(
         int? TemperatureMaxC,
         long? ReadErrorsTotal,
         long? ReadErrorsUncorrected,
         long? WriteErrorsTotal,
-        long? WriteErrorsUncorrected);
+        long? WriteErrorsUncorrected)
+    {
+        /// <summary>True when Windows reported at least one error counter, i.e. an actual measurement.</summary>
+        public bool HasErrorCounters =>
+            ReadErrorsTotal is not null || ReadErrorsUncorrected is not null ||
+            WriteErrorsTotal is not null || WriteErrorsUncorrected is not null;
+    }
 
     /// <summary>Win32_DiskDrive identity and status for one disk.</summary>
     internal sealed record Win32Disk(string Model, string SerialNumber, string FirmwareRevision, string Status);
@@ -109,8 +122,16 @@ public static class SmartHealthScanner
     // threshold. That is an operating condition the drive recovers from, unlike every other bit.
     private const int NvmeTemperatureWarning = 0x02;
 
-    // The Storage provider can take tens of seconds, or stall, for some disks (notably USB bridges);
-    // a scan reports what it could read rather than hanging.
+    // MSFT_PhysicalDisk OperationalStatus codes, from the Storage provider's ValueMap.
+    private static readonly ushort[] CriticalOperationalStatuses =
+        [5, 6, 7, 13, 16, 0xD004 /* Failed media */, 0xD007 /* IO error */, 0xD018 /* Device hardware error */, 0xD019 /* Not usable */];
+    private static readonly ushort[] AttentionOperationalStatuses =
+        [3, 4, 12, 0xD005 /* Split */, 0xD006 /* Stale metadata */, 0xD008 /* Unrecognized metadata */,
+         0xD01A /* Transient error */, 0xD025 /* Threshold exceeded */, 0xD026 /* Abnormal latency */];
+
+    // How long each Windows query waits for its results. The Storage provider can take tens of
+    // seconds, or stall, for some disks (notably USB bridges). It does not bound connecting to WMI or
+    // the direct NVMe read.
     private static readonly TimeSpan WmiQueryTimeout = TimeSpan.FromSeconds(10);
 
     // Reliability counters are only returned to elevated callers; an unelevated query just waits
@@ -162,12 +183,12 @@ public static class SmartHealthScanner
         string smartAccess = directAvailable && evidence.ReliabilityAvailable ? "Direct NVMe + Windows counters"
             : directAvailable ? "Direct NVMe SMART/Health"
             : evidence.ReliabilityAvailable ? "Windows reliability counters"
-            : evidence.BusType == "USB" ? "Not exposed by USB bridge" : "Not exposed to this process";
+            : evidence.BusType == "USB" && evidence.ReliabilityQueried ? "Not exposed by USB bridge" : "Not exposed to this process";
         var (headline, summary) = BuildSummary(grade, evidence.HealthStatus, health, operational,
             evidence.DeviceStatus, WindowsReportsAttention(evidence.HealthStatus, operationalCodes, evidence.DeviceStatus),
             (direct?.CriticalWarning & NvmeTemperatureWarning) > 0, controllerErrorCount, evidence.BusType);
         var findings = BuildFindings(present, health, operational, evidence.OperationalDetails ?? [],
-            evidence.DeviceStatus, evidence.BusType, smartAvailable, controllerErrorCount,
+            evidence.DeviceStatus, evidence.BusType, smartAvailable, evidence.ReliabilityQueried, controllerErrorCount,
             direct?.TemperatureC, direct?.PercentUsed, direct?.AvailableSparePercent,
             direct?.CriticalWarning, direct?.MediaErrors, evidence.ReadErrorsUncorrected,
             evidence.WriteErrorsUncorrected);
@@ -236,45 +257,124 @@ public static class SmartHealthScanner
             reliability?.ReadErrorsUncorrected,
             reliability?.WriteErrorsTotal,
             reliability?.WriteErrorsUncorrected,
-            reliability is not null,
-            storage?.OperationalDetails);
+            // A rated temperature limit alone is not evidence of health; error counters are.
+            reliability?.HasErrorCounters == true,
+            storage?.OperationalDetails,
+            storage?.ReliabilityQueried == true);
     }
 
     private static WindowsStorageDisk? TryQueryStorageDisk(int number)
     {
         try
         {
-            // SELECT * so a property an older Windows build lacks reads as null instead of failing the query.
-            using var searcher = new ManagementObjectSearcher(
-                new ManagementScope(@"\\.\root\Microsoft\Windows\Storage"),
-                new ObjectQuery(
-                    "SELECT * FROM MSFT_PhysicalDisk " +
-                    $"WHERE DeviceId = '{number.ToString(CultureInfo.InvariantCulture)}'"),
-                BoundedEnumeration());
-            using var disks = searcher.Get();
-            foreach (ManagementBaseObject item in disks)
-            {
-                using (item)
-                {
-                    return new WindowsStorageDisk(
-                        Text(Property(item, "FriendlyName")),
-                        Text(Property(item, "SerialNumber")),
-                        Text(Property(item, "FirmwareVersion")),
-                        Property(item, "BusType") is { } bus ? Convert.ToUInt16(bus, CultureInfo.InvariantCulture) : null,
-                        Property(item, "HealthStatus") is { } health ? Convert.ToUInt16(health, CultureInfo.InvariantCulture) : null,
-                        Property(item, "OperationalStatus") is ushort[] statuses ? statuses : [],
-                        Property(item, "OperationalDetails") is string[] details
-                            ? details.Where(detail => !string.IsNullOrWhiteSpace(detail)).Select(detail => detail.Trim()).ToArray()
-                            : [],
-                        item is ManagementObject physicalDisk && IsElevated.Value ? TryQueryReliability(physicalDisk) : null);
-                }
-            }
+            var scope = new ManagementScope(@"\\.\root\Microsoft\Windows\Storage");
+            using var item = FindPhysicalDisk(scope, number);
+            if (item is null)
+                return null;
+
+            bool queryReliability = IsElevated.Value;
+            return new WindowsStorageDisk(
+                Text(Property(item, "FriendlyName")),
+                Text(Property(item, "SerialNumber")),
+                Text(Property(item, "FirmwareVersion")),
+                Property(item, "BusType") is { } bus ? Convert.ToUInt16(bus, CultureInfo.InvariantCulture) : null,
+                Property(item, "HealthStatus") is { } health ? Convert.ToUInt16(health, CultureInfo.InvariantCulture) : null,
+                Property(item, "OperationalStatus") is ushort[] statuses ? statuses : [],
+                Property(item, "OperationalDetails") is string[] details
+                    ? details.Where(detail => !string.IsNullOrWhiteSpace(detail)).Select(detail => detail.Trim()).ToArray()
+                    : [],
+                queryReliability ? TryQueryReliability(item) : null,
+                queryReliability);
         }
         catch
         {
             // Storage provider unavailable, access denied or timed out: Windows health stays unreported.
         }
         return null;
+    }
+
+    /// <summary>
+    /// Finds the MSFT_PhysicalDisk that is local disk <paramref name="number"/> (\\.\PhysicalDriveN).
+    /// MSFT_PhysicalDisk.DeviceId only names the disk within its storage subsystem; the node-local disk
+    /// number is on MSFT_StorageNodeToPhysicalDisk.DiskNumber. Returns null when no disk or more than
+    /// one disk matches, so Windows health is never attributed to another drive.
+    /// </summary>
+    private static ManagementObject? FindPhysicalDisk(ManagementScope scope, int number)
+    {
+        var matches = new List<(long DiskNumber, string PhysicalDisk)>();
+        int associationsRead = 0;
+        try
+        {
+            // The provider rejects a WHERE clause on this association, so filter here.
+            using var searcher = new ManagementObjectSearcher(
+                scope, new ObjectQuery("SELECT * FROM MSFT_StorageNodeToPhysicalDisk"), BoundedEnumeration());
+            using var associations = searcher.Get();
+            foreach (ManagementBaseObject association in associations)
+            {
+                using (association)
+                {
+                    associationsRead++;
+                    if (Property(association, "DiskNumber") is { } diskNumber
+                        && Property(association, "PhysicalDisk") is string path)
+                        matches.Add((Convert.ToInt64(diskNumber, CultureInfo.InvariantCulture), path));
+                }
+            }
+        }
+        catch when (associationsRead == 0)
+        {
+            // The association is unavailable on this build or provider; fall back to DeviceId below.
+        }
+
+        if (associationsRead > 0)
+        {
+            string? match = SelectLocalDiskPath(matches, number);
+            if (match is null)
+                return null;
+            var disk = new ManagementObject(scope, new ManagementPath(match), new ObjectGetOptions(null, WmiQueryTimeout, false));
+            try
+            {
+                disk.Get();
+                return disk;
+            }
+            catch
+            {
+                disk.Dispose();
+                throw;
+            }
+        }
+
+        // Older builds without the association: on a standalone computer DeviceId is the disk number.
+        using var fallback = new ManagementObjectSearcher(
+            scope,
+            new ObjectQuery($"SELECT * FROM MSFT_PhysicalDisk WHERE DeviceId = '{number.ToString(CultureInfo.InvariantCulture)}'"),
+            BoundedEnumeration());
+        using var disks = fallback.Get();
+        ManagementObject? found = null;
+        foreach (ManagementObject candidate in disks)
+        {
+            if (found is not null)
+            {
+                candidate.Dispose();
+                found.Dispose();
+                return null;
+            }
+            found = candidate;
+        }
+        return found;
+    }
+
+    /// <summary>
+    /// Picks the physical disk whose node-local number is <paramref name="number"/>. Several paths to
+    /// one disk (MPIO) count once; zero or several different disks give null rather than a guess.
+    /// </summary>
+    internal static string? SelectLocalDiskPath(IReadOnlyList<(long DiskNumber, string PhysicalDisk)> associations, int number)
+    {
+        var disks = associations
+            .Where(association => association.DiskNumber == number)
+            .Select(association => association.PhysicalDisk)
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToList();
+        return disks.Count == 1 ? disks[0] : null;
     }
 
     private static WindowsReliability? TryQueryReliability(ManagementObject physicalDisk)
@@ -385,7 +485,7 @@ public static class SmartHealthScanner
 
         var operational = operationalStatuses ?? [];
         bool critical = healthStatus == 2 ||
-                        operational.Any(s => s is 5 or 6 or 7 or 13 or 16) ||
+                        operational.Any(CriticalOperationalStatuses.Contains) ||
                         Win32StatusIs(win32Status, "Error", "Pred Fail", "NonRecover", "Lost Comm") ||
                         (criticalWarning & ~NvmeTemperatureWarning) > 0 || mediaErrors > 0 ||
                         readErrorsUncorrected > 0 || writeErrorsUncorrected > 0;
@@ -400,7 +500,7 @@ public static class SmartHealthScanner
     }
 
     private static bool WindowsReportsAttention(ushort? healthStatus, IReadOnlyCollection<ushort> operational, string? win32Status)
-        => healthStatus == 1 || operational.Any(s => s is 3 or 4 or 12) ||
+        => healthStatus == 1 || operational.Any(AttentionOperationalStatuses.Contains) ||
            Win32StatusIs(win32Status, "Degraded", "Stressed", "No Contact");
 
     private static bool Win32StatusIs(string? status, params string[] values)
@@ -446,7 +546,12 @@ public static class SmartHealthScanner
             5 => "Predictive failure", 6 => "Error", 7 => "Non-recoverable error", 8 => "Starting",
             9 => "Stopping", 10 => "Stopped", 11 => "In service", 12 => "No contact",
             13 => "Lost communication", 14 => "Aborted", 15 => "Dormant",
-            16 => "Supporting entity in error", 17 => "Completed", 18 => "Power mode",
+            16 => "Supporting entity in error", 17 => "Completed", 18 => "Power mode", 19 => "Relocating",
+            0xD004 => "Failed media", 0xD005 => "Split", 0xD006 => "Stale metadata", 0xD007 => "IO error",
+            0xD008 => "Unrecognized metadata", 0xD015 => "Removing from pool", 0xD016 => "In maintenance mode",
+            0xD017 => "Updating firmware", 0xD018 => "Device hardware error", 0xD019 => "Not usable",
+            0xD01A => "Transient error", 0xD01C => "Starting maintenance mode", 0xD01D => "Stopping maintenance mode",
+            0xD025 => "Threshold exceeded", 0xD026 => "Abnormal latency",
             _ => $"Status {s}",
         }).Distinct().ToList();
         return text.Count == 0 ? "Not reported" : string.Join(", ", text);
@@ -475,7 +580,7 @@ public static class SmartHealthScanner
                 $"Windows storage health is {health}; operational status is {operational}; device status is {deviceStatus}. Back up important data and check the drive with its manufacturer's tool.{alsoErrors}"),
             SmartScanGrade.Attention when temperatureWarning => (
                 "Drive temperature warning",
-                $"The drive's NVMe critical warning reports a temperature outside its threshold. Improve cooling or airflow, then scan again.{alsoErrors}"),
+                $"The drive's NVMe critical warning reports a temperature outside its threshold, which can be too hot or too cold. Bring the drive back within its rated operating temperature range, then scan again.{alsoErrors}"),
             SmartScanGrade.Attention => (
                 "Connection instability needs attention",
                 healthStatus is null
@@ -483,9 +588,12 @@ public static class SmartHealthScanner
                     : $"Windows currently reports {health}, but this alert records {errors}. SMART cannot rule out cable, port, power, or enclosure faults."),
             SmartScanGrade.Healthy => (
                 "No drive-level warning signs detected",
-                healthStatus is null
-                    ? "Live SMART telemetry reports no current drive-level warning; Windows did not report storage health for this disk. Continue monitoring because a point-in-time scan cannot prove a connection is stable."
-                    : "Live SMART telemetry and Windows storage health report no current drive-level warning. Continue monitoring because a point-in-time scan cannot prove a connection is stable."),
+                healthStatus switch
+                {
+                    0 => "Live SMART telemetry and Windows storage health report no current drive-level warning. Continue monitoring because a point-in-time scan cannot prove a connection is stable.",
+                    null => "Live SMART telemetry reports no current drive-level warning; Windows did not report storage health for this disk. Continue monitoring because a point-in-time scan cannot prove a connection is stable.",
+                    _ => $"Live SMART telemetry reports no current drive-level warning; Windows storage health is {health}. Continue monitoring because a point-in-time scan cannot prove a connection is stable.",
+                }),
             SmartScanGrade.Limited => (
                 healthStatus == 0 ? "Windows reports healthy; SMART access is limited" : "SMART access is limited",
                 healthStatus is null
@@ -505,6 +613,7 @@ public static class SmartHealthScanner
         string win32Status,
         string busType,
         bool smartAvailable,
+        bool reliabilityQueried,
         int controllerErrorCount,
         int? temperature,
         int? wear,
@@ -523,19 +632,27 @@ public static class SmartHealthScanner
         if (controllerErrorCount > 0)
             findings.Add($"Alert context: {controllerErrorCount} Disk event 11 controller error{(controllerErrorCount == 1 ? "" : "s")}. These occur in the connection/controller path and may not change SMART health.");
         if (!smartAvailable)
-            findings.Add(busType == "USB"
+        {
+            findings.Add(busType == "USB" && reliabilityQueried
                 ? "The USB bridge did not expose detailed SMART telemetry. Try the manufacturer's diagnostic tool or connect the drive directly if supported."
-                : "Detailed SMART telemetry was unavailable to this process or storage controller.");
+                : reliabilityQueried
+                    ? "Detailed SMART telemetry was unavailable to this process or storage controller."
+                    : "Detailed SMART telemetry was unavailable to this scan: direct SMART is read only from NVMe drives, and Windows returns its reliability counters only to a dashboard running as administrator.");
+        }
         if (temperature is int temp) findings.Add($"Current drive temperature (direct NVMe SMART): {temp}\u00B0C.");
         if (wear is int wearValue) findings.Add($"Reported endurance used (direct NVMe SMART): {wearValue}%.");
         if (spare is int spareValue) findings.Add($"NVMe available spare: {spareValue}%.");
-        if (criticalWarning is int warning and > 0)
+        // Measured zeroes are shown too, so a clean direct reading stays visible next to a Windows warning.
+        if (criticalWarning is int warning)
             findings.Add($"NVMe critical warning 0x{warning:X2} (direct SMART): {DescribeNvmeCriticalWarning(warning)}.");
-        if (mediaErrors > 0) findings.Add($"Direct NVMe SMART reports {mediaErrors:N0} media/data-integrity error(s).");
+        if (mediaErrors is long media)
+            findings.Add($"Direct NVMe SMART reports {media:N0} media/data-integrity error(s).");
         if (readErrorsUncorrected > 0 || writeErrorsUncorrected > 0)
-            findings.Add($"Windows reliability counters report uncorrected errors: {readErrorsUncorrected ?? 0:N0} read, {writeErrorsUncorrected ?? 0:N0} write.");
+            findings.Add($"Windows reliability counters report uncorrected errors - read: {Reported(readErrorsUncorrected)}, write: {Reported(writeErrorsUncorrected)}.");
         if (controllerErrorCount > 0)
             findings.Add("Recommended: back up important data, reseat or replace the cable, try another port and power source, and test the enclosure/controller.");
         return findings;
+
+        static string Reported(long? count) => count is long value ? value.ToString("N0", CultureInfo.CurrentCulture) : "not reported";
     }
 }
