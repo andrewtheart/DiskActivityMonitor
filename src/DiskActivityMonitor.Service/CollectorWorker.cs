@@ -34,6 +34,11 @@ public sealed class CollectorWorker : BackgroundService
     private (DateTime SwitchedUtc, DateTime StoppedUtc, string Reason)? _pendingFallbackAlert;
     private bool _attributionWriteFailing;
 
+    // I/O taken during recovery (what a stopped reader had counted, and its replacement's first sample),
+    // held until the sample's minute flush is done so it lands in the same minute as the rest of the sample.
+    private readonly Dictionary<string, (long Read, long Write)> _recoveredProcDeltas = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<(string Process, string Path), (long Read, long Write)> _recoveredFileDeltas = new(FileTargetKeyComparer.Instance);
+
     /// <summary>
     /// An ETW session that stops again within this long of being restarted is not restarted again:
     /// the collector switches to the Win32 counters until the service restarts.
@@ -125,9 +130,14 @@ public sealed class CollectorWorker : BackgroundService
 
             try
             {
-                double elapsed = sw.Elapsed.TotalSeconds;
-                sw.Restart();
-                SampleOnce(elapsed, cfg);
+                // The interval is measured after any reader recovery, so the disk counters, which
+                // average over the time since their previous read, are scaled by the same span.
+                RunSample(() =>
+                {
+                    double elapsed = sw.Elapsed.TotalSeconds;
+                    sw.Restart();
+                    return elapsed;
+                }, cfg);
             }
             catch (Exception ex)
             {
@@ -148,13 +158,20 @@ public sealed class CollectorWorker : BackgroundService
         _log.LogInformation("Disk Activity Monitor collector stopped.");
     }
 
-    internal void SampleOnce(double elapsedSeconds, AppConfig cfg)
+    internal void SampleOnce(double elapsedSeconds, AppConfig cfg) => RunSample(() => elapsedSeconds, cfg);
+
+    /// <summary>
+    /// Replaces a stopped process reader first, so a database write that keeps failing later in the
+    /// sample can never keep a dead ETW session in place. Only then takes the interval's length from
+    /// <paramref name="takeElapsedSeconds"/>, so the time recovery took is inside the interval the disk
+    /// counters average over. Pending attribution writes are retried whatever happens.
+    /// </summary>
+    internal void RunSample(Func<double> takeElapsedSeconds, AppConfig cfg)
     {
-        // First, so a database write that keeps failing below can never keep a dead ETW session in place.
         ReplaceStoppedProcessReader(cfg);
         try
         {
-            SampleIntervalCounters(elapsedSeconds, cfg);
+            SampleIntervalCounters(takeElapsedSeconds(), cfg);
         }
         finally
         {
@@ -184,20 +201,34 @@ public sealed class CollectorWorker : BackgroundService
         ForgetFailedDiskNumbers(failedNumbers);
         ProcessDiskDeltas(nowUtc, elapsedSeconds, diskDeltas, cfg);
 
+        // I/O taken during recovery belongs to this sample's minute, like the rest of the sample.
+        foreach (var (name, bytes) in _recoveredProcDeltas)
+            Accumulate(_procAccum, name, bytes.Read, bytes.Write);
+        _recoveredProcDeltas.Clear();
+        foreach (var (key, bytes) in _recoveredFileDeltas)
+        {
+            _fileAccum.TryGetValue(key, out var cur);
+            _fileAccum[key] = (cur.Read + bytes.Read, cur.Write + bytes.Write);
+        }
+        _recoveredFileDeltas.Clear();
+
         _procReader.ConfigureFileTargets(cfg.TrackFileTargets, cfg.FileTargetTrackingLimit);
-        AccumulateProcessDeltas(_procReader);
+        AccumulateProcessDeltas(_procReader, _procAccum, _fileAccum);
     }
 
-    private void AccumulateProcessDeltas(IProcessIoReader reader)
+    private static void AccumulateProcessDeltas(
+        IProcessIoReader reader,
+        Dictionary<string, (long Read, long Write)> processes,
+        Dictionary<(string Process, string Path), (long Read, long Write)> files)
     {
         foreach (var (name, bytes) in reader.SampleDeltas())
-            Accumulate(_procAccum, name, bytes.Read, bytes.Write);
+            Accumulate(processes, name, bytes.Read, bytes.Write);
 
         foreach (var delta in reader.SampleFileTargetDeltas())
         {
             var key = (delta.ProcessName, delta.Path);
-            _fileAccum.TryGetValue(key, out var cur);
-            _fileAccum[key] = (cur.Read + delta.Read, cur.Write + delta.Write);
+            files.TryGetValue(key, out var cur);
+            files[key] = (cur.Read + delta.Read, cur.Write + delta.Write);
         }
     }
 
@@ -216,7 +247,7 @@ public sealed class CollectorWorker : BackgroundService
 
         DateTime detectedUtc = UtcNow();
         IProcessIoReader stopped = _procReader;
-        try { AccumulateProcessDeltas(stopped); }
+        try { AccumulateProcessDeltas(stopped, _recoveredProcDeltas, _recoveredFileDeltas); }
         catch (Exception ex) { _log.LogWarning(ex, "Could not read the I/O counted before per-process attribution stopped."); }
         try { stopped.Dispose(); }
         catch (Exception ex) { _log.LogWarning(ex, "Error disposing the stopped per-process I/O reader."); }
@@ -272,7 +303,7 @@ public sealed class CollectorWorker : BackgroundService
         try
         {
             _procReader.ConfigureFileTargets(cfg.TrackFileTargets, cfg.FileTargetTrackingLimit);
-            AccumulateProcessDeltas(_procReader);
+            AccumulateProcessDeltas(_procReader, _recoveredProcDeltas, _recoveredFileDeltas);
         }
         catch (Exception ex)
         {

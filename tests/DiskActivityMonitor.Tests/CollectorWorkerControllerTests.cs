@@ -404,6 +404,8 @@ public sealed class CollectorWorkerControllerTests : IDisposable
 
         Assert.Same(restarted, harness.Worker.ProcessReader);
         Assert.True(stopped.Disposed);
+        // What it counted joins the sample's minute once that sample has flushed any completed minute.
+        harness.Worker.SampleOnce(1, new AppConfig { EnableControllerErrorAlerts = false });
         Assert.Equal((0L, 500L), GetField<Dictionary<string, (long Read, long Write)>>(harness.Worker, "_procAccum")["writer"]);
         Assert.Equal((0L, 500L), GetField<Dictionary<(string Process, string Path), (long Read, long Write)>>(harness.Worker, "_fileAccum")[("writer", @"C:\data.bin")]);
         LogEntry error = Assert.Single(harness.Logger.Entries, entry => entry.Level == LogLevel.Error);
@@ -444,6 +446,51 @@ public sealed class CollectorWorkerControllerTests : IDisposable
 
         Assert.Equal("Win32 fallback", harness.Repo.GetProcessAttribution()!.Mode);
         Assert.Single(harness.Repo.GetRecentAlerts(10), alert => alert.RuleKey == AlertEngine.ProcessAttributionRuleKey);
+    }
+
+    [Fact]
+    public void RecoveryAcrossAMinuteBoundary_PutsTheRecoveredIoInTheNewMinute()
+    {
+        var restarted = new FakeProcessReader("ETW (restarted)");
+        restarted.Pending["after-restart"] = (0, 2_000_000);
+        using var harness = CreateWithReaders(() => restarted, () => throw new InvalidOperationException("no fallback expected"));
+        var stopped = new FakeProcessReader("ETW") { Failure = Stopped(new IOException("lost"), DateTime.UtcNow) };
+        stopped.Pending["before-stop"] = (0, 3_000_000);
+        SetField(harness.Worker, "_procReader", stopped);
+        DateTime previousMinute = DateTime.UtcNow.AddMinutes(-1);
+        SetField(harness.Worker, "_currentMinuteUtc", previousMinute);
+        SetField(harness.Worker, "_lastDiskScanUtc", DateTime.UtcNow);
+        SetField(harness.Worker, "_lastPruneUtc", DateTime.UtcNow);
+        SetField(harness.Worker, "_lastCheckpointUtc", DateTime.UtcNow);
+
+        harness.Worker.SampleOnce(1, new AppConfig { EnableControllerErrorAlerts = false, ProcessMinMbPerMinute = 0 });
+
+        // The sample flushed the completed minute before adding the I/O recovery took, as it does
+        // for any process sample.
+        Assert.Equal(0, harness.Repo.GetProcessWrite("after-restart", previousMinute.AddMinutes(-1), previousMinute.AddMinutes(1)));
+        Assert.Equal(0, harness.Repo.GetProcessWrite("before-stop", previousMinute.AddMinutes(-1), previousMinute.AddMinutes(1)));
+        var accumulated = GetField<Dictionary<string, (long Read, long Write)>>(harness.Worker, "_procAccum");
+        Assert.Equal((0L, 2_000_000L), accumulated["after-restart"]);
+        Assert.Equal((0L, 3_000_000L), accumulated["before-stop"]);
+    }
+
+    [Fact]
+    public void RunSample_MeasuresTheIntervalAfterRecovery()
+    {
+        // The disk counters average over the time since their previous read, so the time a restart
+        // takes must fall inside the interval they are scaled by.
+        var restarted = new FakeProcessReader("ETW (restarted)");
+        using var harness = CreateWithReaders(() => restarted, () => throw new InvalidOperationException("no fallback expected"));
+        SetField(harness.Worker, "_procReader", new FakeProcessReader("ETW") { Failure = Stopped(new IOException("lost")) });
+        bool recoveredBeforeMeasuring = false;
+
+        harness.Worker.RunSample(() =>
+        {
+            recoveredBeforeMeasuring = ReferenceEquals(harness.Worker.ProcessReader, restarted);
+            return 1;
+        }, new AppConfig { EnableControllerErrorAlerts = false });
+
+        Assert.True(recoveredBeforeMeasuring);
     }
 
     private static readonly DateTime StoppedAt = new(2026, 12, 1, 11, 59, 30, DateTimeKind.Utc);
