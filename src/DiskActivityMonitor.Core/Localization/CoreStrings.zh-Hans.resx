@@ -1,0 +1,987 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Alert_HighSsdWriteRateTitle" xml:space="preserve">
+    <value>{0} 的 SSD 写入速率过高</value>
+    <comment>Alert title (toast notification title, dashboard alert list, `dam alerts`). {0} = drive display name, e.g. "C:  (Samsung SSD 990 PRO 2TB)".</comment>
+  </data>
+  <data name="Alert_HighSsdWriteRateMessage" xml:space="preserve">
+    <value>过去 1 小时内写入了 {0}（阈值为 {1}）。</value>
+    <comment>Alert message for the hourly SSD write rule. {0} = bytes written, e.g. "12.4 GB"; {1} = configured threshold, e.g. "10 GB".</comment>
+  </data>
+  <data name="Alert_VeryHighDailySsdWritesTitle" xml:space="preserve">
+    <value>{0} 的每日 SSD 写入量极高</value>
+    <comment>Alert title (critical). {0} = drive display name, e.g. "C:  (Samsung SSD 990 PRO 2TB)".</comment>
+  </data>
+  <data name="Alert_VeryHighDailySsdWritesMessage" xml:space="preserve">
+    <value>24 小时内写入了 {0}（严重阈值为 {1}）。持续保持此级别的写入活动会缩短 SSD 的寿命。</value>
+    <comment>Alert message for the critical 24-hour SSD write rule. {0} = bytes written, e.g. "210 GB"; {1} = critical threshold, e.g. "200 GB".</comment>
+  </data>
+  <data name="Alert_ElevatedDailySsdWritesTitle" xml:space="preserve">
+    <value>{0} 的每日 SSD 写入量偏高</value>
+    <comment>Alert title (warning). {0} = drive display name, e.g. "C:  (Samsung SSD 990 PRO 2TB)".</comment>
+  </data>
+  <data name="Alert_ElevatedDailySsdWritesMessage" xml:space="preserve">
+    <value>过去 24 小时内写入了 {0}（阈值为 {1}）。</value>
+    <comment>Alert message for the 24-hour SSD write warning rule. {0} = bytes written, e.g. "64.2 GB"; {1} = threshold, e.g. "50 GB".</comment>
+  </data>
+  <data name="Alert_ProcessHeavyWritesTitle" xml:space="preserve">
+    <value>进程“{0}”正在请求大量文件写入</value>
+    <comment>Alert title. {0} = process name, e.g. "chrome".</comment>
+  </data>
+  <data name="Alert_ProcessHeavyWritesMessage" xml:space="preserve">
+    <value>{0} 的逻辑文件写入请求：{1}（阈值为每小时 {2}）。物理磁盘写入量可能更低。{3}</value>
+    <comment>Alert message for a heavy-writing process. {0} = process name, e.g. "chrome"; {1} = comma-separated write totals per rolling window built from Alert_BreakdownMinutes/Alert_BreakdownHours, e.g. "1m: 0.8 GB, 5m: 4.1 GB, 15m: 9 GB, 30m: 12 GB, 1h: 15 GB"; {2} = threshold per hour, e.g. "5 GB" ("/h" means per hour); {3} = a sentence about physical writes per drive (Alert_PhysicalWritesByDrive or Alert_NoPhysicalWritesLastHour).</comment>
+  </data>
+  <data name="Alert_AllProcessesHeavyWritesTitle" xml:space="preserve">
+    <value>所有进程合计正在请求大量文件写入</value>
+    <comment>Alert title for the rule that adds up the writes of all processes.</comment>
+  </data>
+  <data name="Alert_AllProcessesHeavyWritesMessage" xml:space="preserve">
+    <value>所有进程合计的逻辑文件写入请求：{0}（阈值为每小时 {1}）。物理磁盘写入量可能更低。{2}</value>
+    <comment>Alert message. {0} = comma-separated write totals per rolling window built from Alert_BreakdownMinutes/Alert_BreakdownHours, e.g. "1m: 0.8 GB, 5m: 4.1 GB, ..., 1h: 15 GB"; {1} = threshold per hour, e.g. "20 GB" ("/h" means per hour); {2} = a sentence about physical writes per drive (Alert_PhysicalWritesByDrive or Alert_NoPhysicalWritesLastHour).</comment>
+  </data>
+  <data name="Alert_BreakdownMinutes" xml:space="preserve">
+    <value>{0} 分钟：{1}</value>
+    <comment>One item of a write-volume breakdown inside a process alert message; keep it very short. {0} = window length in minutes (1, 5, 15 or 30), "m" abbreviates minutes; {1} = bytes written in that window, e.g. "0.8 GB".</comment>
+  </data>
+  <data name="Alert_BreakdownHours" xml:space="preserve">
+    <value>{0} 小时：{1}</value>
+    <comment>One item of a write-volume breakdown inside a process alert message; keep it very short. {0} = window length in hours (1), "h" abbreviates hours; {1} = bytes written in that window, e.g. "15 GB".</comment>
+  </data>
+  <data name="Alert_NoPhysicalWritesLastHour" xml:space="preserve">
+    <value>上一个完整小时内未记录到任何驱动器的物理写入。</value>
+    <comment>Last sentence of a process write alert message when no drive recorded writes.</comment>
+  </data>
+  <data name="Alert_PhysicalWritesByDrive" xml:space="preserve">
+    <value>按驱动器统计的物理写入（所有进程，过去 1 小时）：{0}。无法将进程请求准确归属到某一个驱动器。</value>
+    <comment>Last sentences of a process write alert message. {0} = semicolon-separated list of drive and bytes, e.g. "C:  (Samsung SSD 990 PRO 2TB): 3.2 GB; D:  (WD Blue): 120 MB".</comment>
+  </data>
+  <data name="Alert_ControllerErrorsRepeatedTitle" xml:space="preserve">
+    <value>{0} 上反复出现控制器错误</value>
+    <comment>Alert title (critical) for Windows Disk event 11 storage controller errors. {0} = volume letters or device name, e.g. "E:" or "Harddisk2".</comment>
+  </data>
+  <data name="Alert_ControllerErrorsStorageTitle" xml:space="preserve">
+    <value>{0} 上出现存储控制器错误</value>
+    <comment>Alert title (warning) for Windows Disk event 11 storage controller errors. {0} = volume letters or device name, e.g. "E:" or "Harddisk2".</comment>
+  </data>
+  <data name="Alert_ControllerErrorsMessageOne" xml:space="preserve">
+    <value>过去 {2} 天内，Windows 为 {1} 记录了 {0} 个控制器错误（Disk 事件 11）；最近一次发生于 {3}。{4}即使驱动器仍报告为“正常/联机”，USB/SATA 线缆、端口、电源、硬盘盒或控制器不稳定也可能导致间歇性读取失败。请备份重要数据，并检查或更换连接。</value>
+    <comment>Alert message when exactly one controller error was logged. {0} = error count (always 1); {1} = Windows device path, e.g. "\Device\Harddisk2\DR2"; {2} = number of days in the window, e.g. 7; {3} = local date and time of the latest error, e.g. "Mar 4, 2026 9:15 PM (Pacific Standard Time)"; {4} = a sentence from Alert_ControllerDiskMapsTo or Alert_ControllerDiskNotPresent. "Disk event 11" is the Windows event name. "Healthy/Online" are status values Windows shows.</comment>
+  </data>
+  <data name="Alert_ControllerErrorsMessageMany" xml:space="preserve">
+    <value>过去 {2} 天内，Windows 为 {1} 记录了 {0} 个控制器错误（Disk 事件 11）；最近一次发生于 {3}。{4}即使驱动器仍报告为“正常/联机”，USB/SATA 线缆、端口、电源、硬盘盒或控制器不稳定也可能导致间歇性读取失败。请备份重要数据，并检查或更换连接。</value>
+    <comment>Alert message when several controller errors were logged. {0} = error count, e.g. 14; {1} = Windows device path, e.g. "\Device\Harddisk2\DR2"; {2} = number of days in the window, e.g. 7; {3} = local date and time of the latest error, e.g. "Mar 4, 2026 9:15 PM (Pacific Standard Time)"; {4} = a sentence from Alert_ControllerDiskMapsTo or Alert_ControllerDiskNotPresent. "Disk event 11" is the Windows event name. "Healthy/Online" are status values Windows shows.</comment>
+  </data>
+  <data name="Alert_ControllerDiskNotPresent" xml:space="preserve">
+    <value>该物理磁盘当前不存在，因此没有可用的卷映射。</value>
+    <comment>Sentence inside a controller-error alert message when the disk is not attached.</comment>
+  </data>
+  <data name="Alert_ControllerDiskMapsTo" xml:space="preserve">
+    <value>该设备编号当前对应 {0}。</value>
+    <comment>Sentence inside a controller-error alert message. {0} = drive display name, e.g. "E:  (WD Elements 25A3)".</comment>
+  </data>
+  <data name="Alert_ProcessAttributionFallbackTitle" xml:space="preserve">
+    <value>进程写入跟踪已切换到 Win32 计数器</value>
+    <comment>Alert title when per-process tracking fell back from ETW to Win32 process I/O counters. "Win32" and "ETW" are technical names; HELP refers to this alert by its title.</comment>
+  </data>
+  <data name="Alert_ProcessAttributionFallbackMessage" xml:space="preserve">
+    <value>用于将写入归属到进程的 ETW 内核文件 I/O 会话已于 {0} 停止（{1}），收集器无法使其保持运行。自 {2} 起，进程总计来自 Win32 进程 I/O 计数器：这些计数器还会统计管道和设备 I/O，因此数值偏高，并且无法按文件细分。这两个时间之间的进程 I/O 未被记录。请重新启动 DiskActivityMonitor 服务以恢复使用 ETW。</value>
+    <comment>Alert message. {0} = local time ETW stopped, e.g. "Mar 4, 9:15:02 PM (Pacific Standard Time)"; {1} = technical error, e.g. "IOException: session lost"; {2} = local time the fallback started, same format. "DiskActivityMonitor" is the Windows service name; do not translate it.</comment>
+  </data>
+  <data name="Alert_EnduranceWarningTitle" xml:space="preserve">
+    <value>{0} 的耐久度警告</value>
+    <comment>Alert title for SSD wear/endurance warnings. {0} = drive display name, e.g. "C:  (Samsung SSD 990 PRO 2TB)".</comment>
+  </data>
+  <data name="Alert_TbwLabel" xml:space="preserve">
+    <value>{0:0.#} TBW</value>
+    <comment>Rated endurance inserted into Alert_ConfiguredRating/Alert_AssumedDefaultRating. {0} = terabytes written, e.g. "600". TBW = terabytes written.</comment>
+  </data>
+  <data name="Alert_TbwRangeLabel" xml:space="preserve">
+    <value>{0:0.#} 到 {1:0.#} TBW</value>
+    <comment>Rated endurance range inserted into Alert_ConfiguredRating/Alert_AssumedDefaultRating. {0} = lower bound, e.g. "600"; {1} = upper bound, e.g. "1200". TBW = terabytes written.</comment>
+  </data>
+  <data name="Alert_ConfiguredRating" xml:space="preserve">
+    <value>此驱动器配置的 {0} 额定值</value>
+    <comment>Phrase inserted into endurance alert sentences (Alert_TbwConsumedReason, Alert_RatingProjection, ...), so it starts lowercase. {0} = Alert_TbwLabel or Alert_TbwRangeLabel, e.g. "600 TBW".</comment>
+  </data>
+  <data name="Alert_AssumedDefaultRating" xml:space="preserve">
+    <value>假定的 {0} 默认额定值</value>
+    <comment>Phrase inserted into endurance alert sentences (Alert_TbwConsumedReason, Alert_RatingProjection, ...), so it starts lowercase. {0} = Alert_TbwLabel, e.g. "600 TBW".</comment>
+  </data>
+  <data name="Alert_SmartWearReason" xml:space="preserve">
+    <value>驱动器的 SMART 数据报告已使用 {0}% 的耐久度（剩余 {1:0.##}%）；警告阈值为剩余 {2:0.##}%。</value>
+    <comment>Sentence in an endurance alert message. {0} = percent used, e.g. 93; {1} = percent remaining, e.g. 7; {2} = threshold percent remaining, e.g. 10.</comment>
+  </data>
+  <data name="Alert_SmartWearUsed" xml:space="preserve">
+    <value>驱动器的 SMART 数据报告已使用 {0}% 的耐久度。</value>
+    <comment>Sentence in an endurance alert message. {0} = percent used, e.g. 42.</comment>
+  </data>
+  <data name="Alert_TbwShare" xml:space="preserve">
+    <value>{0:0.##}%</value>
+    <comment>Share of the rating, inserted as {1} into Alert_TbwConsumedReason. {0} = percent, e.g. 91.5.</comment>
+  </data>
+  <data name="Alert_TbwShareRange" xml:space="preserve">
+    <value>{0:0.##}% 到 {1:0.##}%</value>
+    <comment>Share of a rating range, inserted as {1} into Alert_TbwConsumedReasonLowerBound. {0} = share of the upper bound, e.g. 45.2; {1} = share of the lower bound, e.g. 90.4.</comment>
+  </data>
+  <data name="Alert_TbwConsumedReason" xml:space="preserve">
+    <value>累计写入量 {0} 已达到{2}的 {1}；警告阈值为该额定值的 {3:0.##}%。</value>
+    <comment>Sentence in an endurance alert message. {0} = lifetime bytes written, e.g. "550 TB"; {1} = share from Alert_TbwShare, e.g. "91.67%"; {2} = phrase from Alert_ConfiguredRating or Alert_AssumedDefaultRating; {3} = threshold percent, e.g. 90.</comment>
+  </data>
+  <data name="Alert_TbwConsumedReasonLowerBound" xml:space="preserve">
+    <value>累计写入量 {0} 已达到{2}的 {1}；警告阈值为该额定值下限的 {3:0.##}%。</value>
+    <comment>Sentence in an endurance alert message for a rating range. {0} = lifetime bytes written, e.g. "550 TB"; {1} = share range from Alert_TbwShareRange, e.g. "45.83% to 91.67%"; {2} = phrase from Alert_ConfiguredRating; {3} = threshold percent, e.g. 90.</comment>
+  </data>
+  <data name="Alert_TbwEstimateCaveat" xml:space="preserve">
+    <value>此驱动器未报告 SMART 磨损度，也未配置 TBW 额定值，因此这只是估计值。</value>
+    <comment>Sentence appended to an endurance alert reason.</comment>
+  </data>
+  <data name="Alert_SmartWearReached" xml:space="preserve">
+    <value>驱动器的 SMART 磨损度已达到 {0}%。</value>
+    <comment>Sentence in an endurance alert message. {0} = SMART wear percent, e.g. 100.</comment>
+  </data>
+  <data name="Alert_SmartWearProjection" xml:space="preserve">
+    <value>按每天 {0} 计算，驱动器的 SMART 磨损度将在 {1}后达到 100%（根据写入 {3} 后已使用 {2}% 推算）。</value>
+    <comment>Sentence in an endurance alert message. {0} = average bytes written per day, e.g. "85 GB" ("/day" means per day); {1} = projected time from Alert_Days/Alert_Months/Alert_Years or a range from Alert_TimeRange, e.g. "4.2 months to 4.5 months"; {2} = percent used, e.g. 93; {3} = lifetime bytes written, e.g. "410 TB".</comment>
+  </data>
+  <data name="Alert_LifetimePassedRating" xml:space="preserve">
+    <value>累计写入量已超过{0}。</value>
+    <comment>Sentence in an endurance alert message. {0} = phrase from Alert_ConfiguredRating or Alert_AssumedDefaultRating, e.g. "this drive's configured 600 TBW rating".</comment>
+  </data>
+  <data name="Alert_LowerBoundPassedProjection" xml:space="preserve">
+    <value>累计写入量已超过{0}的下限；按每天 {1} 计算，将在 {2}后达到上限。</value>
+    <comment>Sentence in an endurance alert message. {0} = phrase from Alert_ConfiguredRating, e.g. "this drive's configured 600 to 1200 TBW rating"; {1} = average bytes written per day, e.g. "85 GB"; {2} = time from Alert_Days/Alert_Months/Alert_Years, e.g. "8.1 months".</comment>
+  </data>
+  <data name="Alert_LowerBoundPassedNoWrites" xml:space="preserve">
+    <value>累计写入量已超过{0}的下限；最近未记录到写入，因此无法预测达到上限的时间。</value>
+    <comment>Sentence in an endurance alert message. {0} = phrase from Alert_ConfiguredRating, e.g. "this drive's configured 600 to 1200 TBW rating".</comment>
+  </data>
+  <data name="Alert_LowerBoundPassedNeedsCoverage" xml:space="preserve">
+    <value>累计写入量已超过{0}的下限；需要更高的监视覆盖率才能预测达到上限的时间。</value>
+    <comment>Sentence in an endurance alert message. {0} = phrase from Alert_ConfiguredRating, e.g. "this drive's configured 600 to 1200 TBW rating".</comment>
+  </data>
+  <data name="Alert_RatingProjection" xml:space="preserve">
+    <value>按每天 {0} 计算，将在 {2}后达到{1}。</value>
+    <comment>Sentence in an endurance alert message. {0} = average bytes written per day, e.g. "85 GB"; {1} = phrase from Alert_ConfiguredRating or Alert_AssumedDefaultRating; {2} = time from Alert_Days/Alert_Months/Alert_Years or a range from Alert_TimeRange.</comment>
+  </data>
+  <data name="Alert_ProjectedTimeThreshold" xml:space="preserve">
+    <value>预计时间的警告阈值为 {0}。</value>
+    <comment>Sentence in an endurance alert message. {0} = time from Alert_Days/Alert_Months/Alert_Years, e.g. "6 months".</comment>
+  </data>
+  <data name="Alert_EarlierWritesUnknown" xml:space="preserve">
+    <value>开始监视之前的写入量未知，因此实际时间可能更短。</value>
+    <comment>Sentence appended to an endurance projection in an alert message.</comment>
+  </data>
+  <data name="Alert_AdvicePlanReplacement" xml:space="preserve">
+    <value>请备份重要数据，并计划更换驱动器。</value>
+    <comment>Last sentence of an endurance alert based on SMART wear.</comment>
+  </data>
+  <data name="Alert_AdviceWatchSmartHealth" xml:space="preserve">
+    <value>驱动器在超过额定 TBW 后通常仍能继续工作；请备份重要数据，并关注驱动器的 SMART 运行状况。</value>
+    <comment>Last sentence of an endurance alert based on a configured TBW rating.</comment>
+  </data>
+  <data name="Alert_AdviceSetRatedTbw" xml:space="preserve">
+    <value>请备份重要数据，并在“设置”中为此驱动器设置额定 TBW（或使用“查找额定 TBW”），以获得准确的估计值。</value>
+    <comment>Last sentence of an endurance alert based on the default rating. "Look up rated TBW" is the name of a button in the dashboard; translate it the same way as that button.</comment>
+  </data>
+  <data name="Alert_UnknownTime" xml:space="preserve">
+    <value>未知时间</value>
+    <comment>Time phrase inserted into endurance alert sentences where a duration cannot be computed (lowercase, follows "in" / "is").</comment>
+  </data>
+  <data name="Alert_DaysFraction" xml:space="preserve">
+    <value>{0:0.#} 天</value>
+    <comment>Duration under 2 days inserted into endurance alert sentences. {0} = days with one decimal, e.g. "1.5".</comment>
+  </data>
+  <data name="Alert_Days" xml:space="preserve">
+    <value>{0:0} 天</value>
+    <comment>Duration inserted into endurance alert sentences. {0} = whole days, e.g. "45".</comment>
+  </data>
+  <data name="Alert_Months" xml:space="preserve">
+    <value>{0:0.#} 个月</value>
+    <comment>Duration inserted into endurance alert sentences. {0} = months with one decimal, e.g. "8.1".</comment>
+  </data>
+  <data name="Alert_Years" xml:space="preserve">
+    <value>{0:0.#} 年</value>
+    <comment>Duration inserted into endurance alert sentences. {0} = years with one decimal, e.g. "3.4".</comment>
+  </data>
+  <data name="Alert_TimeRange" xml:space="preserve">
+    <value>{0}至 {1}</value>
+    <comment>Range of two durations inserted into endurance alert sentences. {0} = shorter duration, e.g. "4.2 months"; {1} = longer duration, e.g. "4.5 months".</comment>
+  </data>
+  <data name="Smart_ProgressLocating" xml:space="preserve">
+    <value>正在 Windows 存储中查找物理磁盘...</value>
+    <comment>Progress line shown in the dashboard while a live SMART health scan runs.</comment>
+  </data>
+  <data name="Smart_ProgressDeviceStatus" xml:space="preserve">
+    <value>正在检查设备状态和固件...</value>
+    <comment>Progress line shown in the dashboard while a live SMART health scan runs.</comment>
+  </data>
+  <data name="Smart_ProgressNvmeTelemetry" xml:space="preserve">
+    <value>正在直接请求 NVMe SMART/Health 遥测数据...</value>
+    <comment>Progress line shown in the dashboard while a live SMART health scan runs. "SMART/Health" is the name of an NVMe log page.</comment>
+  </data>
+  <data name="Smart_ProgressPreparingReport" xml:space="preserve">
+    <value>正在准备运行状况报告...</value>
+    <comment>Progress line shown in the dashboard while a live SMART health scan runs.</comment>
+  </data>
+  <data name="Smart_Unknown" xml:space="preserve">
+    <value>未知</value>
+    <comment>Status value in the SMART scan report (Windows health, operational status or device status) when Windows reported an unknown state or nothing was scanned yet.</comment>
+  </data>
+  <data name="Smart_NotReported" xml:space="preserve">
+    <value>未报告</value>
+    <comment>Status value in the SMART scan report when Windows did not report a value at all (Windows health, operational status, device status).</comment>
+  </data>
+  <data name="Smart_CountNotReported" xml:space="preserve">
+    <value>未报告</value>
+    <comment>Replaces an error count inside Smart_FindingReliabilityCounters when Windows did not report it (lowercase, mid-sentence).</comment>
+  </data>
+  <data name="Smart_NotAttached" xml:space="preserve">
+    <value>未连接</value>
+    <comment>Shown in the SMART scan report's device path field when the drive is not currently connected.</comment>
+  </data>
+  <data name="Smart_AccessNotAvailable" xml:space="preserve">
+    <value>不可用</value>
+    <comment>SMART telemetry access shown under the telemetry tile of the SMART scan report before anything was read; keep short.</comment>
+  </data>
+  <data name="Smart_AccessDirectAndWindows" xml:space="preserve">
+    <value>直接 NVMe + Windows 计数器</value>
+    <comment>How SMART telemetry was read, shown under the telemetry tile of the SMART scan report; keep short.</comment>
+  </data>
+  <data name="Smart_AccessDirectNvme" xml:space="preserve">
+    <value>直接 NVMe SMART/Health</value>
+    <comment>How SMART telemetry was read, shown under the telemetry tile of the SMART scan report; keep short. "SMART/Health" is an NVMe log page name.</comment>
+  </data>
+  <data name="Smart_AccessWindowsCounters" xml:space="preserve">
+    <value>Windows 可靠性计数器</value>
+    <comment>How SMART telemetry was read, shown under the telemetry tile of the SMART scan report; keep short.</comment>
+  </data>
+  <data name="Smart_AccessNotExposedUsb" xml:space="preserve">
+    <value>USB 桥接器未提供</value>
+    <comment>Why no SMART telemetry was read, shown under the telemetry tile of the SMART scan report; keep short.</comment>
+  </data>
+  <data name="Smart_AccessNotExposedProcess" xml:space="preserve">
+    <value>未向此进程提供</value>
+    <comment>Why no SMART telemetry was read, shown under the telemetry tile of the SMART scan report; keep short.</comment>
+  </data>
+  <data name="Smart_BusUnknown" xml:space="preserve">
+    <value>未知</value>
+    <comment>Storage bus type shown in the SMART scan report when Windows did not name it; keep short.</comment>
+  </data>
+  <data name="Smart_BusVirtual" xml:space="preserve">
+    <value>虚拟</value>
+    <comment>Storage bus type shown in the SMART scan report (a virtual disk); keep short.</comment>
+  </data>
+  <data name="Smart_BusFileBackedVirtual" xml:space="preserve">
+    <value>文件支持的虚拟磁盘</value>
+    <comment>Storage bus type shown in the SMART scan report (a virtual disk backed by a file); keep short.</comment>
+  </data>
+  <data name="Smart_BusStorageSpaces" xml:space="preserve">
+    <value>存储空间</value>
+    <comment>Storage bus type shown in the SMART scan report. "Storage Spaces" is a Windows feature name; use Windows' own translation.</comment>
+  </data>
+  <data name="Smart_BusStorageClassMemory" xml:space="preserve">
+    <value>存储级内存</value>
+    <comment>Storage bus type shown in the SMART scan report (persistent memory such as Intel Optane); keep short.</comment>
+  </data>
+  <data name="Smart_BusCode" xml:space="preserve">
+    <value>总线 {0}</value>
+    <comment>Storage bus type shown in the SMART scan report when Windows reported an unlisted bus code. {0} = numeric code, e.g. 20.</comment>
+  </data>
+  <data name="Smart_StatusCode" xml:space="preserve">
+    <value>状态 {0}</value>
+    <comment>Windows health or operational status shown in the SMART scan report when Windows reported an unlisted code. {0} = numeric code, e.g. 53250.</comment>
+  </data>
+  <data name="Smart_HealthHealthy" xml:space="preserve">
+    <value>正常</value>
+    <comment>Windows storage health value shown in the SMART scan report.</comment>
+  </data>
+  <data name="Smart_HealthWarning" xml:space="preserve">
+    <value>警告</value>
+    <comment>Windows storage health value shown in the SMART scan report.</comment>
+  </data>
+  <data name="Smart_HealthUnhealthy" xml:space="preserve">
+    <value>不正常</value>
+    <comment>Windows storage health value shown in the SMART scan report.</comment>
+  </data>
+  <data name="Smart_OpOther" xml:space="preserve">
+    <value>其他</value>
+    <comment>Windows operational status of a disk (MSFT_PhysicalDisk OperationalStatus), shown in the SMART scan report; several are joined with commas.</comment>
+  </data>
+  <data name="Smart_OpOk" xml:space="preserve">
+    <value>正常</value>
+    <comment>Windows operational status of a disk (MSFT_PhysicalDisk OperationalStatus), shown in the SMART scan report.</comment>
+  </data>
+  <data name="Smart_OpDegraded" xml:space="preserve">
+    <value>降级</value>
+    <comment>Windows operational status of a disk, shown in the SMART scan report.</comment>
+  </data>
+  <data name="Smart_OpStressed" xml:space="preserve">
+    <value>压力过大</value>
+    <comment>Windows operational status of a disk, shown in the SMART scan report.</comment>
+  </data>
+  <data name="Smart_OpPredictiveFailure" xml:space="preserve">
+    <value>预测故障</value>
+    <comment>Windows operational status of a disk, shown in the SMART scan report.</comment>
+  </data>
+  <data name="Smart_OpError" xml:space="preserve">
+    <value>错误</value>
+    <comment>Windows operational status of a disk, shown in the SMART scan report.</comment>
+  </data>
+  <data name="Smart_OpNonRecoverableError" xml:space="preserve">
+    <value>不可恢复的错误</value>
+    <comment>Windows operational status of a disk, shown in the SMART scan report.</comment>
+  </data>
+  <data name="Smart_OpStarting" xml:space="preserve">
+    <value>正在启动</value>
+    <comment>Windows operational status of a disk, shown in the SMART scan report.</comment>
+  </data>
+  <data name="Smart_OpStopping" xml:space="preserve">
+    <value>正在停止</value>
+    <comment>Windows operational status of a disk, shown in the SMART scan report.</comment>
+  </data>
+  <data name="Smart_OpStopped" xml:space="preserve">
+    <value>已停止</value>
+    <comment>Windows operational status of a disk, shown in the SMART scan report.</comment>
+  </data>
+  <data name="Smart_OpInService" xml:space="preserve">
+    <value>服务中</value>
+    <comment>Windows operational status of a disk, shown in the SMART scan report.</comment>
+  </data>
+  <data name="Smart_OpNoContact" xml:space="preserve">
+    <value>无法联系</value>
+    <comment>Windows operational status of a disk, shown in the SMART scan report.</comment>
+  </data>
+  <data name="Smart_OpLostCommunication" xml:space="preserve">
+    <value>通信中断</value>
+    <comment>Windows operational status of a disk, shown in the SMART scan report.</comment>
+  </data>
+  <data name="Smart_OpAborted" xml:space="preserve">
+    <value>已中止</value>
+    <comment>Windows operational status of a disk, shown in the SMART scan report.</comment>
+  </data>
+  <data name="Smart_OpDormant" xml:space="preserve">
+    <value>休眠</value>
+    <comment>Windows operational status of a disk, shown in the SMART scan report.</comment>
+  </data>
+  <data name="Smart_OpSupportingEntityInError" xml:space="preserve">
+    <value>支持实体出错</value>
+    <comment>Windows operational status of a disk, shown in the SMART scan report.</comment>
+  </data>
+  <data name="Smart_OpCompleted" xml:space="preserve">
+    <value>已完成</value>
+    <comment>Windows operational status of a disk, shown in the SMART scan report.</comment>
+  </data>
+  <data name="Smart_OpPowerMode" xml:space="preserve">
+    <value>电源模式</value>
+    <comment>Windows operational status of a disk, shown in the SMART scan report.</comment>
+  </data>
+  <data name="Smart_OpRelocating" xml:space="preserve">
+    <value>正在重新定位</value>
+    <comment>Windows operational status of a disk, shown in the SMART scan report.</comment>
+  </data>
+  <data name="Smart_OpFailedMedia" xml:space="preserve">
+    <value>介质故障</value>
+    <comment>Windows operational status of a disk, shown in the SMART scan report.</comment>
+  </data>
+  <data name="Smart_OpSplit" xml:space="preserve">
+    <value>已拆分</value>
+    <comment>Windows operational status of a disk in a storage pool (its data is split from the pool), shown in the SMART scan report.</comment>
+  </data>
+  <data name="Smart_OpStaleMetadata" xml:space="preserve">
+    <value>元数据过时</value>
+    <comment>Windows operational status of a disk, shown in the SMART scan report.</comment>
+  </data>
+  <data name="Smart_OpIoError" xml:space="preserve">
+    <value>I/O 错误</value>
+    <comment>Windows operational status of a disk (input/output error), shown in the SMART scan report.</comment>
+  </data>
+  <data name="Smart_OpUnrecognizedMetadata" xml:space="preserve">
+    <value>无法识别的元数据</value>
+    <comment>Windows operational status of a disk, shown in the SMART scan report.</comment>
+  </data>
+  <data name="Smart_OpRemovingFromPool" xml:space="preserve">
+    <value>正在从池中移除</value>
+    <comment>Windows operational status of a disk in a storage pool, shown in the SMART scan report.</comment>
+  </data>
+  <data name="Smart_OpInMaintenanceMode" xml:space="preserve">
+    <value>处于维护模式</value>
+    <comment>Windows operational status of a disk, shown in the SMART scan report.</comment>
+  </data>
+  <data name="Smart_OpUpdatingFirmware" xml:space="preserve">
+    <value>正在更新固件</value>
+    <comment>Windows operational status of a disk, shown in the SMART scan report.</comment>
+  </data>
+  <data name="Smart_OpDeviceHardwareError" xml:space="preserve">
+    <value>设备硬件错误</value>
+    <comment>Windows operational status of a disk, shown in the SMART scan report.</comment>
+  </data>
+  <data name="Smart_OpNotUsable" xml:space="preserve">
+    <value>不可用</value>
+    <comment>Windows operational status of a disk, shown in the SMART scan report.</comment>
+  </data>
+  <data name="Smart_OpTransientError" xml:space="preserve">
+    <value>暂时性错误</value>
+    <comment>Windows operational status of a disk, shown in the SMART scan report.</comment>
+  </data>
+  <data name="Smart_OpStartingMaintenanceMode" xml:space="preserve">
+    <value>正在进入维护模式</value>
+    <comment>Windows operational status of a disk, shown in the SMART scan report.</comment>
+  </data>
+  <data name="Smart_OpStoppingMaintenanceMode" xml:space="preserve">
+    <value>正在退出维护模式</value>
+    <comment>Windows operational status of a disk, shown in the SMART scan report.</comment>
+  </data>
+  <data name="Smart_OpThresholdExceeded" xml:space="preserve">
+    <value>超出阈值</value>
+    <comment>Windows operational status of a disk, shown in the SMART scan report.</comment>
+  </data>
+  <data name="Smart_OpAbnormalLatency" xml:space="preserve">
+    <value>延迟异常</value>
+    <comment>Windows operational status of a disk, shown in the SMART scan report.</comment>
+  </data>
+  <data name="Smart_NvmeWarningSpare" xml:space="preserve">
+    <value>可用备用空间低于阈值</value>
+    <comment>One flag of the NVMe critical warning, joined with semicolons into {1} of Smart_FindingCriticalWarning (lowercase).</comment>
+  </data>
+  <data name="Smart_NvmeWarningTemperature" xml:space="preserve">
+    <value>温度超出阈值范围</value>
+    <comment>One flag of the NVMe critical warning, joined with semicolons into {1} of Smart_FindingCriticalWarning (lowercase).</comment>
+  </data>
+  <data name="Smart_NvmeWarningReliability" xml:space="preserve">
+    <value>介质或内部错误导致可靠性下降</value>
+    <comment>One flag of the NVMe critical warning, joined with semicolons into {1} of Smart_FindingCriticalWarning (lowercase).</comment>
+  </data>
+  <data name="Smart_NvmeWarningReadOnly" xml:space="preserve">
+    <value>介质已置于只读模式</value>
+    <comment>One flag of the NVMe critical warning, joined with semicolons into {1} of Smart_FindingCriticalWarning (lowercase).</comment>
+  </data>
+  <data name="Smart_NvmeWarningBackupFailed" xml:space="preserve">
+    <value>易失性内存备份失败</value>
+    <comment>One flag of the NVMe critical warning, joined with semicolons into {1} of Smart_FindingCriticalWarning (lowercase).</comment>
+  </data>
+  <data name="Smart_NvmeWarningPersistentMemory" xml:space="preserve">
+    <value>持久内存区域只读或不可靠</value>
+    <comment>One flag of the NVMe critical warning, joined with semicolons into {1} of Smart_FindingCriticalWarning (lowercase).</comment>
+  </data>
+  <data name="Smart_NvmeWarningReservedBits" xml:space="preserve">
+    <value>已设置保留位</value>
+    <comment>One flag of the NVMe critical warning, joined with semicolons into {1} of Smart_FindingCriticalWarning (lowercase).</comment>
+  </data>
+  <data name="Smart_NvmeWarningNone" xml:space="preserve">
+    <value>无</value>
+    <comment>Shown as {1} of Smart_FindingCriticalWarning when no NVMe critical warning flag is set (lowercase).</comment>
+  </data>
+  <data name="Smart_AlsoRecordsErrorsOne" xml:space="preserve">
+    <value>此警报还记录了 {0} 个控制器错误。</value>
+    <comment>Sentence appended to a SMART scan summary opened from a controller-error alert. {0} = error count (always 1).</comment>
+  </data>
+  <data name="Smart_AlsoRecordsErrorsMany" xml:space="preserve">
+    <value>此警报还记录了 {0} 个控制器错误。</value>
+    <comment>Sentence appended to a SMART scan summary opened from a controller-error alert. {0} = error count, e.g. 14.</comment>
+  </data>
+  <data name="Smart_HeadlineCritical" xml:space="preserve">
+    <value>检测到驱动器运行状况警告</value>
+    <comment>Headline of the SMART scan report (critical result).</comment>
+  </data>
+  <data name="Smart_SummaryCritical" xml:space="preserve">
+    <value>实时扫描发现了 SMART 或 Windows 存储故障。Windows 运行状况为“{0}”；操作状态为“{1}”。请立即备份重要数据。</value>
+    <comment>Summary of the SMART scan report (critical result). {0} = Windows health, e.g. "Unhealthy" (Smart_Health*); {1} = operational statuses, e.g. "Predictive failure, Degraded" (Smart_Op*).</comment>
+  </data>
+  <data name="Smart_HeadlineWindowsWarning" xml:space="preserve">
+    <value>Windows 报告了存储警告</value>
+    <comment>Headline of the SMART scan report when Windows reports a warning.</comment>
+  </data>
+  <data name="Smart_SummaryWindowsWarning" xml:space="preserve">
+    <value>Windows 存储运行状况为“{0}”；操作状态为“{1}”；设备状态为“{2}”。请备份重要数据，并使用驱动器制造商的工具检查驱动器。</value>
+    <comment>Summary of the SMART scan report when Windows reports a warning. {0} = Windows health, e.g. "Warning"; {1} = operational statuses, e.g. "Degraded"; {2} = device status reported by Windows, e.g. "OK" or "Pred Fail" (not translated).</comment>
+  </data>
+  <data name="Smart_HeadlineTemperature" xml:space="preserve">
+    <value>驱动器温度警告</value>
+    <comment>Headline of the SMART scan report when the drive reports a temperature warning.</comment>
+  </data>
+  <data name="Smart_SummaryTemperature" xml:space="preserve">
+    <value>驱动器的 NVMe 严重警告报告温度超出阈值范围，可能过热或过冷。请使驱动器回到其额定工作温度范围内，然后重新扫描。</value>
+    <comment>Summary of the SMART scan report when the drive reports a temperature warning.</comment>
+  </data>
+  <data name="Smart_HeadlineConnection" xml:space="preserve">
+    <value>连接不稳定，需要注意</value>
+    <comment>Headline of the SMART scan report when only Windows controller errors point to a connection problem.</comment>
+  </data>
+  <data name="Smart_SummaryConnectionNoHealthOne" xml:space="preserve">
+    <value>Windows 未报告此磁盘的存储运行状况，且此警报记录了 {0} 个控制器错误。SMART 无法排除线缆、端口、电源或硬盘盒故障。</value>
+    <comment>Summary of the SMART scan report (connection problem, no Windows health). {0} = controller error count (always 1).</comment>
+  </data>
+  <data name="Smart_SummaryConnectionNoHealthMany" xml:space="preserve">
+    <value>Windows 未报告此磁盘的存储运行状况，且此警报记录了 {0} 个控制器错误。SMART 无法排除线缆、端口、电源或硬盘盒故障。</value>
+    <comment>Summary of the SMART scan report (connection problem, no Windows health). {0} = controller error count, e.g. 14.</comment>
+  </data>
+  <data name="Smart_SummaryConnectionOne" xml:space="preserve">
+    <value>Windows 当前报告为“{0}”，但此警报记录了 {1} 个控制器错误。SMART 无法排除线缆、端口、电源或硬盘盒故障。</value>
+    <comment>Summary of the SMART scan report (connection problem). {0} = Windows health, e.g. "Healthy"; {1} = controller error count (always 1).</comment>
+  </data>
+  <data name="Smart_SummaryConnectionMany" xml:space="preserve">
+    <value>Windows 当前报告为“{0}”，但此警报记录了 {1} 个控制器错误。SMART 无法排除线缆、端口、电源或硬盘盒故障。</value>
+    <comment>Summary of the SMART scan report (connection problem). {0} = Windows health, e.g. "Healthy"; {1} = controller error count, e.g. 14.</comment>
+  </data>
+  <data name="Smart_HeadlineHealthy" xml:space="preserve">
+    <value>未检测到驱动器级别的警告迹象</value>
+    <comment>Headline of the SMART scan report (healthy result).</comment>
+  </data>
+  <data name="Smart_SummaryHealthy" xml:space="preserve">
+    <value>实时 SMART 遥测数据和 Windows 存储运行状况当前均未报告驱动器级别的警告。请继续监视，因为单次扫描无法证明连接是稳定的。</value>
+    <comment>Summary of the SMART scan report (healthy result, Windows reports Healthy).</comment>
+  </data>
+  <data name="Smart_SummaryHealthyNoWindowsHealth" xml:space="preserve">
+    <value>实时 SMART 遥测数据当前未报告驱动器级别的警告；Windows 未报告此磁盘的存储运行状况。请继续监视，因为单次扫描无法证明连接是稳定的。</value>
+    <comment>Summary of the SMART scan report (healthy result, no Windows health).</comment>
+  </data>
+  <data name="Smart_SummaryHealthyWindowsHealth" xml:space="preserve">
+    <value>实时 SMART 遥测数据当前未报告驱动器级别的警告；Windows 存储运行状况为“{0}”。请继续监视，因为单次扫描无法证明连接是稳定的。</value>
+    <comment>Summary of the SMART scan report (healthy result). {0} = Windows health, e.g. "Unknown".</comment>
+  </data>
+  <data name="Smart_HeadlineLimitedWindowsHealthy" xml:space="preserve">
+    <value>Windows 报告正常；SMART 访问受限</value>
+    <comment>Headline of the SMART scan report when Windows reports Healthy but no SMART telemetry could be read.</comment>
+  </data>
+  <data name="Smart_HeadlineLimited" xml:space="preserve">
+    <value>SMART 访问受限</value>
+    <comment>Headline of the SMART scan report when no SMART telemetry could be read.</comment>
+  </data>
+  <data name="Smart_SummaryLimitedNoHealth" xml:space="preserve">
+    <value>Windows 未报告此磁盘的存储运行状况，且此连接未提供详细的 SMART 遥测数据。这并不表示驱动器完全正常。</value>
+    <comment>Summary of the SMART scan report (limited access, no Windows health, unknown bus).</comment>
+  </data>
+  <data name="Smart_SummaryLimitedNoHealthBus" xml:space="preserve">
+    <value>Windows 未报告此磁盘的存储运行状况，且此 {0} 路径未提供详细的 SMART 遥测数据。这并不表示驱动器完全正常。</value>
+    <comment>Summary of the SMART scan report (limited access, no Windows health). {0} = bus type, e.g. "USB" or "SATA".</comment>
+  </data>
+  <data name="Smart_SummaryLimited" xml:space="preserve">
+    <value>Windows 报告为“{0}”，但此连接未提供详细的 SMART 遥测数据。这并不表示驱动器完全正常。</value>
+    <comment>Summary of the SMART scan report (limited access, unknown bus). {0} = Windows health, e.g. "Healthy".</comment>
+  </data>
+  <data name="Smart_SummaryLimitedBus" xml:space="preserve">
+    <value>Windows 报告为“{0}”，但此 {1} 路径未提供详细的 SMART 遥测数据。这并不表示驱动器完全正常。</value>
+    <comment>Summary of the SMART scan report (limited access). {0} = Windows health, e.g. "Healthy"; {1} = bus type, e.g. "USB" or "SATA".</comment>
+  </data>
+  <data name="Smart_HeadlineUnavailable" xml:space="preserve">
+    <value>物理磁盘不可用</value>
+    <comment>Headline of the SMART scan report when Windows could not find the disk.</comment>
+  </data>
+  <data name="Smart_SummaryUnavailable" xml:space="preserve">
+    <value>Windows 找不到此物理磁盘，无法进行实时扫描。</value>
+    <comment>Summary of the SMART scan report when Windows could not find the disk.</comment>
+  </data>
+  <data name="Smart_FindingWindowsHealth" xml:space="preserve">
+    <value>Windows 存储运行状况：{0}；操作状态：{1}；设备状态：{2}。</value>
+    <comment>Finding (bullet) in the SMART scan report. {0} = Windows health, e.g. "Healthy"; {1} = operational statuses, e.g. "OK"; {2} = device status reported by Windows, e.g. "OK" (not translated) or "Not reported".</comment>
+  </data>
+  <data name="Smart_FindingOperationalDetails" xml:space="preserve">
+    <value>Windows 操作详细信息：{0}。</value>
+    <comment>Finding (bullet) in the SMART scan report. {0} = comma-separated details reported by Windows (not translated), e.g. "Threshold Exceeded".</comment>
+  </data>
+  <data name="Smart_FindingControllerErrorsOne" xml:space="preserve">
+    <value>警报上下文：{0} 个控制器错误（Disk 事件 11）。这些错误发生在连接/控制器路径中，可能不会改变 SMART 运行状况。</value>
+    <comment>Finding (bullet) in the SMART scan report opened from an alert. {0} = error count (always 1). "Disk event 11" is a Windows event name.</comment>
+  </data>
+  <data name="Smart_FindingControllerErrorsMany" xml:space="preserve">
+    <value>警报上下文：{0} 个控制器错误（Disk 事件 11）。这些错误发生在连接/控制器路径中，可能不会改变 SMART 运行状况。</value>
+    <comment>Finding (bullet) in the SMART scan report opened from an alert. {0} = error count, e.g. 14. "Disk event 11" is a Windows event name.</comment>
+  </data>
+  <data name="Smart_FindingUsbBridgeNoSmart" xml:space="preserve">
+    <value>USB 桥接器未提供详细的 SMART 遥测数据。请尝试使用制造商的诊断工具，或在支持的情况下直接连接驱动器。</value>
+    <comment>Finding (bullet) in the SMART scan report.</comment>
+  </data>
+  <data name="Smart_FindingSmartUnavailable" xml:space="preserve">
+    <value>此进程或存储控制器无法获取详细的 SMART 遥测数据。</value>
+    <comment>Finding (bullet) in the SMART scan report.</comment>
+  </data>
+  <data name="Smart_FindingSmartUnavailableToScan" xml:space="preserve">
+    <value>此次扫描无法获取详细的 SMART 遥测数据：只能从 NVMe 驱动器直接读取 SMART，而 Windows 仅向以管理员身份运行的仪表板返回其可靠性计数器。</value>
+    <comment>Finding (bullet) in the SMART scan report.</comment>
+  </data>
+  <data name="Smart_FindingTemperature" xml:space="preserve">
+    <value>当前驱动器温度（直接 NVMe SMART）：{0}°C。</value>
+    <comment>Finding (bullet) in the SMART scan report. {0} = temperature in degrees Celsius, e.g. 41.</comment>
+  </data>
+  <data name="Smart_FindingEnduranceUsed" xml:space="preserve">
+    <value>报告的已用耐久度（直接 NVMe SMART）：{0}%。</value>
+    <comment>Finding (bullet) in the SMART scan report. {0} = percent of rated endurance used, e.g. 12.</comment>
+  </data>
+  <data name="Smart_FindingAvailableSpare" xml:space="preserve">
+    <value>NVMe 可用备用空间：{0}%。</value>
+    <comment>Finding (bullet) in the SMART scan report. {0} = percent of spare capacity left, e.g. 100.</comment>
+  </data>
+  <data name="Smart_FindingCriticalWarning" xml:space="preserve">
+    <value>NVMe 严重警告 0x{0:X2}（直接 SMART）：{1}。</value>
+    <comment>Finding (bullet) in the SMART scan report. {0} = warning byte shown as two hex digits after "0x", e.g. "04" (keep "0x{0:X2}" unchanged); {1} = semicolon-separated flags from Smart_NvmeWarning*, e.g. "none".</comment>
+  </data>
+  <data name="Smart_FindingMediaErrors" xml:space="preserve">
+    <value>直接 NVMe SMART 报告了 {0:N0} 个介质/数据完整性错误。</value>
+    <comment>Finding (bullet) in the SMART scan report. {0} = error count, e.g. 0 or 1,024.</comment>
+  </data>
+  <data name="Smart_FindingReliabilityCounters" xml:space="preserve">
+    <value>Windows 可靠性计数器 - 读取错误：总计 {0}，未纠正 {1}；写入错误：总计 {2}，未纠正 {3}。</value>
+    <comment>Finding (bullet) in the SMART scan report. {0}-{3} = error counts, e.g. "0" or "1,024", or Smart_CountNotReported.</comment>
+  </data>
+  <data name="Smart_FindingRecommendedConnection" xml:space="preserve">
+    <value>建议：备份重要数据，重新插拔或更换线缆，尝试其他端口和电源，并测试硬盘盒/控制器。</value>
+    <comment>Finding (bullet) in the SMART scan report opened from a controller-error alert.</comment>
+  </data>
+  <data name="FileTarget_LabelNtfsMetadata" xml:space="preserve">
+    <value>NTFS 元数据</value>
+    <comment>Kind column of the per-file write tables (dashboard and "dam files") for NTFS internal metadata files ($Mft, $LogFile, $UsnJrnl); keep short.</comment>
+  </data>
+  <data name="FileTarget_LabelPagingFile" xml:space="preserve">
+    <value>分页文件</value>
+    <comment>Kind column of the per-file write tables (dashboard and "dam files") for the paging/swap file (pagefile.sys); keep short.</comment>
+  </data>
+  <data name="FileTarget_LabelHibernation" xml:space="preserve">
+    <value>休眠</value>
+    <comment>Kind column of the per-file write tables (dashboard and "dam files") for the hibernation / fast-startup image (hiberfil.sys); keep short.</comment>
+  </data>
+  <data name="FileTarget_LabelRegistryHive" xml:space="preserve">
+    <value>注册表配置单元</value>
+    <comment>Kind column of the per-file write tables (dashboard and "dam files") for registry hive files (NTUSER.DAT, SYSTEM, ...); keep short.</comment>
+  </data>
+  <data name="FileTarget_LabelEventLog" xml:space="preserve">
+    <value>事件日志</value>
+    <comment>Kind column of the per-file write tables (dashboard and "dam files") for Windows event log files (.evtx); keep short.</comment>
+  </data>
+  <data name="FileTarget_LabelWindowsUpdate" xml:space="preserve">
+    <value>Windows 更新</value>
+    <comment>Kind column of the per-file write tables (dashboard and "dam files") for Windows Update download and servicing files; "Windows Update" is the Windows feature name; keep short.</comment>
+  </data>
+  <data name="FileTarget_LabelSearchIndex" xml:space="preserve">
+    <value>搜索索引</value>
+    <comment>Kind column of the per-file write tables (dashboard and "dam files") for the Windows Search index; keep short.</comment>
+  </data>
+  <data name="FileTarget_LabelDefender" xml:space="preserve">
+    <value>Defender</value>
+    <comment>Kind column of the per-file write tables (dashboard and "dam files") for Microsoft Defender files; "Defender" is a product name; keep short.</comment>
+  </data>
+  <data name="FileTarget_LabelVirtualDisk" xml:space="preserve">
+    <value>虚拟磁盘</value>
+    <comment>Kind column of the per-file write tables (dashboard and "dam files") for virtual disk images (.vhdx, .vmdk); keep short.</comment>
+  </data>
+  <data name="FileTarget_LabelShadowCopy" xml:space="preserve">
+    <value>卷影副本</value>
+    <comment>Kind column of the per-file write tables (dashboard and "dam files") for Volume Shadow Copy / System Restore storage; keep short.</comment>
+  </data>
+  <data name="FileTarget_LabelTemporary" xml:space="preserve">
+    <value>临时</value>
+    <comment>Kind column of the per-file write tables (dashboard and "dam files") for temporary files; keep short.</comment>
+  </data>
+  <data name="FileTarget_LabelLogFile" xml:space="preserve">
+    <value>日志文件</value>
+    <comment>Kind column of the per-file write tables (dashboard and "dam files") for application or system log files; keep short.</comment>
+  </data>
+  <data name="FileTarget_LabelDatabase" xml:space="preserve">
+    <value>数据库</value>
+    <comment>Kind column of the per-file write tables (dashboard and "dam files") for database, index and journal files; keep short.</comment>
+  </data>
+  <data name="FileTarget_LabelNetworkPath" xml:space="preserve">
+    <value>网络路径</value>
+    <comment>Kind column of the per-file write tables (dashboard and "dam files") for a network (UNC) path rather than a local disk; keep short.</comment>
+  </data>
+  <data name="FileTarget_LabelFile" xml:space="preserve">
+    <value>文件</value>
+    <comment>Kind column of the per-file write tables (dashboard and "dam files") for an ordinary file; keep short.</comment>
+  </data>
+  <data name="FileTarget_ExplainNtfsMetadata" xml:space="preserve">
+    <value>由文件系统自身写入的 NTFS 管理数据：主文件表、事务日志、分配位图和更改日志。此处写入量大表示有大量文件正在被创建、重命名、扩展或删除。</value>
+    <comment>Explanation shown for a file target in the dashboard per-file write list: what causes writes to this kind of file.</comment>
+  </data>
+  <data name="FileTarget_ExplainPagingFile" xml:space="preserve">
+    <value>内存管理器将内存页从 RAM 写出。此项增长是因为计算机内存不足，而不是因为应用程序请求写入文件。</value>
+    <comment>Explanation shown for a file target in the dashboard per-file write list: what causes writes to this kind of file.</comment>
+  </data>
+  <data name="FileTarget_ExplainHibernation" xml:space="preserve">
+    <value>计算机休眠或快速启动关机时写入的休眠映像。</value>
+    <comment>Explanation shown for a file target in the dashboard per-file write list: what causes writes to this kind of file.</comment>
+  </data>
+  <data name="FileTarget_ExplainRegistry" xml:space="preserve">
+    <value>刷新到磁盘的注册表配置单元。频繁写入设置的应用程序会通过内核显示在此处，而不是以其自身名称显示。</value>
+    <comment>Explanation shown for a file target in the dashboard per-file write list: what causes writes to this kind of file.</comment>
+  </data>
+  <data name="FileTarget_ExplainEventLog" xml:space="preserve">
+    <value>正在追加写入的 Windows 事件日志通道。</value>
+    <comment>Explanation shown for a file target in the dashboard per-file write list: what causes writes to this kind of file.</comment>
+  </data>
+  <data name="FileTarget_ExplainWindowsUpdate" xml:space="preserve">
+    <value>Windows 更新包和组件维护。</value>
+    <comment>Explanation shown for a file target in the dashboard per-file write list: what causes writes to this kind of file.</comment>
+  </data>
+  <data name="FileTarget_ExplainSearchIndex" xml:space="preserve">
+    <value>正在重建或更新的 Windows 搜索索引。</value>
+    <comment>Explanation shown for a file target in the dashboard per-file write list: what causes writes to this kind of file.</comment>
+  </data>
+  <data name="FileTarget_ExplainDefender" xml:space="preserve">
+    <value>Microsoft Defender 定义更新和扫描记录数据。</value>
+    <comment>Explanation shown for a file target in the dashboard per-file write list: what causes writes to this kind of file.</comment>
+  </data>
+  <data name="FileTarget_ExplainVirtualDisk" xml:space="preserve">
+    <value>虚拟磁盘映像。在虚拟机、容器或 WSL 发行版内写入的所有内容都会落入这一个主机文件中。</value>
+    <comment>Explanation shown for a file target in the dashboard per-file write list: what causes writes to this kind of file.</comment>
+  </data>
+  <data name="FileTarget_ExplainShadowCopy" xml:space="preserve">
+    <value>卷影复制/系统还原数据，通常在备份或创建还原点期间写入。</value>
+    <comment>Explanation shown for a file target in the dashboard per-file write list: what causes writes to this kind of file.</comment>
+  </data>
+  <data name="FileTarget_ExplainTemporary" xml:space="preserve">
+    <value>通常很快就会被删除的临时文件。</value>
+    <comment>Explanation shown for a file target in the dashboard per-file write list: what causes writes to this kind of file.</comment>
+  </data>
+  <data name="FileTarget_ExplainLogFile" xml:space="preserve">
+    <value>日志、跟踪或故障转储输出。</value>
+    <comment>Explanation shown for a file target in the dashboard per-file write list: what causes writes to this kind of file.</comment>
+  </data>
+  <data name="FileTarget_ExplainDatabase" xml:space="preserve">
+    <value>正在原位更新的数据库、索引或日志文件。</value>
+    <comment>Explanation shown for a file target in the dashboard per-file write list: what causes writes to this kind of file.</comment>
+  </data>
+  <data name="FileTarget_ExplainNetwork" xml:space="preserve">
+    <value>网络路径，因此数据通过网络传出，而不是写入本地磁盘。</value>
+    <comment>Explanation shown for a file target in the dashboard per-file write list: what causes writes to this kind of file.</comment>
+  </data>
+  <data name="FileTarget_ExplainFile" xml:space="preserve">
+    <value>普通文件写入。</value>
+    <comment>Explanation shown for a file target in the dashboard per-file write list: what causes writes to this kind of file.</comment>
+  </data>
+  <data name="FileTarget_ExplainOtherFiles" xml:space="preserve">
+    <value>此进程写入的所有其他内容的合计。如果此处占比较大，说明写入分散在许多文件中，而不是集中在少数几个文件中；这通常是内核为整台计算机刷新缓存页的表现。</value>
+    <comment>Explanation shown for the "(all other files)" row of the dashboard per-file write list, which adds up the files too small or too many to list.</comment>
+  </data>
+  <data name="FileTarget_ProcessSystem" xml:space="preserve">
+    <value>System 是 Windows 内核本身（PID 4），而不是应用程序。它的写入由内核组件代表整台计算机发出：缓存管理器刷新其他应用程序修改过的页面、NTFS 元数据和日志更新、内存管理器写入分页文件，以及内核模式驱动程序。下面的文件说明了是其中哪项活动导致了写入。</value>
+    <comment>Note shown above the per-file write list (dashboard and "dam files") for the process named "System"; keep the process name "System" untranslated.</comment>
+  </data>
+  <data name="FileTarget_ProcessRegistry" xml:space="preserve">
+    <value>Registry 是拥有注册表配置单元内存的内核进程；它的写入是为更改了设置的应用程序执行的配置单元刷新。</value>
+    <comment>Note shown above the per-file write list (dashboard and "dam files") for the process named "Registry"; keep the leading process name "Registry" untranslated.</comment>
+  </data>
+  <data name="FileTarget_ProcessMemCompression" xml:space="preserve">
+    <value>Memory Compression（内存压缩）是负责管理压缩内存页的内核进程；它的文件写入与分页有关，而与应用程序数据无关。</value>
+    <comment>Note shown above the per-file write list (dashboard and "dam files") for the Windows process "MemCompression" (shown as Memory Compression in Task Manager).</comment>
+  </data>
+  <data name="Tbw_LookupDisabled" xml:space="preserve">
+    <value>已在“设置”中禁用网络 TBW 查找。</value>
+    <comment>Reason shown in the dashboard's TBW lookup panel when the lookup cannot run. TBW = terabytes written (rated SSD endurance).</comment>
+  </data>
+  <data name="Tbw_ProviderNotConfigured" xml:space="preserve">
+    <value>未配置 {0}。请在“设置”中添加搜索 API 密钥。</value>
+    <comment>Reason shown in the dashboard's TBW lookup panel. {0} = web search service name, e.g. "Serper.dev" or "Google Custom Search" (not translated).</comment>
+  </data>
+  <data name="Tbw_FoundryNotInstalled" xml:space="preserve">
+    <value>未安装 Foundry Local。请通过 Windows 程序包管理器安装官方 Microsoft 程序包；Windows 可能会请求你批准。</value>
+    <comment>Reason shown in the dashboard's TBW lookup panel. "Foundry Local" is a Microsoft product name; "Windows Package Manager" is a Windows feature name.</comment>
+  </data>
+  <data name="Tbw_FoundryServiceNotStarted" xml:space="preserve">
+    <value>无法启动 Foundry Local 服务。</value>
+    <comment>Reason shown in the dashboard's TBW lookup panel. "Foundry Local" is a Microsoft product name.</comment>
+  </data>
+  <data name="Tbw_NoModelInstalled" xml:space="preserve">
+    <value>尚未安装兼容的设备上的模型。</value>
+    <comment>Reason shown in the dashboard's TBW lookup panel when no local AI model has been downloaded.</comment>
+  </data>
+  <data name="Tbw_NoDriveModel" xml:space="preserve">
+    <value>没有可用的驱动器型号。</value>
+    <comment>Note shown in the dashboard's TBW lookup panel when the drive reports no model name to search for.</comment>
+  </data>
+  <data name="Tbw_NoWebResults" xml:space="preserve">
+    <value>未找到此驱动器的网络搜索结果。</value>
+    <comment>Note shown in the dashboard's TBW lookup panel when the web search returned nothing.</comment>
+  </data>
+  <data name="Tbw_DeterministicParser" xml:space="preserve">
+    <value>确定性证据解析器</value>
+    <comment>Progress detail of the TBW lookup naming the analysis method used instead of an AI model (a rule-based text parser).</comment>
+  </data>
+  <data name="Tbw_NoExplicitSerperRating" xml:space="preserve">
+    <value>Serper 证据中没有明确且与容量匹配的 TBW 额定值。</value>
+    <comment>Note shown in the dashboard's TBW lookup panel. "Serper" is a web search service name.</comment>
+  </data>
+  <data name="Tbw_NoRatingExtracted" xml:space="preserve">
+    <value>无法从搜索结果中提取 TBW 额定值。</value>
+    <comment>Note shown in the dashboard's TBW lookup panel.</comment>
+  </data>
+  <data name="Tbw_LookupFailed" xml:space="preserve">
+    <value>查找失败：{0}</value>
+    <comment>Note shown in the dashboard's TBW lookup panel. {0} = technical error message, e.g. "Response status code does not indicate success: 403 (Forbidden)."</comment>
+  </data>
+  <data name="Tbw_SearchProviderFallback" xml:space="preserve">
+    <value>搜索提供程序</value>
+    <comment>Generic name shown in the TBW lookup diagnostics ("Provider: ...") when the search service is unknown.</comment>
+  </data>
+  <data name="Tbw_GoogleNotConfigured" xml:space="preserve">
+    <value>未配置 Google Custom Search 密钥/引擎 ID。</value>
+    <comment>Error shown in the TBW lookup panel when a search runs without Google Custom Search credentials. "Google Custom Search" is a product name.</comment>
+  </data>
+  <data name="Tbw_SerperNotConfigured" xml:space="preserve">
+    <value>未配置 Serper.dev API 密钥。</value>
+    <comment>Error shown in the TBW lookup panel when a search runs without a Serper.dev key. "Serper.dev" is a product name.</comment>
+  </data>
+  <data name="Foundry_WingetUnavailable" xml:space="preserve">
+    <value>Windows 程序包管理器（winget）不可用。请从 Microsoft Store 安装“应用安装程序”，然后重试。</value>
+    <comment>Error shown in the dashboard when Foundry Local cannot be installed. "Windows Package Manager", "winget", "App Installer" and "Microsoft Store" are product names; use Microsoft's translations.</comment>
+  </data>
+  <data name="Foundry_ProgressInstalling" xml:space="preserve">
+    <value>正在下载并安装官方 Microsoft 程序包...</value>
+    <comment>Progress line shown in the dashboard while Foundry Local is installed.</comment>
+  </data>
+  <data name="Foundry_InstallFailed" xml:space="preserve">
+    <value>Foundry Local 安装失败（winget 退出代码 0x{0:X8}）。请检查 Internet 连接和 Windows 程序包管理器，然后重试。</value>
+    <comment>Error shown in the dashboard. {0} = winget exit code shown as 8 hex digits after "0x", e.g. "8A150014" (keep "0x{0:X8}" unchanged).</comment>
+  </data>
+  <data name="Foundry_ProgressVerifying" xml:space="preserve">
+    <value>正在验证 Foundry Local 命令...</value>
+    <comment>Progress line shown in the dashboard while Foundry Local is installed.</comment>
+  </data>
+  <data name="Foundry_CommandUnavailable" xml:space="preserve">
+    <value>Foundry Local 已安装，但其命令不可用。请注销并重新登录，然后重试。</value>
+    <comment>Error shown in the dashboard after installing Foundry Local.</comment>
+  </data>
+  <data name="Foundry_VerificationFailed" xml:space="preserve">
+    <value>Foundry Local 已安装，但验证失败（退出代码 0x{0:X8}）。</value>
+    <comment>Error shown in the dashboard after installing Foundry Local. {0} = exit code shown as 8 hex digits after "0x", e.g. "00000001" (keep "0x{0:X8}" unchanged).</comment>
+  </data>
+  <data name="Foundry_EndpointNotLoopback" xml:space="preserve">
+    <value>Foundry Local 终结点必须使用环回地址。</value>
+    <comment>Error that can appear after "Lookup failed:" in the TBW lookup panel when the local AI service address is not on this computer.</comment>
+  </data>
+  <data name="FileOps_NoPathSupplied" xml:space="preserve">
+    <value>未提供文件路径。</value>
+    <comment>Result message of a file delete in the dashboard's file tools.</comment>
+  </data>
+  <data name="FileOps_FileNoLongerExists" xml:space="preserve">
+    <value>该文件已不存在。</value>
+    <comment>Result message of a file delete or a live file tail in the dashboard's file tools.</comment>
+  </data>
+  <data name="FileOps_DeleteReadOnly" xml:space="preserve">
+    <value>该文件被标记为只读。请清除只读属性，然后重试。</value>
+    <comment>Result message of a file delete in the dashboard's file tools.</comment>
+  </data>
+  <data name="FileOps_FileDeleted" xml:space="preserve">
+    <value>已删除文件。</value>
+    <comment>Result message of a successful file delete in the dashboard's file tools.</comment>
+  </data>
+  <data name="FileOps_DeleteAccessDenied" xml:space="preserve">
+    <value>拒绝访问。该文件可能受保护、归其他帐户所有，或需要管理员权限。</value>
+    <comment>Result message of a file delete in the dashboard's file tools.</comment>
+  </data>
+  <data name="FileOps_DeleteFailed" xml:space="preserve">
+    <value>无法删除该文件：{0}</value>
+    <comment>Result message of a file delete in the dashboard's file tools. {0} = technical error message from Windows, e.g. "The directory name is invalid."</comment>
+  </data>
+  <data name="FileOps_DeleteInUse" xml:space="preserve">
+    <value>该文件正由另一个进程使用。</value>
+    <comment>Result message of a file delete in the dashboard's file tools.</comment>
+  </data>
+  <data name="FileOps_ReadAccessDenied" xml:space="preserve">
+    <value>拒绝访问。读取此文件需要其他权限。</value>
+    <comment>Error shown in the dashboard's live file tail viewer.</comment>
+  </data>
+  <data name="FileOps_ReadLocked" xml:space="preserve">
+    <value>该文件已被另一个进程以独占方式锁定，因此无法读取。</value>
+    <comment>Error shown in the dashboard's live file tail viewer.</comment>
+  </data>
+  <data name="FileOps_ReadFailed" xml:space="preserve">
+    <value>无法读取该文件：{0}</value>
+    <comment>Error shown in the dashboard's live file tail viewer. {0} = technical error message from Windows.</comment>
+  </data>
+  <data name="Handle_DownloadUrlUntrusted" xml:space="preserve">
+    <value>Handle 下载 URL 不是官方 Sysinternals 终结点。</value>
+    <comment>Error shown after "Handle could not be downloaded:" in the dashboard. "Handle" is the Sysinternals Handle tool (product name, do not translate); "Sysinternals" is a product name.</comment>
+  </data>
+  <data name="Handle_DownloadRedirectUntrusted" xml:space="preserve">
+    <value>Handle 下载被重定向到不受信任的主机：{0}。</value>
+    <comment>Error shown after "Handle could not be downloaded:" in the dashboard. {0} = host name, e.g. "example.com". "Handle" is the Sysinternals Handle tool (do not translate).</comment>
+  </data>
+  <data name="Handle_ArchiveMissingExecutable" xml:space="preserve">
+    <value>下载的存档中不包含 Handle 可执行文件。</value>
+    <comment>Error shown after "Handle could not be downloaded:" in the dashboard. "Handle" is the Sysinternals Handle tool (do not translate).</comment>
+  </data>
+  <data name="Handle_CouldNotStart" xml:space="preserve">
+    <value>无法启动 Handle。</value>
+    <comment>Status shown in the dashboard's "who holds this file" tool. "Handle" is the Sysinternals Handle tool (do not translate).</comment>
+  </data>
+  <data name="Handle_TimedOut" xml:space="preserve">
+    <value>Handle 未在 45 秒内完成。</value>
+    <comment>Status shown in the dashboard's "who holds this file" tool. "Handle" is the Sysinternals Handle tool (do not translate).</comment>
+  </data>
+  <data name="Handle_CouldNotStartReason" xml:space="preserve">
+    <value>无法启动 Handle：{0}</value>
+    <comment>Status shown in the dashboard's "who holds this file" tool. {0} = technical error message from Windows, e.g. "Access is denied." "Handle" is the Sysinternals Handle tool (do not translate).</comment>
+  </data>
+  <data name="Update_DownloadSizeMismatch" xml:space="preserve">
+    <value>下载的安装程序大小与受信任的发布版本元数据不匹配。</value>
+    <comment>Status line in the dashboard's app update panel when an update download is rejected.</comment>
+  </data>
+  <data name="Update_DownloadTooLarge" xml:space="preserve">
+    <value>下载的安装程序大小超出了受信任的发布版本元数据。</value>
+    <comment>Status line in the dashboard's app update panel when an update download is rejected.</comment>
+  </data>
+  <data name="Update_HashMismatch" xml:space="preserve">
+    <value>安装程序未通过 SHA-256 完整性验证。</value>
+    <comment>Status line in the dashboard's app update panel when an update download is rejected. "SHA-256" is a checksum name.</comment>
+  </data>
+  <data name="Update_UntrustedAsset" xml:space="preserve">
+    <value>此发布版本不包含受信任的安装程序文件。</value>
+    <comment>Status line in the dashboard's app update panel when an update download is rejected.</comment>
+  </data>
+  <data name="Update_TooManyRedirects" xml:space="preserve">
+    <value>下载安装程序时重定向次数过多。</value>
+    <comment>Status line in the dashboard's app update panel when an update download fails.</comment>
+  </data>
+  <data name="Update_InsecureRedirect" xml:space="preserve">
+    <value>已拒绝不安全的安装程序下载重定向。</value>
+    <comment>Status line in the dashboard's app update panel when an update download is rejected.</comment>
+  </data>
+  <data name="Update_HttpError" xml:space="preserve">
+    <value>GitHub 返回了 HTTP {0}。</value>
+    <comment>Status line in the dashboard's app update panel. {0} = HTTP status code, e.g. 404.</comment>
+  </data>
+  <data name="Update_ReleaseNotesTruncated" xml:space="preserve">
+    <value>[发行说明已被 Disk Activity Monitor 截断。]</value>
+    <comment>Appended on its own line to very long release notes shown in the dashboard's app update panel. "Disk Activity Monitor" is the product name (do not translate).</comment>
+  </data>
+  <data name="Time_ZoneLabel" xml:space="preserve">
+    <value>显示的时间为本地时间（{0}）</value>
+    <comment>Note under time-based tables ("dam trends" in the CLI). {0} = Windows time zone id, e.g. "Pacific Standard Time" (not translated).</comment>
+  </data>
+  <data name="Disk_Label" xml:space="preserve">
+    <value>磁盘 {0}</value>
+    <comment>Short name of a drive without volume letters or model name (dashboard, tray tooltip, alerts, CLI). {0} = Windows disk number or stored drive id, e.g. 2.</comment>
+  </data>
+  <data name="Disk_Win32ProcessCountersDescription" xml:space="preserve">
+    <value>Win32 进程 I/O 计数器（上限：文件 + 管道 + 设备 I/O）</value>
+    <comment>How per-process writes are measured, shown after "Process tracking :" in "dam status". "Win32" is a technical name.</comment>
+  </data>
+  <data name="Service_EtwDescription" xml:space="preserve">
+    <value>ETW 逻辑文件 I/O 请求（按进程/服务；不含管道/设备 I/O）</value>
+    <comment>How per-process writes are measured, shown after "Process tracking :" in "dam status". "ETW" (Event Tracing for Windows) is a technical name.</comment>
+  </data>
+  <data name="Service_InterruptionRestarted" xml:space="preserve">
+    <value>ETW 于 {0} 停止（{1}），并于 {2} 重新启动；期间的进程 I/O 未被记录</value>
+    <comment>Shown after "Last interruption :" in "dam status". {0} = local time ETW stopped, e.g. "Mar 4, 9:15:02 PM (Pacific Standard Time)"; {1} = technical error, e.g. "IOException: session lost"; {2} = local time it was restarted, same format. No final period.</comment>
+  </data>
+  <data name="Service_InterruptionRestartFailed" xml:space="preserve">
+    <value>ETW 于 {0} 停止（{1}），且无法重新启动 ETW 会话；已于 {2} 切换到 Win32 计数器；期间的进程 I/O 未被记录</value>
+    <comment>Shown after "Last interruption :" in "dam status". {0} = local time ETW stopped, e.g. "Mar 4, 9:15:02 PM (Pacific Standard Time)"; {1} = technical error, e.g. "IOException: session lost"; {2} = local time the fallback started, same format. No final period.</comment>
+  </data>
+  <data name="Service_InterruptionStoppedAgain" xml:space="preserve">
+    <value>ETW 于 {0} 停止（{1}），且在重新启动后一小时内再次停止；已于 {2} 切换到 Win32 计数器；期间的进程 I/O 未被记录</value>
+    <comment>Shown after "Last interruption :" in "dam status". {0} = local time ETW stopped, e.g. "Mar 4, 9:15:02 PM (Pacific Standard Time)"; {1} = technical error, e.g. "IOException: session lost"; {2} = local time the fallback started, same format. No final period.</comment>
+  </data>
+</root>
