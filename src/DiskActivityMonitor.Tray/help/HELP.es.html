@@ -1,0 +1,2635 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="es" xml:lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Ayuda de Disk Activity Monitor</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid #1a1a1a;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #15181b;
+      --surface: #1e2228;
+      --surface-2: #252a31;
+      --border: #343b45;
+      --text: #e6e9ed;
+      --muted: #a8afb9;
+      --accent: #64a7ff;
+      --toc-width: 280px;
+    }
+
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      box-sizing: border-box;
+      font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+      line-height: 1.6;
+      margin: 0;
+      max-width: 1260px;
+      padding: 24px 42px 80px calc(var(--toc-width) + 34px);
+      text-rendering: optimizeLegibility;
+    }
+
+    h1, h2, h3, h4 {
+      color: #fff;
+      font-family: "Segoe UI Variable Display", "Segoe UI Semibold", "Segoe UI", sans-serif;
+      line-height: 1.25;
+      scroll-margin-top: 18px;
+    }
+    h1 { font-size: 30px; margin-top: 0; }
+    h2 { border-bottom: 1px solid var(--border); font-size: 22px; margin-top: 42px; padding-bottom: 8px; }
+    h3 { font-size: 17px; margin-top: 28px; }
+    a { color: var(--accent); }
+    strong { color: #fff; }
+    blockquote {
+      background: var(--surface);
+      border-left: 4px solid var(--accent);
+      margin: 18px 0;
+      padding: 10px 16px;
+    }
+    code {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      color: #d9e8ff;
+      font-family: "Cascadia Mono", Consolas, monospace;
+      font-size: .9em;
+      padding: 1px 5px;
+    }
+    pre {
+      background: #111418;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: auto;
+      padding: 14px 16px;
+    }
+    pre code { background: none; border: 0; padding: 0; }
+    table { border-collapse: collapse; display: block; max-width: 100%; overflow-x: auto; }
+    th, td { border: 1px solid var(--border); padding: 7px 10px; text-align: left; vertical-align: top; }
+    th { background: var(--surface-2); color: #fff; }
+    tr:nth-child(even) { background: rgba(255,255,255,.025); }
+    hr { border: 0; border-top: 1px solid var(--border); margin: 34px 0; }
+
+    #TOC {
+      background: #111418;
+      border-right: 1px solid var(--border);
+      bottom: 0;
+      box-sizing: border-box;
+      font-size: 13px;
+      left: 0;
+      overflow: auto;
+      padding: 18px 12px 32px;
+      position: fixed;
+      top: 0;
+      width: var(--toc-width);
+    }
+    #toc-brand {
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 10px;
+      padding: 2px 9px 14px;
+    }
+    .toc-brand-title { color: #fff; display: block; font-size: 16px; font-weight: 700; }
+    .toc-brand-sub { color: var(--muted); display: block; font-size: 11px; margin-top: 3px; }
+    #TOC ul { list-style: none; margin: 0; padding: 0; }
+    #TOC ul ul { border-left: 1px solid rgba(255,255,255,.1); margin-left: 9px; padding-left: 12px; }
+    #TOC a {
+      border-radius: 5px;
+      color: #cbd1da;
+      display: block;
+      padding: 5px 8px;
+      text-decoration: none;
+    }
+    #TOC a:hover, #TOC a.active { background: rgba(100,167,255,.16); color: #fff; }
+    #TOC > ul > li > a { font-weight: 650; }
+
+    /* Right-to-left help (pandoc sets dir="rtl" on <html> for Arabic): mirror the fixed contents rail. */
+    [dir="rtl"] body { padding: 24px calc(var(--toc-width) + 34px) 80px 42px; }
+    [dir="rtl"] #TOC { border-left: 1px solid var(--border); border-right: 0; left: auto; right: 0; }
+    [dir="rtl"] #TOC ul ul { border-left: 0; border-right: 1px solid rgba(255,255,255,.1); margin-left: 0; margin-right: 9px; padding-left: 0; padding-right: 12px; }
+    [dir="rtl"] blockquote { border-left: 0; border-right: 4px solid var(--accent); }
+    [dir="rtl"] th, [dir="rtl"] td { text-align: right; }
+    [dir="rtl"] pre, [dir="rtl"] code { direction: ltr; unicode-bidi: isolate; }
+
+    @media (max-width: 800px) {
+      :root { --toc-width: 220px; }
+      body { padding-left: calc(var(--toc-width) + 22px); padding-right: 22px; }
+      [dir="rtl"] body { padding-left: 22px; padding-right: calc(var(--toc-width) + 22px); }
+    }
+  </style>
+  <script>
+    (function () {
+      function initializeHelpNavigation() {
+        var toc = document.getElementById("TOC");
+        if (!toc) return;
+
+        var brand = document.createElement("div");
+        brand.id = "toc-brand";
+        var subtitles = {
+          "en": "Help &amp; troubleshooting",
+          "zh-Hans": "帮助与故障排除",
+          "hi": "सहायता और समस्या निवारण",
+          "es": "Ayuda y solución de problemas",
+          "ar": "المساعدة واستكشاف الأخطاء وإصلاحها",
+          "fr": "Aide et dépannage",
+          "bn": "সহায়তা ও সমস্যা সমাধান",
+          "pt": "Ajuda e solução de problemas",
+          "ru": "Справка и устранение неполадок",
+          "id": "Bantuan &amp; pemecahan masalah"
+        };
+        var lang = document.documentElement.getAttribute("lang") || "en";
+        var subtitle = subtitles[lang] || subtitles[lang.split("-")[0]] || subtitles.en;
+        brand.innerHTML = '<span class="toc-brand-title">Disk Activity Monitor</span><span class="toc-brand-sub">' + subtitle + '</span>';
+        toc.insertBefore(brand, toc.firstChild);
+
+        var links = {};
+        toc.querySelectorAll('a[href^="#"]').forEach(function (link) {
+          try { links[decodeURIComponent(link.getAttribute("href").slice(1))] = link; } catch (_) {}
+        });
+        var headings = document.querySelectorAll("h2[id], h3[id]");
+        if (!headings.length || typeof IntersectionObserver === "undefined") return;
+        var active = null;
+        var observer = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (!entry.isIntersecting) return;
+            var link = links[entry.target.id];
+            if (!link) return;
+            if (active) active.classList.remove("active");
+            link.classList.add("active");
+            active = link;
+            link.scrollIntoView({ block: "nearest" });
+          });
+        }, { rootMargin: "0px 0px -76% 0px" });
+        headings.forEach(function (heading) { observer.observe(heading); });
+      }
+
+      if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initializeHelpNavigation);
+      else initializeHelpNavigation();
+    })();
+  </script>
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#disk-activity-monitor-help-guide"
+id="toc-disk-activity-monitor-help-guide">Guía de ayuda de Disk Activity
+Monitor</a>
+<ul>
+<li><a href="#contents" id="toc-contents">Contenido</a></li>
+<li><a href="#what-disk-activity-monitor-measures"
+id="toc-what-disk-activity-monitor-measures">Qué mide Disk Activity
+Monitor</a>
+<ul>
+<li><a href="#units" id="toc-units">Unidades</a></li>
+</ul></li>
+<li><a href="#install-and-start" id="toc-install-and-start">Instalar e
+iniciar</a>
+<ul>
+<li><a href="#recommended-self-contained-installer"
+id="toc-recommended-self-contained-installer">Recomendado: instalador
+autónomo</a></li>
+<li><a href="#reinstalling-or-upgrading"
+id="toc-reinstalling-or-upgrading">Reinstalar o actualizar</a></li>
+<li><a href="#development-launch" id="toc-development-launch">Inicio en
+desarrollo</a></li>
+<li><a href="#scripted-service-installation"
+id="toc-scripted-service-installation">Instalación del servicio mediante
+script</a></li>
+</ul></li>
+<li><a href="#dashboard-tour" id="toc-dashboard-tour">Recorrido por el
+panel</a>
+<ul>
+<li><a href="#header" id="toc-header">Encabezado</a></li>
+<li><a href="#summary-cards" id="toc-summary-cards">Tarjetas de
+resumen</a></li>
+<li><a href="#ssd-endurance-panel" id="toc-ssd-endurance-panel">Panel de
+resistencia del SSD</a></li>
+<li><a href="#trend-chart" id="toc-trend-chart">Gráfico de
+tendencia</a></li>
+<li><a href="#throughput" id="toc-throughput">Rendimiento</a></li>
+<li><a href="#chart-appearance-and-collapsible-panels"
+id="toc-chart-appearance-and-collapsible-panels">Apariencia de los
+gráficos y paneles contraíbles</a></li>
+<li><a href="#processes-and-alert-center"
+id="toc-processes-and-alert-center">Procesos y Centro de
+alertas</a></li>
+<li><a href="#tray-behavior" id="toc-tray-behavior">Comportamiento de la
+bandeja</a></li>
+</ul></li>
+<li><a href="#ssd-endurance-and-drive-life-used"
+id="toc-ssd-endurance-and-drive-life-used">Resistencia del SSD y vida
+útil consumida</a>
+<ul>
+<li><a href="#rated-tbw" id="toc-rated-tbw">TBW nominal</a></li>
+<li><a href="#drive-life-used-precision"
+id="toc-drive-life-used-precision">Precisión de la vida útil
+consumida</a></li>
+<li><a href="#projection-caveats"
+id="toc-projection-caveats">Advertencias sobre las estimaciones</a></li>
+<li><a href="#endurance-alerts" id="toc-endurance-alerts">Alertas de
+resistencia</a></li>
+</ul></li>
+<li><a href="#rated-tbw-lookup" id="toc-rated-tbw-lookup">Búsqueda del
+TBW nominal</a>
+<ul>
+<li><a href="#guided-setup" id="toc-guided-setup">Configuración
+guiada</a></li>
+<li><a href="#choose-an-analysis-method"
+id="toc-choose-an-analysis-method">Elegir un método de análisis</a></li>
+<li><a href="#install-foundry-local-in-app"
+id="toc-install-foundry-local-in-app">Instalar Foundry Local desde la
+aplicación</a></li>
+<li><a href="#privacy-and-data-flow"
+id="toc-privacy-and-data-flow">Privacidad y flujo de datos</a></li>
+<li><a href="#api-key-storage" id="toc-api-key-storage">Almacenamiento
+de las claves de API</a></li>
+<li><a href="#run-a-lookup" id="toc-run-a-lookup">Ejecutar una
+búsqueda</a></li>
+</ul></li>
+<li><a href="#alerts-dismissal-and-snoozing"
+id="toc-alerts-dismissal-and-snoozing">Alertas, descarte y
+posposición</a>
+<ul>
+<li><a href="#alert-types" id="toc-alert-types">Tipos de
+alertas</a></li>
+<li><a href="#alert-center" id="toc-alert-center">Centro de
+alertas</a></li>
+<li><a href="#dismiss-an-alert" id="toc-dismiss-an-alert">Descartar una
+alerta</a></li>
+<li><a href="#view-or-restore-dismissed-alerts"
+id="toc-view-or-restore-dismissed-alerts">Ver o restaurar alertas
+descartadas</a></li>
+<li><a href="#snooze-versus-dismiss"
+id="toc-snooze-versus-dismiss">Posponer frente a descartar</a></li>
+<li><a href="#tray-icon" id="toc-tray-icon">Icono de la bandeja</a></li>
+</ul></li>
+<li><a href="#live-smart-scan" id="toc-live-smart-scan">Análisis SMART
+en vivo</a>
+<ul>
+<li><a href="#usb-raid-and-virtual-disk-limitations"
+id="toc-usb-raid-and-virtual-disk-limitations">Limitaciones de USB, RAID
+y discos virtuales</a></li>
+</ul></li>
+<li><a href="#top-application-write-requests"
+id="toc-top-application-write-requests">Principales solicitudes de
+escritura por aplicación</a>
+<ul>
+<li><a href="#why-so-much-is-attributed-to-system"
+id="toc-why-so-much-is-attributed-to-system">Por qué se atribuye tanto a
+“System”</a></li>
+<li><a href="#which-files-a-process-wrote"
+id="toc-which-files-a-process-wrote">Qué archivos escribió un
+proceso</a></li>
+<li><a href="#file-activity-across-disks"
+id="toc-file-activity-across-disks">Actividad de archivos en los
+discos</a></li>
+<li><a href="#analytics-in-the-per-file-breakdown"
+id="toc-analytics-in-the-per-file-breakdown">Análisis en el desglose por
+archivo</a></li>
+<li><a href="#row-actions" id="toc-row-actions">Acciones de las
+filas</a></li>
+<li><a href="#sysinternals-handle"
+id="toc-sysinternals-handle">Sysinternals Handle</a></li>
+<li><a href="#live-tail-settings"
+id="toc-live-tail-settings">Configuración del seguimiento en
+vivo</a></li>
+<li><a href="#database-size-and-compaction"
+id="toc-database-size-and-compaction">Tamaño de la base de datos y
+compactación</a></li>
+</ul></li>
+<li><a href="#auto-suspend-rules" id="toc-auto-suspend-rules">Reglas de
+suspensión automática</a>
+<ul>
+<li><a href="#create-a-rule" id="toc-create-a-rule">Crear una
+regla</a></li>
+<li><a href="#suspend-from-an-alert"
+id="toc-suspend-from-an-alert">Suspender desde una alerta</a></li>
+<li><a href="#resume-a-process" id="toc-resume-a-process">Reanudar un
+proceso</a></li>
+<li><a href="#safety-notes" id="toc-safety-notes">Notas de
+seguridad</a></li>
+</ul></li>
+<li><a href="#language" id="toc-language">Idioma</a></li>
+<li><a href="#settings-reference" id="toc-settings-reference">Referencia
+de la configuración</a></li>
+<li><a href="#command-line-guide" id="toc-command-line-guide">Guía de la
+línea de comandos</a>
+<ul>
+<li><a href="#status-and-inventory" id="toc-status-and-inventory">Estado
+e inventario</a></li>
+<li><a href="#process-activity" id="toc-process-activity">Actividad de
+procesos</a></li>
+<li><a href="#endurance" id="toc-endurance">Resistencia</a></li>
+<li><a href="#alerts" id="toc-alerts">Alertas</a></li>
+<li><a href="#snooze" id="toc-snooze">Posponer</a></li>
+<li><a href="#configuration"
+id="toc-configuration">Configuración</a></li>
+<li><a href="#live-terminal-dashboard"
+id="toc-live-terminal-dashboard">Panel en vivo en el terminal</a></li>
+</ul></li>
+<li><a href="#files-privacy-and-backup"
+id="toc-files-privacy-and-backup">Archivos, privacidad y copia de
+seguridad</a>
+<ul>
+<li><a href="#machine-wide-files" id="toc-machine-wide-files">Archivos
+de todo el equipo</a></li>
+<li><a href="#per-user-files" id="toc-per-user-files">Archivos por
+usuario</a></li>
+<li><a href="#backup" id="toc-backup">Copia de seguridad</a></li>
+</ul></li>
+<li><a href="#troubleshooting" id="toc-troubleshooting">Solución de
+problemas</a>
+<ul>
+<li><a href="#dashboard-says-no-disks-are-detected"
+id="toc-dashboard-says-no-disks-are-detected">El panel indica que no se
+detectaron discos</a></li>
+<li><a href="#charts-are-empty" id="toc-charts-are-empty">Los gráficos
+están vacíos</a></li>
+<li><a href="#one-drives-coverage-is-low-while-the-service-is-running"
+id="toc-one-drives-coverage-is-low-while-the-service-is-running">La
+cobertura de una unidad es baja mientras el servicio está en
+ejecución</a></li>
+<li><a href="#process-totals-are-absent-or-unexpectedly-high"
+id="toc-process-totals-are-absent-or-unexpectedly-high">Los totales por
+proceso faltan o son inesperadamente altos</a></li>
+<li><a href="#smart-data-is-unavailable"
+id="toc-smart-data-is-unavailable">Los datos SMART no están
+disponibles</a></li>
+<li><a href="#controller-error-alert-names-the-wrong-volume"
+id="toc-controller-error-alert-names-the-wrong-volume">La alerta de
+errores de controladora indica un volumen equivocado</a></li>
+<li><a href="#online-tbw-lookup-cannot-run"
+id="toc-online-tbw-lookup-cannot-run">La búsqueda en línea del TBW no se
+puede ejecutar</a></li>
+<li><a href="#notifications-do-not-appear"
+id="toc-notifications-do-not-appear">Las notificaciones no
+aparecen</a></li>
+<li><a href="#auto-suspend-reports-access-denied"
+id="toc-auto-suspend-reports-access-denied">La suspensión automática
+indica acceso denegado</a></li>
+<li><a href="#database-is-busy-or-wal-is-large"
+id="toc-database-is-busy-or-wal-is-large">La base de datos está ocupada
+o el WAL es grande</a></li>
+<li><a href="#service-diagnostics"
+id="toc-service-diagnostics">Diagnóstico del servicio</a></li>
+</ul></li>
+<li><a href="#uninstall-and-reset"
+id="toc-uninstall-and-reset">Desinstalar y restablecer</a>
+<ul>
+<li><a href="#packaged-uninstaller"
+id="toc-packaged-uninstaller">Desinstalador incluido</a></li>
+<li><a href="#scripted-uninstall"
+id="toc-scripted-uninstall">Desinstalación mediante script</a></li>
+<li><a href="#remove-all-data" id="toc-remove-all-data">Quitar todos los
+datos</a></li>
+</ul></li>
+<li><a href="#developer-and-release-workflows"
+id="toc-developer-and-release-workflows">Flujos de trabajo de desarrollo
+y publicación</a>
+<ul>
+<li><a href="#build-and-test" id="toc-build-and-test">Compilar y
+probar</a></li>
+<li><a href="#build-installers" id="toc-build-installers">Compilar los
+instaladores</a></li>
+<li><a href="#commit-push-and-release"
+id="toc-commit-push-and-release">Confirmar, insertar y publicar</a></li>
+<li><a href="#publish-the-authenticated-download-site"
+id="toc-publish-the-authenticated-download-site">Publicar el sitio de
+descarga autenticado</a></li>
+</ul></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="disk-activity-monitor-help-guide">Guía de ayuda de Disk Activity
+Monitor</h1>
+<p>Esta guía trata la instalación, el uso diario, las alertas, el
+diagnóstico del estado de las unidades, la búsqueda del TBW nominal, la
+interfaz de línea de comandos, el mantenimiento, la solución de
+problemas y las compilaciones de versiones.</p>
+<p>En el panel de la bandeja, selecciona el botón <strong>?</strong> de
+la parte superior para abrir esta guía en una ventana modal. La
+compilación convierte este origen Markdown en un <code>HELP.html</code>
+navegable y con estilo; los vínculos externos se abren en el explorador
+predeterminado y <code>Esc</code> cierra la ventana modal.</p>
+<p>Para obtener detalles de la arquitectura y orientados a
+colaboradores, consulta <a href="../../README.md">README.md</a>. Para
+ver notas específicas del instalador, consulta <a
+href="../../installer/README.md">installer/README.md</a>.</p>
+<h2 id="contents">Contenido</h2>
+<ul>
+<li><a href="#what-disk-activity-monitor-measures">Qué mide Disk
+Activity Monitor</a></li>
+<li><a href="#install-and-start">Instalar e iniciar</a></li>
+<li><a href="#dashboard-tour">Recorrido por el panel</a></li>
+<li><a href="#ssd-endurance-and-drive-life-used">Resistencia del SSD y
+vida útil consumida</a></li>
+<li><a href="#rated-tbw-lookup">Búsqueda del TBW nominal</a></li>
+<li><a href="#alerts-dismissal-and-snoozing">Alertas, descarte y
+posposición</a></li>
+<li><a href="#live-smart-scan">Análisis SMART en vivo</a></li>
+<li><a href="#top-application-write-requests">Principales solicitudes de
+escritura por aplicación</a></li>
+<li><a href="#auto-suspend-rules">Reglas de suspensión
+automática</a></li>
+<li><a href="#language">Idioma</a></li>
+<li><a href="#settings-reference">Referencia de la
+configuración</a></li>
+<li><a href="#command-line-guide">Guía de la línea de comandos</a></li>
+<li><a href="#files-privacy-and-backup">Archivos, privacidad y copia de
+seguridad</a></li>
+<li><a href="#troubleshooting">Solución de problemas</a></li>
+<li><a href="#uninstall-and-reset">Desinstalar y restablecer</a></li>
+<li><a href="#developer-and-release-workflows">Flujos de trabajo de
+desarrollo y publicación</a></li>
+</ul>
+<hr />
+<h2 id="what-disk-activity-monitor-measures">Qué mide Disk Activity
+Monitor</h2>
+<p>Disk Activity Monitor combina varios orígenes de datos de
+Windows:</p>
+<ul>
+<li>Los <strong>contadores de rendimiento de disco físico</strong>
+proporcionan el tráfico real de lectura/escritura que llega a cada
+disco.</li>
+<li>Los <strong>eventos FileIO de ETW del kernel</strong> atribuyen a
+los procesos las solicitudes lógicas de E/S de archivos.</li>
+<li>Los <strong>datos de almacenamiento/WMI de Windows</strong>
+identifican los discos, el tipo de medio, las asignaciones de volúmenes,
+el estado y la información de confiabilidad.</li>
+<li>La <strong>telemetría SMART/NVMe</strong> proporciona las escrituras
+totales, el desgaste, la temperatura, la capacidad de reserva, los
+errores de medio, los apagados no seguros y campos relacionados cuando
+se admiten.</li>
+<li>El <strong>evento 11 de Disk del registro System de Windows</strong>
+revela errores recurrentes en la ruta de la controladora que pueden
+indicar inestabilidad del cable, el puerto, la alimentación, la carcasa
+o la controladora.</li>
+</ul>
+<p>Dos cifras que parecen similares tienen significados distintos:</p>
+<ol type="1">
+<li>Las <strong>escrituras por disco</strong> son tráfico del
+dispositivo físico y son el dato de referencia para el seguimiento de la
+resistencia del SSD.</li>
+<li>Las <strong>escrituras por proceso</strong> son solicitudes lógicas
+de escritura de archivos que hace el software. La caché, la combinación
+de escrituras, los datos sobrescritos y la actividad en varios discos
+pueden hacer que estos totales difieran de las escrituras físicas en
+disco.</li>
+</ol>
+<p>El recopilador agrega las muestras en intervalos de SQLite de un
+minuto. Después, el panel agrupa esos intervalos en vistas por hora, por
+día y por semana.</p>
+<h3 id="units">Unidades</h3>
+<p>Todos los tamaños de datos y velocidades de transferencia usan
+unidades decimales del SI, la misma convención que las capacidades de
+las unidades y los TBW nominales de los fabricantes: 1 KB = 1000 bytes,
+1 MB = 1 000 000 bytes, 1 GB = 10^9 bytes y 1 TB = 10^12 bytes. Por
+tanto, las escrituras totales se pueden comparar directamente con un TBW
+nominal. Las opciones de tamaño, como los umbrales de las alertas de
+escritura, el mínimo de ruido por proceso, el mínimo por archivo, la
+advertencia de tamaño de la base de datos y el tamaño máximo del
+instalador, usan las mismas unidades. Las únicas excepciones son los dos
+límites de memoria del seguimiento en vivo, que se indican en KiB (1 KiB
+= 1024 bytes).</p>
+<p>Las versiones anteriores a la 1.4.18 mostraban cantidades binarias
+con etiquetas decimales, así que las mismas escrituras totales parecían
+un 9 % menores en TB, y un umbral de <code>10</code> GB significaba en
+realidad 10,74 GB decimales. Los valores de umbral de la configuración
+existente se conservan tal como se escribieron y ahora significan la
+cantidad decimal mostrada.</p>
+<hr />
+<h2 id="install-and-start">Instalar e iniciar</h2>
+<h3 id="recommended-self-contained-installer">Recomendado: instalador
+autónomo</h3>
+<p>Descarga el instalador adecuado de la <a
+href="https://github.com/andrewtheart/DiskActivityMonitor/releases/latest">última
+versión de GitHub</a>:</p>
+<ul>
+<li><code>DiskActivityMonitor-Setup-&lt;version&gt;-x64.exe</code> para
+los equipos Windows normales de 64 bits.</li>
+<li><code>DiskActivityMonitor-Setup-&lt;version&gt;-x86.exe</code> para
+Windows de 32 bits.</li>
+</ul>
+<p>El instalador es autónomo; el equipo de destino no necesita un
+runtime de .NET instalado por separado. Instala:</p>
+<ul>
+<li>El servicio de Windows <code>DiskActivityMonitor</code>, que se
+ejecuta como LocalSystem y se inicia automáticamente.</li>
+<li>El panel de la bandeja.</li>
+<li>La integración con el menú Inicio y, opcionalmente, el inicio al
+iniciar sesión.</li>
+</ul>
+<h3 id="reinstalling-or-upgrading">Reinstalar o actualizar</h3>
+<p>El programa de instalación detiene la bandeja en ejecución, detiene y
+anula el registro del servicio existente, espera hasta que Windows haya
+quitado realmente el registro, reemplaza los archivos y vuelve a
+registrar el servicio. Si la instalación se anula después de anular el
+registro del servicio, el programa de instalación restaura el registro a
+partir del binario del servicio que siga en el disco.</p>
+<p>Cuando hay datos anteriores, se te hacen dos preguntas. Ambas ofrecen
+los mismos dos botones: <strong>Eliminar los datos existentes</strong> a
+la izquierda y <strong>Conservar los datos existentes</strong> a la
+derecha; conservar tiene el foco como opción predeterminada.</p>
+<ol type="1">
+<li><strong>Configuración</strong>: conserva tus umbrales, preferencias
+y credenciales de API existentes, o empieza con los valores
+predeterminados.</li>
+<li><strong>Base de datos</strong>: conserva tu historial de supervisión
+o empieza una base de datos nueva y vacía. La pregunta muestra la ruta
+de la base de datos, su tamaño, cuándo empezó la recopilación y cuándo
+se actualizó por última vez. Si eliges eliminar, el
+<code>diskactivity.db</code> existente y sus archivos de diario
+<code>-wal</code>/<code>-shm</code> se cambian de nombre a
+<code>diskactivity-replaced-&lt;timestamp&gt;.db</code> en la misma
+carpeta, así que en realidad no se borra nada y puedes quitar o volver a
+revisar el archivo tú mismo.</li>
+</ol>
+<p>Las dos preguntas se omiten cuando el programa de instalación se
+ejecuta con <code>/SUPPRESSMSGBOXES</code>; en ese caso se aplican los
+valores predeterminados (conservar la configuración y conservar la base
+de datos).</p>
+<h3 id="development-launch">Inicio en desarrollo</h3>
+<p>Desde la raíz del repositorio:</p>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\run<span class="op">.</span><span class="fu">ps1</span></span></code></pre></div>
+<p>Forzar primero una compilación:</p>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\run<span class="op">.</span><span class="fu">ps1</span> <span class="op">-</span>Build</span></code></pre></div>
+<p>O iniciar por separado los procesos de desarrollo del servicio y de
+la bandeja:</p>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\scripts\run-dev<span class="op">.</span><span class="fu">ps1</span></span></code></pre></div>
+<p>Ejecutar el recopilador sin elevación se admite para el desarrollo,
+pero es posible que la atribución de procesos de ETW y algunos datos
+SMART o de confiabilidad no estén disponibles. En ese caso, el
+recopilador recurre a los contadores de E/S de procesos de Win32, más
+amplios.</p>
+<h3 id="scripted-service-installation">Instalación del servicio mediante
+script</h3>
+<p>Desde un símbolo del sistema de PowerShell con privilegios elevados
+en la raíz del repositorio:</p>
+<div class="sourceCode" id="cb4"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\scripts\install<span class="op">.</span><span class="fu">ps1</span></span></code></pre></div>
+<p>Esto publica los archivos provisionales en el directorio
+<code>publish</code> del repositorio, copia los archivos ejecutables en
+el directorio <code>%ProgramFiles%\Disk Activity Monitor Dev</code>
+protegido por ACL, vuelve a crear el servicio desde esa ruta protegida,
+lo inicia, agrega un acceso directo de inicio y abre el panel.</p>
+<hr />
+<h2 id="dashboard-tour">Recorrido por el panel</h2>
+<h3 id="header">Encabezado</h3>
+<ul>
+<li><strong>Selector de disco:</strong> elige un disco físico o
+<strong>Todos los discos</strong>. Las unidades que el recopilador ve en
+este momento aparecen primero y, entre ellas, primero los SSD. La
+primera vez que se abre, el panel selecciona el SSD que contiene
+Windows, si lo hay. El modo de todos los discos suma los valores del
+resumen, la tendencia y el rendimiento; el gráfico en vivo conserva
+series de lectura/escritura separadas para cada disco. El desgaste
+SMART, el porcentaje de TBW y el tiempo hasta el TBW siguen siendo por
+unidad, porque esos valores de estado no se pueden combinar con
+seguridad.</li>
+<li><strong>Unidades que se reemplazan o se desconectan:</strong> el
+historial, los totales de por vida y la configuración de TBW y de
+alertas de cada unidad pertenecen a la unidad física, que se reconoce
+por el identificador que Windows notifica para ella, no por su número de
+disco de Windows, que puede cambiar tras volver a conectarla o
+reiniciar. Una unidad que ya no está conectada conserva su historial y
+aparece como <strong>no conectada</strong>; otra unidad que reciba su
+antiguo número de disco empieza con su propio historial y su propia
+configuración.</li>
+<li><strong>Actualizar:</strong> vuelve a leer los datos actuales de
+inmediato.</li>
+<li><strong>Configuración:</strong> cambia entre el panel y la
+configuración editable.</li>
+</ul>
+<h3 id="summary-cards">Tarjetas de resumen</h3>
+<p>Las tarjetas muestran:</p>
+<ul>
+<li>Las escrituras de hoy.</li>
+<li>Las escrituras de las últimas 24 horas.</li>
+<li>Las escrituras de los últimos siete días.</li>
+<li>El tiempo estimado hasta el TBW nominal configurado al ritmo de
+escritura reciente.</li>
+</ul>
+<h3 id="ssd-endurance-panel">Panel de resistencia del SSD</h3>
+<p>Este panel muestra:</p>
+<ul>
+<li>El TBW nominal o el intervalo de valores configurado.</li>
+<li>La vida útil consumida.</li>
+<li>Los bytes escritos/leídos totales cuando la unidad los expone.</li>
+<li>El tiempo hasta el TBW nominal.</li>
+<li>Las escrituras medias recientes por hora, por día y por semana.</li>
+</ul>
+<h3 id="trend-chart">Gráfico de tendencia</h3>
+<p>La línea <strong>Total escrito a lo largo del tiempo</strong> puede
+mostrar:</p>
+<ul>
+<li><strong>1 h:</strong> la última hora.</li>
+<li><strong>24 h:</strong> el último día.</li>
+<li><strong>7 d:</strong> la última semana.</li>
+<li><strong>30 d:</strong> el último mes.</li>
+<li><strong>Personalizado:</strong> fechas <strong>Desde</strong> y
+<strong>Hasta</strong> que eliges tú. La fecha final está incluida; si
+eliges hoy, termina en la hora actual.</li>
+</ul>
+<p>La tarjeta indica el aumento absoluto en el intervalo y un ritmo
+medio por hora, por día o por semana. El gráfico elige automáticamente
+puntos a escala de minuto, de hora o de día para que los intervalos
+largos sigan siendo legibles. Apunta al gráfico y usa la rueda del mouse
+o un gesto de desplazamiento del panel táctil para pasar a ventanas de
+tiempo más cortas o más largas. El gráfico de actividad en vivo admite
+el mismo gesto dentro de su ventana de retención configurada. Mantén el
+puntero sobre un vértice de la línea para ver su marca de tiempo local
+exacta y su valor numérico. Las barras y los segmentos de los gráficos
+de anillo muestran la misma información sobre herramientas con el valor
+exacto.</p>
+<p>Cuando el disco notifica los bytes escritos totales mediante
+SMART/NVMe, el extremo actual de la línea se ancla a ese valor de la
+unidad. Los valores anteriores se reconstruyen restando las escrituras
+físicas que registró el recopilador. Si las escrituras totales no están
+disponibles, la línea es el total acumulado de escrituras físicas
+registrado desde que empezó la supervisión. Un período en el que el
+servicio o el equipo estaban detenidos es desconocido; el gráfico no
+inventa escrituras ni las reparte por ese hueco.</p>
+<h3 id="throughput">Rendimiento</h3>
+<p>La tarjeta de rendimiento muestra la media, la mediana y los MB/s del
+minuto de mayor actividad para 1 hora, 24 horas, 7 días o 30 días.</p>
+<p>La media y la mediana solo usan los minutos en los que el recopilador
+estaba supervisando de verdad y leyó los contadores de todos los discos
+seleccionados. Un minuto supervisado sin actividad de disco cuenta como
+cero; un minuto perdido porque el servicio o el equipo estaban
+detenidos, o porque no se pudieron leer los contadores de un disco
+seleccionado, no cuenta. La tarjeta muestra la cobertura de supervisión
+del período seleccionado. Cuando la cobertura alcanza el umbral de
+cobertura alta configurado, también muestra una media por calendario.
+Por debajo de ese umbral, la media por calendario no se muestra, en
+lugar de tratar el tiempo que falta como inactivo.</p>
+<h3 id="chart-appearance-and-collapsible-panels">Apariencia de los
+gráficos y paneles contraíbles</h3>
+<p>Haz clic con el botón derecho en un gráfico del panel y elige
+<strong>Configurar gráfico</strong> para editar los colores de sus
+series visibles. El gráfico en vivo ofrece un color de lectura y otro de
+escritura para cada disco seleccionado; las métricas agregadas tienen su
+propio color. Escribe un color hexadecimal de seis dígitos o usa el
+selector de colores de Windows. Estos cambios se guardan para el usuario
+actual de Windows.</p>
+<p>Cada tarjeta de primer nivel del panel y de la configuración tiene un
+pequeño botón de flecha en la esquina superior derecha. Al contraer una
+tarjeta, su título sigue visible y el estado se recuerda para el usuario
+actual de Windows.</p>
+<h3 id="processes-and-alert-center">Procesos y Centro de alertas</h3>
+<ul>
+<li><strong>Principales solicitudes de escritura por aplicación</strong>
+clasifica las escrituras lógicas por proceso en el intervalo de tiempo
+seleccionado.</li>
+<li><strong>Centro de alertas</strong> muestra las alertas no
+descartadas de la última hora.</li>
+<li><strong>Buscar alertas</strong> filtra las filas visibles del Centro
+de alertas por título o mensaje; la búsqueda no distingue mayúsculas de
+minúsculas.</li>
+<li><strong>Todas las alertas</strong> abre el historial completo de
+alertas conservado, incluidos los registros descartados.</li>
+</ul>
+<h3 id="tray-behavior">Comportamiento de la bandeja</h3>
+<p>Cerrar el panel lo oculta; la recopilación continúa. Usa el icono de
+la bandeja para volver a abrirlo. El menú de la bandeja incluye:</p>
+<ul>
+<li>Abrir el panel.</li>
+<li>Abrir la carpeta de datos.</li>
+<li>Salir.</li>
+</ul>
+<p>Salir de la bandeja no detiene el servicio de Windows.</p>
+<hr />
+<h2 id="ssd-endurance-and-drive-life-used">Resistencia del SSD y vida
+útil consumida</h2>
+<h3 id="rated-tbw">TBW nominal</h3>
+<p>TBW significa <strong>terabytes escritos</strong> (terabytes
+written), el valor de resistencia de escritura que indica el fabricante.
+Configura un valor para cada SSD siempre que puedas. Cuando el valor es
+desconocido, el panel usa e indica una <strong>estimación de 150 a 600
+TBW</strong> conservadora.</p>
+<p>Un valor puede ser:</p>
+<ul>
+<li>Un valor único, como <code>600 TBW</code>.</li>
+<li>Un intervalo inferior/superior cuando el modelo exacto o la
+capacidad son inciertos.</li>
+</ul>
+<p>La configuración ofrece una elección explícita entre <strong>Valor
+único</strong> e <strong>Intervalo de valores</strong>. El modo de
+intervalo requiere un máximo mayor que el mínimo. En el panel, los
+intervalos siempre se muestran de menor a mayor, por ejemplo
+<code>Vida útil consumida: 3 % a 10 %</code>.</p>
+<h3 id="drive-life-used-precision">Precisión de la vida útil
+consumida</h3>
+<p>Cuando están disponibles tanto la telemetría de escrituras totales
+como un TBW nominal, la vida útil consumida se calcula así:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">Vida útil consumida</mtext><mo>=</mo><mfrac><mtext mathvariant="normal">Bytes escritos totales</mtext><mtext mathvariant="normal">TBW nominal en bytes</mtext></mfrac><mo>×</mo><mn>100</mn></mrow><annotation encoding="application/x-tex">
+\text{Vida útil consumida} = \frac{\text{Bytes escritos totales}}{\text{TBW nominal en bytes}} \times 100
+</annotation></semantics></math></p>
+<p>El panel muestra hasta dos decimales. Por ejemplo, puede mostrar
+<code>~10,38 %</code>.</p>
+<p>Muchas unidades solo exponen su campo nativo de desgaste SMART como
+un número entero. Cuando el TBW nominal de esta unidad está configurado,
+el cálculo preciso de escrituras totales/TBW es la cifra principal y el
+valor SMART en porcentaje entero se muestra como contexto. Cuando el
+valor nominal es solo el intervalo predeterminado supuesto, la cifra
+principal es el desgaste SMART propio de la unidad, y la proporción del
+intervalo supuesto se muestra como contexto, porque un valor genérico no
+es una prueba sobre esta unidad. Si las escrituras totales no están
+disponibles, el panel usa el valor de desgaste SMART en porcentaje
+entero de la unidad; si el desgaste SMART no está disponible, usa las
+escrituras totales frente al valor nominal que esté en vigor.</p>
+<h3 id="projection-caveats">Advertencias sobre las estimaciones</h3>
+<p>El valor estimado de años hasta el TBW usa la media reciente por
+tiempo supervisado y solo se muestra cuando la cobertura de supervisión
+reciente alcanza el umbral de cobertura alta configurado. Esto evita que
+una larga detención del servicio haga que la vida útil de la unidad
+parezca artificialmente larga. No es una predicción de fallos ni un
+cálculo de garantía. Los cambios en la carga de trabajo pueden cambiar
+mucho la estimación.</p>
+<p>La cobertura de una unidad solo cuenta los minutos en los que se
+leyeron los contadores de rendimiento de esa unidad. Si Windows deja de
+devolver lecturas de una unidad mientras el recopilador sigue en
+ejecución, esos minutos faltan para esa unidad en lugar de contar como
+inactivos: reducen su cobertura, y su ritmo de escritura se calcula a
+partir de los minutos en los que se midió. Una unidad conectada pero
+inactiva sigue teniendo cobertura completa, porque sus contadores
+devuelven lecturas de cero válidas. De una unidad desconectada no se
+espera ninguna lectura, así que su ausencia no reduce la cobertura.
+Cuando una unidad pasa dos minutos seguidos sin medirse, el servicio
+registra una advertencia con el nombre de la unidad y el error del
+contador, y otra advertencia cuando se reanudan sus lecturas.</p>
+<p>Cuando hay suficiente historial para la <strong>Ventana de cobertura
+de resistencia</strong> configurada, la cobertura reciente es un valor
+móvil sobre ese número de días (7 de forma predeterminada, configurable
+entre 1 y 365). Cada nuevo minuto supervisado también quita el minuto
+situado exactamente una ventana de cobertura antes. Por eso, la
+cobertura puede quedarse igual mientras la supervisión está activa,
+cuando un minuto supervisado reemplaza a otro minuto supervisado;
+aumenta cuando un minuto antiguo sin datos sale de la ventana. El panel
+muestra tanto el porcentaje como los recuentos de minutos
+supervisados/solicitados para que este comportamiento sea visible.</p>
+<h3 id="endurance-alerts">Alertas de resistencia</h3>
+<p>El perfil predeterminado se aplica a todos los SSD y tiene tres
+condiciones que se habilitan por separado:</p>
+<ul>
+<li>El <strong>tiempo estimado hasta el límite de resistencia</strong>
+baja de <strong>1 año</strong>.</li>
+<li>La <strong>resistencia restante notificada por SMART</strong> baja
+al <strong>20 % o menos</strong>. Solo usa el valor de desgaste
+SMART/NVMe propio de la unidad.</li>
+<li>Las <strong>escrituras totales alcanzan el 80 % del TBW
+nominal</strong> (intervalo aceptado: 1-1000 %). Con un intervalo de
+valores configurado, el porcentaje se mide con respecto al límite
+inferior. La configuración guardada por una versión anterior a la
+1.4.18, cuando la condición de porcentaje restante también cubría el
+consumo del TBW, hereda esa elección: la condición solo se habilita si
+lo estaba la condición de porcentaje restante, con
+<code>100 - remaining%</code> (por ejemplo, un 5 % restante se convierte
+en el 95 % del TBW).</li>
+</ul>
+<p>Cada condición usa la prueba más específica disponible:</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Condición</th>
+<th>Origen, por orden de preferencia</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Resistencia restante notificada por SMART</td>
+<td>Solo el desgaste SMART de la unidad. Las unidades que no notifican
+desgaste nunca la activan.</td>
+</tr>
+<tr>
+<td>Escrituras totales frente al TBW</td>
+<td>El valor nominal configurado de esta unidad. El intervalo
+predeterminado supuesto solo se usa cuando la unidad no notifica
+desgaste SMART.</td>
+</tr>
+<tr>
+<td>Tiempo estimado hasta el límite de resistencia</td>
+<td>El valor nominal configurado de esta unidad; si no lo hay, el 100 %
+de desgaste SMART, extrapolado a partir del ritmo de desgaste de la
+unidad; y si no, el intervalo predeterminado supuesto.</td>
+</tr>
+</tbody>
+</table>
+<p>Las unidades NVMe siguen contando desgaste por encima del 100 %
+cuando superan su resistencia nominal (hasta el 255 %), y esos valores
+se conservan: una unidad que indica un 115 % consumido tiene un 0 %
+restante.</p>
+<p>La extrapolación SMART divide las escrituras totales entre el
+desgaste notificado. Como las unidades notifican porcentajes enteros, la
+estimación se muestra como un intervalo entre un <code>w%</code> y un
+<code>w+1%</code> consumido, y el extremo más corto se compara con el
+umbral.</p>
+<p>Cada notificación indica la medición que la activó, dice si el TBW
+nominal está configurado o es supuesto e incluye el desgaste SMART de la
+unidad cuando se notifica, justo después del primer motivo para que se
+conserve cuando Windows acorta una notificación larga. Solo el desgaste
+SMART, la medición propia de la unidad sobre su desgaste, lleva al
+consejo de planear un reemplazo. Un TBW nominal configurado es un
+presupuesto de escritura y no un punto de fin de vida, así que las
+notificaciones basadas en el TBW aconsejan hacer una copia de seguridad
+y vigilar el estado SMART. Cuando la única prueba es un TBW nominal
+supuesto, la notificación sugiere establecer el TBW nominal de la unidad
+(o usar <strong>Buscar TBW nominal</strong>).</p>
+<p>Cuando las escrituras totales ya superaron un objetivo de TBW, la
+notificación y el panel lo indican (“Alcanzado”, o “Límite inferior
+alcanzado” en el caso de un intervalo) en lugar de predecir un tiempo
+restante. Haber superado el límite es un hecho conocido, así que se
+notifica incluso antes de que haya suficiente cobertura de supervisión
+para una estimación basada en el ritmo de escritura; del mismo modo,
+cuando no hay ningún TBW nominal configurado para la unidad, una unidad
+cuyo desgaste SMART ya está en el 100 % o más activa la condición de
+tiempo estimado sin necesitar un contador de escrituras totales.
+Alcanzar un TBW nominal no es el fin de la vida útil; consulta el
+desgaste SMART para conocer la medición propia de la unidad. Una unidad
+totalmente supervisada que no escribió nada recientemente no tiene ritmo
+de escritura que estimar, y el panel, la CLI y las notificaciones lo
+indican en lugar de pedir más cobertura de supervisión. Si el TBW
+nominal efectivo es 0 (por ejemplo, <code>defaultSsdTbw</code>
+establecido en 0 sin un valor por unidad), no se muestran los
+porcentajes de TBW ni el tiempo hasta el TBW, y solo pueden activarse
+las condiciones basadas en SMART.</p>
+<p>El valor de tiempo admite <strong>días</strong>,
+<strong>meses</strong> o <strong>años</strong>. Selecciona <strong>Todos
+los discos</strong> antes de abrir la configuración para editar el
+perfil predeterminado. Selecciona un disco y habilita <strong>Usar
+valores propios para este disco</strong> para definir condiciones
+distintas solo para esa unidad. Al quitar los valores propios, la unidad
+vuelve de inmediato al perfil global.</p>
+<p>Las estimaciones basadas en el TBW restan las escrituras totales
+cuando la unidad las expone y, si no, las escrituras observadas desde
+que empezó la supervisión. En ese caso, las escrituras anteriores al
+inicio de la supervisión son desconocidas, así que el panel, el comando
+<code>dam endurance</code> y la notificación indican que la estimación
+puede ser optimista. Las estimaciones solo se evalúan con suficiente
+cobertura de supervisión. Una condición superada crea una fila en el
+Centro de alertas y una notificación nativa de Windows. Ambas ofrecen
+las mismas opciones para posponer: 5 minutos, 30 minutos, 1 hora, 1 día
+y 1 semana. Esta posposición se limita a la regla de resistencia de ese
+disco; los demás discos y tipos de alertas siguen funcionando con
+normalidad.</p>
+<hr />
+<h2 id="rated-tbw-lookup">Búsqueda del TBW nominal</h2>
+<h3 id="guided-setup">Configuración guiada</h3>
+<p>Si no hay ninguna clave de Serper configurada, el inicio normal de la
+bandeja ofrece configurar la búsqueda en línea opcional:</p>
+<ul>
+<li><strong>Configurar:</strong> abre el paso de configuración de
+Serper.</li>
+<li><strong>Ahora no:</strong> cierra la pregunta; vuelve a aparecer en
+el siguiente inicio.</li>
+<li><strong>No volver a mostrar:</strong> desactiva la pregunta al
+iniciar.</li>
+</ul>
+<p>Puedes volver a abrir la configuración guiada desde Configuración en
+cualquier momento.</p>
+<h3 id="choose-an-analysis-method">Elegir un método de análisis</h3>
+<p>La configuración ofrece dos opciones distintas:</p>
+<ul>
+<li><strong>Verificación con Foundry Local:</strong> usa un modelo en el
+dispositivo para extraer afirmaciones y, después, valida cada afirmación
+con las pruebas de origen.</li>
+<li><strong>Análisis de pruebas solo con Serper:</strong> modo reducido
+que nunca instala ni inicia Foundry. Solo acepta, de forma determinista,
+los valores TBW vinculados explícitamente a la capacidad del modelo
+solicitado en los títulos y fragmentos de Serper.</li>
+</ul>
+<p>Ambos modos requieren una acción explícita, <strong>Aplicar
+valor</strong> o <strong>Aplicar intervalo</strong>, antes de cambiar el
+valor nominal de la unidad. Cuando varios valores respaldados por
+fuentes no coinciden, aplicar el intervalo completo conserva esa
+incertidumbre.</p>
+<h3 id="install-foundry-local-in-app">Instalar Foundry Local desde la
+aplicación</h3>
+<p>Cuando la ventana modal de búsqueda indica que falta Foundry Local,
+selecciona <strong>Instalar Foundry Local</strong>. Entonces, la
+aplicación:</p>
+<ol type="1">
+<li>Usa el Administrador de paquetes de Windows para instalar
+exactamente el paquete oficial <code>Microsoft.FoundryLocal</code> desde
+el origen <code>winget</code>.</li>
+<li>Verifica la instalación con <code>foundry --version</code>.</li>
+<li>Busca un modelo compatible en el dispositivo.</li>
+<li>Ofrece la descarga del modelo por separado cuando todavía hace falta
+y, después, reanuda la búsqueda.</li>
+</ol>
+<p>La instalación solo empieza después de que selecciones el botón. Los
+contratos del paquete y del origen se aceptan para esa instalación
+solicitada, y es posible que Windows solicite tu aprobación. Si
+<code>winget</code> no está disponible, instala o actualiza
+<strong>Instalador de aplicación</strong> desde Microsoft Store y vuelve
+a intentarlo. Los requisitos previos actuales de Microsoft para Foundry
+Local incluyen Windows 11, versión 24H2 o posterior, y una GPU
+compatible con DirectX 12; en los sistemas no compatibles, la ventana
+modal muestra el error del administrador de paquetes.</p>
+<h3 id="privacy-and-data-flow">Privacidad y flujo de datos</h3>
+<p>Una búsqueda con Foundry tiene dos fases:</p>
+<ol type="1">
+<li><strong>Búsqueda web con Serper:</strong> envía a Serper el modelo
+de la unidad y los términos de búsqueda.</li>
+<li><strong>Verificación con Foundry Local:</strong> analiza localmente
+en el equipo las pruebas devueltas.</li>
+</ol>
+<p>La aplicación rechaza los valores candidatos que no estén respaldados
+explícitamente por el texto de origen o que no coincidan con la
+capacidad de la unidad solicitada.</p>
+<p>El modo solo Serper hace la misma búsqueda web, pero reemplaza la
+fase 2 por un análisis determinista. Se indica claramente como modo
+reducido y no afirma tener verificación con IA local.</p>
+<h3 id="api-key-storage">Almacenamiento de las claves de API</h3>
+<p>Las claves de API de Google y Serper se guardan por usuario de
+Windows en:</p>
+<p><code>%LOCALAPPDATA%\DiskActivityMonitor\ai-secrets.json</code></p>
+<p>Las claves se cifran con DPAPI de Windows con el ámbito
+<code>CurrentUser</code>. Una clave cifrada para una cuenta de Windows
+no se puede descifrar desde otra cuenta. Los campos de clave heredados
+en texto sin formato se migran a campos protegidos al cargarlos.</p>
+<p>También se admiten alternativas mediante variables de entorno:</p>
+<ul>
+<li><code>SERPER_API_KEY</code></li>
+<li><code>GOOGLE_API_KEY</code></li>
+<li><code>GOOGLE_CSE_ID</code></li>
+</ul>
+<p>Serper es el proveedor predeterminado y recomendado para los usuarios
+nuevos. Google Custom Search sigue disponible solo para los clientes
+existentes.</p>
+<h3 id="run-a-lookup">Ejecutar una búsqueda</h3>
+<ol type="1">
+<li>Selecciona el SSD.</li>
+<li>Haz clic con el botón derecho en la etiqueta <strong>TBW
+nominales/estimados</strong>.</li>
+<li>Elige <strong>Buscar TBW nominal</strong>.</li>
+<li>Revisa las fuentes, la coincidencia entre fuentes y los valores
+candidatos.</li>
+<li>Selecciona <strong>Aplicar valor</strong> para un solo valor o
+<strong>Aplicar intervalo</strong> para conservar valores respaldados
+que no coinciden.</li>
+</ol>
+<p>No cambia nada hasta que se aplica un candidato de forma
+explícita.</p>
+<hr />
+<h2 id="alerts-dismissal-and-snoozing">Alertas, descarte y
+posposición</h2>
+<h3 id="alert-types">Tipos de alertas</h3>
+<p>El recopilador puede generar alertas por:</p>
+<ul>
+<li>Escrituras altas del SSD en una hora.</li>
+<li>Escrituras altas o críticas del SSD en 24 horas.</li>
+<li>Escrituras altas por proceso en una hora.</li>
+<li>Escrituras combinadas de procesos altas.</li>
+<li>Resistencia restante notificada por SMART, escrituras totales que
+alcanzan una proporción del TBW nominal o tiempo estimado hasta el
+límite de resistencia por debajo de los umbrales configurados.</li>
+<li>Errores de controladora repetidos del evento 11 de Disk de
+Windows.</li>
+</ul>
+<p>El tiempo de espera entre alertas impide que la misma regla y el
+mismo ámbito creen alertas continuamente.</p>
+<h3 id="alert-center">Centro de alertas</h3>
+<p>El Centro de alertas principal muestra una fila agrupada por regla
+para las ocurrencias no descartadas de la última hora. Las repeticiones
+se resumen con un recuento.</p>
+<h3 id="dismiss-an-alert">Descartar una alerta</h3>
+<p>Usa cualquiera de estas opciones:</p>
+<ul>
+<li>El botón <strong>x</strong> de una fila.</li>
+<li>Haz clic con el botón derecho y elige <strong>Descartar del Centro
+de alertas</strong>.</li>
+</ul>
+<p>Como una fila puede representar varias ocurrencias repetidas,
+descartar la fila descarta todas las ocurrencias que representa. El
+descarte se mantiene tras los reinicios.</p>
+<p>Descartar <strong>no</strong> deshabilita la regla de alerta. Una
+ocurrencia futura puede volver a aparecer.</p>
+<h3 id="view-or-restore-dismissed-alerts">Ver o restaurar alertas
+descartadas</h3>
+<ol type="1">
+<li>Selecciona <strong>Todas las alertas</strong> en la parte superior
+derecha del Centro de alertas.</li>
+<li>Busca un registro marcado como <strong>Descartada</strong>.</li>
+<li>Selecciona <strong>Restaurar</strong> para que esa ocurrencia vuelva
+a poder aparecer en el Centro de alertas principal (si sigue dentro de
+la ventana de una hora).</li>
+</ol>
+<p>Los registros descartados siguen guardados hasta que la limpieza
+normal por retención los quita.</p>
+<h3 id="snooze-versus-dismiss">Posponer frente a descartar</h3>
+<ul>
+<li><strong>Descartar</strong> oculta las ocurrencias de alertas
+registradas.</li>
+<li><strong>Posponer un proceso</strong> silencia las alertas nuevas de
+un proceso hasta la hora elegida. Las alertas por proceso comprueban los
+tres procesos que más escribieron en la última hora y que no están
+pospuestos, así que un proceso pospuesto nunca oculta a otro proceso que
+supere el umbral.</li>
+<li><strong>Posponer la advertencia de resistencia</strong> silencia
+solo la regla de resistencia de ese disco hasta la hora elegida.</li>
+<li><strong>Posponer todas</strong> detiene la evaluación de todas las
+alertas nuevas hasta la hora elegida.</li>
+</ul>
+<p>Descarta una alerta cuando ya hayas revisado la notificación. Pospón
+las alertas cuando esperes una carga de trabajo conocida y no quieras
+alertas nuevas durante un tiempo.</p>
+<h3 id="tray-icon">Icono de la bandeja</h3>
+<p>El icono de la bandeja refleja la peor alerta no descartada de la
+última ventana de una hora:</p>
+<ul>
+<li>Verde: ninguna alerta de advertencia o crítica visible.</li>
+<li>Ámbar: advertencia.</li>
+<li>Rojo: crítica.</li>
+</ul>
+<p>Al mantener el puntero sobre el icono se muestra cuánto se escribió
+hoy en una unidad. Elige esa unidad en <strong>Configuración -&gt;
+Alertas de actividad de escritura -&gt; Unidad que se muestra en la
+información sobre herramientas del icono de la bandeja</strong>.
+<strong>Automático</strong> elige el SSD que contiene Windows; si no lo
+hay, el primer SSD conectado; y si no hay ningún SSD, la unidad que
+contiene Windows. Si la unidad elegida no está conectada, se usa
+Automático hasta que vuelva. Una unidad que no notifica ni un número de
+serie ni un identificador único no se puede reconocer después de
+desconectarla, así que vuelve a elegirla después de volver a conectarla.
+Si se restablece la base de datos de supervisión y la unidad registrada
+para tu elección resulta ser otra unidad, la información sobre
+herramientas vuelve a Automático.</p>
+<p>La etiqueta SSD/HDD procede del tipo de medio que notifica Windows.
+Las unidades antiguas a menudo no notifican ningún tipo de medio; en ese
+caso, el monitor usa la velocidad de rotación de la unidad y, después,
+le pregunta si tiene penalización de búsqueda (solo la tienen los discos
+giratorios). Si no hay respuesta, una unidad que Windows considera
+giratoria a una velocidad desconocida es un HDD y una unidad NVMe es un
+SSD. En los demás casos, la unidad se muestra como <strong>medio
+desconocido</strong> en lugar de suponer que es un SSD. Igual que los
+discos duros, las unidades de medio desconocido no reciben alertas de
+volumen de escritura ni de resistencia de SSD, aunque tengan guardada
+una opción de alerta.</p>
+<hr />
+<h2 id="live-smart-scan">Análisis SMART en vivo</h2>
+<p>Las alertas de errores de controladora tienen una acción contextual
+llamada <strong>Ejecutar análisis SMART en vivo</strong>.</p>
+<p>El análisis es de solo lectura. Combina las pruebas disponibles
+de:</p>
+<ul>
+<li>El estado de mantenimiento, el estado operativo y los detalles
+operativos de <code>MSFT_PhysicalDisk</code>.</li>
+<li>Los contadores de errores de
+<code>MSFT_StorageReliabilityCounter</code> y la temperatura máxima de
+funcionamiento nominal de la unidad. Windows solo los devuelve a un
+proceso con privilegios elevados, así que un panel sin elevación los
+omite.</li>
+<li>La identidad y el estado de <code>Win32_DiskDrive</code>.</li>
+<li>La página de registro SMART/Health de NVMe directa <code>0x02</code>
+cuando está disponible.</li>
+<li>El recuento de errores de controladora que representa la
+alerta.</li>
+</ul>
+<p>Los valores notificados por Windows y la telemetría SMART directa se
+muestran por separado, cada uno con su origen, para que puedas ver
+cuándo no coinciden; un cero medido por la unidad se muestra como cero.
+Un valor que ningún origen notificó se muestra como <strong>No
+notificado</strong> en lugar de suponer que es correcto, y un disco que
+ningún origen puede encontrar se indica como no disponible. El estado de
+Windows se asocia al disco por su número de disco local y se muestra
+como <strong>No notificado</strong> si esa asociación es ambigua. Cada
+consulta a Windows deja de esperar resultados al cabo de 10
+segundos.</p>
+<p>Una advertencia crítica de NVMe se descodifica en sus marcas. Una
+advertencia que solo indica una temperatura fuera del umbral de la
+unidad (demasiado alta o demasiado baja) se califica como atención,
+porque la unidad se recupera cuando su temperatura vuelve a su intervalo
+nominal; cualquier otra marca se califica como crítica. Los estados
+operativos de Windows como medio con errores, error de E/S, error de
+hardware del dispositivo y no utilizable se califican como críticos.</p>
+<p>Los posibles resultados son correcto, atención, crítico, limitado y
+no disponible.</p>
+<h3 id="usb-raid-and-virtual-disk-limitations">Limitaciones de USB, RAID
+y discos virtuales</h3>
+<p>Muchos puentes USB, controladoras RAID, discos virtuales y algunos
+controladores de almacenamiento no transmiten los comandos SMART.
+<strong>Limitado</strong> significa que no se pudo leer la telemetría;
+no demuestra que el disco o la conexión estén en buen estado.</p>
+<p>Si hay errores de controladora recurrentes:</p>
+<ol type="1">
+<li>Haz una copia de seguridad de los datos importantes.</li>
+<li>Prueba otro cable y otro puerto.</li>
+<li>Evita los concentradores sin alimentación.</li>
+<li>Comprueba la alimentación y la refrigeración de la carcasa.</li>
+<li>Compara el comportamiento con una conexión SATA/NVMe directa cuando
+sea posible.</li>
+<li>Revisa los eventos System de Windows para ver si se repiten.</li>
+</ol>
+<hr />
+<h2 id="top-application-write-requests">Principales solicitudes de
+escritura por aplicación</h2>
+<p>La tabla de procesos responde a qué software está solicitando
+escrituras de archivos. No asigna cada escritura física en disco a un
+proceso.</p>
+<p>Las ventanas de tiempo seleccionables van desde el último minuto
+hasta el último año. Las entradas de <code>svchost</code> incluyen los
+nombres de los servicios hospedados cuando Windows los expone.</p>
+<p>Para obtener una atribución precisa basada en ETW, ejecuta el
+recopilador como el servicio LocalSystem instalado o ejecuta la
+recopilación de desarrollo con privilegios elevados. Si ETW no se
+inicia, el recopilador registra una advertencia y usa los contadores
+acumulados de E/S de procesos de Win32, que también incluyen la E/S de
+canalizaciones y dispositivos y, por tanto, cuentan de más la actividad
+relacionada con el disco.</p>
+<p>Si una sesión de ETW en ejecución se detiene por sí sola, el
+recopilador lo detecta en la siguiente muestra, registra un error en el
+registro de eventos Aplicación de Windows (origen
+<strong>DiskActivityMonitor.Service</strong>), conserva la E/S ya
+contada e inicia una nueva sesión de ETW. La E/S de procesos desde el
+momento en que se detuvo la sesión hasta que se reemplaza no se
+registra; el registro y <code>dam status</code> indican ambos momentos,
+así que el hueco se puede identificar. Si ETW no se puede reiniciar, o
+vuelve a detenerse menos de una hora después de un reinicio, el
+recopilador cambia a los contadores de Win32 hasta que se reinicia el
+servicio y genera una alerta <strong>El seguimiento de escrituras por
+proceso cambió a los contadores de Win32</strong>.
+<code>dam status</code> muestra el modo de seguimiento en uso y la
+última interrupción.</p>
+<h3 id="why-so-much-is-attributed-to-system">Por qué se atribuye tanto a
+“System”</h3>
+<p><code>System</code> es el propio kernel de Windows (PID 4), no una
+aplicación. Sus escrituras las emiten componentes del kernel en nombre
+de todo el equipo:</p>
+<ul>
+<li>el <strong>administrador de caché</strong>, al vaciar páginas que
+otras aplicaciones modificaron,</li>
+<li>las actualizaciones de <strong>metadatos y del diario de
+NTFS</strong> (<code>$Mft</code>, <code>$LogFile</code>,
+<code>$Bitmap</code>, <code>$UsnJrnl</code>),</li>
+<li>el <strong>administrador de memoria</strong>, al escribir
+<code>pagefile.sys</code>,</li>
+<li>los <strong>controladores</strong> en modo kernel y los
+controladores de filtro.</li>
+</ul>
+<p>Así que el nombre del proceso no puede identificar el trabajo, pero
+el archivo de destino sí.</p>
+<h3 id="which-files-a-process-wrote">Qué archivos escribió un
+proceso</h3>
+<p>Haz clic en el pequeño icono de información de una fila de
+<strong>Principales solicitudes de escritura por aplicación</strong>
+para abrir el desglose por archivo de ese proceso, o mueve el foco del
+teclado al icono y presiona Entrar. Mantener el puntero sobre el icono
+solo muestra su información sobre herramientas. Cada archivo muestra su
+proporción del tamaño, una clasificación (metadatos NTFS, archivo de
+paginación, subárbol del Registro, disco virtual, índice de búsqueda,
+Defender, registro de eventos, instantánea, temporal, archivo de
+registro, base de datos, ruta de red) y una línea que explica qué causa
+ese tipo de escritura. Al abrirlo para <code>System</code> también se
+muestra la explicación del kernel anterior.</p>
+<p>Los mismos datos están disponibles desde la CLI:</p>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>dam files System <span class="op">--</span>minutes <span class="dv">60</span> <span class="op">--</span>count <span class="dv">15</span></span></code></pre></div>
+<p>La atribución por archivo requiere el recopilador ETW y se controla
+en Configuración:</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Opción</th>
+<th>Predeterminado</th>
+<th>Significado</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Registrar qué archivos escribe cada proceso</td>
+<td>activado</td>
+<td>Interruptor principal de la atribución por archivo.</td>
+</tr>
+<tr>
+<td>Archivos guardados por proceso / minuto</td>
+<td>15</td>
+<td>Archivos con más actividad que se guardan para cada proceso cada
+minuto.</td>
+</tr>
+<tr>
+<td>Mínimo por archivo (KB/min)</td>
+<td>64</td>
+<td>Los archivos por debajo de este valor en un minuto se agrupan en la
+fila agregada de los demás archivos.</td>
+</tr>
+<tr>
+<td>Historial de archivos (días)</td>
+<td>30</td>
+<td>Las filas por archivo son mucho más numerosas, así que caducan antes
+que el resumen por proceso. Configurable entre 1 y 365 días.</td>
+</tr>
+<tr>
+<td>Archivos seguidos en memoria</td>
+<td>20000</td>
+<td>Límite superior de archivos distintos de los que se hace seguimiento
+entre muestras.</td>
+</tr>
+<tr>
+<td>Filas cargadas por página</td>
+<td>100</td>
+<td>Filas proceso/archivo que se agregan cada vez en la vista de todos
+los discos. Configurable entre 25 y 1000.</td>
+</tr>
+</tbody>
+</table>
+<p>Debido al tamaño mínimo, los archivos de la lista suelen representar
+la mayoría (no la totalidad) de las escrituras lógicas de un proceso; la
+ventana modal indica la proporción exacta.</p>
+<h3 id="file-activity-across-disks">Actividad de archivos en los
+discos</h3>
+<p>Selecciona <strong>Todos los archivos</strong> junto a
+<strong>Principales solicitudes de escritura por aplicación</strong>
+para abrir la misma vista de análisis de archivos para todos los discos
+supervisados. Todos los discos se seleccionan cada vez que se abre la
+vista. Usa las casillas de los discos para quedarte con un disco o con
+cualquier combinación de discos, y usa <strong>Seleccionar todo</strong>
+para restaurar la vista completa. Las rutas de archivo se registran por
+letra de unidad, así que cada letra se ofrece bajo la unidad que la
+tiene ahora; una unidad que ya no está conectada solo aparece cuando
+ninguna unidad conectada usa sus letras.</p>
+<p>Las filas de archivos, el gráfico de anillo de proporción por
+proceso, la escala temporal de escrituras, el resumen por tipo de
+archivo, los totales y el texto de cobertura se actualizan a partir de
+la misma selección de discos. Las filas agregadas incluyen el nombre del
+proceso y el volumen del disco para que el proceso que escribe y el
+destino sigan visibles. El disco de cada ruta se deduce de rutas
+normalizadas con letra de unidad; las rutas de red, las rutas sin montar
+y los registros agregados que no se pueden asignar a un disco físico no
+se incluyen en esta vista.</p>
+<p>Al principio, la vista solo consulta y muestra el número configurado
+en <strong>Filas cargadas por página</strong>. Selecciona
+<strong>Mostrar más</strong> para agregar la siguiente página de la
+clasificación sin volver a crear las filas que ya están en pantalla. El
+pie indica cuántas filas hay cargadas y si hay más disponibles. Cambiar
+el filtro de discos o el intervalo de tiempo devuelve la lista a su
+primera página. Los totales por proceso y la escala temporal siguen
+agregados sobre toda la ventana de tiempo seleccionada; el resumen por
+tipo de archivo describe las filas cargadas hasta el momento.</p>
+<h3 id="analytics-in-the-per-file-breakdown">Análisis en el desglose por
+archivo</h3>
+<p>El botón <strong>Análisis</strong> del encabezado del desglose
+muestra u oculta una franja de gráficos sobre la lista de archivos:</p>
+<ul>
+<li><strong>Proporción de escrituras por proceso</strong>: un gráfico de
+anillo que muestra todos los procesos que escribieron durante la ventana
+de tiempo seleccionada, con el proceso que abriste separado y resaltado.
+El centro muestra el total, así que ves de inmediato si este proceso es
+el que más escribe o uno secundario.</li>
+<li><strong>Volumen de escritura a lo largo del tiempo</strong>: las
+escrituras del propio proceso agrupadas a lo largo de la ventana de
+tiempo (como máximo 48 intervalos). Una sola barra alta es una ráfaga;
+una fila uniforme es una escritura continua en segundo plano. El
+intervalo con más actividad aparece resaltado.</li>
+<li><strong>Bytes escritos por tipo de archivo</strong>: los archivos
+seguidos agrupados por extensión. Responde a la pregunta “¿son
+registros, bases de datos o archivos temporales?” sin leer cada
+ruta.</li>
+</ul>
+<h3 id="row-actions">Acciones de las filas</h3>
+<p>Cada fila de archivo tiene cuatro acciones a la derecha y el mismo
+comando de copia en su menú contextual:</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Icono</th>
+<th>Acción</th>
+<th>Notas</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Copiar</td>
+<td>Copiar ruta completa</td>
+<td>Copia la ruta exacta al Portapapeles. También está disponible como
+<strong>Copiar ruta completa</strong> al hacer clic con el botón
+derecho.</td>
+</tr>
+<tr>
+<td>Ojo</td>
+<td>Seguimiento en vivo</td>
+<td>Muestra las líneas nuevas a medida que se escriben. Deshabilitado
+para las extensiones binarias.</td>
+</tr>
+<tr>
+<td>Carpeta</td>
+<td>Abrir la carpeta contenedora</td>
+<td>Abre el Explorador de archivos con el archivo seleccionado.
+Deshabilitado para las rutas a las que el Explorador no puede
+acceder.</td>
+</tr>
+<tr>
+<td>Candado</td>
+<td>Buscar identificadores abiertos</td>
+<td>Enumera los procesos que tienen abierto ese archivo en este
+momento.</td>
+</tr>
+<tr>
+<td>Papelera</td>
+<td>Eliminar</td>
+<td>Pide confirmación y, después, indica exactamente por qué falló una
+eliminación.</td>
+</tr>
+</tbody>
+</table>
+<p>El <strong>seguimiento en vivo</strong> abre el archivo con acceso
+compartido de lectura/escritura/eliminación, así que nunca bloquea el
+proceso que está escribiendo. Llena la vista con las últimas líneas y,
+después, sondea el archivo una vez por segundo. <em>Seguir</em> mantiene
+la línea más reciente a la vista y <em>Pausar</em> congela la
+presentación sin detener al proceso que escribe. Si el archivo se trunca
+o se rota, la vista vuelve a empezar y lo indica. Los archivos cuya
+extensión está en la lista de binarios no se abren como texto; el visor
+explica el motivo.</p>
+<p>La seguridad del seguimiento se basa en un trabajo acotado, no en el
+tamaño total del archivo. El lector salta directamente al final y solo
+descodifica la ventana final configurada, así que un registro de varios
+gigabytes no requiere leer el archivo entero. Las pruebas controladas
+con archivos dispersos de 1 MiB a 8 GiB mostraron un tiempo de lectura
+prácticamente constante con una ventana de 512 KiB (de 1 a 5 ms
+aproximadamente tras el calentamiento, unos 3 MiB de asignación
+administrada temporal). Una ventana de 4 MiB asignaba unos 24 MiB por
+lectura, así que 512 KiB sigue siendo el valor predeterminado
+conservador. La presentación tiene un límite independiente de 1 MiB de
+texto descodificado para los archivos minificados con líneas
+extremadamente largas.</p>
+<p><strong>Eliminar</strong> nunca usa la Papelera de reciclaje. Cuando
+falla, el motivo se clasifica en lugar de mostrarse como un error sin
+procesar:</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Resultado</th>
+<th>Significado</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Solo lectura</td>
+<td>El archivo tiene el atributo de solo lectura. Quítalo y vuelve a
+intentarlo.</td>
+</tr>
+<tr>
+<td>Acceso denegado</td>
+<td>Problema de permisos, de propiedad o de elevación.</td>
+</tr>
+<tr>
+<td>En uso por otro proceso</td>
+<td>Otro proceso tiene un identificador que entra en conflicto.</td>
+</tr>
+</tbody>
+</table>
+<p>En los dos últimos casos, el botón <strong>Buscar qué lo
+bloquea</strong> ejecuta Sysinternals Handle e indica los procesos que
+lo tienen abierto con sus PID. Sin derechos de administrador, los
+identificadores de otras cuentas no son visibles, y la aplicación lo
+indica en lugar de informar de un “no se encontró nada” engañoso.</p>
+<h3 id="sysinternals-handle">Sysinternals Handle</h3>
+<p><strong>Rastrear identificadores abiertos</strong>, en el pie del
+desglose, enumera todos los archivos, claves y objetos que el proceso
+tiene abiertos en este momento. Tanto esta acción como la búsqueda de
+bloqueos por archivo necesitan <code>handle.exe</code>, que la
+aplicación busca en este orden:</p>
+<ol type="1">
+<li>Junto a la base de datos de supervisión, en
+<code>%ProgramData%\DiskActivityMonitor</code>.</li>
+<li>En cualquier directorio de <code>PATH</code>.</li>
+</ol>
+<p>Si no está, la aplicación explica qué es y ofrece descargarlo. La
+descarga procede solo del punto de conexión HTTPS oficial de
+Sysinternals
+(<code>https://download.sysinternals.com/files/Handle.zip</code>); las
+redirecciones a cualquier otro host se rechazan, solo se extraen los
+ejecutables de Handle y el CLUF, y el resultado se guarda junto a la
+base de datos. No se instala nada en todo el sistema y no se requiere
+elevación.</p>
+<p>Handle solo enumera los identificadores de otros usuarios cuando el
+propio Disk Activity Monitor se ejecuta con privilegios elevados. Cada
+rastreo indica si se ejecutó con privilegios elevados, para que un
+resultado vacío nunca se malinterprete.</p>
+<h3 id="live-tail-settings">Configuración del seguimiento en vivo</h3>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Opción</th>
+<th>Predeterminado</th>
+<th>Significado</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Extensiones de archivo binario</td>
+<td>Los valores predeterminados de Yagu para binarios, multimedia,
+archivos comprimidos y bases de datos</td>
+<td>Extensiones que el icono del ojo nunca abre como texto. Separadas
+por punto y coma.</td>
+</tr>
+<tr>
+<td>Líneas mostradas al abrir</td>
+<td>200</td>
+<td>Últimas líneas que se cargan al abrir el seguimiento.</td>
+</tr>
+<tr>
+<td>Máximo de líneas en búfer</td>
+<td>5000</td>
+<td>Límite de líneas conservadas, para que un registro con mucha
+actividad no crezca sin límite.</td>
+</tr>
+<tr>
+<td>Máximo descodificado por sondeo (KiB)</td>
+<td>512</td>
+<td>Limita cada lectura, sea cual sea el tamaño total del archivo o de
+la ráfaga de datos agregados.</td>
+</tr>
+<tr>
+<td>Máximo de texto mostrado (KiB)</td>
+<td>1024</td>
+<td>Limita el texto descodificado conservado aunque las líneas sean
+extremadamente largas.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Restaurar extensiones predeterminadas</strong> vuelve a poner
+la lista incluida. Vaciar el cuadro por completo conserva la lista
+anterior en lugar de permitir el seguimiento de todos los archivos.</p>
+<h3 id="database-size-and-compaction">Tamaño de la base de datos y
+compactación</h3>
+<p>Disk Activity Monitor vigila su propia base de datos y avisa cuando
+supera un umbral.</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Opción</th>
+<th>Predeterminado</th>
+<th>Significado</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Avisar por encima de (GB)</td>
+<td>1</td>
+<td>Total de la base de datos, su registro de escritura anticipada y su
+índice. Establece 0 para deshabilitarlo.</td>
+</tr>
+<tr>
+<td>Repetir la advertencia después de (horas)</td>
+<td>12</td>
+<td>Intervalo mínimo entre advertencias repetidas.</td>
+</tr>
+</tbody>
+</table>
+<p>La advertencia ofrece <strong>Compactar ahora</strong>, que crea un
+punto de control del registro de escritura anticipada y ejecuta un
+<code>VACUUM</code> de SQLite. Eliminar el historial caducado solo marca
+las páginas como reutilizables, así que una base de datos que ha
+eliminado muchos datos sigue ocupando mucho en el disco hasta que se
+reconstruye; la compactación devuelve ese espacio. No se pierde
+historial, pero la reconstrucción bloquea brevemente el recopilador y
+puede tardar minutos en un archivo grande.</p>
+<p>Si el panel está minimizado, en la bandeja o sin el foco cuando se
+supera el umbral, la advertencia también llega como notificación de
+Windows con un botón <strong>Compactar ahora</strong>. La compactación
+siempre se ejecuta en el panel y no en el proceso de corta duración de
+la notificación. También puedes compactar en cualquier momento desde
+<strong>Configuración -&gt; Tamaño de la base de datos -&gt; Compactar
+la base de datos ahora</strong>.</p>
+<hr />
+<h2 id="auto-suspend-rules">Reglas de suspensión automática</h2>
+<p>La suspensión automática congela todos los subprocesos de los
+procesos coincidentes cuando sus solicitudes de escritura lógica en una
+hora móvil superan un umbral.</p>
+<h3 id="create-a-rule">Crear una regla</h3>
+<ol type="1">
+<li>Abre Configuración.</li>
+<li>Elige un proceso que el recopilador ya haya detectado para una regla
+por nombre, o busca un ejecutable para vincular la regla a esa ruta
+exacta.</li>
+<li>Establece el umbral en GB/hora.</li>
+<li>Elige el comportamiento:
+<ul>
+<li><strong>Confirmar:</strong> pregunta mediante una notificación del
+sistema antes de suspender.</li>
+</ul></li>
+</ol>
+<ul>
+<li><strong>Automático:</strong> suspende de inmediato un proceso con
+una regla de ruta exacta y avisa después. Las reglas por nombre solo
+funcionan con confirmación.</li>
+</ul>
+<ol start="5" type="1">
+<li>Guarda las reglas.</li>
+</ol>
+<h3 id="suspend-from-an-alert">Suspender desde una alerta</h3>
+<p>Una alerta sobre un único proceso que escribe mucho ofrece un botón
+<strong>Suspender <code>&lt;process&gt;</code></strong> y un selector
+<strong>Suspender durante</strong>: 5 minutos, 15 minutos, 30 minutos, 1
+hora o hasta que lo reanudes. El valor preseleccionado procede de
+<strong>Suspender durante (minutos)</strong> en Configuración y, de
+forma predeterminada, es de 30 minutos; establécelo en <code>0</code>
+para que las suspensiones duren hasta que las reanudes. La notificación
+de confirmación que genera una regla de suspensión automática ofrece el
+mismo selector.</p>
+<p>Cuando transcurre el intervalo elegido, la aplicación reanuda el
+proceso automáticamente y publica una notificación. Las suspensiones
+elegidas como “Hasta que lo reanude” nunca se liberan automáticamente.
+Si una instancia no se puede reanudar (por ejemplo, porque se deniega el
+acceso), sigue en la lista, la notificación lo indica y la aplicación lo
+vuelve a intentar cada 5 minutos; las instancias que se reanudaron o que
+terminaron salen de la lista.</p>
+<p>Suspender un proceso que ya está suspendido, por ejemplo desde una
+notificación antigua, no lo suspende por segunda vez: Windows cuenta las
+suspensiones anidadas, y una sola reanudación dejaría el proceso
+congelado. Las instancias nuevas del mismo programa se agregan a la
+entrada existente, y la entrada conserva la hora de reanudación más
+tardía entre la actual y la recién elegida (“Hasta que lo reanude” es la
+más tardía). Una regla de suspensión automática nunca cambia una entrada
+que ya existe. Un proceso suspendido por otra herramienta se deja como
+está y no se incluye en la lista, así que la aplicación nunca reanuda
+una suspensión que no hizo ella.</p>
+<h3 id="resume-a-process">Reanudar un proceso</h3>
+<p>La tarjeta <strong>Procesos suspendidos</strong> del panel enumera
+todos los procesos que esta aplicación suspendió, ya sea por una regla
+de suspensión automática o porque los suspendiste tú. Cada fila muestra
+el origen, cuándo se suspendió y si se reanuda según una programación o
+espera a que lo hagas tú, con un botón <strong>Reanudar</strong>;
+<strong>Reanudar todo</strong> los libera a la vez. La misma lista
+aparece en Suspendidos actualmente, en Configuración, y las
+notificaciones de suspensión incluyen una acción
+<strong>Reanudar</strong>.</p>
+<h3 id="safety-notes">Notas de seguridad</h3>
+<ul>
+<li>Las reglas creadas a partir de la lista de procesos detectados
+coinciden con el nombre de la imagen ejecutable y pueden afectar a
+varios procesos con ese nombre. Las reglas creadas con Examinar solo
+coinciden con la ruta del ejecutable seleccionado.</li>
+<li>Las acciones de reanudación validan el id. de proceso registrado, la
+hora de creación y la ruta del ejecutable para que no se reanude por
+error un id. de proceso reciclado ni un ejecutable con el mismo nombre.
+Un proceso registrado solo sale de la lista cuando se reanudó o cuando
+se comprobó que terminó; uno que no se puede comprobar ni reanudar sigue
+en la lista.</li>
+<li>Si a un registro de suspensión antiguo o dañado le faltan las
+identidades exactas, la reanudación falla de forma segura y conserva el
+registro en lugar de seleccionar un proceso por nombre.</li>
+<li>Si la aplicación suspende un proceso pero no puede guardarlo en su
+base de datos, vuelve a reanudar el proceso y lo indica en una
+notificación. Si tampoco puede reanudarlo, la notificación indica el id.
+del proceso; reanúdalo en el Monitor de recursos (clic con el botón
+derecho &gt; Reanudar proceso) o reinícialo.</li>
+<li>Suspender procesos del sistema, de seguridad, de almacenamiento o
+del shell puede desestabilizar Windows o interrumpir operaciones con
+datos.</li>
+<li>La bandeja puede controlar los procesos normales del usuario actual.
+Los procesos con privilegios elevados o de otros usuarios pueden
+requerir una instancia de la bandeja con privilegios elevados.</li>
+<li>Usa el modo Confirmar hasta que hayas validado una regla.</li>
+</ul>
+<hr />
+<h2 id="language">Idioma</h2>
+<p>Disk Activity Monitor está disponible en inglés, chino
+(simplificado), hindi, español, árabe, francés, bengalí, portugués, ruso
+e indonesio, los diez idiomas más hablados por número total de
+hablantes. El panel, el menú de la bandeja, las notificaciones, las
+alertas, la línea de comandos <code>dam</code>, el instalador y esta
+guía están traducidos. Las traducciones se hicieron con ayuda
+automática; informa de los problemas de redacción como incidencias de
+GitHub.</p>
+<ul>
+<li><strong>Predeterminado:</strong> la aplicación sigue el idioma para
+mostrar de Windows. Si Windows usa un idioma que no está en la lista, la
+aplicación usa el inglés. Las variantes regionales se asignan a su
+idioma, así que francés (Canadá) usa el francés y portugués (Portugal)
+usa el portugués.</li>
+<li><strong>Elegir un idioma:</strong> abre <strong>Configuración -&gt;
+Idioma</strong> y elige uno. El cambio se aplica de inmediato al panel
+abierto, al menú de la bandeja y a las notificaciones posteriores, y se
+guarda para tu cuenta de Windows. Elige <strong>Idioma para mostrar de
+Windows</strong> para volver a seguir a Windows.</li>
+<li><strong>De derecha a izquierda:</strong> en árabe, el diseño del
+panel se refleja. Los gráficos mantienen un eje de tiempo de izquierda a
+derecha, y las rutas de archivo siguen de izquierda a derecha.</li>
+<li><strong>Alertas:</strong> el servicio recopilador escribe el texto
+de cada alerta cuando la genera. Las alertas generadas después de
+cambiar el idioma usan el idioma nuevo; las alertas ya registradas
+conservan el idioma en el que se escribieron. Si hay varios usuarios de
+Windows, el servicio usa el idioma del usuario cuyo panel se inició o
+cambió de idioma más recientemente.</li>
+<li><strong>Línea de comandos:</strong> <code>dam</code> usa el idioma
+que guardaste o, si no elegiste ninguno, el de Windows. Establece la
+variable de entorno <code>DAM_LANGUAGE</code> en un código de idioma
+(<code>en</code>, <code>zh-Hans</code>, <code>hi</code>,
+<code>es</code>, <code>ar</code>, <code>fr</code>, <code>bn</code>,
+<code>pt</code>, <code>ru</code>, <code>id</code>) para invalidarlo en
+un shell, por ejemplo <code>$env:DAM_LANGUAGE = 'en'</code>. Los nombres
+de los comandos, las opciones y la salida JSON nunca se traducen.</li>
+<li><strong>Instalador:</strong> el programa de instalación elige
+automáticamente el idioma para mostrar de Windows y solo pregunta cuando
+no encuentra una coincidencia.</li>
+<li><strong>Los números y las fechas</strong> siguen la configuración
+regional de Windows en todos los idiomas.</li>
+</ul>
+<hr />
+<h2 id="settings-reference">Referencia de la configuración</h2>
+<p>La configuración del recopilador para todo el equipo se guarda en
+<code>%ProgramData%\DiskActivityMonitor\config.json</code>. El servicio
+vigila este archivo y vuelve a cargar los cambios válidos. Los archivos
+mal formados y los mayores de 1 MiB se ignoran, y se conserva la última
+configuración válida conocida.</p>
+<table>
+<colgroup>
+<col style="width: 30%" />
+<col style="width: 40%" />
+<col style="width: 30%" />
+</colgroup>
+<thead>
+<tr>
+<th>Opción</th>
+<th style="text-align: right;">Predeterminado</th>
+<th>Significado</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>sampleIntervalSeconds</code></td>
+<td style="text-align: right;"><code>5</code></td>
+<td>Intervalo de muestreo del disco físico.</td>
+</tr>
+<tr>
+<td><code>dashboardRefreshSeconds</code></td>
+<td style="text-align: right;"><code>15</code></td>
+<td>Intervalo de actualización del panel.</td>
+</tr>
+<tr>
+<td><code>retentionDays</code></td>
+<td style="text-align: right;"><code>365</code></td>
+<td>Antigüedad a partir de la cual se eliminan las muestras por minuto y
+el historial de alertas.</td>
+</tr>
+<tr>
+<td><code>processMinMbPerMinute</code></td>
+<td style="text-align: right;"><code>0.5</code></td>
+<td>Mínimo de ruido por proceso, en MB decimales por minuto.</td>
+</tr>
+<tr>
+<td><code>ssdWarnGbPerHour</code></td>
+<td style="text-align: right;"><code>10</code></td>
+<td>Umbral de advertencia del SSD en una hora, en GB decimales.</td>
+</tr>
+<tr>
+<td><code>ssdWarnGbPerDay</code></td>
+<td style="text-align: right;"><code>100</code></td>
+<td>Umbral de advertencia del SSD en 24 horas, en GB decimales.</td>
+</tr>
+<tr>
+<td><code>ssdCriticalGbPerDay</code></td>
+<td style="text-align: right;"><code>250</code></td>
+<td>Umbral crítico del SSD en 24 horas, en GB decimales.</td>
+</tr>
+<tr>
+<td><code>processWarnGbPerHour</code></td>
+<td style="text-align: right;"><code>5</code></td>
+<td>Umbral de escritura lógica de un solo proceso, en GB decimales.</td>
+</tr>
+<tr>
+<td><code>allProcessesWarnGbPerHour</code></td>
+<td style="text-align: right;"><code>20</code></td>
+<td>Umbral de escritura lógica combinada, en GB decimales.</td>
+</tr>
+<tr>
+<td><code>alertCooldownMinutes</code></td>
+<td style="text-align: right;"><code>5</code></td>
+<td>Intervalo mínimo de repetición para una regla/ámbito.</td>
+</tr>
+<tr>
+<td><code>enableControllerErrorAlerts</code></td>
+<td style="text-align: right;"><code>true</code></td>
+<td>Supervisar el proveedor <code>disk</code>, evento 11, del registro
+System.</td>
+</tr>
+<tr>
+<td><code>controllerErrorWindowDays</code></td>
+<td style="text-align: right;"><code>14</code></td>
+<td>Ventana de agregación del evento 11.</td>
+</tr>
+<tr>
+<td><code>controllerErrorWarnCount</code></td>
+<td style="text-align: right;"><code>3</code></td>
+<td>Recuento de advertencia de la controladora.</td>
+</tr>
+<tr>
+<td><code>controllerErrorCriticalCount</code></td>
+<td style="text-align: right;"><code>10</code></td>
+<td>Recuento crítico de la controladora.</td>
+</tr>
+<tr>
+<td><code>defaultSsdTbw</code></td>
+<td style="text-align: right;"><code>150</code></td>
+<td>Límite inferior de la estimación que se usa cuando el TBW es
+desconocido.</td>
+</tr>
+<tr>
+<td><code>defaultSsdTbwUpper</code></td>
+<td style="text-align: right;"><code>600</code></td>
+<td>Límite superior de la estimación que se usa cuando el TBW es
+desconocido.</td>
+</tr>
+<tr>
+<td><code>diskTbwRatings</code></td>
+<td style="text-align: right;">vacío</td>
+<td>Valores TBW inferiores/exactos por disco.</td>
+</tr>
+<tr>
+<td><code>diskTbwRatingsUpper</code></td>
+<td style="text-align: right;">vacío</td>
+<td>Valores TBW superiores por disco.</td>
+</tr>
+<tr>
+<td><code>defaultEnduranceAlert</code></td>
+<td style="text-align: right;">1 año / 20 % / 80 %</td>
+<td>Perfil global: tiempo estimado hasta el límite de resistencia,
+resistencia restante notificada por SMART y escrituras totales como
+proporción del TBW nominal (<code>enableTbwConsumed</code>,
+<code>tbwConsumedPercent</code>).</td>
+</tr>
+<tr>
+<td><code>diskEnduranceAlertOverrides</code></td>
+<td style="text-align: right;">vacío</td>
+<td>Perfiles completos por disco que reemplazan las condiciones de
+resistencia globales.</td>
+</tr>
+<tr>
+<td><code>diskIdentities</code></td>
+<td style="text-align: right;">vacío</td>
+<td>Se escribe cuando se guarda una opción por unidad o la unidad de la
+información sobre herramientas de la bandeja: a qué unidad física
+pertenece cada id. de disco, para que una base de datos de supervisión
+nueva dé a esa unidad el mismo id. Los campos que falten en un guardado
+posterior se conservan del registro anterior.</td>
+</tr>
+<tr>
+<td><code>highCoveragePercent</code></td>
+<td style="text-align: right;"><code>90</code></td>
+<td>Cobertura de supervisión mínima necesaria para las afirmaciones de
+ritmo por calendario y de estimación de resistencia.</td>
+</tr>
+<tr>
+<td><code>enduranceCoverageWindowDays</code></td>
+<td style="text-align: right;"><code>7</code></td>
+<td>Ventana móvil del historial que se usa para validar las estimaciones
+de resistencia (1-365 días).</td>
+</tr>
+<tr>
+<td><code>trackFileTargets</code></td>
+<td style="text-align: right;"><code>true</code></td>
+<td>Interruptor principal de la atribución por archivo.</td>
+</tr>
+<tr>
+<td><code>fileTargetsPerProcessPerMinute</code></td>
+<td style="text-align: right;"><code>15</code></td>
+<td>Archivos con más actividad que se guardan por proceso y por
+minuto.</td>
+</tr>
+<tr>
+<td><code>fileTargetMinKbPerMinute</code></td>
+<td style="text-align: right;"><code>64</code></td>
+<td>Tamaño mínimo por archivo, en KB decimales, para que se guarde un
+minuto.</td>
+</tr>
+<tr>
+<td><code>fileTargetRetentionDays</code></td>
+<td style="text-align: right;"><code>30</code></td>
+<td>Antigüedad a partir de la cual se eliminan las filas por archivo
+(1-365).</td>
+</tr>
+<tr>
+<td><code>fileTargetTrackingLimit</code></td>
+<td style="text-align: right;"><code>20000</code></td>
+<td>Archivos distintos de los que se hace seguimiento en memoria entre
+muestras.</td>
+</tr>
+<tr>
+<td><code>fileTargetPageSize</code></td>
+<td style="text-align: right;"><code>100</code></td>
+<td>Filas que se agregan por página en la actividad de archivos de todos
+los discos (25-1000).</td>
+</tr>
+<tr>
+<td><code>databaseSizeWarnGb</code></td>
+<td style="text-align: right;"><code>1</code></td>
+<td>Avisar cuando la base de datos, el WAL y el índice juntos superen
+este número de GB decimales. <code>0</code> lo deshabilita.</td>
+</tr>
+<tr>
+<td><code>databaseSizeAlertCooldownHours</code></td>
+<td style="text-align: right;"><code>12</code></td>
+<td>Intervalo mínimo entre advertencias repetidas de tamaño de la base
+de datos.</td>
+</tr>
+<tr>
+<td><code>alertLanguage</code></td>
+<td style="text-align: right;">Windows</td>
+<td>Código del idioma en el que el recopilador escribe el texto de las
+alertas nuevas. El panel lo establece en el idioma que eligió su
+usuario; vacío significa el idioma para mostrar de Windows de la cuenta
+del servicio.</td>
+</tr>
+<tr>
+<td><code>binaryExtensions</code></td>
+<td style="text-align: right;">ver más abajo</td>
+<td>Extensiones que el seguimiento en vivo nunca abre como texto.</td>
+</tr>
+<tr>
+<td><code>tailInitialLines</code></td>
+<td style="text-align: right;"><code>200</code></td>
+<td>Últimas líneas que se cargan al abrir un seguimiento en vivo.</td>
+</tr>
+<tr>
+<td><code>tailMaxLines</code></td>
+<td style="text-align: right;"><code>5000</code></td>
+<td>Número máximo de líneas que conserva el seguimiento en vivo.</td>
+</tr>
+<tr>
+<td><code>tailMaxReadKb</code></td>
+<td style="text-align: right;"><code>512</code></td>
+<td>Máximo de KiB descodificados en una lectura inicial o incremental
+del seguimiento.</td>
+</tr>
+<tr>
+<td><code>tailMaxBufferKb</code></td>
+<td style="text-align: right;"><code>1024</code></td>
+<td>Máximo aproximado de KiB de texto UTF-16 descodificado que conserva
+el visor.</td>
+</tr>
+<tr>
+<td><code>liveGraphRetentionMinutes</code></td>
+<td style="text-align: right;"><code>15</code></td>
+<td>Muestras detalladas del disco físico que se conservan para el
+gráfico en vivo (1-120).</td>
+</tr>
+</tbody>
+</table>
+<p><code>binaryExtensions</code> es una lista separada por punto y coma
+que se inicializa con las extensiones predeterminadas de binarios,
+omitidos y archivos comprimidos de Yagu, así que los ejecutables, los
+archivos multimedia, las fuentes, los documentos, las bases de datos,
+los volcados y los archivos comprimidos quedan excluidos del seguimiento
+en vivo. Edítala en <strong>Configuración -&gt; Seguimiento de archivos
+en vivo</strong>, donde <strong>Restaurar extensiones
+predeterminadas</strong> devuelve la lista incluida.</p>
+<p>Es preferible usar el panel o la CLI en lugar de editar a mano. Si
+editas el JSON a mano, mantén una sintaxis JSON válida y conserva los
+tipos numéricos y booleanos.</p>
+<p>El comportamiento de la sesión y las preferencias de uso de la red se
+guardan por usuario de Windows en
+<code>%LOCALAPPDATA%\DiskActivityMonitor\user-settings.json</code>.</p>
+<table>
+<colgroup>
+<col style="width: 30%" />
+<col style="width: 40%" />
+<col style="width: 30%" />
+</colgroup>
+<thead>
+<tr>
+<th>Opción</th>
+<th style="text-align: right;">Predeterminado</th>
+<th>Significado</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>enableNotifications</code></td>
+<td style="text-align: right;"><code>true</code></td>
+<td>Mostrar notificaciones de escritorio de las alertas para este
+usuario.</td>
+</tr>
+<tr>
+<td><code>enableTbwWebLookup</code></td>
+<td style="text-align: right;"><code>true</code></td>
+<td>Habilitar la búsqueda web del TBW nominal para este usuario.</td>
+</tr>
+<tr>
+<td><code>suppressTbwOnlineSetupPrompt</code></td>
+<td style="text-align: right;"><code>false</code></td>
+<td>Desactivar la pregunta de configuración guiada de la búsqueda al
+iniciar para este usuario.</td>
+</tr>
+<tr>
+<td><code>webSearchProvider</code></td>
+<td style="text-align: right;"><code>serper</code></td>
+<td>Servicio de búsqueda <code>serper</code> o <code>google</code> de
+este usuario.</td>
+</tr>
+<tr>
+<td><code>tbwLookupMethod</code></td>
+<td style="text-align: right;"><code>FoundryLocal</code></td>
+<td>Verificación con <code>FoundryLocal</code> o análisis reducido
+<code>SerperOnly</code>.</td>
+</tr>
+<tr>
+<td><code>tbwLookupModel</code></td>
+<td style="text-align: right;">automático</td>
+<td>Modelo de Foundry Local opcional por usuario.</td>
+</tr>
+<tr>
+<td><code>autoSuspendRules</code></td>
+<td style="text-align: right;">vacío</td>
+<td>Reglas que pueden suspender procesos en la sesión de este
+usuario.</td>
+</tr>
+<tr>
+<td><code>chartColors</code></td>
+<td style="text-align: right;">vacío</td>
+<td>Colores personalizados por gráfico y por disco/métrica, como
+<code>#RRGGBB</code>.</td>
+</tr>
+<tr>
+<td><code>collapsedPanels</code></td>
+<td style="text-align: right;">vacío</td>
+<td>Id. de los paneles del panel o de la configuración que este usuario
+contrajo.</td>
+</tr>
+<tr>
+<td><code>trayDiskId</code></td>
+<td style="text-align: right;">automático</td>
+<td>Unidad cuyas escrituras de hoy muestra la información sobre
+herramientas de la bandeja; vacío significa el SSD que contiene
+Windows.</td>
+</tr>
+<tr>
+<td><code>trayDiskIdentity</code></td>
+<td style="text-align: right;">vacío</td>
+<td>Número de serie, id. único, tamaño y modelo de esa unidad cuando se
+eligió; la elección se ignora si la unidad registrada ahora con
+<code>trayDiskId</code> la contradice.</td>
+</tr>
+<tr>
+<td><code>language</code></td>
+<td style="text-align: right;">Windows</td>
+<td>Código de idioma del panel y de la CLI de este usuario
+(<code>en</code>, <code>zh-Hans</code>, <code>hi</code>,
+<code>es</code>, <code>ar</code>, <code>fr</code>, <code>bn</code>,
+<code>pt</code>, <code>ru</code>, <code>id</code>); vacío sigue el
+idioma para mostrar de Windows.</td>
+</tr>
+</tbody>
+</table>
+<p>En el primer inicio después de actualizar desde una versión con
+configuración para todo el equipo, las preferencias de notificaciones y
+de búsqueda en línea se copian al archivo del usuario actual. Las reglas
+de suspensión automática heredadas no se importan; vuelve a crearlas a
+propósito en el panel de cada usuario.</p>
+<hr />
+<h2 id="command-line-guide">Guía de la línea de comandos</h2>
+<p>Durante el desarrollo, usa el script auxiliar del repositorio:</p>
+<div class="sourceCode" id="cb6"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> <span class="op">&lt;</span>command<span class="op">&gt;</span> <span class="op">[</span>options<span class="op">]</span></span></code></pre></div>
+<p>Las compilaciones instaladas o publicadas pueden llamar directamente
+a <code>dam.exe</code>.</p>
+<h3 id="status-and-inventory">Estado e inventario</h3>
+<div class="sourceCode" id="cb7"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> status</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> disks</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> summary <span class="op">--</span>all</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> summary <span class="op">--</span>disk <span class="dv">0</span></span></code></pre></div>
+<p><code>--disk</code> toma la columna <strong>Id.</strong> de
+<code>dam disks</code>. Ese id. se mantiene con la unidad física, así
+que después de agregar, quitar o renumerar unidades puede ser distinto
+del número de disco actual de la unidad en Windows. Las unidades que ya
+no están conectadas aparecen como <strong>no conectado</strong>.</p>
+<p><code>dam status</code> también muestra <strong>Seguim.
+procesos</strong>: si el recopilador atribuye la E/S a los procesos con
+ETW o con los contadores de Win32 de reserva, y desde cuándo. Si la
+sesión de ETW se detuvo por sí sola, <strong>Últ. interrupción</strong>
+indica el motivo y si ETW se reinició o el recopilador cambió a los
+contadores de reserva.</p>
+<h3 id="process-activity">Actividad de procesos</h3>
+<div class="sourceCode" id="cb8"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> top <span class="op">--</span>minutes <span class="dv">60</span> <span class="op">--</span>count <span class="dv">15</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> <span class="cf">process</span> Code</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> trends <span class="op">--</span>range hour <span class="op">--</span>count <span class="dv">24</span> <span class="op">--</span>disk <span class="dv">0</span></span></code></pre></div>
+<p>Pon entre comillas los nombres de procesos que contengan
+espacios.</p>
+<h3 id="endurance">Resistencia</h3>
+<div class="sourceCode" id="cb9"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> endurance <span class="op">--</span>all</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> endurance <span class="op">--</span>disk <span class="dv">0</span></span></code></pre></div>
+<h3 id="alerts">Alertas</h3>
+<div class="sourceCode" id="cb10"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Outstanding/non-dismissed alerts</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> alerts</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Include acknowledged/dismissed alerts</span></span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> alerts <span class="op">--</span>all <span class="op">--</span>count <span class="dv">100</span> <span class="op">--</span>full</span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a><span class="co"># Acknowledge/dismiss selected records</span></span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> ack <span class="dv">120</span> <span class="dv">121</span></span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a><span class="co"># Acknowledge all records</span></span>
+<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> ack <span class="op">--</span>all</span></code></pre></div>
+<p>La CLI conserva el término histórico <strong>acknowledge</strong>
+(<code>ack</code>, que en la salida aparece como “leída”) para el estado
+de la base de datos que usa el descarte del panel.</p>
+<h3 id="snooze">Posponer</h3>
+<div class="sourceCode" id="cb11"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> snooze list</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> snooze <span class="cf">process</span> Code 1h</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> snooze all 30m</span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> snooze <span class="fu">clear</span> Code</span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> snooze <span class="fu">clear</span> <span class="op">--</span>global</span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> snooze <span class="fu">clear</span> <span class="op">--</span>all</span></code></pre></div>
+<p>Ejemplos de duración: <code>30m</code>, <code>1h</code>,
+<code>1d</code>, <code>1w</code>.</p>
+<h3 id="configuration">Configuración</h3>
+<div class="sourceCode" id="cb12"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> config get</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> config get ssdWarnGbPerHour</span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> config <span class="fu">set</span> ssdWarnGbPerHour <span class="dv">20</span></span></code></pre></div>
+<p>Cambia las preferencias de notificaciones, de búsqueda en línea y de
+suspensión automática en el panel; no son opciones de la CLI para todo
+el equipo.</p>
+<h3 id="live-terminal-dashboard">Panel en vivo en el terminal</h3>
+<div class="sourceCode" id="cb13"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> watch <span class="op">--</span>interval <span class="dv">5</span></span></code></pre></div>
+<p>Presiona <code>Ctrl+C</code> para dejar de supervisar.</p>
+<hr />
+<h2 id="files-privacy-and-backup">Archivos, privacidad y copia de
+seguridad</h2>
+<h3 id="machine-wide-files">Archivos de todo el equipo</h3>
+<p><code>%ProgramData%\DiskActivityMonitor\</code></p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Archivo</th>
+<th>Finalidad</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>diskactivity.db</code></td>
+<td>Base de datos SQLite que contiene los discos, los agregados por
+minuto, las alertas, las posposiciones y el estado de los procesos
+suspendidos.</td>
+</tr>
+<tr>
+<td><code>diskactivity.db-wal</code> /
+<code>diskactivity.db-shm</code></td>
+<td>Archivos auxiliares del WAL de SQLite que pueden existir mientras
+hay procesos activos.</td>
+</tr>
+<tr>
+<td><code>config.json</code></td>
+<td>Configuración de todo el equipo.</td>
+</tr>
+<tr>
+<td><code>toast-error.log</code></td>
+<td>Errores de la bandeja y de las notificaciones registrados en la
+medida de lo posible; solo se crea cuando hace falta.</td>
+</tr>
+<tr>
+<td><code>logs\</code></td>
+<td>Directorio reservado para los registros de la aplicación.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="per-user-files">Archivos por usuario</h3>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Archivo</th>
+<th>Finalidad</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>%LOCALAPPDATA%\DiskActivityMonitor\user-settings.json</code></td>
+<td>Preferencias por usuario de notificaciones, búsqueda y suspensión
+automática.</td>
+</tr>
+<tr>
+<td><code>%LOCALAPPDATA%\DiskActivityMonitor\ai-secrets.json</code></td>
+<td>Valores de las claves de API protegidos con DPAPI y el identificador
+no secreto de Google CSE.</td>
+</tr>
+</tbody>
+</table>
+<p>El instalador fija los binarios del servicio en el directorio de
+Program Files esperado. Abre los directorios con identificadores que no
+siguen vínculos, rechaza los puntos de reanálisis según los metadatos
+del identificador, mantiene la identidad del directorio mientras aplica
+la propiedad y las ACL protegidas, y concede a los usuarios estándar
+acceso de lectura/ejecución solo al código del servicio. La instalación
+y la desinstalación solo detienen el ejecutable de la bandeja en esa
+ruta exacta. Las solicitudes a Foundry Local solo aceptan puntos de
+conexión de bucle invertido y no siguen redirecciones HTTP ni usan un
+proxy del sistema. Las solicitudes de búsqueda con credenciales también
+rechazan las redirecciones para que los encabezados con las claves de
+API no pasen a otros orígenes. La base de datos compartida de
+<code>%ProgramData%</code> y la configuración del equipo siguen
+admitiendo escrituras de la bandeja y de la CLI, y no son una barrera a
+prueba de manipulaciones entre cuentas locales que no confían entre sí:
+otro usuario local puede alterar la telemetría o denegar el servicio,
+pero no puede modificar el código protegido del servicio ni leer los
+secretos DPAPI de otro usuario. Por eso, las preferencias de control de
+procesos y de uso de la red sensibles para la seguridad solo se guardan
+en el archivo por usuario.</p>
+<h3 id="backup">Copia de seguridad</h3>
+<p>Para obtener una copia coherente de la base de datos:</p>
+<ol type="1">
+<li>Detén el servicio <code>DiskActivityMonitor</code>.</li>
+<li>Sal de la aplicación de la bandeja.</li>
+<li>Copia todo el directorio
+<code>%ProgramData%\DiskActivityMonitor</code>.</li>
+<li>Vuelve a iniciar el servicio y la bandeja.</li>
+</ol>
+<p>Haz también una copia de seguridad de los archivos de configuración y
+de secretos por usuario si esas preferencias deben acompañar a la misma
+cuenta de Windows. Por lo general, las claves protegidas con DPAPI no se
+pueden trasladar a otra cuenta de Windows; en ese caso, vuelve a
+escribirlas allí.</p>
+<hr />
+<h2 id="troubleshooting">Solución de problemas</h2>
+<h3 id="dashboard-says-no-disks-are-detected">El panel indica que no se
+detectaron discos</h3>
+<ul>
+<li><p>Confirma que el servicio está en ejecución:</p>
+<div class="sourceCode" id="cb14"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="fu">Get-Service</span> DiskActivityMonitor</span></code></pre></div></li>
+<li><p>Abre <code>%ProgramData%\DiskActivityMonitor</code> y confirma
+que existe <code>diskactivity.db</code>.</p></li>
+<li><p>Espera al menos un intervalo de muestreo.</p></li>
+<li><p>Reinicia el servicio si se agregó o quitó hardware de
+almacenamiento y no aparece después de volver a examinar.</p></li>
+</ul>
+<h3 id="charts-are-empty">Los gráficos están vacíos</h3>
+<p>Los intervalos de un minuto necesitan tiempo para acumularse. Espera
+varios minutos, selecciona el disco esperado y usa Actualizar. Comprueba
+el estado del servicio con <code>dam status</code>.</p>
+<h3 id="one-drives-coverage-is-low-while-the-service-is-running">La
+cobertura de una unidad es baja mientras el servicio está en
+ejecución</h3>
+<p>El servicio no pudo leer los contadores de rendimiento
+<code>PhysicalDisk</code> de esa unidad durante parte del período, así
+que esos minutos se excluyen de la cobertura y del ritmo de escritura de
+la unidad. Busca en el registro de eventos Aplicación de Windows una
+advertencia del origen <strong>DiskActivityMonitor.Service</strong> que
+indique la unidad y el error del contador. Si los contadores siguen
+dañados, volver a generarlos (<code>lodctr /R</code> desde un símbolo
+del sistema con privilegios elevados) y reiniciar el servicio puede
+restaurar las lecturas.</p>
+<h3 id="process-totals-are-absent-or-unexpectedly-high">Los totales por
+proceso faltan o son inesperadamente altos</h3>
+<ul>
+<li>Instala o ejecuta el recopilador como servicio de Windows para tener
+acceso con privilegios elevados a ETW.</li>
+<li>Cuando ETW no está disponible, los contadores de reserva incluyen
+identificadores que no son de archivos, como canalizaciones y
+dispositivos.</li>
+<li>Ejecuta <code>dam status</code> y comprueba <strong>Seguim.
+procesos</strong>: si indica los contadores de Win32 después de una
+alerta <strong>El seguimiento de escrituras por proceso cambió a los
+contadores de Win32</strong>, reinicia el servicio para volver a
+ETW.</li>
+<li>Los totales por proceso son solicitudes lógicas, no escrituras
+físicas en disco.</li>
+</ul>
+<h3 id="smart-data-is-unavailable">Los datos SMART no están
+disponibles</h3>
+<ul>
+<li>Asegúrate de que el servicio se ejecuta con privilegios elevados o
+como LocalSystem.</li>
+<li>Las capas USB, RAID, Espacios de almacenamiento y de discos
+virtuales pueden ocultar los datos SMART.</li>
+<li>Prueba una conexión de almacenamiento directa si es posible.</li>
+<li>Trata Limitado/No disponible como una falta de pruebas, no como un
+resultado correcto.</li>
+</ul>
+<h3 id="controller-error-alert-names-the-wrong-volume">La alerta de
+errores de controladora indica un volumen equivocado</h3>
+<p>Los registros del evento 11 de Windows identifican
+<code>HarddiskN</code>. Los números de los discos extraíbles o USB
+pueden cambiar al volver a conectarlos. La alerta conserva la ruta de
+dispositivo original del evento, pero muestra la asignación de volumen
+<strong>actual</strong>, y <strong>Ejecutar análisis SMART en
+vivo</strong> analiza la unidad que está conectada ahora con ese número.
+Comprueba el número de disco y las marcas de tiempo de los eventos antes
+de actuar.</p>
+<h3 id="online-tbw-lookup-cannot-run">La búsqueda en línea del TBW no se
+puede ejecutar</h3>
+<p>Comprueba lo siguiente:</p>
+<ol type="1">
+<li><strong>Buscar en la web el TBW nominal de cada SSD al
+iniciar</strong> está seleccionado en la configuración del panel de este
+usuario.</li>
+<li>El proveedor seleccionado es <strong>serper</strong> en las
+configuraciones nuevas.</li>
+<li>Hay una clave de Serper guardada en la configuración guiada o
+<code>SERPER_API_KEY</code> está establecida.</li>
+<li>Para la <strong>Verificación con Foundry Local</strong>, Foundry
+Local y un modelo adecuado están instalados. Si falta Foundry, usa
+<strong>Instalar Foundry Local</strong> en la ventana modal de búsqueda;
+requiere el Administrador de paquetes de Windows
+(<code>winget</code>).</li>
+<li>Para el <strong>Análisis de pruebas solo con Serper</strong>, el
+servicio de búsqueda está fijado en Serper; no se requieren Foundry ni
+un modelo local.</li>
+<li>El acceso a Internet permite la API de búsqueda seleccionada.</li>
+</ol>
+<p>Si no se encuentra ningún resultado verificado, no supongas el valor
+del modelo más parecido. Escribe manualmente el valor del fabricante
+cuando lo conozcas.</p>
+<h3 id="notifications-do-not-appear">Las notificaciones no aparecen</h3>
+<ul>
+<li>Confirma que las notificaciones están habilitadas en la
+configuración del panel de este usuario.</li>
+<li>Revisa la configuración de notificaciones de Windows y el Asistente
+de concentración o No molestar.</li>
+<li>Confirma que la aplicación de la bandeja está en ejecución.</li>
+<li>Revisa
+<code>%ProgramData%\DiskActivityMonitor\toast-error.log</code> si
+existe.</li>
+</ul>
+<h3 id="auto-suspend-reports-access-denied">La suspensión automática
+indica acceso denegado</h3>
+<p>Probablemente el destino se ejecuta con privilegios elevados o con
+otra cuenta. Ejecuta la bandeja con privilegios elevados solo si
+necesitas controlar procesos y entiendes el impacto en la seguridad.</p>
+<h3 id="database-is-busy-or-wal-is-large">La base de datos está ocupada
+o el WAL es grande</h3>
+<p>El modo WAL de SQLite permite que el servicio y la bandeja compartan
+datos. El recopilador crea puntos de control periódicamente y al
+apagarse. Cierra los lectores y reinicia el servicio para permitir un
+punto de control limpio. No elimines solo el WAL mientras haya procesos
+usando la base de datos.</p>
+<h3 id="service-diagnostics">Diagnóstico del servicio</h3>
+<p>Comprobaciones útiles:</p>
+<div class="sourceCode" id="cb15"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="fu">Get-Service</span> DiskActivityMonitor</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="fu">sc</span><span class="op">.</span><span class="fu">exe</span> query DiskActivityMonitor</span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> status</span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a><span class="fu">Get-WinEvent</span> <span class="op">-</span>LogName System <span class="op">-</span>MaxEvents <span class="dv">100</span> <span class="op">|</span></span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">Where-Object</span> ProviderName <span class="op">-eq</span> <span class="st">&#39;disk&#39;</span></span></code></pre></div>
+<p>Cuando se ejecuta de forma interactiva, el recopilador escribe
+registros estructurados en su consola. Como servicio de Windows, los
+mensajes de hospedaje y de ciclo de vida también se pueden revisar en el
+Visor de eventos de Windows cuando estén disponibles.</p>
+<hr />
+<h2 id="uninstall-and-reset">Desinstalar y restablecer</h2>
+<h3 id="packaged-uninstaller">Desinstalador incluido</h3>
+<p>El desinstalador incluido pregunta si quieres conservar la
+configuración para una futura reinstalación. Si eliges no conservarla,
+se quitan el <code>config.json</code> del equipo y el
+<code>user-settings.json</code> de la cuenta de Windows que lo ejecuta;
+el historial de supervisión y las claves de API protegidas con DPAPI se
+conservan. Un instalador posterior detecta la configuración conservada
+del equipo o de la cuenta actual y pregunta si quieres reutilizarla. Los
+valores existentes se conservan, mientras que las opciones introducidas
+por la versión más reciente reciben sus valores predeterminados
+actuales.</p>
+<h3 id="scripted-uninstall">Desinstalación mediante script</h3>
+<p>Ejecuta con privilegios elevados:</p>
+<div class="sourceCode" id="cb16"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\scripts\uninstall<span class="op">.</span><span class="fu">ps1</span></span></code></pre></div>
+<p>El script quita el servicio y el acceso directo de inicio, y detiene
+la bandeja. Deja intencionadamente el historial de supervisión y la
+configuración.</p>
+<h3 id="remove-all-data">Quitar todos los datos</h3>
+<p>Después de desinstalar y confirmar que los procesos del servicio y de
+la bandeja están detenidos, elimina:</p>
+<ul>
+<li><code>%ProgramData%\DiskActivityMonitor</code></li>
+<li><code>%LOCALAPPDATA%\DiskActivityMonitor</code> de cada usuario
+cuyos secretos de búsqueda deban quitarse</li>
+</ul>
+<p>Eliminar el directorio de datos quita de forma permanente el
+historial, las alertas, las posposiciones, la configuración y el estado
+de suspensión guardado.</p>
+<hr />
+<h2 id="developer-and-release-workflows">Flujos de trabajo de desarrollo
+y publicación</h2>
+<h3 id="build-and-test">Compilar y probar</h3>
+<div class="sourceCode" id="cb17"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>dotnet build <span class="op">.</span>\DiskActivityMonitor<span class="op">.</span><span class="fu">slnx</span> <span class="op">-</span>c Release</span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>dotnet test <span class="op">.</span>\tests\DiskActivityMonitor<span class="op">.</span><span class="fu">Tests</span>\DiskActivityMonitor<span class="op">.</span><span class="fu">Tests</span><span class="op">.</span><span class="fu">csproj</span> <span class="op">-</span>c Release</span></code></pre></div>
+<h3 id="build-installers">Compilar los instaladores</h3>
+<p>Compila x64 y x86 con una sola versión y un resumen consolidado:</p>
+<div class="sourceCode" id="cb18"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\scripts\build-all-installers<span class="op">.</span><span class="fu">ps1</span> <span class="op">-</span>Version <span class="dv">1.5</span><span class="op">.</span><span class="dv">0</span></span></code></pre></div>
+<p>Cada ejecución que no es una vista previa compila primero la solución
+completa y, después, ejecuta el conjunto de pruebas completo. El flujo
+de trabajo se detiene antes de la planificación de Git, la publicación o
+la compilación del instalador si falla alguno de los dos pasos.</p>
+<p>Vista previa sin cambiar archivos:</p>
+<div class="sourceCode" id="cb19"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\scripts\build-all-installers<span class="op">.</span><span class="fu">ps1</span> <span class="op">-</span>Version <span class="dv">1.5</span><span class="op">.</span><span class="dv">0</span> <span class="op">-</span>WhatIf</span></code></pre></div>
+<p>Compilar la arquitectura seleccionada:</p>
+<div class="sourceCode" id="cb20"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\scripts\build-all-installers<span class="op">.</span><span class="fu">ps1</span> <span class="op">-</span>Variant x64 <span class="op">-</span>Version <span class="dv">1.5</span><span class="op">.</span><span class="dv">0</span></span></code></pre></div>
+<h3 id="commit-push-and-release">Confirmar, insertar y publicar</h3>
+<div class="sourceCode" id="cb21"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\scripts\build-all-installers<span class="op">.</span><span class="fu">ps1</span> <span class="op">-</span>Version <span class="dv">1.5</span><span class="op">.</span><span class="dv">0</span> <span class="op">-</span>Commit</span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\scripts\build-all-installers<span class="op">.</span><span class="fu">ps1</span> <span class="op">-</span>Push</span></code></pre></div>
+<p><code>-Commit</code> y <code>-Push</code> intentan hacer
+confirmaciones centradas por área funcional. El script conserva los
+cambios ya preparados como primera confirmación y, después, agrupa los
+cambios restantes por archivo completo. Nunca crea automáticamente
+fragmentos de archivos parciales. Los posibles cambios de nombre u otras
+expansiones de rutas ambiguas se mantienen juntos en una confirmación de
+versión residual.</p>
+<p>Con <code>-Push</code>, si se omite <code>-Version</code>, se
+incrementa el número de revisión de la última etiqueta local estable,
+etiqueta de origin o versión de GitHub, incluidos los borradores (por
+ejemplo, <code>v1.5.0</code> se convierte en <code>v1.5.1</code>). Pasa
+<code>-Version</code> para invalidar esa selección. Después, el script
+pregunta si la versión de GitHub debe ser:</p>
+<ul>
+<li><strong>Borrador:</strong> se carga para revisarla sin publicarla
+oficialmente.</li>
+<li><strong>Publicada:</strong> se publica oficialmente y se marca como
+la más reciente.</li>
+</ul>
+<p>Para un funcionamiento desatendido:</p>
+<div class="sourceCode" id="cb22"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\scripts\build-all-installers<span class="op">.</span><span class="fu">ps1</span> <span class="op">-</span>Push <span class="op">-</span>ReleaseMode Draft</span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\scripts\build-all-installers<span class="op">.</span><span class="fu">ps1</span> <span class="op">-</span>Push <span class="op">-</span>ReleaseMode Published</span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\scripts\build-all-installers<span class="op">.</span><span class="fu">ps1</span> <span class="op">-</span>Push <span class="op">-</span>SkipRelease</span></code></pre></div>
+<p>El generador de nivel inferior sigue disponible en
+<code>installer\build-installer.ps1</code> para empaquetar directamente
+x64/x86.</p>
+<h3 id="publish-the-authenticated-download-site">Publicar el sitio de
+descarga autenticado</h3>
+<p>El flujo de publicación en Azure es independiente de las versiones de
+GitHub:</p>
+<div class="sourceCode" id="cb23"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\scripts\publish-to-azure<span class="op">.</span><span class="fu">ps1</span> <span class="op">-</span>Version <span class="dv">1.5</span><span class="op">.</span><span class="dv">0</span></span></code></pre></div>
+<p>Compila los instaladores x64/x86, crea un ZIP portátil x64, carga los
+artefactos y actualiza con precisión solo la tarjeta de Disk Activity
+Monitor en el sitio estático existente.</p>
+</body>
+</html>

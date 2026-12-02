@@ -1,0 +1,987 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Alert_HighSsdWriteRateTitle" xml:space="preserve">
+    <value>Ritmo de escritura alto del SSD en {0}</value>
+    <comment>Alert title (toast notification title, dashboard alert list, `dam alerts`). {0} = drive display name, e.g. "C:  (Samsung SSD 990 PRO 2TB)".</comment>
+  </data>
+  <data name="Alert_HighSsdWriteRateMessage" xml:space="preserve">
+    <value>{0} escritos en la última hora (umbral: {1}).</value>
+    <comment>Alert message for the hourly SSD write rule. {0} = bytes written, e.g. "12.4 GB"; {1} = configured threshold, e.g. "10 GB".</comment>
+  </data>
+  <data name="Alert_VeryHighDailySsdWritesTitle" xml:space="preserve">
+    <value>Escrituras diarias muy altas del SSD en {0}</value>
+    <comment>Alert title (critical). {0} = drive display name, e.g. "C:  (Samsung SSD 990 PRO 2TB)".</comment>
+  </data>
+  <data name="Alert_VeryHighDailySsdWritesMessage" xml:space="preserve">
+    <value>{0} escritos en 24 h (umbral crítico: {1}). Una actividad sostenida a este nivel acorta la vida útil del SSD.</value>
+    <comment>Alert message for the critical 24-hour SSD write rule. {0} = bytes written, e.g. "210 GB"; {1} = critical threshold, e.g. "200 GB".</comment>
+  </data>
+  <data name="Alert_ElevatedDailySsdWritesTitle" xml:space="preserve">
+    <value>Escrituras diarias elevadas del SSD en {0}</value>
+    <comment>Alert title (warning). {0} = drive display name, e.g. "C:  (Samsung SSD 990 PRO 2TB)".</comment>
+  </data>
+  <data name="Alert_ElevatedDailySsdWritesMessage" xml:space="preserve">
+    <value>{0} escritos en las últimas 24 horas (umbral: {1}).</value>
+    <comment>Alert message for the 24-hour SSD write warning rule. {0} = bytes written, e.g. "64.2 GB"; {1} = threshold, e.g. "50 GB".</comment>
+  </data>
+  <data name="Alert_ProcessHeavyWritesTitle" xml:space="preserve">
+    <value>El proceso '{0}' está solicitando muchas escrituras de archivos</value>
+    <comment>Alert title. {0} = process name, e.g. "chrome".</comment>
+  </data>
+  <data name="Alert_ProcessHeavyWritesMessage" xml:space="preserve">
+    <value>{0}: solicitudes de escritura lógica de archivos — {1} (umbral: {2}/h). Las escrituras físicas en disco pueden ser menores. {3}</value>
+    <comment>Alert message for a heavy-writing process. {0} = process name, e.g. "chrome"; {1} = comma-separated write totals per rolling window built from Alert_BreakdownMinutes/Alert_BreakdownHours, e.g. "1m: 0.8 GB, 5m: 4.1 GB, 15m: 9 GB, 30m: 12 GB, 1h: 15 GB"; {2} = threshold per hour, e.g. "5 GB" ("/h" means per hour); {3} = a sentence about physical writes per drive (Alert_PhysicalWritesByDrive or Alert_NoPhysicalWritesLastHour).</comment>
+  </data>
+  <data name="Alert_AllProcessesHeavyWritesTitle" xml:space="preserve">
+    <value>Todos los procesos juntos están solicitando muchas escrituras de archivos</value>
+    <comment>Alert title for the rule that adds up the writes of all processes.</comment>
+  </data>
+  <data name="Alert_AllProcessesHeavyWritesMessage" xml:space="preserve">
+    <value>Solicitudes de escritura lógica de archivos de todos los procesos juntos — {0} (umbral: {1}/h). Las escrituras físicas en disco pueden ser menores. {2}</value>
+    <comment>Alert message. {0} = comma-separated write totals per rolling window built from Alert_BreakdownMinutes/Alert_BreakdownHours, e.g. "1m: 0.8 GB, 5m: 4.1 GB, ..., 1h: 15 GB"; {1} = threshold per hour, e.g. "20 GB" ("/h" means per hour); {2} = a sentence about physical writes per drive (Alert_PhysicalWritesByDrive or Alert_NoPhysicalWritesLastHour).</comment>
+  </data>
+  <data name="Alert_BreakdownMinutes" xml:space="preserve">
+    <value>{0} min: {1}</value>
+    <comment>One item of a write-volume breakdown inside a process alert message; keep it very short. {0} = window length in minutes (1, 5, 15 or 30), "m" abbreviates minutes; {1} = bytes written in that window, e.g. "0.8 GB".</comment>
+  </data>
+  <data name="Alert_BreakdownHours" xml:space="preserve">
+    <value>{0} h: {1}</value>
+    <comment>One item of a write-volume breakdown inside a process alert message; keep it very short. {0} = window length in hours (1), "h" abbreviates hours; {1} = bytes written in that window, e.g. "15 GB".</comment>
+  </data>
+  <data name="Alert_NoPhysicalWritesLastHour" xml:space="preserve">
+    <value>No se registraron escrituras físicas por unidad en la última hora completa.</value>
+    <comment>Last sentence of a process write alert message when no drive recorded writes.</comment>
+  </data>
+  <data name="Alert_PhysicalWritesByDrive" xml:space="preserve">
+    <value>Escrituras físicas por unidad (todos los procesos, última hora): {0}. Las solicitudes de los procesos no se pueden asignar exactamente a una unidad.</value>
+    <comment>Last sentences of a process write alert message. {0} = semicolon-separated list of drive and bytes, e.g. "C:  (Samsung SSD 990 PRO 2TB): 3.2 GB; D:  (WD Blue): 120 MB".</comment>
+  </data>
+  <data name="Alert_ControllerErrorsRepeatedTitle" xml:space="preserve">
+    <value>Errores repetidos de la controladora en {0}</value>
+    <comment>Alert title (critical) for Windows Disk event 11 storage controller errors. {0} = volume letters or device name, e.g. "E:" or "Harddisk2".</comment>
+  </data>
+  <data name="Alert_ControllerErrorsStorageTitle" xml:space="preserve">
+    <value>Errores de la controladora de almacenamiento en {0}</value>
+    <comment>Alert title (warning) for Windows Disk event 11 storage controller errors. {0} = volume letters or device name, e.g. "E:" or "Harddisk2".</comment>
+  </data>
+  <data name="Alert_ControllerErrorsMessageOne" xml:space="preserve">
+    <value>Windows registró {0} error de controladora del evento 11 de Disk para {1} en los últimos {2} días; el más reciente: {3}. {4} Una unidad puede seguir indicando Correcto/En línea mientras la inestabilidad del cable USB/SATA, del puerto, de la alimentación, de la carcasa o de la controladora causa errores de lectura intermitentes. Haz una copia de seguridad de los datos importantes y revisa o cambia la conexión.</value>
+    <comment>Alert message when exactly one controller error was logged. {0} = error count (always 1); {1} = Windows device path, e.g. "\Device\Harddisk2\DR2"; {2} = number of days in the window, e.g. 7; {3} = local date and time of the latest error, e.g. "Mar 4, 2026 9:15 PM (Pacific Standard Time)"; {4} = a sentence from Alert_ControllerDiskMapsTo or Alert_ControllerDiskNotPresent. "Disk event 11" is the Windows event name. "Healthy/Online" are status values Windows shows.</comment>
+  </data>
+  <data name="Alert_ControllerErrorsMessageMany" xml:space="preserve">
+    <value>Windows registró {0} errores de controladora del evento 11 de Disk para {1} en los últimos {2} días; el más reciente: {3}. {4} Una unidad puede seguir indicando Correcto/En línea mientras la inestabilidad del cable USB/SATA, del puerto, de la alimentación, de la carcasa o de la controladora causa errores de lectura intermitentes. Haz una copia de seguridad de los datos importantes y revisa o cambia la conexión.</value>
+    <comment>Alert message when several controller errors were logged. {0} = error count, e.g. 14; {1} = Windows device path, e.g. "\Device\Harddisk2\DR2"; {2} = number of days in the window, e.g. 7; {3} = local date and time of the latest error, e.g. "Mar 4, 2026 9:15 PM (Pacific Standard Time)"; {4} = a sentence from Alert_ControllerDiskMapsTo or Alert_ControllerDiskNotPresent. "Disk event 11" is the Windows event name. "Healthy/Online" are status values Windows shows.</comment>
+  </data>
+  <data name="Alert_ControllerDiskNotPresent" xml:space="preserve">
+    <value>El disco físico no está presente en este momento, así que no hay ninguna asignación de volumen disponible.</value>
+    <comment>Sentence inside a controller-error alert message when the disk is not attached.</comment>
+  </data>
+  <data name="Alert_ControllerDiskMapsTo" xml:space="preserve">
+    <value>Ese número de dispositivo corresponde ahora a {0}.</value>
+    <comment>Sentence inside a controller-error alert message. {0} = drive display name, e.g. "E:  (WD Elements 25A3)".</comment>
+  </data>
+  <data name="Alert_ProcessAttributionFallbackTitle" xml:space="preserve">
+    <value>El seguimiento de escrituras por proceso cambió a los contadores de Win32</value>
+    <comment>Alert title when per-process tracking fell back from ETW to Win32 process I/O counters. "Win32" and "ETW" are technical names; HELP refers to this alert by its title.</comment>
+  </data>
+  <data name="Alert_ProcessAttributionFallbackMessage" xml:space="preserve">
+    <value>La sesión de E/S de archivos del kernel de ETW que atribuye las escrituras a los procesos se detuvo ({0}; {1}) y el recopilador no pudo mantenerla en ejecución. Desde {2}, los totales por proceso proceden de los contadores de E/S de procesos de Win32: también cuentan la E/S de canalizaciones y de dispositivos, por lo que dan valores más altos, y los desgloses por archivo no están disponibles. La E/S de procesos entre esos dos momentos no se registró. Reinicia el servicio DiskActivityMonitor para volver a ETW.</value>
+    <comment>Alert message. {0} = local time ETW stopped, e.g. "Mar 4, 9:15:02 PM (Pacific Standard Time)"; {1} = technical error, e.g. "IOException: session lost"; {2} = local time the fallback started, same format. "DiskActivityMonitor" is the Windows service name; do not translate it.</comment>
+  </data>
+  <data name="Alert_EnduranceWarningTitle" xml:space="preserve">
+    <value>Advertencia de resistencia de {0}</value>
+    <comment>Alert title for SSD wear/endurance warnings. {0} = drive display name, e.g. "C:  (Samsung SSD 990 PRO 2TB)".</comment>
+  </data>
+  <data name="Alert_TbwLabel" xml:space="preserve">
+    <value>{0:0.#} TBW</value>
+    <comment>Rated endurance inserted into Alert_ConfiguredRating/Alert_AssumedDefaultRating. {0} = terabytes written, e.g. "600". TBW = terabytes written.</comment>
+  </data>
+  <data name="Alert_TbwRangeLabel" xml:space="preserve">
+    <value>{0:0.#} a {1:0.#} TBW</value>
+    <comment>Rated endurance range inserted into Alert_ConfiguredRating/Alert_AssumedDefaultRating. {0} = lower bound, e.g. "600"; {1} = upper bound, e.g. "1200". TBW = terabytes written.</comment>
+  </data>
+  <data name="Alert_ConfiguredRating" xml:space="preserve">
+    <value>valor nominal configurado de {0} para esta unidad</value>
+    <comment>Phrase inserted into endurance alert sentences (Alert_TbwConsumedReason, Alert_RatingProjection, ...), so it starts lowercase. {0} = Alert_TbwLabel or Alert_TbwRangeLabel, e.g. "600 TBW".</comment>
+  </data>
+  <data name="Alert_AssumedDefaultRating" xml:space="preserve">
+    <value>valor nominal predeterminado supuesto de {0}</value>
+    <comment>Phrase inserted into endurance alert sentences (Alert_TbwConsumedReason, Alert_RatingProjection, ...), so it starts lowercase. {0} = Alert_TbwLabel, e.g. "600 TBW".</comment>
+  </data>
+  <data name="Alert_SmartWearReason" xml:space="preserve">
+    <value>Los datos SMART de la unidad indican un {0} % de su resistencia consumida ({1:0.##} % restante); el umbral de advertencia es un {2:0.##} % restante.</value>
+    <comment>Sentence in an endurance alert message. {0} = percent used, e.g. 93; {1} = percent remaining, e.g. 7; {2} = threshold percent remaining, e.g. 10.</comment>
+  </data>
+  <data name="Alert_SmartWearUsed" xml:space="preserve">
+    <value>Los datos SMART de la unidad indican un {0} % de su resistencia consumida.</value>
+    <comment>Sentence in an endurance alert message. {0} = percent used, e.g. 42.</comment>
+  </data>
+  <data name="Alert_TbwShare" xml:space="preserve">
+    <value>{0:0.##} %</value>
+    <comment>Share of the rating, inserted as {1} into Alert_TbwConsumedReason. {0} = percent, e.g. 91.5.</comment>
+  </data>
+  <data name="Alert_TbwShareRange" xml:space="preserve">
+    <value>{0:0.##} % a {1:0.##} %</value>
+    <comment>Share of a rating range, inserted as {1} into Alert_TbwConsumedReasonLowerBound. {0} = share of the upper bound, e.g. 45.2; {1} = share of the lower bound, e.g. 90.4.</comment>
+  </data>
+  <data name="Alert_TbwConsumedReason" xml:space="preserve">
+    <value>Las escrituras totales de {0} son el {1} del {2}; el umbral de advertencia es el {3:0.##} % del valor nominal.</value>
+    <comment>Sentence in an endurance alert message. {0} = lifetime bytes written, e.g. "550 TB"; {1} = share from Alert_TbwShare, e.g. "91.67%"; {2} = phrase from Alert_ConfiguredRating or Alert_AssumedDefaultRating; {3} = threshold percent, e.g. 90.</comment>
+  </data>
+  <data name="Alert_TbwConsumedReasonLowerBound" xml:space="preserve">
+    <value>Las escrituras totales de {0} son el {1} del {2}; el umbral de advertencia es el {3:0.##} % del límite inferior del valor nominal.</value>
+    <comment>Sentence in an endurance alert message for a rating range. {0} = lifetime bytes written, e.g. "550 TB"; {1} = share range from Alert_TbwShareRange, e.g. "45.83% to 91.67%"; {2} = phrase from Alert_ConfiguredRating; {3} = threshold percent, e.g. 90.</comment>
+  </data>
+  <data name="Alert_TbwEstimateCaveat" xml:space="preserve">
+    <value>Esta unidad no notifica desgaste SMART y no tiene ningún TBW nominal configurado, así que esto es solo una estimación.</value>
+    <comment>Sentence appended to an endurance alert reason.</comment>
+  </data>
+  <data name="Alert_SmartWearReached" xml:space="preserve">
+    <value>El desgaste SMART de la unidad ya alcanzó el {0} %.</value>
+    <comment>Sentence in an endurance alert message. {0} = SMART wear percent, e.g. 100.</comment>
+  </data>
+  <data name="Alert_SmartWearProjection" xml:space="preserve">
+    <value>A {0}/día, el desgaste SMART de la unidad llega al 100 % en {1}, extrapolado a partir del {2} % consumido tras {3} escritos.</value>
+    <comment>Sentence in an endurance alert message. {0} = average bytes written per day, e.g. "85 GB" ("/day" means per day); {1} = projected time from Alert_Days/Alert_Months/Alert_Years or a range from Alert_TimeRange, e.g. "4.2 months to 4.5 months"; {2} = percent used, e.g. 93; {3} = lifetime bytes written, e.g. "410 TB".</comment>
+  </data>
+  <data name="Alert_LifetimePassedRating" xml:space="preserve">
+    <value>Las escrituras totales ya superaron el {0}.</value>
+    <comment>Sentence in an endurance alert message. {0} = phrase from Alert_ConfiguredRating or Alert_AssumedDefaultRating, e.g. "this drive's configured 600 TBW rating".</comment>
+  </data>
+  <data name="Alert_LowerBoundPassedProjection" xml:space="preserve">
+    <value>Las escrituras totales superaron el límite inferior del {0}; a {1}/día, el límite superior se alcanza en {2}.</value>
+    <comment>Sentence in an endurance alert message. {0} = phrase from Alert_ConfiguredRating, e.g. "this drive's configured 600 to 1200 TBW rating"; {1} = average bytes written per day, e.g. "85 GB"; {2} = time from Alert_Days/Alert_Months/Alert_Years, e.g. "8.1 months".</comment>
+  </data>
+  <data name="Alert_LowerBoundPassedNoWrites" xml:space="preserve">
+    <value>Las escrituras totales superaron el límite inferior del {0}; no se registraron escrituras recientes, así que no se puede estimar el tiempo hasta su límite superior.</value>
+    <comment>Sentence in an endurance alert message. {0} = phrase from Alert_ConfiguredRating, e.g. "this drive's configured 600 to 1200 TBW rating".</comment>
+  </data>
+  <data name="Alert_LowerBoundPassedNeedsCoverage" xml:space="preserve">
+    <value>Las escrituras totales superaron el límite inferior del {0}; el tiempo hasta su límite superior necesita más cobertura de supervisión.</value>
+    <comment>Sentence in an endurance alert message. {0} = phrase from Alert_ConfiguredRating, e.g. "this drive's configured 600 to 1200 TBW rating".</comment>
+  </data>
+  <data name="Alert_RatingProjection" xml:space="preserve">
+    <value>A {0}/día, el {1} se alcanza en {2}.</value>
+    <comment>Sentence in an endurance alert message. {0} = average bytes written per day, e.g. "85 GB"; {1} = phrase from Alert_ConfiguredRating or Alert_AssumedDefaultRating; {2} = time from Alert_Days/Alert_Months/Alert_Years or a range from Alert_TimeRange.</comment>
+  </data>
+  <data name="Alert_ProjectedTimeThreshold" xml:space="preserve">
+    <value>El umbral de advertencia de tiempo estimado es {0}.</value>
+    <comment>Sentence in an endurance alert message. {0} = time from Alert_Days/Alert_Months/Alert_Years, e.g. "6 months".</comment>
+  </data>
+  <data name="Alert_EarlierWritesUnknown" xml:space="preserve">
+    <value>Las escrituras anteriores al inicio de la supervisión son desconocidas, así que el tiempo real puede ser menor.</value>
+    <comment>Sentence appended to an endurance projection in an alert message.</comment>
+  </data>
+  <data name="Alert_AdvicePlanReplacement" xml:space="preserve">
+    <value>Haz una copia de seguridad de los datos importantes y planea el reemplazo de la unidad.</value>
+    <comment>Last sentence of an endurance alert based on SMART wear.</comment>
+  </data>
+  <data name="Alert_AdviceWatchSmartHealth" xml:space="preserve">
+    <value>Las unidades suelen seguir funcionando después de alcanzar su TBW nominal; haz una copia de seguridad de los datos importantes y vigila el estado SMART de la unidad.</value>
+    <comment>Last sentence of an endurance alert based on a configured TBW rating.</comment>
+  </data>
+  <data name="Alert_AdviceSetRatedTbw" xml:space="preserve">
+    <value>Haz una copia de seguridad de los datos importantes y establece el TBW nominal de esta unidad en Configuración (o usa Buscar TBW nominal) para obtener una estimación precisa.</value>
+    <comment>Last sentence of an endurance alert based on the default rating. "Look up rated TBW" is the name of a button in the dashboard; translate it the same way as that button.</comment>
+  </data>
+  <data name="Alert_UnknownTime" xml:space="preserve">
+    <value>un tiempo desconocido</value>
+    <comment>Time phrase inserted into endurance alert sentences where a duration cannot be computed (lowercase, follows "in" / "is").</comment>
+  </data>
+  <data name="Alert_DaysFraction" xml:space="preserve">
+    <value>{0:0.#} días</value>
+    <comment>Duration under 2 days inserted into endurance alert sentences. {0} = days with one decimal, e.g. "1.5".</comment>
+  </data>
+  <data name="Alert_Days" xml:space="preserve">
+    <value>{0:0} días</value>
+    <comment>Duration inserted into endurance alert sentences. {0} = whole days, e.g. "45".</comment>
+  </data>
+  <data name="Alert_Months" xml:space="preserve">
+    <value>{0:0.#} meses</value>
+    <comment>Duration inserted into endurance alert sentences. {0} = months with one decimal, e.g. "8.1".</comment>
+  </data>
+  <data name="Alert_Years" xml:space="preserve">
+    <value>{0:0.#} años</value>
+    <comment>Duration inserted into endurance alert sentences. {0} = years with one decimal, e.g. "3.4".</comment>
+  </data>
+  <data name="Alert_TimeRange" xml:space="preserve">
+    <value>{0} a {1}</value>
+    <comment>Range of two durations inserted into endurance alert sentences. {0} = shorter duration, e.g. "4.2 months"; {1} = longer duration, e.g. "4.5 months".</comment>
+  </data>
+  <data name="Smart_ProgressLocating" xml:space="preserve">
+    <value>Buscando el disco físico en el almacenamiento de Windows...</value>
+    <comment>Progress line shown in the dashboard while a live SMART health scan runs.</comment>
+  </data>
+  <data name="Smart_ProgressDeviceStatus" xml:space="preserve">
+    <value>Comprobando el estado del dispositivo y el firmware...</value>
+    <comment>Progress line shown in the dashboard while a live SMART health scan runs.</comment>
+  </data>
+  <data name="Smart_ProgressNvmeTelemetry" xml:space="preserve">
+    <value>Solicitando la telemetría SMART/Health de NVMe directa...</value>
+    <comment>Progress line shown in the dashboard while a live SMART health scan runs. "SMART/Health" is the name of an NVMe log page.</comment>
+  </data>
+  <data name="Smart_ProgressPreparingReport" xml:space="preserve">
+    <value>Preparando el informe de estado...</value>
+    <comment>Progress line shown in the dashboard while a live SMART health scan runs.</comment>
+  </data>
+  <data name="Smart_Unknown" xml:space="preserve">
+    <value>Desconocido</value>
+    <comment>Status value in the SMART scan report (Windows health, operational status or device status) when Windows reported an unknown state or nothing was scanned yet.</comment>
+  </data>
+  <data name="Smart_NotReported" xml:space="preserve">
+    <value>No notificado</value>
+    <comment>Status value in the SMART scan report when Windows did not report a value at all (Windows health, operational status, device status).</comment>
+  </data>
+  <data name="Smart_CountNotReported" xml:space="preserve">
+    <value>no notificado</value>
+    <comment>Replaces an error count inside Smart_FindingReliabilityCounters when Windows did not report it (lowercase, mid-sentence).</comment>
+  </data>
+  <data name="Smart_NotAttached" xml:space="preserve">
+    <value>No conectado</value>
+    <comment>Shown in the SMART scan report's device path field when the drive is not currently connected.</comment>
+  </data>
+  <data name="Smart_AccessNotAvailable" xml:space="preserve">
+    <value>No disponible</value>
+    <comment>SMART telemetry access shown under the telemetry tile of the SMART scan report before anything was read; keep short.</comment>
+  </data>
+  <data name="Smart_AccessDirectAndWindows" xml:space="preserve">
+    <value>NVMe directo + contadores de Windows</value>
+    <comment>How SMART telemetry was read, shown under the telemetry tile of the SMART scan report; keep short.</comment>
+  </data>
+  <data name="Smart_AccessDirectNvme" xml:space="preserve">
+    <value>SMART/Health de NVMe directo</value>
+    <comment>How SMART telemetry was read, shown under the telemetry tile of the SMART scan report; keep short. "SMART/Health" is an NVMe log page name.</comment>
+  </data>
+  <data name="Smart_AccessWindowsCounters" xml:space="preserve">
+    <value>Contadores de confiabilidad de Windows</value>
+    <comment>How SMART telemetry was read, shown under the telemetry tile of the SMART scan report; keep short.</comment>
+  </data>
+  <data name="Smart_AccessNotExposedUsb" xml:space="preserve">
+    <value>No expuesto por el puente USB</value>
+    <comment>Why no SMART telemetry was read, shown under the telemetry tile of the SMART scan report; keep short.</comment>
+  </data>
+  <data name="Smart_AccessNotExposedProcess" xml:space="preserve">
+    <value>No expuesto a este proceso</value>
+    <comment>Why no SMART telemetry was read, shown under the telemetry tile of the SMART scan report; keep short.</comment>
+  </data>
+  <data name="Smart_BusUnknown" xml:space="preserve">
+    <value>Desconocido</value>
+    <comment>Storage bus type shown in the SMART scan report when Windows did not name it; keep short.</comment>
+  </data>
+  <data name="Smart_BusVirtual" xml:space="preserve">
+    <value>Virtual</value>
+    <comment>Storage bus type shown in the SMART scan report (a virtual disk); keep short.</comment>
+  </data>
+  <data name="Smart_BusFileBackedVirtual" xml:space="preserve">
+    <value>Virtual basado en archivo</value>
+    <comment>Storage bus type shown in the SMART scan report (a virtual disk backed by a file); keep short.</comment>
+  </data>
+  <data name="Smart_BusStorageSpaces" xml:space="preserve">
+    <value>Espacios de almacenamiento</value>
+    <comment>Storage bus type shown in the SMART scan report. "Storage Spaces" is a Windows feature name; use Windows' own translation.</comment>
+  </data>
+  <data name="Smart_BusStorageClassMemory" xml:space="preserve">
+    <value>Memoria de clase de almacenamiento</value>
+    <comment>Storage bus type shown in the SMART scan report (persistent memory such as Intel Optane); keep short.</comment>
+  </data>
+  <data name="Smart_BusCode" xml:space="preserve">
+    <value>Bus {0}</value>
+    <comment>Storage bus type shown in the SMART scan report when Windows reported an unlisted bus code. {0} = numeric code, e.g. 20.</comment>
+  </data>
+  <data name="Smart_StatusCode" xml:space="preserve">
+    <value>Estado {0}</value>
+    <comment>Windows health or operational status shown in the SMART scan report when Windows reported an unlisted code. {0} = numeric code, e.g. 53250.</comment>
+  </data>
+  <data name="Smart_HealthHealthy" xml:space="preserve">
+    <value>Correcto</value>
+    <comment>Windows storage health value shown in the SMART scan report.</comment>
+  </data>
+  <data name="Smart_HealthWarning" xml:space="preserve">
+    <value>Advertencia</value>
+    <comment>Windows storage health value shown in the SMART scan report.</comment>
+  </data>
+  <data name="Smart_HealthUnhealthy" xml:space="preserve">
+    <value>Incorrecto</value>
+    <comment>Windows storage health value shown in the SMART scan report.</comment>
+  </data>
+  <data name="Smart_OpOther" xml:space="preserve">
+    <value>Otro</value>
+    <comment>Windows operational status of a disk (MSFT_PhysicalDisk OperationalStatus), shown in the SMART scan report; several are joined with commas.</comment>
+  </data>
+  <data name="Smart_OpOk" xml:space="preserve">
+    <value>OK</value>
+    <comment>Windows operational status of a disk (MSFT_PhysicalDisk OperationalStatus), shown in the SMART scan report.</comment>
+  </data>
+  <data name="Smart_OpDegraded" xml:space="preserve">
+    <value>Degradado</value>
+    <comment>Windows operational status of a disk, shown in the SMART scan report.</comment>
+  </data>
+  <data name="Smart_OpStressed" xml:space="preserve">
+    <value>Sobrecargado</value>
+    <comment>Windows operational status of a disk, shown in the SMART scan report.</comment>
+  </data>
+  <data name="Smart_OpPredictiveFailure" xml:space="preserve">
+    <value>Error predictivo</value>
+    <comment>Windows operational status of a disk, shown in the SMART scan report.</comment>
+  </data>
+  <data name="Smart_OpError" xml:space="preserve">
+    <value>Error</value>
+    <comment>Windows operational status of a disk, shown in the SMART scan report.</comment>
+  </data>
+  <data name="Smart_OpNonRecoverableError" xml:space="preserve">
+    <value>Error irrecuperable</value>
+    <comment>Windows operational status of a disk, shown in the SMART scan report.</comment>
+  </data>
+  <data name="Smart_OpStarting" xml:space="preserve">
+    <value>Iniciándose</value>
+    <comment>Windows operational status of a disk, shown in the SMART scan report.</comment>
+  </data>
+  <data name="Smart_OpStopping" xml:space="preserve">
+    <value>Deteniéndose</value>
+    <comment>Windows operational status of a disk, shown in the SMART scan report.</comment>
+  </data>
+  <data name="Smart_OpStopped" xml:space="preserve">
+    <value>Detenido</value>
+    <comment>Windows operational status of a disk, shown in the SMART scan report.</comment>
+  </data>
+  <data name="Smart_OpInService" xml:space="preserve">
+    <value>En servicio</value>
+    <comment>Windows operational status of a disk, shown in the SMART scan report.</comment>
+  </data>
+  <data name="Smart_OpNoContact" xml:space="preserve">
+    <value>Sin contacto</value>
+    <comment>Windows operational status of a disk, shown in the SMART scan report.</comment>
+  </data>
+  <data name="Smart_OpLostCommunication" xml:space="preserve">
+    <value>Comunicación perdida</value>
+    <comment>Windows operational status of a disk, shown in the SMART scan report.</comment>
+  </data>
+  <data name="Smart_OpAborted" xml:space="preserve">
+    <value>Anulado</value>
+    <comment>Windows operational status of a disk, shown in the SMART scan report.</comment>
+  </data>
+  <data name="Smart_OpDormant" xml:space="preserve">
+    <value>Inactivo</value>
+    <comment>Windows operational status of a disk, shown in the SMART scan report.</comment>
+  </data>
+  <data name="Smart_OpSupportingEntityInError" xml:space="preserve">
+    <value>Entidad de soporte con error</value>
+    <comment>Windows operational status of a disk, shown in the SMART scan report.</comment>
+  </data>
+  <data name="Smart_OpCompleted" xml:space="preserve">
+    <value>Completado</value>
+    <comment>Windows operational status of a disk, shown in the SMART scan report.</comment>
+  </data>
+  <data name="Smart_OpPowerMode" xml:space="preserve">
+    <value>Modo de energía</value>
+    <comment>Windows operational status of a disk, shown in the SMART scan report.</comment>
+  </data>
+  <data name="Smart_OpRelocating" xml:space="preserve">
+    <value>Reubicando</value>
+    <comment>Windows operational status of a disk, shown in the SMART scan report.</comment>
+  </data>
+  <data name="Smart_OpFailedMedia" xml:space="preserve">
+    <value>Medio con errores</value>
+    <comment>Windows operational status of a disk, shown in the SMART scan report.</comment>
+  </data>
+  <data name="Smart_OpSplit" xml:space="preserve">
+    <value>Dividido</value>
+    <comment>Windows operational status of a disk in a storage pool (its data is split from the pool), shown in the SMART scan report.</comment>
+  </data>
+  <data name="Smart_OpStaleMetadata" xml:space="preserve">
+    <value>Metadatos obsoletos</value>
+    <comment>Windows operational status of a disk, shown in the SMART scan report.</comment>
+  </data>
+  <data name="Smart_OpIoError" xml:space="preserve">
+    <value>Error de E/S</value>
+    <comment>Windows operational status of a disk (input/output error), shown in the SMART scan report.</comment>
+  </data>
+  <data name="Smart_OpUnrecognizedMetadata" xml:space="preserve">
+    <value>Metadatos no reconocidos</value>
+    <comment>Windows operational status of a disk, shown in the SMART scan report.</comment>
+  </data>
+  <data name="Smart_OpRemovingFromPool" xml:space="preserve">
+    <value>Quitándose del grupo</value>
+    <comment>Windows operational status of a disk in a storage pool, shown in the SMART scan report.</comment>
+  </data>
+  <data name="Smart_OpInMaintenanceMode" xml:space="preserve">
+    <value>En modo de mantenimiento</value>
+    <comment>Windows operational status of a disk, shown in the SMART scan report.</comment>
+  </data>
+  <data name="Smart_OpUpdatingFirmware" xml:space="preserve">
+    <value>Actualizando el firmware</value>
+    <comment>Windows operational status of a disk, shown in the SMART scan report.</comment>
+  </data>
+  <data name="Smart_OpDeviceHardwareError" xml:space="preserve">
+    <value>Error de hardware del dispositivo</value>
+    <comment>Windows operational status of a disk, shown in the SMART scan report.</comment>
+  </data>
+  <data name="Smart_OpNotUsable" xml:space="preserve">
+    <value>No utilizable</value>
+    <comment>Windows operational status of a disk, shown in the SMART scan report.</comment>
+  </data>
+  <data name="Smart_OpTransientError" xml:space="preserve">
+    <value>Error transitorio</value>
+    <comment>Windows operational status of a disk, shown in the SMART scan report.</comment>
+  </data>
+  <data name="Smart_OpStartingMaintenanceMode" xml:space="preserve">
+    <value>Iniciando el modo de mantenimiento</value>
+    <comment>Windows operational status of a disk, shown in the SMART scan report.</comment>
+  </data>
+  <data name="Smart_OpStoppingMaintenanceMode" xml:space="preserve">
+    <value>Deteniendo el modo de mantenimiento</value>
+    <comment>Windows operational status of a disk, shown in the SMART scan report.</comment>
+  </data>
+  <data name="Smart_OpThresholdExceeded" xml:space="preserve">
+    <value>Umbral superado</value>
+    <comment>Windows operational status of a disk, shown in the SMART scan report.</comment>
+  </data>
+  <data name="Smart_OpAbnormalLatency" xml:space="preserve">
+    <value>Latencia anómala</value>
+    <comment>Windows operational status of a disk, shown in the SMART scan report.</comment>
+  </data>
+  <data name="Smart_NvmeWarningSpare" xml:space="preserve">
+    <value>reserva disponible por debajo del umbral</value>
+    <comment>One flag of the NVMe critical warning, joined with semicolons into {1} of Smart_FindingCriticalWarning (lowercase).</comment>
+  </data>
+  <data name="Smart_NvmeWarningTemperature" xml:space="preserve">
+    <value>temperatura fuera de su umbral</value>
+    <comment>One flag of the NVMe critical warning, joined with semicolons into {1} of Smart_FindingCriticalWarning (lowercase).</comment>
+  </data>
+  <data name="Smart_NvmeWarningReliability" xml:space="preserve">
+    <value>confiabilidad degradada por errores del medio o internos</value>
+    <comment>One flag of the NVMe critical warning, joined with semicolons into {1} of Smart_FindingCriticalWarning (lowercase).</comment>
+  </data>
+  <data name="Smart_NvmeWarningReadOnly" xml:space="preserve">
+    <value>medio puesto en modo de solo lectura</value>
+    <comment>One flag of the NVMe critical warning, joined with semicolons into {1} of Smart_FindingCriticalWarning (lowercase).</comment>
+  </data>
+  <data name="Smart_NvmeWarningBackupFailed" xml:space="preserve">
+    <value>error en la copia de seguridad de la memoria volátil</value>
+    <comment>One flag of the NVMe critical warning, joined with semicolons into {1} of Smart_FindingCriticalWarning (lowercase).</comment>
+  </data>
+  <data name="Smart_NvmeWarningPersistentMemory" xml:space="preserve">
+    <value>región de memoria persistente de solo lectura o no confiable</value>
+    <comment>One flag of the NVMe critical warning, joined with semicolons into {1} of Smart_FindingCriticalWarning (lowercase).</comment>
+  </data>
+  <data name="Smart_NvmeWarningReservedBits" xml:space="preserve">
+    <value>bits reservados activados</value>
+    <comment>One flag of the NVMe critical warning, joined with semicolons into {1} of Smart_FindingCriticalWarning (lowercase).</comment>
+  </data>
+  <data name="Smart_NvmeWarningNone" xml:space="preserve">
+    <value>ninguna</value>
+    <comment>Shown as {1} of Smart_FindingCriticalWarning when no NVMe critical warning flag is set (lowercase).</comment>
+  </data>
+  <data name="Smart_AlsoRecordsErrorsOne" xml:space="preserve">
+    <value>Esta alerta también registra {0} error de controladora.</value>
+    <comment>Sentence appended to a SMART scan summary opened from a controller-error alert. {0} = error count (always 1).</comment>
+  </data>
+  <data name="Smart_AlsoRecordsErrorsMany" xml:space="preserve">
+    <value>Esta alerta también registra {0} errores de controladora.</value>
+    <comment>Sentence appended to a SMART scan summary opened from a controller-error alert. {0} = error count, e.g. 14.</comment>
+  </data>
+  <data name="Smart_HeadlineCritical" xml:space="preserve">
+    <value>Se detectó una advertencia de estado de la unidad</value>
+    <comment>Headline of the SMART scan report (critical result).</comment>
+  </data>
+  <data name="Smart_SummaryCritical" xml:space="preserve">
+    <value>El análisis en vivo encontró un error de SMART o del almacenamiento de Windows. El estado de Windows es {0}; el estado operativo es {1}. Haz ya una copia de seguridad de los datos importantes.</value>
+    <comment>Summary of the SMART scan report (critical result). {0} = Windows health, e.g. "Unhealthy" (Smart_Health*); {1} = operational statuses, e.g. "Predictive failure, Degraded" (Smart_Op*).</comment>
+  </data>
+  <data name="Smart_HeadlineWindowsWarning" xml:space="preserve">
+    <value>Windows notifica una advertencia de almacenamiento</value>
+    <comment>Headline of the SMART scan report when Windows reports a warning.</comment>
+  </data>
+  <data name="Smart_SummaryWindowsWarning" xml:space="preserve">
+    <value>El estado del almacenamiento de Windows es {0}; el estado operativo es {1}; el estado del dispositivo es {2}. Haz una copia de seguridad de los datos importantes y comprueba la unidad con la herramienta de su fabricante.</value>
+    <comment>Summary of the SMART scan report when Windows reports a warning. {0} = Windows health, e.g. "Warning"; {1} = operational statuses, e.g. "Degraded"; {2} = device status reported by Windows, e.g. "OK" or "Pred Fail" (not translated).</comment>
+  </data>
+  <data name="Smart_HeadlineTemperature" xml:space="preserve">
+    <value>Advertencia de temperatura de la unidad</value>
+    <comment>Headline of the SMART scan report when the drive reports a temperature warning.</comment>
+  </data>
+  <data name="Smart_SummaryTemperature" xml:space="preserve">
+    <value>La advertencia crítica NVMe de la unidad indica una temperatura fuera de su umbral, que puede ser demasiado alta o demasiado baja. Devuelve la unidad a su intervalo de temperatura de funcionamiento nominal y vuelve a analizarla.</value>
+    <comment>Summary of the SMART scan report when the drive reports a temperature warning.</comment>
+  </data>
+  <data name="Smart_HeadlineConnection" xml:space="preserve">
+    <value>La inestabilidad de la conexión requiere atención</value>
+    <comment>Headline of the SMART scan report when only Windows controller errors point to a connection problem.</comment>
+  </data>
+  <data name="Smart_SummaryConnectionNoHealthOne" xml:space="preserve">
+    <value>Windows no notificó el estado del almacenamiento de este disco, y esta alerta registra {0} error de controladora. SMART no puede descartar fallos del cable, el puerto, la alimentación o la carcasa.</value>
+    <comment>Summary of the SMART scan report (connection problem, no Windows health). {0} = controller error count (always 1).</comment>
+  </data>
+  <data name="Smart_SummaryConnectionNoHealthMany" xml:space="preserve">
+    <value>Windows no notificó el estado del almacenamiento de este disco, y esta alerta registra {0} errores de controladora. SMART no puede descartar fallos del cable, el puerto, la alimentación o la carcasa.</value>
+    <comment>Summary of the SMART scan report (connection problem, no Windows health). {0} = controller error count, e.g. 14.</comment>
+  </data>
+  <data name="Smart_SummaryConnectionOne" xml:space="preserve">
+    <value>Windows indica ahora {0}, pero esta alerta registra {1} error de controladora. SMART no puede descartar fallos del cable, el puerto, la alimentación o la carcasa.</value>
+    <comment>Summary of the SMART scan report (connection problem). {0} = Windows health, e.g. "Healthy"; {1} = controller error count (always 1).</comment>
+  </data>
+  <data name="Smart_SummaryConnectionMany" xml:space="preserve">
+    <value>Windows indica ahora {0}, pero esta alerta registra {1} errores de controladora. SMART no puede descartar fallos del cable, el puerto, la alimentación o la carcasa.</value>
+    <comment>Summary of the SMART scan report (connection problem). {0} = Windows health, e.g. "Healthy"; {1} = controller error count, e.g. 14.</comment>
+  </data>
+  <data name="Smart_HeadlineHealthy" xml:space="preserve">
+    <value>No se detectaron señales de advertencia en la unidad</value>
+    <comment>Headline of the SMART scan report (healthy result).</comment>
+  </data>
+  <data name="Smart_SummaryHealthy" xml:space="preserve">
+    <value>La telemetría SMART en vivo y el estado del almacenamiento de Windows no indican ninguna advertencia actual en la unidad. Sigue supervisándola, porque un análisis puntual no puede demostrar que una conexión sea estable.</value>
+    <comment>Summary of the SMART scan report (healthy result, Windows reports Healthy).</comment>
+  </data>
+  <data name="Smart_SummaryHealthyNoWindowsHealth" xml:space="preserve">
+    <value>La telemetría SMART en vivo no indica ninguna advertencia actual en la unidad; Windows no notificó el estado del almacenamiento de este disco. Sigue supervisándola, porque un análisis puntual no puede demostrar que una conexión sea estable.</value>
+    <comment>Summary of the SMART scan report (healthy result, no Windows health).</comment>
+  </data>
+  <data name="Smart_SummaryHealthyWindowsHealth" xml:space="preserve">
+    <value>La telemetría SMART en vivo no indica ninguna advertencia actual en la unidad; el estado del almacenamiento de Windows es {0}. Sigue supervisándola, porque un análisis puntual no puede demostrar que una conexión sea estable.</value>
+    <comment>Summary of the SMART scan report (healthy result). {0} = Windows health, e.g. "Unknown".</comment>
+  </data>
+  <data name="Smart_HeadlineLimitedWindowsHealthy" xml:space="preserve">
+    <value>Windows indica un estado correcto; el acceso SMART es limitado</value>
+    <comment>Headline of the SMART scan report when Windows reports Healthy but no SMART telemetry could be read.</comment>
+  </data>
+  <data name="Smart_HeadlineLimited" xml:space="preserve">
+    <value>El acceso SMART es limitado</value>
+    <comment>Headline of the SMART scan report when no SMART telemetry could be read.</comment>
+  </data>
+  <data name="Smart_SummaryLimitedNoHealth" xml:space="preserve">
+    <value>Windows no notificó el estado del almacenamiento de este disco, y la telemetría SMART detallada no está expuesta a través de esta conexión. Esto no garantiza que la unidad esté en buen estado.</value>
+    <comment>Summary of the SMART scan report (limited access, no Windows health, unknown bus).</comment>
+  </data>
+  <data name="Smart_SummaryLimitedNoHealthBus" xml:space="preserve">
+    <value>Windows no notificó el estado del almacenamiento de este disco, y la telemetría SMART detallada no está expuesta a través de esta ruta {0}. Esto no garantiza que la unidad esté en buen estado.</value>
+    <comment>Summary of the SMART scan report (limited access, no Windows health). {0} = bus type, e.g. "USB" or "SATA".</comment>
+  </data>
+  <data name="Smart_SummaryLimited" xml:space="preserve">
+    <value>Windows indica {0}, pero la telemetría SMART detallada no está expuesta a través de esta conexión. Esto no garantiza que la unidad esté en buen estado.</value>
+    <comment>Summary of the SMART scan report (limited access, unknown bus). {0} = Windows health, e.g. "Healthy".</comment>
+  </data>
+  <data name="Smart_SummaryLimitedBus" xml:space="preserve">
+    <value>Windows indica {0}, pero la telemetría SMART detallada no está expuesta a través de esta ruta {1}. Esto no garantiza que la unidad esté en buen estado.</value>
+    <comment>Summary of the SMART scan report (limited access). {0} = Windows health, e.g. "Healthy"; {1} = bus type, e.g. "USB" or "SATA".</comment>
+  </data>
+  <data name="Smart_HeadlineUnavailable" xml:space="preserve">
+    <value>Disco físico no disponible</value>
+    <comment>Headline of the SMART scan report when Windows could not find the disk.</comment>
+  </data>
+  <data name="Smart_SummaryUnavailable" xml:space="preserve">
+    <value>Windows no pudo encontrar este disco físico para un análisis en vivo.</value>
+    <comment>Summary of the SMART scan report when Windows could not find the disk.</comment>
+  </data>
+  <data name="Smart_FindingWindowsHealth" xml:space="preserve">
+    <value>Estado del almacenamiento de Windows: {0}; estado operativo: {1}; estado del dispositivo: {2}.</value>
+    <comment>Finding (bullet) in the SMART scan report. {0} = Windows health, e.g. "Healthy"; {1} = operational statuses, e.g. "OK"; {2} = device status reported by Windows, e.g. "OK" (not translated) or "Not reported".</comment>
+  </data>
+  <data name="Smart_FindingOperationalDetails" xml:space="preserve">
+    <value>Detalles operativos de Windows: {0}.</value>
+    <comment>Finding (bullet) in the SMART scan report. {0} = comma-separated details reported by Windows (not translated), e.g. "Threshold Exceeded".</comment>
+  </data>
+  <data name="Smart_FindingControllerErrorsOne" xml:space="preserve">
+    <value>Contexto de la alerta: {0} error de controladora del evento 11 de Disk. Estos errores se producen en la ruta de conexión/controladora y puede que no cambien el estado SMART.</value>
+    <comment>Finding (bullet) in the SMART scan report opened from an alert. {0} = error count (always 1). "Disk event 11" is a Windows event name.</comment>
+  </data>
+  <data name="Smart_FindingControllerErrorsMany" xml:space="preserve">
+    <value>Contexto de la alerta: {0} errores de controladora del evento 11 de Disk. Estos errores se producen en la ruta de conexión/controladora y puede que no cambien el estado SMART.</value>
+    <comment>Finding (bullet) in the SMART scan report opened from an alert. {0} = error count, e.g. 14. "Disk event 11" is a Windows event name.</comment>
+  </data>
+  <data name="Smart_FindingUsbBridgeNoSmart" xml:space="preserve">
+    <value>El puente USB no expuso la telemetría SMART detallada. Prueba la herramienta de diagnóstico del fabricante o conecta la unidad directamente si es posible.</value>
+    <comment>Finding (bullet) in the SMART scan report.</comment>
+  </data>
+  <data name="Smart_FindingSmartUnavailable" xml:space="preserve">
+    <value>La telemetría SMART detallada no estaba disponible para este proceso o esta controladora de almacenamiento.</value>
+    <comment>Finding (bullet) in the SMART scan report.</comment>
+  </data>
+  <data name="Smart_FindingSmartUnavailableToScan" xml:space="preserve">
+    <value>La telemetría SMART detallada no estaba disponible para este análisis: el SMART directo solo se lee en unidades NVMe, y Windows solo devuelve sus contadores de confiabilidad a un panel que se ejecute como administrador.</value>
+    <comment>Finding (bullet) in the SMART scan report.</comment>
+  </data>
+  <data name="Smart_FindingTemperature" xml:space="preserve">
+    <value>Temperatura actual de la unidad (SMART de NVMe directo): {0} °C.</value>
+    <comment>Finding (bullet) in the SMART scan report. {0} = temperature in degrees Celsius, e.g. 41.</comment>
+  </data>
+  <data name="Smart_FindingEnduranceUsed" xml:space="preserve">
+    <value>Resistencia consumida notificada (SMART de NVMe directo): {0} %.</value>
+    <comment>Finding (bullet) in the SMART scan report. {0} = percent of rated endurance used, e.g. 12.</comment>
+  </data>
+  <data name="Smart_FindingAvailableSpare" xml:space="preserve">
+    <value>Reserva disponible de NVMe: {0} %.</value>
+    <comment>Finding (bullet) in the SMART scan report. {0} = percent of spare capacity left, e.g. 100.</comment>
+  </data>
+  <data name="Smart_FindingCriticalWarning" xml:space="preserve">
+    <value>Advertencia crítica de NVMe 0x{0:X2} (SMART directo): {1}.</value>
+    <comment>Finding (bullet) in the SMART scan report. {0} = warning byte shown as two hex digits after "0x", e.g. "04" (keep "0x{0:X2}" unchanged); {1} = semicolon-separated flags from Smart_NvmeWarning*, e.g. "none".</comment>
+  </data>
+  <data name="Smart_FindingMediaErrors" xml:space="preserve">
+    <value>Errores de medio/integridad de datos notificados por el SMART de NVMe directo: {0:N0}.</value>
+    <comment>Finding (bullet) in the SMART scan report. {0} = error count, e.g. 0 or 1,024.</comment>
+  </data>
+  <data name="Smart_FindingReliabilityCounters" xml:space="preserve">
+    <value>Contadores de confiabilidad de Windows - errores de lectura: total {0}, sin corregir {1}; errores de escritura: total {2}, sin corregir {3}.</value>
+    <comment>Finding (bullet) in the SMART scan report. {0}-{3} = error counts, e.g. "0" or "1,024", or Smart_CountNotReported.</comment>
+  </data>
+  <data name="Smart_FindingRecommendedConnection" xml:space="preserve">
+    <value>Recomendación: haz una copia de seguridad de los datos importantes, vuelve a conectar o cambia el cable, prueba otro puerto y otra fuente de alimentación, y comprueba la carcasa/controladora.</value>
+    <comment>Finding (bullet) in the SMART scan report opened from a controller-error alert.</comment>
+  </data>
+  <data name="FileTarget_LabelNtfsMetadata" xml:space="preserve">
+    <value>Metadatos NTFS</value>
+    <comment>Kind column of the per-file write tables (dashboard and "dam files") for NTFS internal metadata files ($Mft, $LogFile, $UsnJrnl); keep short.</comment>
+  </data>
+  <data name="FileTarget_LabelPagingFile" xml:space="preserve">
+    <value>Archivo de paginación</value>
+    <comment>Kind column of the per-file write tables (dashboard and "dam files") for the paging/swap file (pagefile.sys); keep short.</comment>
+  </data>
+  <data name="FileTarget_LabelHibernation" xml:space="preserve">
+    <value>Hibernación</value>
+    <comment>Kind column of the per-file write tables (dashboard and "dam files") for the hibernation / fast-startup image (hiberfil.sys); keep short.</comment>
+  </data>
+  <data name="FileTarget_LabelRegistryHive" xml:space="preserve">
+    <value>Subárbol del Registro</value>
+    <comment>Kind column of the per-file write tables (dashboard and "dam files") for registry hive files (NTUSER.DAT, SYSTEM, ...); keep short.</comment>
+  </data>
+  <data name="FileTarget_LabelEventLog" xml:space="preserve">
+    <value>Registro de eventos</value>
+    <comment>Kind column of the per-file write tables (dashboard and "dam files") for Windows event log files (.evtx); keep short.</comment>
+  </data>
+  <data name="FileTarget_LabelWindowsUpdate" xml:space="preserve">
+    <value>Windows Update</value>
+    <comment>Kind column of the per-file write tables (dashboard and "dam files") for Windows Update download and servicing files; "Windows Update" is the Windows feature name; keep short.</comment>
+  </data>
+  <data name="FileTarget_LabelSearchIndex" xml:space="preserve">
+    <value>Índice de búsqueda</value>
+    <comment>Kind column of the per-file write tables (dashboard and "dam files") for the Windows Search index; keep short.</comment>
+  </data>
+  <data name="FileTarget_LabelDefender" xml:space="preserve">
+    <value>Defender</value>
+    <comment>Kind column of the per-file write tables (dashboard and "dam files") for Microsoft Defender files; "Defender" is a product name; keep short.</comment>
+  </data>
+  <data name="FileTarget_LabelVirtualDisk" xml:space="preserve">
+    <value>Disco virtual</value>
+    <comment>Kind column of the per-file write tables (dashboard and "dam files") for virtual disk images (.vhdx, .vmdk); keep short.</comment>
+  </data>
+  <data name="FileTarget_LabelShadowCopy" xml:space="preserve">
+    <value>Instantánea</value>
+    <comment>Kind column of the per-file write tables (dashboard and "dam files") for Volume Shadow Copy / System Restore storage; keep short.</comment>
+  </data>
+  <data name="FileTarget_LabelTemporary" xml:space="preserve">
+    <value>Temporal</value>
+    <comment>Kind column of the per-file write tables (dashboard and "dam files") for temporary files; keep short.</comment>
+  </data>
+  <data name="FileTarget_LabelLogFile" xml:space="preserve">
+    <value>Archivo de registro</value>
+    <comment>Kind column of the per-file write tables (dashboard and "dam files") for application or system log files; keep short.</comment>
+  </data>
+  <data name="FileTarget_LabelDatabase" xml:space="preserve">
+    <value>Base de datos</value>
+    <comment>Kind column of the per-file write tables (dashboard and "dam files") for database, index and journal files; keep short.</comment>
+  </data>
+  <data name="FileTarget_LabelNetworkPath" xml:space="preserve">
+    <value>Ruta de red</value>
+    <comment>Kind column of the per-file write tables (dashboard and "dam files") for a network (UNC) path rather than a local disk; keep short.</comment>
+  </data>
+  <data name="FileTarget_LabelFile" xml:space="preserve">
+    <value>Archivo</value>
+    <comment>Kind column of the per-file write tables (dashboard and "dam files") for an ordinary file; keep short.</comment>
+  </data>
+  <data name="FileTarget_ExplainNtfsMetadata" xml:space="preserve">
+    <value>Datos de gestión de NTFS escritos por el propio sistema de archivos: la tabla maestra de archivos, el registro de transacciones, el mapa de bits de asignación y el diario de cambios. Mucho tráfico aquí significa que se están creando, cambiando de nombre, ampliando o eliminando muchos archivos.</value>
+    <comment>Explanation shown for a file target in the dashboard per-file write list: what causes writes to this kind of file.</comment>
+  </data>
+  <data name="FileTarget_ExplainPagingFile" xml:space="preserve">
+    <value>El administrador de memoria escribiendo páginas fuera de la RAM. Crece cuando el equipo se queda corto de memoria, no porque una aplicación haya pedido escribir un archivo.</value>
+    <comment>Explanation shown for a file target in the dashboard per-file write list: what causes writes to this kind of file.</comment>
+  </data>
+  <data name="FileTarget_ExplainHibernation" xml:space="preserve">
+    <value>La imagen de hibernación que se escribe cuando el equipo hiberna o se apaga con el inicio rápido.</value>
+    <comment>Explanation shown for a file target in the dashboard per-file write list: what causes writes to this kind of file.</comment>
+  </data>
+  <data name="FileTarget_ExplainRegistry" xml:space="preserve">
+    <value>Subárboles del Registro volcados al disco. Las aplicaciones que escriben configuraciones constantemente aparecen aquí a través del kernel, no con su propio nombre.</value>
+    <comment>Explanation shown for a file target in the dashboard per-file write list: what causes writes to this kind of file.</comment>
+  </data>
+  <data name="FileTarget_ExplainEventLog" xml:space="preserve">
+    <value>Canales del registro de eventos de Windows a los que se agregan entradas.</value>
+    <comment>Explanation shown for a file target in the dashboard per-file write list: what causes writes to this kind of file.</comment>
+  </data>
+  <data name="FileTarget_ExplainWindowsUpdate" xml:space="preserve">
+    <value>Cargas de Windows Update y mantenimiento de componentes.</value>
+    <comment>Explanation shown for a file target in the dashboard per-file write list: what causes writes to this kind of file.</comment>
+  </data>
+  <data name="FileTarget_ExplainSearchIndex" xml:space="preserve">
+    <value>El índice de Windows Search mientras se reconstruye o se actualiza.</value>
+    <comment>Explanation shown for a file target in the dashboard per-file write list: what causes writes to this kind of file.</comment>
+  </data>
+  <data name="FileTarget_ExplainDefender" xml:space="preserve">
+    <value>Actualizaciones de definiciones de Microsoft Defender y datos de gestión de los análisis.</value>
+    <comment>Explanation shown for a file target in the dashboard per-file write list: what causes writes to this kind of file.</comment>
+  </data>
+  <data name="FileTarget_ExplainVirtualDisk" xml:space="preserve">
+    <value>Una imagen de disco virtual. Todo lo que se escribe dentro de la máquina virtual, el contenedor o la distribución de WSL acaba en este único archivo del host.</value>
+    <comment>Explanation shown for a file target in the dashboard per-file write list: what causes writes to this kind of file.</comment>
+  </data>
+  <data name="FileTarget_ExplainShadowCopy" xml:space="preserve">
+    <value>Datos de instantáneas de volumen / Restaurar sistema, que normalmente se escriben durante las copias de seguridad o al crear puntos de restauración.</value>
+    <comment>Explanation shown for a file target in the dashboard per-file write list: what causes writes to this kind of file.</comment>
+  </data>
+  <data name="FileTarget_ExplainTemporary" xml:space="preserve">
+    <value>Archivos provisionales que normalmente se vuelven a eliminar poco después.</value>
+    <comment>Explanation shown for a file target in the dashboard per-file write list: what causes writes to this kind of file.</comment>
+  </data>
+  <data name="FileTarget_ExplainLogFile" xml:space="preserve">
+    <value>Salida de registros, seguimientos o volcados de bloqueo.</value>
+    <comment>Explanation shown for a file target in the dashboard per-file write list: what causes writes to this kind of file.</comment>
+  </data>
+  <data name="FileTarget_ExplainDatabase" xml:space="preserve">
+    <value>Un archivo de base de datos, índice o diario que se actualiza en su sitio.</value>
+    <comment>Explanation shown for a file target in the dashboard per-file write list: what causes writes to this kind of file.</comment>
+  </data>
+  <data name="FileTarget_ExplainNetwork" xml:space="preserve">
+    <value>Una ruta de red, así que los bytes salen por la red en lugar de llegar a un disco local.</value>
+    <comment>Explanation shown for a file target in the dashboard per-file write list: what causes writes to this kind of file.</comment>
+  </data>
+  <data name="FileTarget_ExplainFile" xml:space="preserve">
+    <value>Una escritura de archivo normal.</value>
+    <comment>Explanation shown for a file target in the dashboard per-file write list: what causes writes to this kind of file.</comment>
+  </data>
+  <data name="FileTarget_ExplainOtherFiles" xml:space="preserve">
+    <value>Todo lo demás que escribió este proceso, combinado. Una proporción grande aquí significa que las escrituras están repartidas entre muchos archivos en lugar de concentrarse en unos pocos, algo típico del kernel cuando vacía las páginas en caché de todo el equipo.</value>
+    <comment>Explanation shown for the "(all other files)" row of the dashboard per-file write list, which adds up the files too small or too many to list.</comment>
+  </data>
+  <data name="FileTarget_ProcessSystem" xml:space="preserve">
+    <value>System es el propio kernel de Windows (PID 4), no una aplicación. Sus escrituras las emiten componentes del kernel en nombre de todo el equipo: el administrador de caché al vaciar páginas que otras aplicaciones modificaron, las actualizaciones de metadatos y del diario de NTFS, el administrador de memoria al escribir el archivo de paginación y los controladores en modo kernel. Los archivos de abajo identifican cuál de esas actividades es la responsable.</value>
+    <comment>Note shown above the per-file write list (dashboard and "dam files") for the process named "System"; keep the process name "System" untranslated.</comment>
+  </data>
+  <data name="FileTarget_ProcessRegistry" xml:space="preserve">
+    <value>Registry es el proceso del kernel que posee la memoria de los subárboles del Registro; sus escrituras son vaciados de subárboles realizados en nombre de las aplicaciones que cambiaron configuraciones.</value>
+    <comment>Note shown above the per-file write list (dashboard and "dam files") for the process named "Registry"; keep the leading process name "Registry" untranslated.</comment>
+  </data>
+  <data name="FileTarget_ProcessMemCompression" xml:space="preserve">
+    <value>Compresión de memoria es un proceso del kernel que administra las páginas de memoria comprimidas; sus escrituras de archivos están relacionadas con la paginación, no con datos de aplicaciones.</value>
+    <comment>Note shown above the per-file write list (dashboard and "dam files") for the Windows process "MemCompression" (shown as Memory Compression in Task Manager).</comment>
+  </data>
+  <data name="Tbw_LookupDisabled" xml:space="preserve">
+    <value>La búsqueda web del TBW está deshabilitada en la configuración.</value>
+    <comment>Reason shown in the dashboard's TBW lookup panel when the lookup cannot run. TBW = terabytes written (rated SSD endurance).</comment>
+  </data>
+  <data name="Tbw_ProviderNotConfigured" xml:space="preserve">
+    <value>{0} no está configurado. Agrega una clave de API de búsqueda en Configuración.</value>
+    <comment>Reason shown in the dashboard's TBW lookup panel. {0} = web search service name, e.g. "Serper.dev" or "Google Custom Search" (not translated).</comment>
+  </data>
+  <data name="Tbw_FoundryNotInstalled" xml:space="preserve">
+    <value>Foundry Local no está instalado. Instala el paquete oficial de Microsoft mediante el Administrador de paquetes de Windows; es posible que Windows solicite tu aprobación.</value>
+    <comment>Reason shown in the dashboard's TBW lookup panel. "Foundry Local" is a Microsoft product name; "Windows Package Manager" is a Windows feature name.</comment>
+  </data>
+  <data name="Tbw_FoundryServiceNotStarted" xml:space="preserve">
+    <value>No se pudo iniciar el servicio de Foundry Local.</value>
+    <comment>Reason shown in the dashboard's TBW lookup panel. "Foundry Local" is a Microsoft product name.</comment>
+  </data>
+  <data name="Tbw_NoModelInstalled" xml:space="preserve">
+    <value>Todavía no hay ningún modelo compatible instalado en el dispositivo.</value>
+    <comment>Reason shown in the dashboard's TBW lookup panel when no local AI model has been downloaded.</comment>
+  </data>
+  <data name="Tbw_NoDriveModel" xml:space="preserve">
+    <value>No hay ningún modelo de unidad disponible.</value>
+    <comment>Note shown in the dashboard's TBW lookup panel when the drive reports no model name to search for.</comment>
+  </data>
+  <data name="Tbw_NoWebResults" xml:space="preserve">
+    <value>No se encontraron resultados web para esta unidad.</value>
+    <comment>Note shown in the dashboard's TBW lookup panel when the web search returned nothing.</comment>
+  </data>
+  <data name="Tbw_DeterministicParser" xml:space="preserve">
+    <value>Analizador determinista de pruebas</value>
+    <comment>Progress detail of the TBW lookup naming the analysis method used instead of an AI model (a rule-based text parser).</comment>
+  </data>
+  <data name="Tbw_NoExplicitSerperRating" xml:space="preserve">
+    <value>Las pruebas de Serper no contenían ningún TBW nominal explícito que coincidiera con la capacidad.</value>
+    <comment>Note shown in the dashboard's TBW lookup panel. "Serper" is a web search service name.</comment>
+  </data>
+  <data name="Tbw_NoRatingExtracted" xml:space="preserve">
+    <value>No se pudo extraer ningún TBW nominal de los resultados de búsqueda.</value>
+    <comment>Note shown in the dashboard's TBW lookup panel.</comment>
+  </data>
+  <data name="Tbw_LookupFailed" xml:space="preserve">
+    <value>Error en la búsqueda: {0}</value>
+    <comment>Note shown in the dashboard's TBW lookup panel. {0} = technical error message, e.g. "Response status code does not indicate success: 403 (Forbidden)."</comment>
+  </data>
+  <data name="Tbw_SearchProviderFallback" xml:space="preserve">
+    <value>Proveedor de búsqueda</value>
+    <comment>Generic name shown in the TBW lookup diagnostics ("Provider: ...") when the search service is unknown.</comment>
+  </data>
+  <data name="Tbw_GoogleNotConfigured" xml:space="preserve">
+    <value>La clave o el id. del motor de Google Custom Search no están configurados.</value>
+    <comment>Error shown in the TBW lookup panel when a search runs without Google Custom Search credentials. "Google Custom Search" is a product name.</comment>
+  </data>
+  <data name="Tbw_SerperNotConfigured" xml:space="preserve">
+    <value>La clave de API de Serper.dev no está configurada.</value>
+    <comment>Error shown in the TBW lookup panel when a search runs without a Serper.dev key. "Serper.dev" is a product name.</comment>
+  </data>
+  <data name="Foundry_WingetUnavailable" xml:space="preserve">
+    <value>El Administrador de paquetes de Windows (winget) no está disponible. Instala Instalador de aplicación desde Microsoft Store y vuelve a intentarlo.</value>
+    <comment>Error shown in the dashboard when Foundry Local cannot be installed. "Windows Package Manager", "winget", "App Installer" and "Microsoft Store" are product names; use Microsoft's translations.</comment>
+  </data>
+  <data name="Foundry_ProgressInstalling" xml:space="preserve">
+    <value>Descargando e instalando el paquete oficial de Microsoft...</value>
+    <comment>Progress line shown in the dashboard while Foundry Local is installed.</comment>
+  </data>
+  <data name="Foundry_InstallFailed" xml:space="preserve">
+    <value>Error al instalar Foundry Local (código de salida de winget 0x{0:X8}). Comprueba la conexión a Internet y el Administrador de paquetes de Windows y vuelve a intentarlo.</value>
+    <comment>Error shown in the dashboard. {0} = winget exit code shown as 8 hex digits after "0x", e.g. "8A150014" (keep "0x{0:X8}" unchanged).</comment>
+  </data>
+  <data name="Foundry_ProgressVerifying" xml:space="preserve">
+    <value>Verificando el comando de Foundry Local...</value>
+    <comment>Progress line shown in the dashboard while Foundry Local is installed.</comment>
+  </data>
+  <data name="Foundry_CommandUnavailable" xml:space="preserve">
+    <value>Foundry Local se instaló, pero su comando no está disponible. Cierra la sesión, vuelve a iniciarla y vuelve a intentarlo.</value>
+    <comment>Error shown in the dashboard after installing Foundry Local.</comment>
+  </data>
+  <data name="Foundry_VerificationFailed" xml:space="preserve">
+    <value>Foundry Local se instaló, pero la verificación falló (código de salida 0x{0:X8}).</value>
+    <comment>Error shown in the dashboard after installing Foundry Local. {0} = exit code shown as 8 hex digits after "0x", e.g. "00000001" (keep "0x{0:X8}" unchanged).</comment>
+  </data>
+  <data name="Foundry_EndpointNotLoopback" xml:space="preserve">
+    <value>El punto de conexión de Foundry Local debe usar una dirección de bucle invertido.</value>
+    <comment>Error that can appear after "Lookup failed:" in the TBW lookup panel when the local AI service address is not on this computer.</comment>
+  </data>
+  <data name="FileOps_NoPathSupplied" xml:space="preserve">
+    <value>No se proporcionó ninguna ruta de archivo.</value>
+    <comment>Result message of a file delete in the dashboard's file tools.</comment>
+  </data>
+  <data name="FileOps_FileNoLongerExists" xml:space="preserve">
+    <value>El archivo ya no existe.</value>
+    <comment>Result message of a file delete or a live file tail in the dashboard's file tools.</comment>
+  </data>
+  <data name="FileOps_DeleteReadOnly" xml:space="preserve">
+    <value>El archivo está marcado como de solo lectura. Quita el atributo de solo lectura y vuelve a intentarlo.</value>
+    <comment>Result message of a file delete in the dashboard's file tools.</comment>
+  </data>
+  <data name="FileOps_FileDeleted" xml:space="preserve">
+    <value>Archivo eliminado.</value>
+    <comment>Result message of a successful file delete in the dashboard's file tools.</comment>
+  </data>
+  <data name="FileOps_DeleteAccessDenied" xml:space="preserve">
+    <value>Acceso denegado. Puede que el archivo esté protegido, pertenezca a otra cuenta o requiera derechos de administrador.</value>
+    <comment>Result message of a file delete in the dashboard's file tools.</comment>
+  </data>
+  <data name="FileOps_DeleteFailed" xml:space="preserve">
+    <value>No se pudo eliminar el archivo: {0}</value>
+    <comment>Result message of a file delete in the dashboard's file tools. {0} = technical error message from Windows, e.g. "The directory name is invalid."</comment>
+  </data>
+  <data name="FileOps_DeleteInUse" xml:space="preserve">
+    <value>Otro proceso está usando el archivo.</value>
+    <comment>Result message of a file delete in the dashboard's file tools.</comment>
+  </data>
+  <data name="FileOps_ReadAccessDenied" xml:space="preserve">
+    <value>Acceso denegado. Para leer este archivo se necesitan permisos adicionales.</value>
+    <comment>Error shown in the dashboard's live file tail viewer.</comment>
+  </data>
+  <data name="FileOps_ReadLocked" xml:space="preserve">
+    <value>Otro proceso tiene bloqueado el archivo con acceso exclusivo, así que no se puede leer.</value>
+    <comment>Error shown in the dashboard's live file tail viewer.</comment>
+  </data>
+  <data name="FileOps_ReadFailed" xml:space="preserve">
+    <value>No se pudo leer el archivo: {0}</value>
+    <comment>Error shown in the dashboard's live file tail viewer. {0} = technical error message from Windows.</comment>
+  </data>
+  <data name="Handle_DownloadUrlUntrusted" xml:space="preserve">
+    <value>La URL de descarga de Handle no es el punto de conexión oficial de Sysinternals.</value>
+    <comment>Error shown after "Handle could not be downloaded:" in the dashboard. "Handle" is the Sysinternals Handle tool (product name, do not translate); "Sysinternals" is a product name.</comment>
+  </data>
+  <data name="Handle_DownloadRedirectUntrusted" xml:space="preserve">
+    <value>La descarga de Handle se redirigió a un host que no es de confianza: {0}.</value>
+    <comment>Error shown after "Handle could not be downloaded:" in the dashboard. {0} = host name, e.g. "example.com". "Handle" is the Sysinternals Handle tool (do not translate).</comment>
+  </data>
+  <data name="Handle_ArchiveMissingExecutable" xml:space="preserve">
+    <value>El archivo comprimido descargado no contenía ningún ejecutable de Handle.</value>
+    <comment>Error shown after "Handle could not be downloaded:" in the dashboard. "Handle" is the Sysinternals Handle tool (do not translate).</comment>
+  </data>
+  <data name="Handle_CouldNotStart" xml:space="preserve">
+    <value>No se pudo iniciar Handle.</value>
+    <comment>Status shown in the dashboard's "who holds this file" tool. "Handle" is the Sysinternals Handle tool (do not translate).</comment>
+  </data>
+  <data name="Handle_TimedOut" xml:space="preserve">
+    <value>Handle no terminó en 45 segundos.</value>
+    <comment>Status shown in the dashboard's "who holds this file" tool. "Handle" is the Sysinternals Handle tool (do not translate).</comment>
+  </data>
+  <data name="Handle_CouldNotStartReason" xml:space="preserve">
+    <value>No se pudo iniciar Handle: {0}</value>
+    <comment>Status shown in the dashboard's "who holds this file" tool. {0} = technical error message from Windows, e.g. "Access is denied." "Handle" is the Sysinternals Handle tool (do not translate).</comment>
+  </data>
+  <data name="Update_DownloadSizeMismatch" xml:space="preserve">
+    <value>El tamaño de la descarga del instalador no coincide con los metadatos de confianza de la versión.</value>
+    <comment>Status line in the dashboard's app update panel when an update download is rejected.</comment>
+  </data>
+  <data name="Update_DownloadTooLarge" xml:space="preserve">
+    <value>La descarga del instalador superó el tamaño indicado en los metadatos de confianza de la versión.</value>
+    <comment>Status line in the dashboard's app update panel when an update download is rejected.</comment>
+  </data>
+  <data name="Update_HashMismatch" xml:space="preserve">
+    <value>El instalador no superó la verificación de integridad SHA-256.</value>
+    <comment>Status line in the dashboard's app update panel when an update download is rejected. "SHA-256" is a checksum name.</comment>
+  </data>
+  <data name="Update_UntrustedAsset" xml:space="preserve">
+    <value>La versión no contiene ningún recurso de instalador de confianza.</value>
+    <comment>Status line in the dashboard's app update panel when an update download is rejected.</comment>
+  </data>
+  <data name="Update_TooManyRedirects" xml:space="preserve">
+    <value>Demasiadas redirecciones al descargar el instalador.</value>
+    <comment>Status line in the dashboard's app update panel when an update download fails.</comment>
+  </data>
+  <data name="Update_InsecureRedirect" xml:space="preserve">
+    <value>Se rechazó una redirección no segura de la descarga del instalador.</value>
+    <comment>Status line in the dashboard's app update panel when an update download is rejected.</comment>
+  </data>
+  <data name="Update_HttpError" xml:space="preserve">
+    <value>GitHub devolvió HTTP {0}.</value>
+    <comment>Status line in the dashboard's app update panel. {0} = HTTP status code, e.g. 404.</comment>
+  </data>
+  <data name="Update_ReleaseNotesTruncated" xml:space="preserve">
+    <value>[Disk Activity Monitor truncó las notas de la versión.]</value>
+    <comment>Appended on its own line to very long release notes shown in the dashboard's app update panel. "Disk Activity Monitor" is the product name (do not translate).</comment>
+  </data>
+  <data name="Time_ZoneLabel" xml:space="preserve">
+    <value>Horas mostradas en hora local ({0})</value>
+    <comment>Note under time-based tables ("dam trends" in the CLI). {0} = Windows time zone id, e.g. "Pacific Standard Time" (not translated).</comment>
+  </data>
+  <data name="Disk_Label" xml:space="preserve">
+    <value>Disco {0}</value>
+    <comment>Short name of a drive without volume letters or model name (dashboard, tray tooltip, alerts, CLI). {0} = Windows disk number or stored drive id, e.g. 2.</comment>
+  </data>
+  <data name="Disk_Win32ProcessCountersDescription" xml:space="preserve">
+    <value>Contadores de E/S de procesos de Win32 (límite superior: E/S de archivos + canalizaciones + dispositivos)</value>
+    <comment>How per-process writes are measured, shown after "Process tracking :" in "dam status". "Win32" is a technical name.</comment>
+  </data>
+  <data name="Service_EtwDescription" xml:space="preserve">
+    <value>Solicitudes de E/S lógica de archivos de ETW (por proceso/servicio; excluye la E/S de canalizaciones y dispositivos)</value>
+    <comment>How per-process writes are measured, shown after "Process tracking :" in "dam status". "ETW" (Event Tracing for Windows) is a technical name.</comment>
+  </data>
+  <data name="Service_InterruptionRestarted" xml:space="preserve">
+    <value>ETW se detuvo: {0} ({1}); se reinició: {2}; la E/S de procesos entre ambos momentos no se registró</value>
+    <comment>Shown after "Last interruption :" in "dam status". {0} = local time ETW stopped, e.g. "Mar 4, 9:15:02 PM (Pacific Standard Time)"; {1} = technical error, e.g. "IOException: session lost"; {2} = local time it was restarted, same format. No final period.</comment>
+  </data>
+  <data name="Service_InterruptionRestartFailed" xml:space="preserve">
+    <value>ETW se detuvo: {0} ({1}) y la sesión de ETW no se pudo reiniciar; se cambió a los contadores de Win32: {2}; la E/S de procesos entre ambos momentos no se registró</value>
+    <comment>Shown after "Last interruption :" in "dam status". {0} = local time ETW stopped, e.g. "Mar 4, 9:15:02 PM (Pacific Standard Time)"; {1} = technical error, e.g. "IOException: session lost"; {2} = local time the fallback started, same format. No final period.</comment>
+  </data>
+  <data name="Service_InterruptionStoppedAgain" xml:space="preserve">
+    <value>ETW se detuvo: {0} ({1}) y volvió a detenerse menos de una hora después de un reinicio; se cambió a los contadores de Win32: {2}; la E/S de procesos entre ambos momentos no se registró</value>
+    <comment>Shown after "Last interruption :" in "dam status". {0} = local time ETW stopped, e.g. "Mar 4, 9:15:02 PM (Pacific Standard Time)"; {1} = technical error, e.g. "IOException: session lost"; {2} = local time the fallback started, same format. No final period.</comment>
+  </data>
+</root>
