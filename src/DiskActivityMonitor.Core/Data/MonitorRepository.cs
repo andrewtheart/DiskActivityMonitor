@@ -402,6 +402,24 @@ public sealed class MonitorRepository
         bool metadataKnown,
         long now)
     {
+        long? lifeWritten = d.LifetimeBytesWritten;
+        long? lifeRead = d.LifetimeBytesRead;
+        bool clearWritten = false, clearRead = false;
+        if (metadataKnown && d.LifetimeFromAtaAttributes && (lifeWritten is not null || lifeRead is not null))
+        {
+            var (observedRead, observedWritten) = ReadRecordedTotals(conn, tx, diskId);
+            if (IsImplausibleAtaLifetime(lifeWritten, observedWritten))
+            {
+                lifeWritten = null;
+                clearWritten = true;
+            }
+            if (IsImplausibleAtaLifetime(lifeRead, observedRead))
+            {
+                lifeRead = null;
+                clearRead = true;
+            }
+        }
+
         using var cmd = conn.CreateCommand();
         cmd.Transaction = tx;
         cmd.CommandText = """
@@ -415,8 +433,12 @@ public sealed class MonitorRepository
                 size_bytes    = CASE WHEN $meta = 1 AND excluded.size_bytes > 0 THEN excluded.size_bytes ELSE disks.size_bytes END,
                 serial        = CASE WHEN $meta = 1 AND ($serialUsable = 1 OR COALESCE(disks.serial, '') = '') THEN excluded.serial ELSE disks.serial END,
                 wear_percent  = CASE WHEN $meta = 1 THEN excluded.wear_percent ELSE disks.wear_percent END,
-                life_write_bytes = CASE WHEN $meta = 1 THEN COALESCE(excluded.life_write_bytes, disks.life_write_bytes) ELSE disks.life_write_bytes END,
-                life_read_bytes  = CASE WHEN $meta = 1 THEN COALESCE(excluded.life_read_bytes, disks.life_read_bytes) ELSE disks.life_read_bytes END,
+                life_write_bytes = CASE WHEN $meta = 1 AND $clearw = 1 THEN NULL
+                                        WHEN $meta = 1 THEN COALESCE(excluded.life_write_bytes, disks.life_write_bytes)
+                                        ELSE disks.life_write_bytes END,
+                life_read_bytes  = CASE WHEN $meta = 1 AND $clearr = 1 THEN NULL
+                                        WHEN $meta = 1 THEN COALESCE(excluded.life_read_bytes, disks.life_read_bytes)
+                                        ELSE disks.life_read_bytes END,
                 unique_id     = COALESCE(excluded.unique_id, disks.unique_id),
                 device_number = excluded.device_number,
                 last_seen_utc = excluded.last_seen_utc;
@@ -430,13 +452,36 @@ public sealed class MonitorRepository
         cmd.Parameters.AddWithValue("$serial", d.SerialNumber);
         cmd.Parameters.AddWithValue("$serialUsable", DiskIdentityResolver.IsUsableSerial(d.SerialNumber) ? 1 : 0);
         cmd.Parameters.AddWithValue("$wear", (object?)d.WearPercent ?? DBNull.Value);
-        cmd.Parameters.AddWithValue("$lifew", (object?)d.LifetimeBytesWritten ?? DBNull.Value);
-        cmd.Parameters.AddWithValue("$lifer", (object?)d.LifetimeBytesRead ?? DBNull.Value);
+        cmd.Parameters.AddWithValue("$lifew", (object?)lifeWritten ?? DBNull.Value);
+        cmd.Parameters.AddWithValue("$lifer", (object?)lifeRead ?? DBNull.Value);
+        cmd.Parameters.AddWithValue("$clearw", clearWritten ? 1 : 0);
+        cmd.Parameters.AddWithValue("$clearr", clearRead ? 1 : 0);
         cmd.Parameters.AddWithValue("$uid", string.IsNullOrWhiteSpace(uniqueId) ? DBNull.Value : uniqueId);
         cmd.Parameters.AddWithValue("$dev", (object?)deviceNumber ?? DBNull.Value);
         cmd.Parameters.AddWithValue("$meta", metadataKnown ? 1 : 0);
         cmd.Parameters.AddWithValue("$now", now);
         cmd.ExecuteNonQuery();
+    }
+
+    /// <summary>
+    /// ATA attributes 241/242 are read as 512-byte LBAs, but some vendors count them in 32 MiB or GiB
+    /// units, which makes the total thousands to millions of times too small. A drive's lifetime total
+    /// cannot be less than what this monitor recorded for it, so one below half of that (headroom for
+    /// drives that update the attribute lazily) is in other units and is not used.
+    /// </summary>
+    internal static bool IsImplausibleAtaLifetime(long? claimedBytes, long recordedBytes)
+        => claimedBytes is long claimed && claimed < recordedBytes / 2;
+
+    /// <summary>Bytes the monitor recorded for a drive across all retained history.</summary>
+    private static (long Read, long Written) ReadRecordedTotals(SqliteConnection conn, SqliteTransaction tx, string diskId)
+    {
+        using var cmd = conn.CreateCommand();
+        cmd.Transaction = tx;
+        cmd.CommandText = "SELECT COALESCE(SUM(read_bytes), 0), COALESCE(SUM(write_bytes), 0) FROM disk_minute WHERE disk_id = $id;";
+        cmd.Parameters.AddWithValue("$id", diskId);
+        using var r = cmd.ExecuteReader();
+        r.Read();
+        return (r.GetInt64(0), r.GetInt64(1));
     }
 
     /// <summary>Every drive ever recorded, attached or not. <see cref="DiskInfo.IsAttached"/> tells them apart.</summary>

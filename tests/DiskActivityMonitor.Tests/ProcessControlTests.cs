@@ -814,6 +814,48 @@ public sealed class ProcessControlTests
         }
     }
 
+    [Fact]
+    public void Evaluate_WaitsBeforeRetryingARuleWhoseSuspensionCouldNotBeRecorded()
+    {
+        using var fixture = new TrackedProbeFixture();
+        using var probe = fixture.Start();
+        try
+        {
+            var now = DateTime.UtcNow;
+            var minute = new DateTime(now.Year, now.Month, now.Day, now.Hour, now.Minute, 0, DateTimeKind.Utc).AddMinutes(-5);
+            fixture.Repo.AddProcessSamples([new ProcessIoSample { TimestampUtc = minute, ProcessName = fixture.Name, WriteBytes = (long)(2 * ByteFormat.GB) }]);
+            var settings = new UserSettingsStore(System.IO.Path.Combine(fixture.Root, "settings.json"));
+            settings.Update(s => s.AutoSuspendRules =
+            [
+                new AutoSuspendRule { ProcessName = fixture.Name, ExecutablePath = fixture.Path, ThresholdGbPerHour = 1, Mode = SuspendMode.Auto, Enabled = true },
+            ]);
+            fixture.FailRecordWrites();
+            int undos = 0;
+            var manager = new AutoSuspendManager(fixture.Repo, settings, identities =>
+            {
+                undos++;
+                return ProcessControl.Resume(identities);
+            });
+
+            Assert.Equal(SuspendOutcome.NotRecorded, Assert.Single(manager.Evaluate(now)).Outcome);
+            Assert.True(SpinWait.SpinUntil(() => !IsSuspended(probe), TimeSpan.FromSeconds(5)));
+
+            // The next ticks, while the database is still failing, neither suspend it again nor warn again.
+            Assert.Empty(manager.Evaluate(now.AddSeconds(10)));
+            Assert.Empty(manager.Evaluate(now.AddMinutes(4)));
+            Assert.Equal(1, undos);
+
+            // After the wait the rule acts again.
+            Assert.Equal(SuspendOutcome.NotRecorded, Assert.Single(manager.Evaluate(now.AddMinutes(5))).Outcome);
+            Assert.Equal(2, undos);
+            Assert.True(SpinWait.SpinUntil(() => !IsSuspended(probe), TimeSpan.FromSeconds(5)));
+        }
+        finally
+        {
+            StopProbe(probe);
+        }
+    }
+
     /// <summary>Scripted native calls for one recorded identity.</summary>
     private sealed class ScriptedResumeApi(
         int openError,

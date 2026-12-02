@@ -474,6 +474,34 @@ public sealed class LifecycleEntryPointTests
     }
 
     [Fact]
+    public void TrayApp_ClickOnlyProcessShutsDownOnlyAfterTheLastConcurrentClick()
+    {
+        RunSta(() =>
+        {
+            App app = CreateIsolatedApp();
+            int shutdowns = 0;
+            int shutdownsAfterSecondClick = -1;
+            bool inSecondClick = false;
+            app.ShutdownRequester = () => shutdowns++;
+            app.WasToastActivated = () => true;
+            app.ShowWindowSignaler = () =>
+            {
+                if (inSecondClick)
+                    return;
+                // A second click is delivered to this process and finishes while the first is still at work.
+                inSecondClick = true;
+                InvokeToast(app, "action=open");
+                shutdownsAfterSecondClick = shutdowns;
+            };
+
+            InvokeToast(app, "action=open");
+
+            Assert.Equal(0, shutdownsAfterSecondClick);
+            Assert.Equal(1, shutdowns);
+        });
+    }
+
+    [Fact]
     public void TrayApp_ActivationOnlyProcessWarnsInAMessageBoxWhenTheToastFails()
     {
         RunSta(() =>

@@ -95,6 +95,38 @@ public sealed class DiskIdentityTests : IDisposable
     }
 
     [Fact]
+    public void AtaLifetimeBelowHalfOfWhatWasRecorded_IsNotStoredAndClearsTheStoredTotal()
+    {
+        var repo = CreateRepo();
+        DiskInfo Ata(long? written, long? read)
+        {
+            var disk = Detected(0, "eui.AAAA", "SERIAL-A", lifetimeWritten: written);
+            disk.LifetimeBytesRead = read;
+            disk.LifetimeFromAtaAttributes = true;
+            return disk;
+        }
+
+        // A drive counting attribute 241 in GiB: 19,000 GiB read as 512-byte LBAs is under 10 MB.
+        repo.RegisterDetectedDisks([Ata(19_000L * 512, 4_000_000)], Now);
+        Assert.Equal(19_000L * 512, Row(repo, "0").LifetimeBytesWritten);
+        repo.AddDiskSamples([new DiskSample { TimestampUtc = Now, DiskId = "0", WriteBytes = 50_000_000, ReadBytes = 1_000_000 }]);
+
+        repo.RegisterDetectedDisks([Ata(19_001L * 512, 4_000_000)], Now.AddMinutes(5));
+
+        var disk = Row(repo, "0");
+        Assert.Null(disk.LifetimeBytesWritten);
+        Assert.Equal(4_000_000, disk.LifetimeBytesRead); // judged on its own: 4 MB claimed, 1 MB recorded
+
+        // A total of at least half of what was recorded is plausible and stored.
+        repo.RegisterDetectedDisks([Ata(25_000_000, null)], Now.AddMinutes(10));
+        Assert.Equal(25_000_000, Row(repo, "0").LifetimeBytesWritten);
+
+        // NVMe Data Units are in defined units and are never second-guessed.
+        repo.RegisterDetectedDisks([Detected(0, "eui.AAAA", "SERIAL-A", lifetimeWritten: 1_000)], Now.AddMinutes(15));
+        Assert.Equal(1_000, Row(repo, "0").LifetimeBytesWritten);
+    }
+
+    [Fact]
     public void SameDriveAtANewNumber_KeepsItsIdHistoryAndCounters()
     {
         var repo = CreateRepo();

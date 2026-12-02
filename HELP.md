@@ -782,8 +782,9 @@ suspension toasts carry a **Resume** action.
 - If an older or damaged suspended record lacks exact identities, resume fails closed and keeps
   the record instead of selecting a process by name.
 - If the app suspends a process but cannot save that to its database, it resumes the process
-  again and says so in a notification. If it cannot resume it either, the notification gives the
-  process ID; resume it in Resource Monitor (right-click > Resume Process) or restart it.
+  again and says so in a notification, and an auto-suspend rule waits 5 minutes before trying that
+  process again. If it cannot resume it either, the notification gives the process ID; resume it
+  in Resource Monitor (right-click > Resume Process) or restart it.
 - Suspending system, security, storage, or shell processes can destabilize Windows or interrupt data operations.
 - The tray can control ordinary processes owned by the current user. Elevated or other-user processes may require an elevated tray instance.
 - Prefer Confirm mode until a rule has been validated.

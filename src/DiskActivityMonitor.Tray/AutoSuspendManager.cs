@@ -84,9 +84,11 @@ internal sealed class AutoSuspendManager
     private readonly UserSettingsStore _userSettings;
     private readonly Func<IReadOnlyCollection<ProcessControl.ProcessIdentity>, ProcessControl.Result> _resume;
     private readonly Dictionary<string, DateTime> _lastPrompt = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<string, DateTime> _notRecordedRetryAt = new(StringComparer.OrdinalIgnoreCase);
     private readonly HashSet<string> _failedResumes = new(StringComparer.OrdinalIgnoreCase);
     private static readonly TimeSpan PromptCooldown = TimeSpan.FromMinutes(10);
     private static readonly TimeSpan ResumeRetryInterval = TimeSpan.FromMinutes(5);
+    private static readonly TimeSpan NotRecordedRetryInterval = TimeSpan.FromMinutes(5);
 
     public AutoSuspendManager(
         MonitorRepository repo,
@@ -128,6 +130,11 @@ internal sealed class AutoSuspendManager
 
                 if (CanAutoSuspend(rule))
                 {
+                    // A suspension that could not be recorded was undone. While the database stays
+                    // broken (a full disk, say), don't suspend, undo and warn again on every tick.
+                    if (_notRecordedRetryAt.TryGetValue(rule.ProcessName, out var retryAt) && nowUtc < retryAt)
+                        continue;
+
                     ProcessControl.Result result;
                     try
                     {
@@ -142,9 +149,11 @@ internal sealed class AutoSuspendManager
                     }
                     catch (SuspensionNotRecordedException notRecorded)
                     {
+                        _notRecordedRetryAt[rule.ProcessName] = nowUtc + NotRecordedRetryInterval;
                         events.Add(new SuspendEvent(rule, written, SuspendOutcome.NotRecorded, notRecorded.Undo, notRecorded));
                         continue;
                     }
+                    _notRecordedRetryAt.Remove(rule.ProcessName);
                     if (result.Affected == 0 && result.AlreadySuspended.Count > 0 && !result.AccessDenied)
                         continue; // already suspended outside the app and nothing failed; nothing was done
                     events.Add(new SuspendEvent(rule, written,

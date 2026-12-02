@@ -171,7 +171,13 @@ Lifetime telemetry is read directly from `\\.\PhysicalDriveN`:
   interpreted as total LBAs written and 242 as total LBAs read, at 512 bytes per LBA. The request
   uses the Windows SDK `ATA_PASS_THROUGH_EX` layout for the process's architecture (48 bytes in a
   64-bit process, 40 in a 32-bit one, because `DataBufferOffset` is pointer-sized), and a reply
-  whose status register reports an error is treated as unavailable.
+  whose status register reports an error is treated as unavailable. Attribute units are
+  vendor-specific: some drives count 241/242 in 32 MiB or GiB units, which read as LBAs gives a
+  total far too small. A drive's lifetime total cannot be less than what the collector recorded
+  for it, so an ATA total below half of the bytes recorded for that drive in `disk_minute` is
+  discarded and any stored ATA total is cleared; the drive then falls back to observed writes.
+  Right after installation, before enough writes have been recorded, such a total can still be
+  shown until the check catches it.
 - If direct telemetry does not provide wear, the collector tries the related
   `MSFT_StorageReliabilityCounter.Wear` value.
 
