@@ -1,0 +1,2037 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="zh-Hans" xml:lang="zh-Hans">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Disk Activity Monitor 帮助</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid #1a1a1a;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #15181b;
+      --surface: #1e2228;
+      --surface-2: #252a31;
+      --border: #343b45;
+      --text: #e6e9ed;
+      --muted: #a8afb9;
+      --accent: #64a7ff;
+      --toc-width: 280px;
+    }
+
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      box-sizing: border-box;
+      font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+      line-height: 1.6;
+      margin: 0;
+      max-width: 1260px;
+      padding: 24px 42px 80px calc(var(--toc-width) + 34px);
+      text-rendering: optimizeLegibility;
+    }
+
+    h1, h2, h3, h4 {
+      color: #fff;
+      font-family: "Segoe UI Variable Display", "Segoe UI Semibold", "Segoe UI", sans-serif;
+      line-height: 1.25;
+      scroll-margin-top: 18px;
+    }
+    h1 { font-size: 30px; margin-top: 0; }
+    h2 { border-bottom: 1px solid var(--border); font-size: 22px; margin-top: 42px; padding-bottom: 8px; }
+    h3 { font-size: 17px; margin-top: 28px; }
+    a { color: var(--accent); }
+    strong { color: #fff; }
+    blockquote {
+      background: var(--surface);
+      border-left: 4px solid var(--accent);
+      margin: 18px 0;
+      padding: 10px 16px;
+    }
+    code {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      color: #d9e8ff;
+      font-family: "Cascadia Mono", Consolas, monospace;
+      font-size: .9em;
+      padding: 1px 5px;
+    }
+    pre {
+      background: #111418;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: auto;
+      padding: 14px 16px;
+    }
+    pre code { background: none; border: 0; padding: 0; }
+    table { border-collapse: collapse; display: block; max-width: 100%; overflow-x: auto; }
+    th, td { border: 1px solid var(--border); padding: 7px 10px; text-align: left; vertical-align: top; }
+    th { background: var(--surface-2); color: #fff; }
+    tr:nth-child(even) { background: rgba(255,255,255,.025); }
+    hr { border: 0; border-top: 1px solid var(--border); margin: 34px 0; }
+
+    #TOC {
+      background: #111418;
+      border-right: 1px solid var(--border);
+      bottom: 0;
+      box-sizing: border-box;
+      font-size: 13px;
+      left: 0;
+      overflow: auto;
+      padding: 18px 12px 32px;
+      position: fixed;
+      top: 0;
+      width: var(--toc-width);
+    }
+    #toc-brand {
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 10px;
+      padding: 2px 9px 14px;
+    }
+    .toc-brand-title { color: #fff; display: block; font-size: 16px; font-weight: 700; }
+    .toc-brand-sub { color: var(--muted); display: block; font-size: 11px; margin-top: 3px; }
+    #TOC ul { list-style: none; margin: 0; padding: 0; }
+    #TOC ul ul { border-left: 1px solid rgba(255,255,255,.1); margin-left: 9px; padding-left: 12px; }
+    #TOC a {
+      border-radius: 5px;
+      color: #cbd1da;
+      display: block;
+      padding: 5px 8px;
+      text-decoration: none;
+    }
+    #TOC a:hover, #TOC a.active { background: rgba(100,167,255,.16); color: #fff; }
+    #TOC > ul > li > a { font-weight: 650; }
+
+    /* Right-to-left help (pandoc sets dir="rtl" on <html> for Arabic): mirror the fixed contents rail. */
+    [dir="rtl"] body { padding: 24px calc(var(--toc-width) + 34px) 80px 42px; }
+    [dir="rtl"] #TOC { border-left: 1px solid var(--border); border-right: 0; left: auto; right: 0; }
+    [dir="rtl"] #TOC ul ul { border-left: 0; border-right: 1px solid rgba(255,255,255,.1); margin-left: 0; margin-right: 9px; padding-left: 0; padding-right: 12px; }
+    [dir="rtl"] blockquote { border-left: 0; border-right: 4px solid var(--accent); }
+    [dir="rtl"] th, [dir="rtl"] td { text-align: right; }
+    [dir="rtl"] pre, [dir="rtl"] code { direction: ltr; unicode-bidi: isolate; }
+
+    @media (max-width: 800px) {
+      :root { --toc-width: 220px; }
+      body { padding-left: calc(var(--toc-width) + 22px); padding-right: 22px; }
+      [dir="rtl"] body { padding-left: 22px; padding-right: calc(var(--toc-width) + 22px); }
+    }
+  </style>
+  <script>
+    (function () {
+      function initializeHelpNavigation() {
+        var toc = document.getElementById("TOC");
+        if (!toc) return;
+
+        var brand = document.createElement("div");
+        brand.id = "toc-brand";
+        var subtitles = {
+          "en": "Help &amp; troubleshooting",
+          "zh-Hans": "帮助与故障排除",
+          "hi": "सहायता और समस्या निवारण",
+          "es": "Ayuda y solución de problemas",
+          "ar": "المساعدة واستكشاف الأخطاء وإصلاحها",
+          "fr": "Aide et dépannage",
+          "bn": "সহায়তা ও সমস্যা সমাধান",
+          "pt": "Ajuda e solução de problemas",
+          "ru": "Справка и устранение неполадок",
+          "id": "Bantuan &amp; pemecahan masalah"
+        };
+        var lang = document.documentElement.getAttribute("lang") || "en";
+        var subtitle = subtitles[lang] || subtitles[lang.split("-")[0]] || subtitles.en;
+        brand.innerHTML = '<span class="toc-brand-title">Disk Activity Monitor</span><span class="toc-brand-sub">' + subtitle + '</span>';
+        toc.insertBefore(brand, toc.firstChild);
+
+        var links = {};
+        toc.querySelectorAll('a[href^="#"]').forEach(function (link) {
+          try { links[decodeURIComponent(link.getAttribute("href").slice(1))] = link; } catch (_) {}
+        });
+        var headings = document.querySelectorAll("h2[id], h3[id]");
+        if (!headings.length || typeof IntersectionObserver === "undefined") return;
+        var active = null;
+        var observer = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (!entry.isIntersecting) return;
+            var link = links[entry.target.id];
+            if (!link) return;
+            if (active) active.classList.remove("active");
+            link.classList.add("active");
+            active = link;
+            link.scrollIntoView({ block: "nearest" });
+          });
+        }, { rootMargin: "0px 0px -76% 0px" });
+        headings.forEach(function (heading) { observer.observe(heading); });
+      }
+
+      if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initializeHelpNavigation);
+      else initializeHelpNavigation();
+    })();
+  </script>
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#disk-activity-monitor-help-guide"
+id="toc-disk-activity-monitor-help-guide">Disk Activity Monitor
+帮助指南</a>
+<ul>
+<li><a href="#contents" id="toc-contents">目录</a></li>
+<li><a href="#what-disk-activity-monitor-measures"
+id="toc-what-disk-activity-monitor-measures">Disk Activity Monitor
+测量的内容</a>
+<ul>
+<li><a href="#units" id="toc-units">单位</a></li>
+</ul></li>
+<li><a href="#install-and-start"
+id="toc-install-and-start">安装和启动</a>
+<ul>
+<li><a href="#recommended-self-contained-installer"
+id="toc-recommended-self-contained-installer">推荐：独立安装程序</a></li>
+<li><a href="#reinstalling-or-upgrading"
+id="toc-reinstalling-or-upgrading">重新安装或升级</a></li>
+<li><a href="#development-launch"
+id="toc-development-launch">开发环境启动</a></li>
+<li><a href="#scripted-service-installation"
+id="toc-scripted-service-installation">使用脚本安装服务</a></li>
+</ul></li>
+<li><a href="#dashboard-tour" id="toc-dashboard-tour">仪表板概览</a>
+<ul>
+<li><a href="#header" id="toc-header">标题栏</a></li>
+<li><a href="#summary-cards" id="toc-summary-cards">摘要卡片</a></li>
+<li><a href="#ssd-endurance-panel" id="toc-ssd-endurance-panel">SSD
+耐久度面板</a></li>
+<li><a href="#trend-chart" id="toc-trend-chart">趋势图</a></li>
+<li><a href="#throughput" id="toc-throughput">吞吐量</a></li>
+<li><a href="#chart-appearance-and-collapsible-panels"
+id="toc-chart-appearance-and-collapsible-panels">图表外观和可折叠面板</a></li>
+<li><a href="#processes-and-alert-center"
+id="toc-processes-and-alert-center">进程和警报中心</a></li>
+<li><a href="#tray-behavior" id="toc-tray-behavior">托盘行为</a></li>
+</ul></li>
+<li><a href="#ssd-endurance-and-drive-life-used"
+id="toc-ssd-endurance-and-drive-life-used">SSD
+耐久度和已用驱动器寿命</a>
+<ul>
+<li><a href="#rated-tbw" id="toc-rated-tbw">额定 TBW</a></li>
+<li><a href="#drive-life-used-precision"
+id="toc-drive-life-used-precision">已用驱动器寿命的精度</a></li>
+<li><a href="#projection-caveats"
+id="toc-projection-caveats">预测的注意事项</a></li>
+<li><a href="#endurance-alerts"
+id="toc-endurance-alerts">耐久度警报</a></li>
+</ul></li>
+<li><a href="#rated-tbw-lookup" id="toc-rated-tbw-lookup">额定 TBW
+查找</a>
+<ul>
+<li><a href="#guided-setup" id="toc-guided-setup">引导式设置</a></li>
+<li><a href="#choose-an-analysis-method"
+id="toc-choose-an-analysis-method">选择分析方法</a></li>
+<li><a href="#install-foundry-local-in-app"
+id="toc-install-foundry-local-in-app">在应用内安装 Foundry
+Local</a></li>
+<li><a href="#privacy-and-data-flow"
+id="toc-privacy-and-data-flow">隐私和数据流</a></li>
+<li><a href="#api-key-storage" id="toc-api-key-storage">API
+密钥存储</a></li>
+<li><a href="#run-a-lookup" id="toc-run-a-lookup">运行查找</a></li>
+</ul></li>
+<li><a href="#alerts-dismissal-and-snoozing"
+id="toc-alerts-dismissal-and-snoozing">警报、消除和推迟</a>
+<ul>
+<li><a href="#alert-types" id="toc-alert-types">警报类型</a></li>
+<li><a href="#alert-center" id="toc-alert-center">警报中心</a></li>
+<li><a href="#dismiss-an-alert"
+id="toc-dismiss-an-alert">消除警报</a></li>
+<li><a href="#view-or-restore-dismissed-alerts"
+id="toc-view-or-restore-dismissed-alerts">查看或还原已消除的警报</a></li>
+<li><a href="#snooze-versus-dismiss"
+id="toc-snooze-versus-dismiss">推迟与消除</a></li>
+<li><a href="#tray-icon" id="toc-tray-icon">托盘图标</a></li>
+</ul></li>
+<li><a href="#live-smart-scan" id="toc-live-smart-scan">实时 SMART
+扫描</a>
+<ul>
+<li><a href="#usb-raid-and-virtual-disk-limitations"
+id="toc-usb-raid-and-virtual-disk-limitations">USB、RAID
+和虚拟磁盘的限制</a></li>
+</ul></li>
+<li><a href="#top-application-write-requests"
+id="toc-top-application-write-requests">应用程序写入请求排行</a>
+<ul>
+<li><a href="#why-so-much-is-attributed-to-system"
+id="toc-why-so-much-is-attributed-to-system">为什么有这么多写入归于“System”</a></li>
+<li><a href="#which-files-a-process-wrote"
+id="toc-which-files-a-process-wrote">进程写入了哪些文件</a></li>
+<li><a href="#file-activity-across-disks"
+id="toc-file-activity-across-disks">跨磁盘的文件活动</a></li>
+<li><a href="#analytics-in-the-per-file-breakdown"
+id="toc-analytics-in-the-per-file-breakdown">按文件细分中的分析</a></li>
+<li><a href="#row-actions" id="toc-row-actions">行操作</a></li>
+<li><a href="#sysinternals-handle"
+id="toc-sysinternals-handle">Sysinternals Handle</a></li>
+<li><a href="#live-tail-settings"
+id="toc-live-tail-settings">实时跟踪设置</a></li>
+<li><a href="#database-size-and-compaction"
+id="toc-database-size-and-compaction">数据库大小和压缩</a></li>
+</ul></li>
+<li><a href="#auto-suspend-rules"
+id="toc-auto-suspend-rules">自动挂起规则</a>
+<ul>
+<li><a href="#create-a-rule" id="toc-create-a-rule">创建规则</a></li>
+<li><a href="#suspend-from-an-alert"
+id="toc-suspend-from-an-alert">从警报挂起进程</a></li>
+<li><a href="#resume-a-process"
+id="toc-resume-a-process">恢复进程</a></li>
+<li><a href="#safety-notes" id="toc-safety-notes">安全注意事项</a></li>
+</ul></li>
+<li><a href="#language" id="toc-language">语言</a></li>
+<li><a href="#settings-reference"
+id="toc-settings-reference">设置参考</a></li>
+<li><a href="#command-line-guide"
+id="toc-command-line-guide">命令行指南</a>
+<ul>
+<li><a href="#status-and-inventory"
+id="toc-status-and-inventory">状态和清单</a></li>
+<li><a href="#process-activity"
+id="toc-process-activity">进程活动</a></li>
+<li><a href="#endurance" id="toc-endurance">耐久度</a></li>
+<li><a href="#alerts" id="toc-alerts">警报</a></li>
+<li><a href="#snooze" id="toc-snooze">推迟</a></li>
+<li><a href="#configuration" id="toc-configuration">配置</a></li>
+<li><a href="#live-terminal-dashboard"
+id="toc-live-terminal-dashboard">实时终端仪表板</a></li>
+</ul></li>
+<li><a href="#files-privacy-and-backup"
+id="toc-files-privacy-and-backup">文件、隐私和备份</a>
+<ul>
+<li><a href="#machine-wide-files"
+id="toc-machine-wide-files">计算机级文件</a></li>
+<li><a href="#per-user-files"
+id="toc-per-user-files">每用户文件</a></li>
+<li><a href="#backup" id="toc-backup">备份</a></li>
+</ul></li>
+<li><a href="#troubleshooting" id="toc-troubleshooting">疑难解答</a>
+<ul>
+<li><a href="#dashboard-says-no-disks-are-detected"
+id="toc-dashboard-says-no-disks-are-detected">仪表板显示未检测到磁盘</a></li>
+<li><a href="#charts-are-empty"
+id="toc-charts-are-empty">图表为空</a></li>
+<li><a href="#one-drives-coverage-is-low-while-the-service-is-running"
+id="toc-one-drives-coverage-is-low-while-the-service-is-running">服务运行时某个驱动器的覆盖率偏低</a></li>
+<li><a href="#process-totals-are-absent-or-unexpectedly-high"
+id="toc-process-totals-are-absent-or-unexpectedly-high">进程总计缺失或异常偏高</a></li>
+<li><a href="#smart-data-is-unavailable"
+id="toc-smart-data-is-unavailable">SMART 数据不可用</a></li>
+<li><a href="#controller-error-alert-names-the-wrong-volume"
+id="toc-controller-error-alert-names-the-wrong-volume">控制器错误警报显示的卷不正确</a></li>
+<li><a href="#online-tbw-lookup-cannot-run"
+id="toc-online-tbw-lookup-cannot-run">无法运行在线 TBW 查找</a></li>
+<li><a href="#notifications-do-not-appear"
+id="toc-notifications-do-not-appear">通知不显示</a></li>
+<li><a href="#auto-suspend-reports-access-denied"
+id="toc-auto-suspend-reports-access-denied">自动挂起报告拒绝访问</a></li>
+<li><a href="#database-is-busy-or-wal-is-large"
+id="toc-database-is-busy-or-wal-is-large">数据库繁忙或 WAL 过大</a></li>
+<li><a href="#service-diagnostics"
+id="toc-service-diagnostics">服务诊断</a></li>
+</ul></li>
+<li><a href="#uninstall-and-reset"
+id="toc-uninstall-and-reset">卸载和重置</a>
+<ul>
+<li><a href="#packaged-uninstaller"
+id="toc-packaged-uninstaller">打包的卸载程序</a></li>
+<li><a href="#scripted-uninstall"
+id="toc-scripted-uninstall">脚本卸载</a></li>
+<li><a href="#remove-all-data"
+id="toc-remove-all-data">删除所有数据</a></li>
+</ul></li>
+<li><a href="#developer-and-release-workflows"
+id="toc-developer-and-release-workflows">开发和发布工作流</a>
+<ul>
+<li><a href="#build-and-test"
+id="toc-build-and-test">生成和测试</a></li>
+<li><a href="#build-installers"
+id="toc-build-installers">生成安装程序</a></li>
+<li><a href="#commit-push-and-release"
+id="toc-commit-push-and-release">提交、推送和发布</a></li>
+<li><a href="#publish-the-authenticated-download-site"
+id="toc-publish-the-authenticated-download-site">发布需身份验证的下载站点</a></li>
+</ul></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="disk-activity-monitor-help-guide">Disk Activity Monitor
+帮助指南</h1>
+<p>本指南介绍安装、日常使用、警报、驱动器运行状况诊断、额定 TBW
+查找、命令行界面、维护、疑难解答和发布版本构建。</p>
+<p>在托盘仪表板中，选择顶部的 <strong>?</strong>
+按钮即可在对话框中打开本指南。构建过程会将此 Markdown
+源文件转换为带样式、可导航的
+<code>HELP.html</code>；外部链接会在默认浏览器中打开，按
+<code>Esc</code> 可关闭对话框。</p>
+<p>有关体系结构和面向贡献者的详细信息，请参阅 <a
+href="README.md">README.md</a>。有关安装程序的具体说明，请参阅 <a
+href="installer/README.md">installer/README.md</a>。</p>
+<h2 id="contents">目录</h2>
+<ul>
+<li><a href="#what-disk-activity-monitor-measures">Disk Activity Monitor
+测量的内容</a></li>
+<li><a href="#install-and-start">安装和启动</a></li>
+<li><a href="#dashboard-tour">仪表板概览</a></li>
+<li><a href="#ssd-endurance-and-drive-life-used">SSD
+耐久度和已用驱动器寿命</a></li>
+<li><a href="#rated-tbw-lookup">额定 TBW 查找</a></li>
+<li><a href="#alerts-dismissal-and-snoozing">警报、消除和推迟</a></li>
+<li><a href="#live-smart-scan">实时 SMART 扫描</a></li>
+<li><a
+href="#top-application-write-requests">应用程序写入请求排行</a></li>
+<li><a href="#auto-suspend-rules">自动挂起规则</a></li>
+<li><a href="#language">语言</a></li>
+<li><a href="#settings-reference">设置参考</a></li>
+<li><a href="#command-line-guide">命令行指南</a></li>
+<li><a href="#files-privacy-and-backup">文件、隐私和备份</a></li>
+<li><a href="#troubleshooting">疑难解答</a></li>
+<li><a href="#uninstall-and-reset">卸载和重置</a></li>
+<li><a href="#developer-and-release-workflows">开发和发布工作流</a></li>
+</ul>
+<hr />
+<h2 id="what-disk-activity-monitor-measures">Disk Activity Monitor
+测量的内容</h2>
+<p>Disk Activity Monitor 综合使用多个 Windows 数据源：</p>
+<ul>
+<li><strong>物理磁盘性能计数器</strong>提供实际到达每个磁盘的读写流量。</li>
+<li><strong>内核 ETW FileIO 事件</strong>将逻辑文件 I/O
+请求归属到各个进程。</li>
+<li><strong>Windows 存储/WMI
+数据</strong>用于识别磁盘、介质类型、卷映射、运行状况和可靠性信息。</li>
+<li><strong>SMART/NVMe
+遥测</strong>在受支持时提供累计写入量、磨损度、温度、可用备用空间、介质错误、不安全关机次数及相关字段。</li>
+<li><strong>Windows 系统日志中的 Disk 事件 11</strong>
+可揭示反复出现的控制器路径错误，这类错误可能表明线缆、端口、电源、硬盘盒或控制器不稳定。</li>
+</ul>
+<p>两个看似相近的数字含义不同：</p>
+<ol type="1">
+<li><strong>每磁盘写入量</strong>是物理设备流量，是跟踪 SSD
+耐久度的权威依据。</li>
+<li><strong>每进程写入量</strong>是软件发出的逻辑文件写入请求。缓存、写入合并、被覆盖的数据以及多磁盘活动都可能使这些总量与物理磁盘写入量不同。</li>
+</ol>
+<p>收集器将样本汇总到以一分钟为单位的 SQLite
+存储桶中。然后，仪表板再将这些存储桶汇总为每小时、每天和每周视图。</p>
+<h3 id="units">单位</h3>
+<p>所有数据大小和传输速率都使用十进制 SI 单位，这与驱动器容量和制造商
+TBW 额定值采用的约定相同：1 KB = 1,000 字节，1 MB = 1,000,000 字节，1 GB
+= 10^9 字节，1 TB = 10^12 字节。因此，累计写入量可以直接与 TBW
+额定值比较。写入警报阈值、进程噪声下限、每文件下限、数据库大小警告和最大安装程序大小等大小设置也使用相同的单位。唯一的例外是两个实时跟踪内存限制，它们以
+KiB 为单位（1 KiB = 1,024 字节）。</p>
+<p>1.4.18
+之前的版本用十进制单位标签显示二进制数量，因此同样的累计写入量以 TB
+显示时会小约 9%，而 <code>10</code> GB 的阈值实际相当于十进制的 10.74
+GB。现有设置中的阈值会按原输入值保留，现在表示所显示的十进制数量。</p>
+<hr />
+<h2 id="install-and-start">安装和启动</h2>
+<h3 id="recommended-self-contained-installer">推荐：独立安装程序</h3>
+<p>从<a
+href="https://github.com/andrewtheart/DiskActivityMonitor/releases/latest">最新
+GitHub 发布版本</a>下载相应的安装程序：</p>
+<ul>
+<li><code>DiskActivityMonitor-Setup-&lt;version&gt;-x64.exe</code>
+适用于普通的 64 位 Windows 电脑。</li>
+<li><code>DiskActivityMonitor-Setup-&lt;version&gt;-x86.exe</code>
+适用于 32 位 Windows。</li>
+</ul>
+<p>安装程序是独立的，目标计算机无需另外安装 .NET 运行时。它会安装：</p>
+<ul>
+<li><code>DiskActivityMonitor</code> Windows 服务，以 LocalSystem
+身份运行并自动启动。</li>
+<li>托盘仪表板。</li>
+<li>“开始”菜单集成，以及可选的登录时自动启动集成。</li>
+</ul>
+<h3 id="reinstalling-or-upgrading">重新安装或升级</h3>
+<p>安装程序会停止正在运行的托盘程序，停止并注销现有服务，等到 Windows
+真正删除注册后再替换文件，然后重新注册服务。如果在注销服务后中止安装，安装程序会使用磁盘上仍保留的服务二进制文件恢复注册。</p>
+<p>如果存在以前的数据，安装程序会询问你两个问题。两者都提供相同的两个按钮：左侧为<strong>删除现有数据</strong>，右侧为<strong>保留现有数据</strong>，默认焦点位于保留按钮上。</p>
+<ol type="1">
+<li><strong>设置</strong>：保留现有的阈值、首选项和 API
+凭据，或者从默认值开始。</li>
+<li><strong>数据库</strong>：保留监视历史记录，或者使用新的空数据库。提示中会显示数据库路径、大小、开始收集的时间以及上次更新的时间。如果你选择删除，现有的
+<code>diskactivity.db</code> 及其 <code>-wal</code>/<code>-shm</code>
+日志文件会在同一文件夹中重命名为
+<code>diskactivity-replaced-&lt;timestamp&gt;.db</code>，因此实际上不会删除任何内容，你可以自行删除或重新检查此存档。</li>
+</ol>
+<p>当安装程序使用 <code>/SUPPRESSMSGBOXES</code>
+运行时，会跳过这两个提示并应用默认值（保留设置，保留数据库）。</p>
+<h3 id="development-launch">开发环境启动</h3>
+<p>在存储库根目录中运行：</p>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\run<span class="op">.</span><span class="fu">ps1</span></span></code></pre></div>
+<p>先强制生成：</p>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\run<span class="op">.</span><span class="fu">ps1</span> <span class="op">-</span>Build</span></code></pre></div>
+<p>或者分别启动服务和托盘的开发进程：</p>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\scripts\run-dev<span class="op">.</span><span class="fu">ps1</span></span></code></pre></div>
+<p>开发时支持在未提升权限的情况下运行收集器，但 ETW 进程归属以及部分
+SMART/可靠性数据可能不可用。此时，收集器会回退到范围更广的 Win32 进程
+I/O 计数器。</p>
+<h3 id="scripted-service-installation">使用脚本安装服务</h3>
+<p>在存储库根目录中，从提升权限的 PowerShell 提示符运行：</p>
+<div class="sourceCode" id="cb4"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\scripts\install<span class="op">.</span><span class="fu">ps1</span></span></code></pre></div>
+<p>此脚本会将暂存文件发布到存储库的 <code>publish</code>
+目录下，将可运行文件复制到受 ACL 保护的
+<code>%ProgramFiles%\Disk Activity Monitor Dev</code>
+目录，从该受保护路径重新创建并启动服务，添加“启动”快捷方式，然后打开仪表板。</p>
+<hr />
+<h2 id="dashboard-tour">仪表板概览</h2>
+<h3 id="header">标题栏</h3>
+<ul>
+<li><strong>磁盘选择器</strong>：选择一个物理磁盘或<strong>所有磁盘</strong>。收集器当前检测到的驱动器排在最前面，其中
+SSD 优先。首次打开时，如果存在装有 Windows 的 SSD，仪表板会选择该
+SSD。在“所有磁盘”模式下，摘要、趋势和吞吐量值会相加；实时图表仍为每个磁盘保留单独的读取/写入序列。SMART
+磨损度、TBW 百分比和距 TBW
+额定值的时间仍按驱动器分别显示，因为这些运行状况值无法安全地合并。</li>
+<li><strong>已更换或已拔出的驱动器</strong>：历史记录、累计总量以及每个驱动器的
+TBW 和警报设置都归属于物理驱动器（通过 Windows
+为其报告的标识符识别），而不是其 Windows
+磁盘编号，因为磁盘编号可能会在重新连接或重启后改变。不再连接的驱动器会保留其历史记录，并显示为<strong>未连接</strong>；获得其旧磁盘编号的其他驱动器会使用自己的历史记录和设置。</li>
+<li><strong>刷新</strong>：立即重新读取当前数据。</li>
+<li><strong>设置</strong>：在仪表板和可编辑的配置之间切换。</li>
+</ul>
+<h3 id="summary-cards">摘要卡片</h3>
+<p>这些卡片显示：</p>
+<ul>
+<li>今天的写入量。</li>
+<li>过去 24 小时的写入量。</li>
+<li>过去 7 天的写入量。</li>
+<li>按最近的写入速率计算，达到所配置 TBW 额定值的预计时间。</li>
+</ul>
+<h3 id="ssd-endurance-panel">SSD 耐久度面板</h3>
+<p>此面板显示：</p>
+<ul>
+<li>额定 TBW 或配置的额定值范围。</li>
+<li>已用驱动器寿命。</li>
+<li>累计写入/读取字节数（如果驱动器公开了这些数据）。</li>
+<li>距 TBW 额定值的时间。</li>
+<li>最近每小时、每天和每周的平均写入量。</li>
+</ul>
+<h3 id="trend-chart">趋势图</h3>
+<p><strong>累计写入量趋势</strong>折线可显示：</p>
+<ul>
+<li><strong>1 小时</strong>：过去 1 小时。</li>
+<li><strong>24 小时</strong>：过去 1 天。</li>
+<li><strong>7 天</strong>：过去 1 周。</li>
+<li><strong>30 天</strong>：过去 1 个月。</li>
+<li><strong>自定义</strong>：由你选择的开始日期和结束日期。结束日期包含在范围内；如果选择今天，范围截至当前时间。</li>
+</ul>
+<p>该卡片会报告所选范围内的绝对增量，以及每小时、每天或每周的平均速率。图表会自动选择分钟、小时或天级别的数据点，使较长的范围保持清晰易读。将指针指向图表，然后使用鼠标滚轮或触摸板滚动手势切换到更短或更长的时间窗口。实时活动图表在其配置的保留时间窗口内支持相同的手势。将鼠标悬停在折线顶点上，可查看其确切的本地时间戳和数值。条形图和环形图扇区也提供相同的精确值工具提示。</p>
+<p>如果磁盘通过 SMART/NVMe
+报告累计写入字节数，折线的当前终点会锚定到该驱动器值。较早的值通过减去收集器记录的物理写入量来重建。如果无法获得累计写入量，折线将显示自开始监视以来记录的累计物理写入总量。服务或计算机停止运行期间的写入量是未知的；图表不会虚构写入量，也不会将写入量分摊到这段空白中。</p>
+<h3 id="throughput">吞吐量</h3>
+<p>吞吐量卡片显示 1 小时、24 小时、7 天或 30
+天内的平均值、中位数和最繁忙的一分钟的 MB/s。</p>
+<p>平均值和中位数只使用收集器实际在监视并读取了每个所选磁盘计数器的那些分钟。已监视但没有磁盘活动的分钟计为零；因服务或计算机停止运行，或因无法读取所选磁盘的计数器而遗漏的分钟则不计入。该卡片会显示所选时段的监视覆盖率。当覆盖率达到配置的高覆盖率阈值时，还会显示按日历时间计算的平均值。低于该阈值时，不显示日历平均值，而不是将缺失的时间视为空闲。</p>
+<h3
+id="chart-appearance-and-collapsible-panels">图表外观和可折叠面板</h3>
+<p>右键单击仪表板中的图表，然后选择<strong>配置图表</strong>，即可编辑其可见序列的颜色。实时图表为每个所选磁盘分别提供一种读取颜色和一种写入颜色；聚合指标有各自的颜色。输入六位十六进制颜色值，或使用
+Windows 颜色选取器。这些自定义颜色会为当前 Windows 用户保存。</p>
+<p>每个顶级仪表板卡片和设置卡片的右上角都有一个小的 V
+形按钮。折叠卡片后，其标题仍然可见，并且会为当前 Windows
+用户记住折叠状态。</p>
+<h3 id="processes-and-alert-center">进程和警报中心</h3>
+<ul>
+<li><strong>应用程序写入请求排行</strong>按所选时间范围内进程级的逻辑写入量进行排名。</li>
+<li><strong>警报中心</strong>显示过去 1 小时内未消除的警报。</li>
+<li><strong>搜索警报</strong>按标题或消息筛选警报中心中可见的行；匹配不区分大小写。</li>
+<li><strong>所有警报</strong>会打开保留的完整警报历史记录，包括已消除的记录。</li>
+</ul>
+<h3 id="tray-behavior">托盘行为</h3>
+<p>关闭仪表板只会将其隐藏，收集仍会继续。使用托盘图标可重新打开仪表板。托盘菜单包括：</p>
+<ul>
+<li>打开仪表板。</li>
+<li>打开数据文件夹。</li>
+<li>退出。</li>
+</ul>
+<p>退出托盘程序不会停止 Windows 服务。</p>
+<hr />
+<h2 id="ssd-endurance-and-drive-life-used">SSD
+耐久度和已用驱动器寿命</h2>
+<h3 id="rated-tbw">额定 TBW</h3>
+<p>TBW 即<strong>总写入 TB 数</strong>（terabytes
+written），是制造商给出的写入耐久度额定值。请尽可能为每个 SSD
+配置额定值。如果额定值未知，仪表板会使用保守的 <strong>150 至 600 TBW
+估计值</strong>，并加以标注。</p>
+<p>额定值可以是：</p>
+<ul>
+<li>单个值，例如 <code>600 TBW</code>。</li>
+<li>下限/上限范围，适用于无法确定确切型号或容量的情况。</li>
+</ul>
+<p>设置中提供明确的<strong>单一额定值</strong>/<strong>额定值范围</strong>选项。范围模式要求最大值大于最小值。仪表板中的范围始终按从低到高显示，例如
+<code>已用驱动器寿命：3% 到 10%</code>。</p>
+<h3 id="drive-life-used-precision">已用驱动器寿命的精度</h3>
+<p>当累计写入遥测和 TBW 额定值都可用时，已用驱动器寿命的计算公式为：</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">已用驱动器寿命</mtext><mo>=</mo><mfrac><mtext mathvariant="normal">累计写入字节数</mtext><mtext mathvariant="normal">额定 TBW（字节）</mtext></mfrac><mo>×</mo><mn>100</mn></mrow><annotation encoding="application/x-tex">
+\text{已用驱动器寿命} = \frac{\text{累计写入字节数}}{\text{额定 TBW（字节）}} \times 100
+</annotation></semantics></math></p>
+<p>仪表板最多显示两位小数。例如，可能显示 <code>~10.38%</code>。</p>
+<p>许多驱动器只以整数形式公开其原生 SMART
+磨损度字段。如果已为此驱动器配置 TBW
+额定值，则以精确的“累计写入量/TBW”计算结果为主要显示值，并将整数百分比的
+SMART 值作为辅助参考。如果额定值只是假定的默认范围，则改为以驱动器自身的
+SMART
+磨损度为主要显示值，并将占假定范围的比例作为参考，因为通用额定值并不能作为此驱动器的证据。如果无法获得累计写入量，仪表板会使用驱动器的
+SMART 整数百分比磨损值；如果无法获得 SMART
+磨损度，则用累计写入量与当前生效的额定值进行计算。</p>
+<h3 id="projection-caveats">预测的注意事项</h3>
+<p>达到 TBW
+的预计年数基于每单位已监视时间的最近平均值，并且只有在最近的监视覆盖率达到配置的高覆盖率阈值时才会显示。这样可以防止服务长时间停止运行导致驱动器寿命看起来虚长。它既不是故障预测，也不是保修计算。工作负载的变化可能会显著改变预测结果。</p>
+<p>驱动器的覆盖率只统计读取了该驱动器自身性能计数器的分钟。如果收集器仍在运行，但
+Windows
+停止返回某个驱动器的读数，那么对该驱动器而言，这些分钟属于缺失而非空闲：它们会降低该驱动器的覆盖率，而其写入速率则根据已测量的分钟计算。已连接但空闲的驱动器仍具有完整覆盖率，因为其计数器会返回有效的零读数。已断开连接的驱动器本就不需要读取，因此它的缺失不会降低覆盖率。当某个驱动器连续两分钟未被测量时，服务会记录一条警告，指明该驱动器和计数器错误；当其读数恢复时，还会再记录一条警告。</p>
+<p>当历史记录足以覆盖配置的<strong>耐久度覆盖率窗口</strong>后，最近覆盖率就是该天数内的滚动值（默认为
+7 天，可配置为 1 到 365
+天）。每增加一个新的已监视分钟，就会移除恰好一个覆盖率窗口之前的那一分钟。因此，当一个已监视分钟替换另一个已监视分钟时，即使监视正在进行，覆盖率也可能保持不变；当旧的缺失分钟移出窗口时，覆盖率会上升。仪表板会同时显示百分比以及已监视/请求的分钟数，以便你看清这一行为。</p>
+<h3 id="endurance-alerts">耐久度警报</h3>
+<p>默认配置适用于每个 SSD，包含三个可分别启用的条件：</p>
+<ul>
+<li><strong>达到耐久度上限的预计时间</strong>低于 <strong>1
+年</strong>。</li>
+<li><strong>SMART 报告的剩余耐久度</strong>降至 <strong>20%
+或更低</strong>。此条件只使用驱动器自身的 SMART/NVMe 磨损值。</li>
+<li><strong>累计写入量达到 TBW 额定值的 80%</strong>（可接受范围为
+1-1000%）。如果配置的是额定值范围，则百分比按下限计算。对于 1.4.18
+之前的版本保存的设置（当时剩余百分比条件也涵盖 TBW
+消耗），会继承原来的选择：只有在剩余百分比条件已启用时，才会启用此条件，阈值为
+<code>100 - remaining%</code>（例如，剩余 5% 变为 TBW 的 95%）。</li>
+</ul>
+<p>每个条件都会使用可用的最具体的证据：</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>条件</th>
+<th>数据来源（按优先顺序）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SMART 报告的剩余耐久度</td>
+<td>仅使用驱动器的 SMART
+磨损度。不报告磨损度的驱动器永远不会触发此条件。</td>
+</tr>
+<tr>
+<td>累计写入量与 TBW 对比</td>
+<td>此驱动器配置的额定值。只有在驱动器未报告 SMART
+磨损度时，才使用假定的默认范围。</td>
+</tr>
+<tr>
+<td>达到耐久度上限的预计时间</td>
+<td>此驱动器配置的额定值；否则根据驱动器的磨损速率外推到 SMART 磨损度
+100%；再否则使用假定的默认范围。</td>
+</tr>
+</tbody>
+</table>
+<p>NVMe 驱动器在超过额定耐久度后会继续计算磨损度，可超过 100%（最高
+255%），并且这些值会被保留：报告已使用 115% 的驱动器剩余 0%。</p>
+<p>SMART
+外推法用累计写入量除以报告的磨损度。由于驱动器报告的是整数百分比，因此预测结果显示为已使用
+<code>w%</code> 到 <code>w+1%</code>
+之间的范围，并用较短的一端与阈值比较。</p>
+<p>每条通知都会指明触发它的测量值，说明 TBW
+额定值是已配置的还是假定的，并在驱动器报告 SMART
+磨损度时将其包含在内，且紧跟在第一个原因之后，以便在 Windows
+截断较长的通知时仍能保留。只有 SMART
+磨损度（驱动器对自身磨损的测量值）才会引出计划更换驱动器的建议。配置的
+TBW 额定值是写入预算，而不是寿命终点，因此基于 TBW
+的通知会建议备份数据并关注 SMART 运行状况。如果唯一的证据是假定的 TBW
+额定值，通知会建议设置该驱动器的额定 TBW（或使用<strong>查找额定
+TBW</strong>）。</p>
+<p>当累计写入量已超过 TBW
+目标时，通知和仪表板会直接说明这一点（显示“已达到”，对于范围则显示“已达到下限”），而不是预测剩余时间。超过目标是已知事实，因此即使监视覆盖率还不足以进行写入速率预测，也会报告；同样，如果未配置每驱动器的
+TBW 额定值，SMART 磨损度已达到或超过 100%
+的驱动器无需累计写入计数器即可触发预计时间条件。达到 TBW
+额定值并不意味着寿命终结；请查看 SMART
+磨损度，了解驱动器自身的测量值。对于已完整监视但最近没有写入任何内容的驱动器，没有可用于预测的写入速率，仪表板、CLI
+和通知会说明这一点，而不是要求提高监视覆盖率。如果有效 TBW 额定值为
+0（例如 <code>defaultSsdTbw</code> 设置为 0
+且未配置每驱动器额定值），则不显示 TBW 百分比和距 TBW 的时间，只有基于
+SMART 的条件才能触发。</p>
+<p>时间值可以使用<strong>天</strong>、<strong>月</strong>或<strong>年</strong>。要编辑默认配置，请先选择<strong>所有磁盘</strong>，再打开设置。选择一个磁盘并启用<strong>为此磁盘覆盖默认设置</strong>，即可只为该驱动器定义不同的条件。删除覆盖设置后，该驱动器会立即恢复使用全局配置。</p>
+<p>基于 TBW
+的预测会减去驱动器公开的累计写入量；如果驱动器未公开，则减去自开始监视以来观察到的写入量。这种情况下，开始监视之前的写入量是未知的，因此仪表板、<code>dam endurance</code>
+命令和通知都会说明预测结果可能偏乐观。只有在监视覆盖率足够时才会计算预测。满足条件时，会在警报中心创建一行并发送一条
+Windows 原生通知。两处都提供相同的 5 分钟、30 分钟、1 小时、1 天和 1
+周推迟选项。此推迟只作用于该磁盘的耐久度规则；其他磁盘和其他警报类别照常工作。</p>
+<hr />
+<h2 id="rated-tbw-lookup">额定 TBW 查找</h2>
+<h3 id="guided-setup">引导式设置</h3>
+<p>如果未配置 Serper 密钥，托盘正常启动时会提供可选的在线查找设置：</p>
+<ul>
+<li><strong>配置</strong>：打开 Serper 设置步骤。</li>
+<li><strong>以后再说</strong>：关闭提示；下次启动时会再次显示。</li>
+<li><strong>不再显示</strong>：不再在启动时显示此提示。</li>
+</ul>
+<p>你可以随时从设置中重新打开引导式设置。</p>
+<h3 id="choose-an-analysis-method">选择分析方法</h3>
+<p>设置中提供两种不同的选择：</p>
+<ul>
+<li><strong>Foundry Local
+验证</strong>：使用设备端模型提取声明，然后根据来源证据验证每条声明。</li>
+<li><strong>仅使用 Serper 解析证据</strong>：降级模式，从不安装或启动
+Foundry。它以确定性方式只接受 Serper
+标题/摘要中与所请求型号容量明确关联的 TBW 值。</li>
+</ul>
+<p>在这两种模式下，都必须明确执行<strong>应用此值</strong>或<strong>应用范围</strong>操作才会更改驱动器额定值。当多个有来源支持的值不一致时，应用完整范围可以保留这种不确定性。</p>
+<h3 id="install-foundry-local-in-app">在应用内安装 Foundry Local</h3>
+<p>当查找对话框报告缺少 Foundry Local 时，请选择<strong>安装 Foundry
+Local</strong>。随后，应用会：</p>
+<ol type="1">
+<li>使用 Windows 程序包管理器从 <code>winget</code> 源安装确切的官方
+<code>Microsoft.FoundryLocal</code> 包。</li>
+<li>使用 <code>foundry --version</code> 验证安装。</li>
+<li>检查是否有兼容的设备端模型。</li>
+<li>如果仍需要模型，则提供单独的模型下载，然后继续查找。</li>
+</ol>
+<p>只有在你选择该按钮后才会开始安装。对于这次请求的安装，会接受包协议和源协议，并且
+Windows 可能会请求你批准。如果 <code>winget</code> 不可用，请从
+Microsoft Store
+安装或更新<strong>应用安装程序</strong>，然后重试。Foundry Local 当前的
+Microsoft 先决条件包括 Windows 11 版本 24H2 或更高版本，以及支持 DirectX
+12 的 GPU
+硬件；在不受支持的系统上，对话框中会显示程序包管理器的错误。</p>
+<h3 id="privacy-and-data-flow">隐私和数据流</h3>
+<p>Foundry 查找分为两个阶段：</p>
+<ol type="1">
+<li><strong>Serper 网络搜索</strong>：将驱动器型号和搜索词发送到
+Serper。</li>
+<li><strong>Foundry Local
+验证</strong>：在本地计算机上分析返回的证据。</li>
+</ol>
+<p>应用会拒绝未得到来源文本明确支持或与所请求驱动器容量不匹配的候选值。</p>
+<p>仅 Serper 模式执行相同的网络搜索，但用确定性解析替代第 2
+阶段。该模式会明确标记为降级模式，并且不会声称进行了本地 AI 验证。</p>
+<h3 id="api-key-storage">API 密钥存储</h3>
+<p>Google 和 Serper API 密钥按 Windows 用户存储在：</p>
+<p><code>%LOCALAPPDATA%\DiskActivityMonitor\ai-secrets.json</code></p>
+<p>密钥使用 <code>CurrentUser</code> 范围的 Windows DPAPI 加密。为一个
+Windows
+帐户加密的密钥无法由其他帐户解密。旧版的明文密钥字段会在加载时迁移到受保护的字段。</p>
+<p>也支持使用以下环境变量覆盖：</p>
+<ul>
+<li><code>SERPER_API_KEY</code></li>
+<li><code>GOOGLE_API_KEY</code></li>
+<li><code>GOOGLE_CSE_ID</code></li>
+</ul>
+<p>Serper 是面向新用户的默认推荐提供商。Google Custom Search
+仅对保留原有资格的现有客户继续可用。</p>
+<h3 id="run-a-lookup">运行查找</h3>
+<ol type="1">
+<li>选择 SSD。</li>
+<li>右键单击 <strong>TBW 额定/估计</strong>标签。</li>
+<li>选择<strong>查找额定 TBW</strong>。</li>
+<li>查看来源、来源一致性和候选值。</li>
+<li>选择<strong>应用此值</strong>以使用一个值，或选择<strong>应用范围</strong>以保留相互冲突但都有来源支持的值。</li>
+</ol>
+<p>在明确应用某个候选值之前，不会进行任何更改。</p>
+<hr />
+<h2 id="alerts-dismissal-and-snoozing">警报、消除和推迟</h2>
+<h3 id="alert-types">警报类型</h3>
+<p>收集器可针对以下情况发出警报：</p>
+<ul>
+<li>1 小时内 SSD 写入量过高。</li>
+<li>24 小时内 SSD 写入量过高或达到严重级别。</li>
+<li>1 小时内进程级写入量过高。</li>
+<li>进程合计写入量过高。</li>
+<li>SMART 报告的剩余耐久度、累计写入量达到 TBW
+额定值的一定比例，或达到耐久度上限的预计时间低于配置的阈值。</li>
+<li>反复出现 Windows Disk 事件 11 控制器错误。</li>
+</ul>
+<p>冷却时间可防止同一规则和范围持续不断地创建警报。</p>
+<h3 id="alert-center">警报中心</h3>
+<p>主警报中心按规则分组，为过去 1
+小时内每个规则未消除的警报显示一行。重复出现的警报会汇总显示次数。</p>
+<h3 id="dismiss-an-alert">消除警报</h3>
+<p>可使用以下任一方式：</p>
+<ul>
+<li>行上的 <strong>x</strong> 按钮。</li>
+<li>右键单击，然后选择<strong>从警报中心消除</strong>。</li>
+</ul>
+<p>由于一行可能代表多次重复出现的警报，因此消除该行会消除该行代表的所有警报实例。消除状态在重启后仍会保留。</p>
+<p>消除<strong>不会</strong>禁用警报规则。以后再次出现时，警报仍可能显示。</p>
+<h3 id="view-or-restore-dismissed-alerts">查看或还原已消除的警报</h3>
+<ol type="1">
+<li>选择警报中心右上角的<strong>所有警报</strong>。</li>
+<li>找到标记为<strong>已消除</strong>的记录。</li>
+<li>选择<strong>还原</strong>，使该警报实例重新可以显示在主警报中心（前提是它仍在
+1 小时窗口内）。</li>
+</ol>
+<p>已消除的记录会一直保存，直到常规保留期清理将其删除。</p>
+<h3 id="snooze-versus-dismiss">推迟与消除</h3>
+<ul>
+<li><strong>消除</strong>会隐藏已记录的警报实例。</li>
+<li><strong>推迟进程警报</strong>会在你选择的时间之前抑制某个进程的新警报。每进程警报会检查过去
+1
+小时内未被推迟的写入量最大的三个进程，因此被推迟的进程绝不会掩盖另一个超过阈值的进程。</li>
+<li><strong>推迟耐久度警告</strong>仅在所选时间之前抑制该磁盘的耐久度规则。</li>
+<li><strong>推迟所有警报</strong>会在所选时间之前暂停所有新警报的评估。</li>
+</ul>
+<p>查看过通知后，请使用消除。如果预计会有已知的工作负载，并且暂时不希望收到新警报，请使用推迟。</p>
+<h3 id="tray-icon">托盘图标</h3>
+<p>托盘图标反映最近 1 小时窗口内最严重的未消除警报：</p>
+<ul>
+<li>绿色：没有可见的警告/严重警报。</li>
+<li>琥珀色：警告。</li>
+<li>红色：严重。</li>
+</ul>
+<p>将鼠标悬停在图标上，会显示今天写入某个驱动器的数据量。可在<strong>设置
+&gt; 写入活动警报 &gt;
+托盘图标工具提示中显示的驱动器</strong>中选择该驱动器。<strong>自动</strong>会选择装有
+Windows 的 SSD；如果没有，则选择第一个已连接的 SSD；如果没有任何
+SSD，则选择装有 Windows
+的驱动器。如果所选驱动器未连接，则在它重新连接之前回退为“自动”。既不报告序列号也不报告唯一标识符的驱动器在拔出后无法识别，因此请在重新连接后再次选择它。如果监视数据库被重置，并且在你所选项下记录的驱动器实际上是另一个驱动器，工具提示会恢复为“自动”。</p>
+<p>SSD/HDD 标签来自 Windows
+报告的介质类型。较旧的驱动器通常不报告介质类型；此时监视器会先使用驱动器的转速，然后询问驱动器是否有寻道开销（只有旋转磁盘才有）。如果仍无法得到答案，Windows
+认为是旋转磁盘但转速未知的驱动器会视为 HDD，NVMe 驱动器会视为
+SSD。否则，该驱动器会显示为<strong>未知介质</strong>，而不会被猜测为
+SSD。与硬盘一样，未知介质的驱动器不会收到 SSD
+写入量或耐久度警报，即使为其保存了警报设置也是如此。</p>
+<hr />
+<h2 id="live-smart-scan">实时 SMART 扫描</h2>
+<p>控制器错误警报有一个名为<strong>运行实时 SMART
+扫描</strong>的上下文操作。</p>
+<p>扫描是只读的。它会综合以下来源的可用证据：</p>
+<ul>
+<li><code>MSFT_PhysicalDisk</code>
+的运行状况、操作状态和操作详细信息。</li>
+<li><code>MSFT_StorageReliabilityCounter</code>
+的错误计数器以及驱动器的额定最高工作温度。Windows
+只向提升权限的进程返回这些数据，因此未提升权限的仪表板会跳过它们。</li>
+<li><code>Win32_DiskDrive</code> 的标识/状态。</li>
+<li>直接读取的 NVMe SMART/Health 日志页
+<code>0x02</code>（如果可用）。</li>
+<li>警报所代表的控制器错误计数。</li>
+</ul>
+<p>Windows 报告的值和直接读取的 SMART
+遥测会分开显示，每个值都标有其来源，以便你看出两者何时不一致；驱动器实测为零的值会显示为零。没有任何来源报告的值会显示为<strong>未报告</strong>，而不会假定为正常；没有任何来源能够找到的磁盘会报告为不可用。Windows
+运行状况通过本地磁盘编号与磁盘匹配，如果匹配不明确，则显示为<strong>未报告</strong>。每个
+Windows 查询在等待结果 10 秒后停止等待。</p>
+<p>NVMe
+严重警告会解码为各个标志。如果警告只报告温度超出驱动器阈值（过热或过冷），则评级为“需注意”，因为温度恢复到额定范围内后，驱动器就会恢复正常；其他任何标志都评级为“严重”。介质故障、IO
+错误、设备硬件错误和不可用等 Windows 操作状态都评级为“严重”。</p>
+<p>可能的结果评级包括正常、需注意、严重、受限和不可用。</p>
+<h3 id="usb-raid-and-virtual-disk-limitations">USB、RAID
+和虚拟磁盘的限制</h3>
+<p>许多 USB 桥接器、RAID 控制器、虚拟磁盘以及某些存储驱动程序不会传递
+SMART
+命令。<strong>受限</strong>表示无法读取遥测数据；这并不能证明磁盘或连接正常。</p>
+<p>对于反复出现的控制器错误：</p>
+<ol type="1">
+<li>备份重要数据。</li>
+<li>尝试更换线缆和端口。</li>
+<li>避免使用无源集线器。</li>
+<li>检查硬盘盒的供电和散热。</li>
+<li>如果可能，通过直接 SATA/NVMe 连接比较行为。</li>
+<li>检查 Windows 系统事件，查看错误是否再次出现。</li>
+</ol>
+<hr />
+<h2 id="top-application-write-requests">应用程序写入请求排行</h2>
+<p>进程表回答的是哪些软件在请求写入文件，它不会把每一次物理磁盘写入都归属到某个进程。</p>
+<p>可选的时间范围从最近 1 分钟到过去 1 年。如果 Windows
+公开了托管的服务名称，<code>svchost</code> 条目会包含这些名称。</p>
+<p>要获得基于 ETW 的准确归属，请将收集器作为已安装的 LocalSystem
+服务运行，或在开发时以提升的权限运行收集。如果 ETW
+启动失败，收集器会记录一条警告，并改用累计的 Win32 进程 I/O
+计数器；这些计数器还包括管道/设备 I/O，因此会高估与磁盘相关的活动。</p>
+<p>如果正在运行的 ETW
+会话自行停止，收集器会在下一次采样时发现这一情况，在 Windows
+应用程序事件日志中记录一条错误（源为
+<strong>DiskActivityMonitor.Service</strong>），保留已统计的
+I/O，并启动新的 ETW 会话。从会话停止到被替换这段时间内的进程 I/O
+不会被记录；日志和 <code>dam status</code>
+会给出这两个时间点，因此可以识别出这段缺口。如果 ETW
+无法重新启动，或在重新启动后 1 小时内再次停止，收集器会改用 Win32
+计数器，直到服务重新启动，并发出<strong>进程写入跟踪已切换到 Win32
+计数器</strong>警报。<code>dam status</code>
+会显示正在使用的跟踪模式和上次中断。</p>
+<h3
+id="why-so-much-is-attributed-to-system">为什么有这么多写入归于“System”</h3>
+<p><code>System</code> 是 Windows 内核本身（PID
+4），而不是应用程序。它的写入由内核组件代表整台计算机发出：</p>
+<ul>
+<li><strong>缓存管理器</strong>刷新其他应用程序产生的脏页，</li>
+<li><strong>NTFS
+元数据和日志</strong>更新（<code>$Mft</code>、<code>$LogFile</code>、<code>$Bitmap</code>、<code>$UsnJrnl</code>），</li>
+<li><strong>内存管理器</strong>写入 <code>pagefile.sys</code>，</li>
+<li>内核模式<strong>驱动程序</strong>和筛选器驱动程序。</li>
+</ul>
+<p>因此，进程名称无法说明这些写入在做什么，而目标文件可以。</p>
+<h3 id="which-files-a-process-wrote">进程写入了哪些文件</h3>
+<p>单击<strong>应用程序写入请求排行</strong>中某一行上的小信息图标，即可打开该进程的按文件细分；也可以将键盘焦点移到该图标上，然后按
+Enter。将鼠标悬停在图标上只会显示其工具提示。每个文件都会显示其写入量占比、分类（NTFS
+元数据、分页文件、注册表配置单元、虚拟磁盘、搜索索引、Defender、事件日志、卷影副本、临时文件、日志、数据库、网络路径），以及一行说明，解释导致此类写入的原因。为
+<code>System</code> 打开细分时，还会显示上文关于内核的说明。</p>
+<p>CLI 也提供相同的数据：</p>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>dam files System <span class="op">--</span>minutes <span class="dv">60</span> <span class="op">--</span>count <span class="dv">15</span></span></code></pre></div>
+<p>按文件归属需要 ETW 收集器，并可在设置中控制：</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>设置</th>
+<th>默认值</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>记录每个进程写入了哪些文件</td>
+<td>开</td>
+<td>按文件归属的总开关。</td>
+</tr>
+<tr>
+<td>每个进程每分钟保留的文件数</td>
+<td>15</td>
+<td>每分钟为每个进程存储的最繁忙文件数。</td>
+</tr>
+<tr>
+<td>每个文件的最小值（KB/分钟）</td>
+<td>64</td>
+<td>某一分钟内低于此值的文件会合并到汇总的“其他文件”行中。</td>
+</tr>
+<tr>
+<td>文件历史记录（天）</td>
+<td>30</td>
+<td>按文件记录的行要多得多，因此比进程汇总更早过期。可配置为 1 到 365
+天。</td>
+</tr>
+<tr>
+<td>内存中跟踪的文件数</td>
+<td>20000</td>
+<td>两次采样之间跟踪的不同文件数上限。</td>
+</tr>
+<tr>
+<td>每页加载的行数</td>
+<td>100</td>
+<td>在所有磁盘视图中每次追加的进程/文件行数。可配置为 25 到 1000。</td>
+</tr>
+</tbody>
+</table>
+<p>由于存在大小下限，列出的文件通常只占进程逻辑写入的大部分，而不是全部；该对话框会注明确切占比。</p>
+<h3 id="file-activity-across-disks">跨磁盘的文件活动</h3>
+<p>选择<strong>应用程序写入请求排行</strong>旁边的<strong>所有文件</strong>，即可打开涵盖所有受监视磁盘的同一文件分析视图。每次打开该视图时都会选中所有磁盘。使用磁盘复选框可以只保留任意一个磁盘或任意磁盘组合，使用<strong>全选</strong>可以恢复完整视图。文件路径按驱动器号记录，因此每个驱动器号都会列在当前拥有它的驱动器下；不再连接的驱动器只有在其驱动器号未被任何已连接的驱动器使用时才会显示。</p>
+<p>文件行、进程占比环形图、写入时间线、文件类型摘要、总计和覆盖率文本都会根据同一磁盘选择刷新。汇总行包含进程名称和磁盘卷，因此写入方和写入目标都清晰可见。磁盘归属取决于规范化的驱动器号路径；网络路径、未装载的路径以及无法分配给物理磁盘的汇总记录不包括在此视图中。</p>
+<p>该视图最初只查询并呈现所配置的<strong>每页加载的行数</strong>。选择<strong>显示更多</strong>可追加下一页排名结果，而不会重建屏幕上已有的行。页脚会报告已加载的行数以及是否还有更多行。更改磁盘筛选器或时间范围会将列表重置到第一页。进程总计和时间线仍按整个所选时段汇总；文件类型摘要描述的是目前已加载的行。</p>
+<h3 id="analytics-in-the-per-file-breakdown">按文件细分中的分析</h3>
+<p>细分标题栏中的<strong>分析</strong>按钮可显示或隐藏文件列表上方的图表区域：</p>
+<ul>
+<li><strong>各进程的写入占比</strong>：一个环形图，显示所选时段内写入过的每个进程，你打开的进程会被拉出并突出显示。中心显示总计，因此你可以立即看出此进程是主要写入方还是次要写入方。</li>
+<li><strong>写入量趋势</strong>：该进程自身的写入在整个时段内按区间分组（最多
+48
+个区间）。单个高柱表示突发写入；高度均匀的一排柱表示持续的后台写入。最繁忙的区间会突出显示。</li>
+<li><strong>按文件类型统计的写入字节数</strong>：按扩展名对跟踪的文件进行分组。无需逐一查看路径，即可回答“这些是日志、数据库还是临时文件？”</li>
+</ul>
+<h3 id="row-actions">行操作</h3>
+<p>每个文件行右侧都有四个操作，其右键菜单中也有相同的复制命令：</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>图标</th>
+<th>操作</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>复制</td>
+<td>复制完整路径</td>
+<td>将确切路径复制到剪贴板。也可以通过右键菜单中的<strong>复制完整路径</strong>使用。</td>
+</tr>
+<tr>
+<td>眼睛</td>
+<td>实时跟踪</td>
+<td>在写入新行时实时显示这些行。对二进制扩展名的文件不可用。</td>
+</tr>
+<tr>
+<td>文件夹</td>
+<td>打开所在的文件夹</td>
+<td>打开文件资源管理器并选中该文件。对资源管理器无法访问的路径不可用。</td>
+</tr>
+<tr>
+<td>锁</td>
+<td>查找打开的句柄</td>
+<td>列出当前打开该文件的进程。</td>
+</tr>
+<tr>
+<td>垃圾桶</td>
+<td>删除</td>
+<td>先要求确认，然后准确报告删除失败的原因。</td>
+</tr>
+</tbody>
+</table>
+<p><strong>实时跟踪</strong>以共享的读取/写入/删除访问权限打开文件，因此绝不会阻止正在写入的进程。它先用最后几行填充视图，然后每秒轮询一次。<em>跟随</em>会让最新一行保持可见，<em>暂停</em>会冻结显示，但不会停止写入方。如果文件被截断或轮换，视图会重新开始并给出提示。扩展名在二进制列表中的文件不会作为文本打开，查看器会说明原因。</p>
+<p>跟踪的安全性取决于有上限的工作量，而不是文件总大小。读取器直接定位到文件末尾，只解码所配置的尾部窗口，因此即使是数
+GB 的日志也无需读取整个文件。在 1 MiB 到 8 GiB
+的受控稀疏文件测试中，使用 512 KiB 窗口时读取时间基本恒定（预热后约 1-5
+ms，临时托管分配约 3 MiB）。4 MiB 窗口每次读取约分配 24 MiB，因此 512
+KiB
+仍是保守的默认值。对于经过缩小（minify）处理、行极长的文件，显示还有一个单独的
+1 MiB 已解码文本上限。</p>
+<p><strong>删除</strong>从不使用回收站。删除失败时，会对原因进行分类，而不是显示原始错误：</p>
+<table>
+<thead>
+<tr>
+<th>结果</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>只读</td>
+<td>文件带有只读属性。清除该属性后重试。</td>
+</tr>
+<tr>
+<td>拒绝访问</td>
+<td>权限、所有权或提升问题。</td>
+</tr>
+<tr>
+<td>正被另一个进程使用</td>
+<td>另一个进程持有冲突的句柄。</td>
+</tr>
+</tbody>
+</table>
+<p>对于后两种情况，<strong>查找锁定它的进程</strong>按钮会运行
+Sysinternals Handle，并列出持有该文件的进程名称及其
+PID。如果没有管理员权限，其他帐户拥有的句柄不可见，应用会明确说明这一点，而不是报告具有误导性的“未找到任何内容”。</p>
+<h3 id="sysinternals-handle">Sysinternals Handle</h3>
+<p>细分页脚中的<strong>跟踪打开的句柄</strong>会列出该进程当前打开的每个文件、注册表项和对象。此功能和按文件的锁定查找都需要
+<code>handle.exe</code>，应用会按以下顺序查找它：</p>
+<ol type="1">
+<li>监视数据库旁边，即 <code>%ProgramData%\DiskActivityMonitor</code>
+中。</li>
+<li><code>PATH</code> 中的任意目录。</li>
+</ol>
+<p>如果找不到，应用会说明它是什么，并提供下载。下载只来自 Sysinternals
+官方 HTTPS
+端点（<code>https://download.sysinternals.com/files/Handle.zip</code>）；重定向到任何其他主机都会被拒绝，只会解压
+Handle 可执行文件和
+EULA，结果存储在数据库旁边。不会在系统范围内安装任何内容，也不需要提升权限。</p>
+<p>只有当 Disk Activity Monitor 本身以提升的权限运行时，Handle
+才会枚举其他用户拥有的句柄。每次跟踪都会注明是否以提升的权限运行，因此空结果绝不会被误读。</p>
+<h3 id="live-tail-settings">实时跟踪设置</h3>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>设置</th>
+<th>默认值</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>二进制文件扩展名</td>
+<td>Yagu 的二进制、媒体、存档和数据库默认值</td>
+<td>眼睛图标绝不会作为文本打开的扩展名。以分号分隔。</td>
+</tr>
+<tr>
+<td>打开时显示的行数</td>
+<td>200</td>
+<td>打开跟踪时预先填充的尾部行数。</td>
+</tr>
+<tr>
+<td>最大缓冲行数</td>
+<td>5000</td>
+<td>保留行数的上限，避免繁忙的日志无限增长。</td>
+</tr>
+<tr>
+<td>每次轮询最大解码量（KiB）</td>
+<td>512</td>
+<td>限制每次读取的数据量，与文件总大小或追加突发大小无关。</td>
+</tr>
+<tr>
+<td>最大显示文本量（KiB）</td>
+<td>1024</td>
+<td>即使行极长，也限制保留的已解码文本量。</td>
+</tr>
+</tbody>
+</table>
+<p><strong>还原默认扩展名</strong>会恢复随附的列表。完全清空该框会保留之前的列表，而不是让所有文件都可以跟踪。</p>
+<h3 id="database-size-and-compaction">数据库大小和压缩</h3>
+<p>Disk Activity Monitor
+会监视自身的数据库，并在其大小超过阈值时发出警告。</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>设置</th>
+<th>默认值</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>超过此值时警告（GB）</td>
+<td>1</td>
+<td>数据库、其预写日志和索引的总大小。设置为 0 可禁用。</td>
+</tr>
+<tr>
+<td>重复警告间隔（小时）</td>
+<td>12</td>
+<td>两次重复警告之间的最短间隔。</td>
+</tr>
+</tbody>
+</table>
+<p>警告提供<strong>立即压缩</strong>选项，它会对预写日志执行检查点操作并运行
+SQLite
+<code>VACUUM</code>。删除过期历史记录只会将页面标记为可重用，因此清理了大量数据的数据库在重建之前在磁盘上仍然很大；压缩可以回收这些空间。不会丢失任何历史记录，但重建会短暂阻塞收集器，对于大文件可能需要几分钟。</p>
+<p>如果超过阈值时仪表板已最小化、位于系统托盘中或未处于焦点状态，警告还会以带有<strong>立即压缩</strong>按钮的
+Windows
+通知形式出现。压缩始终在仪表板中运行，而不是在短暂存在的通知进程中运行。你也可以随时通过<strong>设置
+-&gt; 数据库大小 -&gt; 立即压缩数据库</strong>进行压缩。</p>
+<hr />
+<h2 id="auto-suspend-rules">自动挂起规则</h2>
+<p>当匹配进程在滚动 1
+小时内的逻辑写入请求超过阈值时，自动挂起会冻结这些进程中的所有线程。</p>
+<h3 id="create-a-rule">创建规则</h3>
+<ol type="1">
+<li>打开设置。</li>
+<li>选择收集器已发现的进程以创建按名称匹配的规则，或浏览到某个可执行文件，将规则绑定到该确切路径。</li>
+<li>设置 GB/小时阈值。</li>
+<li>选择行为：
+<ul>
+<li><strong>确认：</strong>挂起前先通过通知询问。</li>
+</ul></li>
+</ol>
+<ul>
+<li><strong>自动：</strong>立即挂起确切路径规则匹配的进程，并在事后通知。按名称匹配的规则只能使用确认模式。</li>
+</ul>
+<ol start="5" type="1">
+<li>保存规则。</li>
+</ol>
+<h3 id="suspend-from-an-alert">从警报挂起进程</h3>
+<p>关于单个高写入进程的警报会提供<strong>挂起
+<code>&lt;process&gt;</code></strong>按钮和<strong>挂起时长</strong>选择器：5
+分钟、15 分钟、30 分钟、1
+小时或直到你恢复它。预选值来自设置中的<strong>挂起时长（分钟）</strong>，默认为
+30 分钟；将其设置为 <code>0</code>
+可使挂起一直持续到你恢复为止。自动挂起规则发出的确认通知也提供相同的选择器。</p>
+<p>所选时间到期后，应用会自动恢复该进程并发送通知。选择“直到我恢复它”的挂起永远不会自动解除。如果某个实例无法恢复（例如访问被拒绝），它会保留在列表中，通知会说明这一点，应用会每
+5 分钟重试一次；已恢复或已退出的实例会从列表中移除。</p>
+<p>挂起一个已经挂起的进程（例如通过较早的通知）时，不会再次挂起它：Windows
+会对嵌套挂起计数，一次恢复会使进程仍处于冻结状态。同一程序的新实例会添加到现有条目中，条目会保留其当前恢复时间与新选择的恢复时间中较晚的一个（“直到我恢复它”被视为最晚）。自动挂起规则绝不会更改已存在的条目。由其他工具挂起的进程会保持原状，且不会列出，因此应用绝不会恢复不是由它发起的挂起。</p>
+<h3 id="resume-a-process">恢复进程</h3>
+<p>仪表板的<strong>已挂起的进程</strong>卡片列出了此应用挂起的每个进程，无论是由自动挂起规则还是由你挂起的。每行显示来源、挂起时间，以及它是按计划恢复还是等待你操作，并带有<strong>恢复</strong>按钮；<strong>全部恢复</strong>会一并恢复所有这些进程。设置中的“当前已挂起”下也显示相同的列表，挂起通知也带有<strong>恢复</strong>操作。</p>
+<h3 id="safety-notes">安全注意事项</h3>
+<ul>
+<li>从已发现进程列表创建的规则按可执行映像名称匹配，可能会影响多个同名进程。通过浏览创建的规则只匹配所选的可执行文件路径。</li>
+<li>恢复操作会验证记录的进程
+ID、创建时间和可执行文件路径，以免意外恢复被重用的进程 ID
+或同名可执行文件。记录的进程只有在已恢复或已确认退出后才会离开列表；无法检查或恢复的进程会保留在列表中。</li>
+<li>如果较旧或已损坏的挂起记录缺少确切标识，恢复会以安全方式失败并保留该记录，而不会按名称选择进程。</li>
+<li>如果应用挂起了进程但无法将其保存到数据库，它会再次恢复该进程，并在通知中说明。如果也无法恢复，通知会给出进程
+ID；请在资源监视器中恢复它（右键单击 &gt;
+恢复进程），或重新启动该进程。</li>
+<li>挂起系统、安全、存储或 shell 进程可能会导致 Windows
+不稳定或中断数据操作。</li>
+<li>托盘可以控制当前用户拥有的普通进程。提升的进程或其他用户的进程可能需要以提升的权限运行托盘实例。</li>
+<li>在规则经过验证之前，请优先使用确认模式。</li>
+</ul>
+<hr />
+<h2 id="language">语言</h2>
+<p>Disk Activity Monitor
+提供英语、简体中文、印地语、西班牙语、阿拉伯语、法语、孟加拉语、葡萄牙语、俄语和印度尼西亚语版本，即按使用者总数计算使用最广泛的十种语言。仪表板、托盘菜单、通知、警报、<code>dam</code>
+命令行、安装程序和本指南均已翻译。这些翻译借助机器生成；如发现措辞问题，请通过
+GitHub issue 报告。</p>
+<ul>
+<li><strong>默认：</strong>应用跟随你的 Windows 显示语言。如果 Windows
+使用的语言不在列表中，应用将使用英语。区域变体会映射到对应语言，因此法语（加拿大）使用法语，葡萄牙语（葡萄牙）使用葡萄牙语。</li>
+<li><strong>选择语言：</strong>打开<strong>设置 -&gt;
+语言</strong>并选择一种语言。更改会立即应用于已打开的仪表板、托盘菜单和之后的通知，并为你的
+Windows 帐户保存。选择 <strong>Windows 显示语言</strong>可再次跟随
+Windows。</li>
+<li><strong>从右到左：</strong>在阿拉伯语中，仪表板布局会镜像显示。图表保持从左到右的时间轴，文件路径也保持从左到右。</li>
+<li><strong>警报：</strong>收集器服务在发出警报时写入每条警报的文本。更改语言后发出的警报使用新语言；已记录的警报保留其写入时的语言。如果有多个
+Windows
+用户，服务会使用最近启动仪表板或在仪表板中切换语言的那个用户的语言。</li>
+<li><strong>命令行：</strong><code>dam</code>
+使用你保存的选择；如果你尚未选择，则使用 Windows 的语言。将
+<code>DAM_LANGUAGE</code>
+环境变量设置为语言代码（<code>en</code>、<code>zh-Hans</code>、<code>hi</code>、<code>es</code>、<code>ar</code>、<code>fr</code>、<code>bn</code>、<code>pt</code>、<code>ru</code>、<code>id</code>）可在单个
+shell 中覆盖它，例如
+<code>$env:DAM_LANGUAGE = 'en'</code>。命令名称、选项和 JSON
+输出永远不会翻译。</li>
+<li><strong>安装程序：</strong>安装程序会自动选择 Windows
+显示语言，只有在无法匹配时才会询问。</li>
+<li><strong>数字和日期</strong>在每种语言中都遵循你的 Windows
+区域设置。</li>
+</ul>
+<hr />
+<h2 id="settings-reference">设置参考</h2>
+<p>计算机级收集器设置存储在
+<code>%ProgramData%\DiskActivityMonitor\config.json</code>
+中。服务会监视此文件并重新加载有效的更改。格式错误的文件和大于 1 MiB
+的文件会被忽略，并保留上一次已知正确的设置。</p>
+<table>
+<colgroup>
+<col style="width: 30%" />
+<col style="width: 40%" />
+<col style="width: 30%" />
+</colgroup>
+<thead>
+<tr>
+<th>设置</th>
+<th style="text-align: right;">默认值</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>sampleIntervalSeconds</code></td>
+<td style="text-align: right;"><code>5</code></td>
+<td>物理磁盘采样间隔。</td>
+</tr>
+<tr>
+<td><code>dashboardRefreshSeconds</code></td>
+<td style="text-align: right;"><code>15</code></td>
+<td>仪表板刷新间隔。</td>
+</tr>
+<tr>
+<td><code>retentionDays</code></td>
+<td style="text-align: right;"><code>365</code></td>
+<td>分钟样本和警报历史记录的保留期限，超过后即被清理。</td>
+</tr>
+<tr>
+<td><code>processMinMbPerMinute</code></td>
+<td style="text-align: right;"><code>0.5</code></td>
+<td>进程噪声下限，以十进制 MB/分钟为单位。</td>
+</tr>
+<tr>
+<td><code>ssdWarnGbPerHour</code></td>
+<td style="text-align: right;"><code>10</code></td>
+<td>SSD 1 小时警告阈值，以十进制 GB 为单位。</td>
+</tr>
+<tr>
+<td><code>ssdWarnGbPerDay</code></td>
+<td style="text-align: right;"><code>100</code></td>
+<td>SSD 24 小时警告阈值，以十进制 GB 为单位。</td>
+</tr>
+<tr>
+<td><code>ssdCriticalGbPerDay</code></td>
+<td style="text-align: right;"><code>250</code></td>
+<td>SSD 24 小时严重阈值，以十进制 GB 为单位。</td>
+</tr>
+<tr>
+<td><code>processWarnGbPerHour</code></td>
+<td style="text-align: right;"><code>5</code></td>
+<td>单个进程的逻辑写入阈值，以十进制 GB 为单位。</td>
+</tr>
+<tr>
+<td><code>allProcessesWarnGbPerHour</code></td>
+<td style="text-align: right;"><code>20</code></td>
+<td>所有进程合计的逻辑写入阈值，以十进制 GB 为单位。</td>
+</tr>
+<tr>
+<td><code>alertCooldownMinutes</code></td>
+<td style="text-align: right;"><code>5</code></td>
+<td>同一规则/范围的最短重复间隔。</td>
+</tr>
+<tr>
+<td><code>enableControllerErrorAlerts</code></td>
+<td style="text-align: right;"><code>true</code></td>
+<td>监视系统日志中提供程序为 <code>disk</code> 的事件 11。</td>
+</tr>
+<tr>
+<td><code>controllerErrorWindowDays</code></td>
+<td style="text-align: right;"><code>14</code></td>
+<td>事件 11 的汇总时段。</td>
+</tr>
+<tr>
+<td><code>controllerErrorWarnCount</code></td>
+<td style="text-align: right;"><code>3</code></td>
+<td>控制器错误警告计数。</td>
+</tr>
+<tr>
+<td><code>controllerErrorCriticalCount</code></td>
+<td style="text-align: right;"><code>10</code></td>
+<td>控制器错误严重计数。</td>
+</tr>
+<tr>
+<td><code>defaultSsdTbw</code></td>
+<td style="text-align: right;"><code>150</code></td>
+<td>TBW 未知时所用估计值的下限。</td>
+</tr>
+<tr>
+<td><code>defaultSsdTbwUpper</code></td>
+<td style="text-align: right;"><code>600</code></td>
+<td>TBW 未知时所用估计值的上限。</td>
+</tr>
+<tr>
+<td><code>diskTbwRatings</code></td>
+<td style="text-align: right;">空</td>
+<td>每个磁盘的 TBW 下限值/确切值。</td>
+</tr>
+<tr>
+<td><code>diskTbwRatingsUpper</code></td>
+<td style="text-align: right;">空</td>
+<td>每个磁盘的 TBW 上限值。</td>
+</tr>
+<tr>
+<td><code>defaultEnduranceAlert</code></td>
+<td style="text-align: right;">1 年 / 20% / 80%</td>
+<td>全局配置：达到耐久度上限的预计时间、SMART
+报告的剩余耐久度，以及累计写入量占 TBW
+额定值的比例（<code>enableTbwConsumed</code>、<code>tbwConsumedPercent</code>）。</td>
+</tr>
+<tr>
+<td><code>diskEnduranceAlertOverrides</code></td>
+<td style="text-align: right;">空</td>
+<td>替换全局耐久度条件的完整每磁盘配置。</td>
+</tr>
+<tr>
+<td><code>diskIdentities</code></td>
+<td style="text-align: right;">空</td>
+<td>在保存按驱动器设置或托盘工具提示驱动器时写入：记录每个磁盘 ID
+属于哪个物理驱动器，以便新的监视数据库为该驱动器分配相同的
+ID。之后保存时缺少的字段会沿用之前的记录。</td>
+</tr>
+<tr>
+<td><code>highCoveragePercent</code></td>
+<td style="text-align: right;"><code>90</code></td>
+<td>给出日历速率和耐久度预测结论所需的最低监视覆盖率。</td>
+</tr>
+<tr>
+<td><code>enduranceCoverageWindowDays</code></td>
+<td style="text-align: right;"><code>7</code></td>
+<td>用于验证耐久度预测的滚动历史时段（1-365 天）。</td>
+</tr>
+<tr>
+<td><code>trackFileTargets</code></td>
+<td style="text-align: right;"><code>true</code></td>
+<td>按文件归属的总开关。</td>
+</tr>
+<tr>
+<td><code>fileTargetsPerProcessPerMinute</code></td>
+<td style="text-align: right;"><code>15</code></td>
+<td>每个进程每分钟存储的最繁忙文件数。</td>
+</tr>
+<tr>
+<td><code>fileTargetMinKbPerMinute</code></td>
+<td style="text-align: right;"><code>64</code></td>
+<td>单个文件在一分钟内被存储所需的大小下限，以十进制 KB 为单位。</td>
+</tr>
+<tr>
+<td><code>fileTargetRetentionDays</code></td>
+<td style="text-align: right;"><code>30</code></td>
+<td>按文件记录的行的保留期限，超过后即被清理（1-365）。</td>
+</tr>
+<tr>
+<td><code>fileTargetTrackingLimit</code></td>
+<td style="text-align: right;"><code>20000</code></td>
+<td>两次采样之间在内存中跟踪的不同文件数。</td>
+</tr>
+<tr>
+<td><code>fileTargetPageSize</code></td>
+<td style="text-align: right;"><code>100</code></td>
+<td>在所有磁盘文件活动中每页追加的行数（25-1000）。</td>
+</tr>
+<tr>
+<td><code>databaseSizeWarnGb</code></td>
+<td style="text-align: right;"><code>1</code></td>
+<td>当数据库、WAL 和索引的总大小超过此十进制 GB
+数时发出警告。<code>0</code> 表示禁用。</td>
+</tr>
+<tr>
+<td><code>databaseSizeAlertCooldownHours</code></td>
+<td style="text-align: right;"><code>12</code></td>
+<td>两次重复数据库大小警告之间的最短间隔。</td>
+</tr>
+<tr>
+<td><code>alertLanguage</code></td>
+<td style="text-align: right;">Windows</td>
+<td>收集器写入新警报文本所用的语言代码。仪表板会将其设置为其用户选择的语言；为空表示使用服务帐户的
+Windows 显示语言。</td>
+</tr>
+<tr>
+<td><code>binaryExtensions</code></td>
+<td style="text-align: right;">见下文</td>
+<td>实时跟踪绝不会作为文本打开的扩展名。</td>
+</tr>
+<tr>
+<td><code>tailInitialLines</code></td>
+<td style="text-align: right;"><code>200</code></td>
+<td>打开实时跟踪时预先填充的尾部行数。</td>
+</tr>
+<tr>
+<td><code>tailMaxLines</code></td>
+<td style="text-align: right;"><code>5000</code></td>
+<td>实时跟踪保留的最大行数。</td>
+</tr>
+<tr>
+<td><code>tailMaxReadKb</code></td>
+<td style="text-align: right;"><code>512</code></td>
+<td>单次初始或增量跟踪读取解码的最大 KiB 数。</td>
+</tr>
+<tr>
+<td><code>tailMaxBufferKb</code></td>
+<td style="text-align: right;"><code>1024</code></td>
+<td>查看器中保留的已解码 UTF-16 文本的大致最大 KiB 数。</td>
+</tr>
+<tr>
+<td><code>liveGraphRetentionMinutes</code></td>
+<td style="text-align: right;"><code>15</code></td>
+<td>为实时图表保留的精细物理磁盘样本时长（1-120）。</td>
+</tr>
+</tbody>
+</table>
+<p><code>binaryExtensions</code> 是以分号分隔的列表，其初始值取自 Yagu
+的二进制、跳过和存档扩展名默认值，因此可执行文件、媒体、字体、文档、数据库、转储和存档都不会被实时跟踪。可以在<strong>设置
+-&gt;
+实时文件跟踪</strong>中编辑它，其中的<strong>还原默认扩展名</strong>可恢复随附的列表。</p>
+<p>建议使用仪表板或 CLI，而不要手动编辑。如果手动编辑 JSON，请保持 JSON
+语法有效，并保留数值/布尔类型。</p>
+<p>会话行为和网络使用首选项按 Windows 用户存储在
+<code>%LOCALAPPDATA%\DiskActivityMonitor\user-settings.json</code>
+中。</p>
+<table>
+<colgroup>
+<col style="width: 30%" />
+<col style="width: 40%" />
+<col style="width: 30%" />
+</colgroup>
+<thead>
+<tr>
+<th>设置</th>
+<th style="text-align: right;">默认值</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>enableNotifications</code></td>
+<td style="text-align: right;"><code>true</code></td>
+<td>为此用户显示警报桌面通知。</td>
+</tr>
+<tr>
+<td><code>enableTbwWebLookup</code></td>
+<td style="text-align: right;"><code>true</code></td>
+<td>为此用户启用额定 TBW 网络查找。</td>
+</tr>
+<tr>
+<td><code>suppressTbwOnlineSetupPrompt</code></td>
+<td style="text-align: right;"><code>false</code></td>
+<td>不再向此用户显示引导式查找启动提示。</td>
+</tr>
+<tr>
+<td><code>webSearchProvider</code></td>
+<td style="text-align: right;"><code>serper</code></td>
+<td>此用户使用的 <code>serper</code> 或 <code>google</code> 后端。</td>
+</tr>
+<tr>
+<td><code>tbwLookupMethod</code></td>
+<td style="text-align: right;"><code>FoundryLocal</code></td>
+<td><code>FoundryLocal</code> 验证或降级的 <code>SerperOnly</code>
+解析。</td>
+</tr>
+<tr>
+<td><code>tbwLookupModel</code></td>
+<td style="text-align: right;">自动</td>
+<td>可选的每用户 Foundry Local 模型覆盖。</td>
+</tr>
+<tr>
+<td><code>autoSuspendRules</code></td>
+<td style="text-align: right;">空</td>
+<td>允许在此用户会话中挂起进程的规则。</td>
+</tr>
+<tr>
+<td><code>chartColors</code></td>
+<td style="text-align: right;">空</td>
+<td>按图表、按磁盘/指标的颜色覆盖，格式为 <code>#RRGGBB</code>。</td>
+</tr>
+<tr>
+<td><code>collapsedPanels</code></td>
+<td style="text-align: right;">空</td>
+<td>此用户折叠的仪表板/设置面板的 ID。</td>
+</tr>
+<tr>
+<td><code>trayDiskId</code></td>
+<td style="text-align: right;">自动</td>
+<td>托盘工具提示显示其今日写入量的驱动器；为空表示装有 Windows 的
+SSD。</td>
+</tr>
+<tr>
+<td><code>trayDiskIdentity</code></td>
+<td style="text-align: right;">空</td>
+<td>选择该驱动器时记录的序列号、唯一 ID、大小和型号；如果当前记录在
+<code>trayDiskId</code> 下的驱动器与之不符，则忽略该选择。</td>
+</tr>
+<tr>
+<td><code>language</code></td>
+<td style="text-align: right;">Windows</td>
+<td>此用户的仪表板和 CLI
+语言代码（<code>en</code>、<code>zh-Hans</code>、<code>hi</code>、<code>es</code>、<code>ar</code>、<code>fr</code>、<code>bn</code>、<code>pt</code>、<code>ru</code>、<code>id</code>）；为空表示跟随
+Windows 显示语言。</td>
+</tr>
+</tbody>
+</table>
+<p>从计算机级设置版本升级后首次启动时，通知和网络查找首选项会复制到当前用户的文件中。旧版自动挂起规则不会导入；请在每个用户的仪表板中有意识地重新创建它们。</p>
+<hr />
+<h2 id="command-line-guide">命令行指南</h2>
+<p>开发期间，请使用存储库中的帮助程序脚本：</p>
+<div class="sourceCode" id="cb6"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> <span class="op">&lt;</span>command<span class="op">&gt;</span> <span class="op">[</span>options<span class="op">]</span></span></code></pre></div>
+<p>已安装或已发布的版本可以直接调用 <code>dam.exe</code>。</p>
+<h3 id="status-and-inventory">状态和清单</h3>
+<div class="sourceCode" id="cb7"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> status</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> disks</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> summary <span class="op">--</span>all</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> summary <span class="op">--</span>disk <span class="dv">0</span></span></code></pre></div>
+<p><code>--disk</code> 接受 <code>dam disks</code> 中
+<strong>ID</strong> 列的值。该 ID
+始终与物理驱动器绑定，因此在添加、移除驱动器或驱动器重新编号后，它可能与驱动器当前的
+Windows
+磁盘编号不同。不再连接的驱动器会列为<strong>未连接</strong>。</p>
+<p><code>dam status</code>
+还会显示<strong>按进程跟踪</strong>：收集器是使用 ETW 还是 Win32
+后备计数器将 I/O 归属到进程，以及从何时开始。ETW
+会话自行停止后，<strong>上一次中断</strong>会说明原因，以及 ETW
+是已重新启动还是收集器已切换到后备计数器。</p>
+<h3 id="process-activity">进程活动</h3>
+<div class="sourceCode" id="cb8"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> top <span class="op">--</span>minutes <span class="dv">60</span> <span class="op">--</span>count <span class="dv">15</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> <span class="cf">process</span> Code</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> trends <span class="op">--</span>range hour <span class="op">--</span>count <span class="dv">24</span> <span class="op">--</span>disk <span class="dv">0</span></span></code></pre></div>
+<p>如果进程名称包含空格，请为其加上引号。</p>
+<h3 id="endurance">耐久度</h3>
+<div class="sourceCode" id="cb9"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> endurance <span class="op">--</span>all</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> endurance <span class="op">--</span>disk <span class="dv">0</span></span></code></pre></div>
+<h3 id="alerts">警报</h3>
+<div class="sourceCode" id="cb10"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Outstanding/non-dismissed alerts</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> alerts</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Include acknowledged/dismissed alerts</span></span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> alerts <span class="op">--</span>all <span class="op">--</span>count <span class="dv">100</span> <span class="op">--</span>full</span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a><span class="co"># Acknowledge/dismiss selected records</span></span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> ack <span class="dv">120</span> <span class="dv">121</span></span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a><span class="co"># Acknowledge all records</span></span>
+<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> ack <span class="op">--</span>all</span></code></pre></div>
+<p>CLI 沿用了历史术语
+<strong>acknowledge</strong>（确认），指的是仪表板消除警报时所使用的数据库状态。</p>
+<h3 id="snooze">推迟</h3>
+<div class="sourceCode" id="cb11"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> snooze list</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> snooze <span class="cf">process</span> Code 1h</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> snooze all 30m</span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> snooze <span class="fu">clear</span> Code</span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> snooze <span class="fu">clear</span> <span class="op">--</span>global</span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> snooze <span class="fu">clear</span> <span class="op">--</span>all</span></code></pre></div>
+<p>时长示例：<code>30m</code>、<code>1h</code>、<code>1d</code>、<code>1w</code>。</p>
+<h3 id="configuration">配置</h3>
+<div class="sourceCode" id="cb12"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> config get</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> config get ssdWarnGbPerHour</span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> config <span class="fu">set</span> ssdWarnGbPerHour <span class="dv">20</span></span></code></pre></div>
+<p>请在仪表板中更改通知、网络查找和自动挂起首选项；它们不是计算机级 CLI
+设置。</p>
+<h3 id="live-terminal-dashboard">实时终端仪表板</h3>
+<div class="sourceCode" id="cb13"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> watch <span class="op">--</span>interval <span class="dv">5</span></span></code></pre></div>
+<p>按 <code>Ctrl+C</code> 停止监视。</p>
+<hr />
+<h2 id="files-privacy-and-backup">文件、隐私和备份</h2>
+<h3 id="machine-wide-files">计算机级文件</h3>
+<p><code>%ProgramData%\DiskActivityMonitor\</code></p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>文件</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>diskactivity.db</code></td>
+<td>SQLite
+数据库，包含磁盘、分钟汇总、警报、推迟和已挂起进程的状态。</td>
+</tr>
+<tr>
+<td><code>diskactivity.db-wal</code> /
+<code>diskactivity.db-shm</code></td>
+<td>进程处于活动状态时可能存在的 SQLite WAL 支持文件。</td>
+</tr>
+<tr>
+<td><code>config.json</code></td>
+<td>计算机级配置。</td>
+</tr>
+<tr>
+<td><code>toast-error.log</code></td>
+<td>尽力记录的托盘/通知错误，仅在需要时创建。</td>
+</tr>
+<tr>
+<td><code>logs\</code></td>
+<td>保留的应用程序日志目录。</td>
+</tr>
+</tbody>
+</table>
+<h3 id="per-user-files">每用户文件</h3>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>文件</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>%LOCALAPPDATA%\DiskActivityMonitor\user-settings.json</code></td>
+<td>每用户的通知、查找和自动挂起首选项。</td>
+</tr>
+<tr>
+<td><code>%LOCALAPPDATA%\DiskActivityMonitor\ai-secrets.json</code></td>
+<td>受 DPAPI 保护的 API 密钥值，以及非机密的 Google CSE 标识符。</td>
+</tr>
+</tbody>
+</table>
+<p>安装程序会将服务二进制文件固定在其预期的 Program Files
+目录中。它使用不跟随链接的句柄打开目录，根据句柄元数据拒绝重分析点，在应用受保护的所有权和
+ACL
+期间保持目录标识不变，并且只向标准用户授予对服务代码的读取/执行权限。安装和卸载只会停止位于该确切路径的托盘可执行文件。Foundry
+Local 请求只接受环回终结点，不会跟随 HTTP
+重定向，也不会使用系统代理。带凭据的搜索请求同样拒绝重定向，因此 API
+密钥标头无法跨源传递。共享的 <code>%ProgramData%</code>
+数据库和计算机配置仍然支持托盘/CLI
+写入，对于互不信任的本地帐户而言，它们并不是可发现篡改的边界：其他本地用户可以篡改遥测数据或造成拒绝服务，但无法修改受保护的服务代码，也无法读取其他用户的
+DPAPI
+机密。因此，安全敏感的进程控制和网络使用首选项只存储在每用户文件中。</p>
+<h3 id="backup">备份</h3>
+<p>要获得一致的数据库副本：</p>
+<ol type="1">
+<li>停止 <code>DiskActivityMonitor</code> 服务。</li>
+<li>退出托盘应用。</li>
+<li>复制整个 <code>%ProgramData%\DiskActivityMonitor</code> 目录。</li>
+<li>重新启动服务和托盘。</li>
+</ol>
+<p>如果希望这些首选项随同一 Windows
+帐户迁移，还应备份每用户设置文件和机密文件。受 DPAPI
+保护的密钥通常无法迁移到其他 Windows
+帐户；请改为在该帐户中重新输入密钥。</p>
+<hr />
+<h2 id="troubleshooting">疑难解答</h2>
+<h3
+id="dashboard-says-no-disks-are-detected">仪表板显示未检测到磁盘</h3>
+<ul>
+<li><p>确认服务正在运行：</p>
+<div class="sourceCode" id="cb14"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="fu">Get-Service</span> DiskActivityMonitor</span></code></pre></div></li>
+<li><p>打开 <code>%ProgramData%\DiskActivityMonitor</code>，确认
+<code>diskactivity.db</code> 存在。</p></li>
+<li><p>至少等待一个采样间隔。</p></li>
+<li><p>如果添加或移除了存储硬件，并且重新扫描后仍未显示，请重新启动服务。</p></li>
+</ul>
+<h3 id="charts-are-empty">图表为空</h3>
+<p>一分钟的数据桶需要时间累积。请等待几分钟，选择预期的磁盘，然后使用“刷新”。使用
+<code>dam status</code> 验证服务状态。</p>
+<h3
+id="one-drives-coverage-is-low-while-the-service-is-running">服务运行时某个驱动器的覆盖率偏低</h3>
+<p>服务在该时段的部分时间内无法读取该驱动器的 <code>PhysicalDisk</code>
+性能计数器，因此这些分钟不会计入该驱动器的覆盖率和写入速率。请在 Windows
+应用程序事件日志中查找来自 <strong>DiskActivityMonitor.Service</strong>
+源的警告，其中会注明驱动器和计数器错误。如果计数器持续损坏，可以在提升的命令提示符中运行
+<code>lodctr /R</code> 重建计数器，然后重新启动服务，以恢复读数。</p>
+<h3
+id="process-totals-are-absent-or-unexpectedly-high">进程总计缺失或异常偏高</h3>
+<ul>
+<li>将收集器作为 Windows 服务安装/运行，以获得提升的 ETW 访问权限。</li>
+<li>ETW 不可用时，后备计数器会包含管道和设备等非文件句柄。</li>
+<li>运行 <code>dam status</code>
+并检查<strong>按进程跟踪</strong>：如果在出现<strong>进程写入跟踪已切换到
+Win32 计数器</strong>警报后它显示的是 Win32
+计数器，请重新启动服务以恢复使用 ETW。</li>
+<li>进程总计是逻辑请求，而不是物理磁盘写入。</li>
+</ul>
+<h3 id="smart-data-is-unavailable">SMART 数据不可用</h3>
+<ul>
+<li>确保服务以提升的权限/LocalSystem 身份运行。</li>
+<li>USB、RAID、存储空间和虚拟磁盘层可能会隐藏 SMART 数据。</li>
+<li>如果可行，请尝试直接连接存储设备。</li>
+<li>将“受限”/“不可用”视为缺少证据，而不是健康的结果。</li>
+</ul>
+<h3
+id="controller-error-alert-names-the-wrong-volume">控制器错误警报显示的卷不正确</h3>
+<p>Windows 事件 11 记录标识的是 <code>HarddiskN</code>。可移动磁盘/USB
+磁盘的编号在重新连接后可能会变化。警报会保留原始事件的设备路径，但显示的是<strong>当前</strong>卷映射，并且<strong>运行实时
+SMART
+扫描</strong>扫描的是当前连接在该编号上的驱动器。采取措施前，请核实磁盘编号和事件时间戳。</p>
+<h3 id="online-tbw-lookup-cannot-run">无法运行在线 TBW 查找</h3>
+<p>请检查：</p>
+<ol type="1">
+<li>已在此用户的仪表板设置中选中<strong>启用额定 TBW
+网络查找</strong>。</li>
+<li>对于新设置，所选提供程序为 <strong>serper</strong>。</li>
+<li>已在引导式设置中保存 Serper 密钥，或已设置
+<code>SERPER_API_KEY</code>。</li>
+<li>对于 <strong>Foundry Local 验证</strong>，已安装 Foundry Local
+和合适的模型。如果缺少 Foundry，请在查找对话框中使用<strong>安装 Foundry
+Local</strong>；这需要 Windows
+程序包管理器（<code>winget</code>）。</li>
+<li>对于<strong>仅使用 Serper 解析证据</strong>，后端锁定为
+Serper，不需要 Foundry 和本地模型。</li>
+<li>Internet 连接允许访问所选的搜索 API。</li>
+</ol>
+<p>如果找不到经过验证的结果，请不要假定其额定值与最接近型号的相同。如果知道制造商的额定值，请手动输入。</p>
+<h3 id="notifications-do-not-appear">通知不显示</h3>
+<ul>
+<li>确认已在此用户的仪表板设置中启用通知。</li>
+<li>检查 Windows 通知设置和专注助手/请勿打扰。</li>
+<li>确认托盘应用正在运行。</li>
+<li>如果存在
+<code>%ProgramData%\DiskActivityMonitor\toast-error.log</code>，请检查该文件。</li>
+</ul>
+<h3 id="auto-suspend-reports-access-denied">自动挂起报告拒绝访问</h3>
+<p>目标进程可能以提升的权限或其他帐户运行。仅当需要控制进程并且了解其安全影响时，才以提升的权限运行托盘。</p>
+<h3 id="database-is-busy-or-wal-is-large">数据库繁忙或 WAL 过大</h3>
+<p>SQLite WAL
+模式允许服务和托盘共享数据。收集器会定期以及在关闭时执行检查点操作。关闭读取方并重新启动服务，以便执行干净的检查点操作。在进程使用数据库期间，不要只删除
+WAL 文件。</p>
+<h3 id="service-diagnostics">服务诊断</h3>
+<p>有用的检查：</p>
+<div class="sourceCode" id="cb15"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="fu">Get-Service</span> DiskActivityMonitor</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="fu">sc</span><span class="op">.</span><span class="fu">exe</span> query DiskActivityMonitor</span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> status</span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a><span class="fu">Get-WinEvent</span> <span class="op">-</span>LogName System <span class="op">-</span>MaxEvents <span class="dv">100</span> <span class="op">|</span></span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">Where-Object</span> ProviderName <span class="op">-eq</span> <span class="st">&#39;disk&#39;</span></span></code></pre></div>
+<p>以交互方式运行时，收集器会将结构化日志写入其控制台。作为 Windows
+服务运行时，还可以在 Windows
+事件查看器中查看托管/生命周期消息（如果可用）。</p>
+<hr />
+<h2 id="uninstall-and-reset">卸载和重置</h2>
+<h3 id="packaged-uninstaller">打包的卸载程序</h3>
+<p>打包的卸载程序会询问是否保留设置以便将来重新安装。如果选择不保留，将删除计算机的
+<code>config.json</code> 以及执行卸载的 Windows 帐户的
+<code>user-settings.json</code>；监视历史记录和受 DPAPI 保护的 API
+密钥会保留。之后的安装程序会检测保留的计算机设置或当前帐户设置，并询问是否重复使用。现有值会保留，而新版本引入的设置会使用其当前默认值。</p>
+<h3 id="scripted-uninstall">脚本卸载</h3>
+<p>以提升的权限运行：</p>
+<div class="sourceCode" id="cb16"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\scripts\uninstall<span class="op">.</span><span class="fu">ps1</span></span></code></pre></div>
+<p>该脚本会删除服务和启动快捷方式，并停止托盘。它有意保留监视历史记录和设置。</p>
+<h3 id="remove-all-data">删除所有数据</h3>
+<p>卸载并确认服务/托盘进程已停止后，删除：</p>
+<ul>
+<li><code>%ProgramData%\DiskActivityMonitor</code></li>
+<li>需要删除其查找机密的每个用户的
+<code>%LOCALAPPDATA%\DiskActivityMonitor</code></li>
+</ul>
+<p>删除数据目录会永久删除历史记录、警报、推迟、配置和已存储的挂起状态。</p>
+<hr />
+<h2 id="developer-and-release-workflows">开发和发布工作流</h2>
+<h3 id="build-and-test">生成和测试</h3>
+<div class="sourceCode" id="cb17"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>dotnet build <span class="op">.</span>\DiskActivityMonitor<span class="op">.</span><span class="fu">slnx</span> <span class="op">-</span>c Release</span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>dotnet test <span class="op">.</span>\tests\DiskActivityMonitor<span class="op">.</span><span class="fu">Tests</span>\DiskActivityMonitor<span class="op">.</span><span class="fu">Tests</span><span class="op">.</span><span class="fu">csproj</span> <span class="op">-</span>c Release</span></code></pre></div>
+<h3 id="build-installers">生成安装程序</h3>
+<p>使用同一版本号生成 x64 和 x86 安装程序，并输出合并摘要：</p>
+<div class="sourceCode" id="cb18"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\scripts\build-all-installers<span class="op">.</span><span class="fu">ps1</span> <span class="op">-</span>Version <span class="dv">1.5</span><span class="op">.</span><span class="dv">0</span></span></code></pre></div>
+<p>每次非预览运行都会先生成完整的解决方案，然后运行完整的测试套件。如果任一步骤失败，工作流会在
+Git 规划、发布或安装程序编译之前停止。</p>
+<p>预览而不更改任何文件：</p>
+<div class="sourceCode" id="cb19"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\scripts\build-all-installers<span class="op">.</span><span class="fu">ps1</span> <span class="op">-</span>Version <span class="dv">1.5</span><span class="op">.</span><span class="dv">0</span> <span class="op">-</span>WhatIf</span></code></pre></div>
+<p>生成所选体系结构：</p>
+<div class="sourceCode" id="cb20"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\scripts\build-all-installers<span class="op">.</span><span class="fu">ps1</span> <span class="op">-</span>Variant x64 <span class="op">-</span>Version <span class="dv">1.5</span><span class="op">.</span><span class="dv">0</span></span></code></pre></div>
+<h3 id="commit-push-and-release">提交、推送和发布</h3>
+<div class="sourceCode" id="cb21"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\scripts\build-all-installers<span class="op">.</span><span class="fu">ps1</span> <span class="op">-</span>Version <span class="dv">1.5</span><span class="op">.</span><span class="dv">0</span> <span class="op">-</span>Commit</span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\scripts\build-all-installers<span class="op">.</span><span class="fu">ps1</span> <span class="op">-</span>Push</span></code></pre></div>
+<p><code>-Commit</code> 和 <code>-Push</code>
+会尝试按功能区域进行有针对性的提交。脚本会将所有已暂存的更改保留为第一个提交，然后按整个文件对其余更改进行分组。它绝不会自动创建部分文件的代码块（hunk）。可能的重命名或其他有歧义的路径扩展会一起保留在一个剩余的发布提交中。</p>
+<p>使用 <code>-Push</code> 时，如果省略
+<code>-Version</code>，会将最新稳定的本地标记、origin 标记或 GitHub
+发布（包括草稿）的修补版本号加一（例如，<code>v1.5.0</code> 变为
+<code>v1.5.1</code>）。传递 <code>-Version</code>
+可覆盖此选择。然后，脚本会询问 GitHub 发布应为：</p>
+<ul>
+<li><strong>草稿（Draft）：</strong>上传以供审阅，但不正式发布。</li>
+<li><strong>已发布（Published）：</strong>正式发布并标记为最新版本。</li>
+</ul>
+<p>无人值守运行时：</p>
+<div class="sourceCode" id="cb22"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\scripts\build-all-installers<span class="op">.</span><span class="fu">ps1</span> <span class="op">-</span>Push <span class="op">-</span>ReleaseMode Draft</span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\scripts\build-all-installers<span class="op">.</span><span class="fu">ps1</span> <span class="op">-</span>Push <span class="op">-</span>ReleaseMode Published</span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\scripts\build-all-installers<span class="op">.</span><span class="fu">ps1</span> <span class="op">-</span>Push <span class="op">-</span>SkipRelease</span></code></pre></div>
+<p>较低层级的生成脚本 <code>installer\build-installer.ps1</code>
+仍然可用，可直接进行 x64/x86 打包。</p>
+<h3
+id="publish-the-authenticated-download-site">发布需身份验证的下载站点</h3>
+<p>Azure 发布工作流独立于 GitHub Releases：</p>
+<div class="sourceCode" id="cb23"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\scripts\publish-to-azure<span class="op">.</span><span class="fu">ps1</span> <span class="op">-</span>Version <span class="dv">1.5</span><span class="op">.</span><span class="dv">0</span></span></code></pre></div>
+<p>它会生成 x64/x86 安装程序，创建 x64 便携版
+ZIP，上传生成产物，并且只精确更新现有静态站点上的 Disk Activity Monitor
+卡片。</p>
+</body>
+</html>
