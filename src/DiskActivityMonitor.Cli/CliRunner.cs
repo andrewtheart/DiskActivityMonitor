@@ -107,6 +107,10 @@ internal static class CliRunner
         _ => CliText.T("Cli_Severity_Info"),
     };
 
+    /// <summary>Width of the severity column in "dam alerts": 4 in English, wider when a translation needs it.</summary>
+    private static int SeverityWidth()
+        => Math.Max(4, new[] { AlertSeverity.Critical, AlertSeverity.Warning, AlertSeverity.Info }.Max(s => TextWidth.Of(SevText(s))));
+
     private static ConsoleColor SevColor(AlertSeverity s) => s switch
     {
         AlertSeverity.Critical => ConsoleColor.Red,
@@ -484,7 +488,7 @@ internal static class CliRunner
         {
             var prev = Console.ForegroundColor;
             Console.ForegroundColor = SevColor(al.Severity);
-            Console.Write($"  #{al.Id,-4} {LocalTimeDisplay.FormatUtcWithZone(al.TimestampUtc, "MMM d h:mm tt")}  {TextWidth.PadRight(SevText(al.Severity), 4)} ");
+            Console.Write($"  #{al.Id,-4} {LocalTimeDisplay.FormatUtcWithZone(al.TimestampUtc, "MMM d h:mm tt")}  {TextWidth.PadRight(SevText(al.Severity), SeverityWidth())} ");
             Console.ForegroundColor = prev;
             Console.WriteLine(al.Acknowledged ? CliText.F("Cli_Alerts_AcknowledgedTitle", al.Title) : al.Title);
             if (full) Out.Dim($"        {al.Message}");
