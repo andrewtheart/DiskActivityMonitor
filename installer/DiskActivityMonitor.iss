@@ -47,13 +47,27 @@ ArchitecturesInstallIn64BitMode=x64compatible
 #endif
 ; We stop the service / tray ourselves in [Code], so don't let Inno prompt to close apps.
 CloseApplications=no
+; Setup picks the language matching the Windows display language (LanguageDetectionMethod
+; default: uilanguage) and asks only when none of the [Languages] entries matches.
+ShowLanguageDialog=auto
 
 [Languages]
-Name: "english"; MessagesFile: "compiler:Default.isl"
+; Each entry: Inno Setup's wizard messages, then this app's [CustomMessages]
+; (Languages\DiskActivityMonitor.<code>.isl). See installer\README.md.
+Name: "english"; MessagesFile: "compiler:Default.isl,Languages\DiskActivityMonitor.en.isl"
+Name: "chinesesimplified"; MessagesFile: "Languages\ChineseSimplified.isl,Languages\DiskActivityMonitor.zh-Hans.isl"
+Name: "hindi"; MessagesFile: "Languages\Hindi.isl,Languages\DiskActivityMonitor.hi.isl"
+Name: "spanish"; MessagesFile: "compiler:Languages\Spanish.isl,Languages\DiskActivityMonitor.es.isl"
+Name: "arabic"; MessagesFile: "compiler:Languages\Arabic.isl,Languages\DiskActivityMonitor.ar.isl"
+Name: "french"; MessagesFile: "compiler:Languages\French.isl,Languages\DiskActivityMonitor.fr.isl"
+Name: "bengali"; MessagesFile: "Languages\Bengali.isl,Languages\DiskActivityMonitor.bn.isl"
+Name: "portuguese"; MessagesFile: "compiler:Languages\BrazilianPortuguese.isl,Languages\DiskActivityMonitor.pt.isl"
+Name: "russian"; MessagesFile: "compiler:Languages\Russian.isl,Languages\DiskActivityMonitor.ru.isl"
+Name: "indonesian"; MessagesFile: "Languages\Indonesian.isl,Languages\DiskActivityMonitor.id.isl"
 
 [Tasks]
-Name: "autostart"; Description: "Start the tray icon automatically at sign-in (all users)"
-Name: "desktopicon"; Description: "Create a desktop shortcut for the dashboard"; Flags: unchecked
+Name: "autostart"; Description: "{cm:Task_AutoStart}"
+Name: "desktopicon"; Description: "{cm:Task_DesktopIcon}"; Flags: unchecked
 
 [Files]
 Source: "publish\service\*"; DestDir: "{app}\service"; Flags: recursesubdirs createallsubdirs ignoreversion
@@ -63,19 +77,19 @@ Source: "..\scripts\secure-directory.ps1"; Flags: dontcopy
 
 [Icons]
 Name: "{group}\{#AppName}"; Filename: "{app}\tray\{#TrayExe}"; Parameters: "--show"; WorkingDir: "{app}\tray"; IconFilename: "{app}\app.ico"
-Name: "{group}\Open data folder"; Filename: "{commonappdata}\{#ServiceName}"
-Name: "{group}\Uninstall {#AppName}"; Filename: "{uninstallexe}"
+Name: "{group}\{cm:Icon_OpenDataFolder}"; Filename: "{commonappdata}\{#ServiceName}"
+Name: "{group}\{cm:UninstallProgram,{#AppName}}"; Filename: "{uninstallexe}"
 Name: "{autodesktop}\{#AppName}"; Filename: "{app}\tray\{#TrayExe}"; Parameters: "--show"; WorkingDir: "{app}\tray"; IconFilename: "{app}\app.ico"; Tasks: desktopicon
 Name: "{commonstartup}\{#AppName}"; Filename: "{app}\tray\{#TrayExe}"; WorkingDir: "{app}\tray"; IconFilename: "{app}\app.ico"; Tasks: autostart
 
 [Run]
 ; Register and start the Windows service (LocalSystem => runs elevated, shows in services.msc).
-Filename: "{sys}\sc.exe"; Parameters: "create {#ServiceName} binPath= ""{app}\service\{#ServiceExe}"" start= auto obj= LocalSystem DisplayName= ""{#ServiceDisplay}"""; Flags: runhidden waituntilterminated; StatusMsg: "Registering Windows service..."
-Filename: "{sys}\sc.exe"; Parameters: "description {#ServiceName} ""Collects SSD/HDD read-write trends to protect drive endurance."""; Flags: runhidden waituntilterminated
+Filename: "{sys}\sc.exe"; Parameters: "create {#ServiceName} binPath= ""{app}\service\{#ServiceExe}"" start= auto obj= LocalSystem DisplayName= ""{#ServiceDisplay}"""; Flags: runhidden waituntilterminated; StatusMsg: "{cm:Run_RegisteringService}"
+Filename: "{sys}\sc.exe"; Parameters: "description {#ServiceName} ""{cm:Run_ServiceDescription}"""; Flags: runhidden waituntilterminated
 Filename: "{sys}\sc.exe"; Parameters: "failure {#ServiceName} reset= 86400 actions= restart/5000/restart/5000/restart/5000"; Flags: runhidden waituntilterminated
-Filename: "{sys}\sc.exe"; Parameters: "start {#ServiceName}"; Flags: runhidden waituntilterminated; StatusMsg: "Starting service..."
+Filename: "{sys}\sc.exe"; Parameters: "start {#ServiceName}"; Flags: runhidden waituntilterminated; StatusMsg: "{cm:Run_StartingService}"
 ; Launch the tray dashboard at the end of setup.
-Filename: "{app}\tray\{#TrayExe}"; Parameters: "--show"; Description: "Launch {#AppName} now"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\tray\{#TrayExe}"; Parameters: "--show"; Description: "{cm:Run_LaunchNow,{#AppName}}"; Flags: nowait postinstall skipifsilent
 
 [UninstallRun]
 Filename: "{sys}\sc.exe"; Parameters: "stop {#ServiceName}"; Flags: runhidden waituntilterminated; RunOnceId: "StopSvc"
@@ -118,8 +132,8 @@ function FileTimeToSystemTime(var FileTime: TFileTime; var SystemTime: TDamSyste
 procedure InitializeWizard;
 begin
   InstallProgressPage := CreateOutputProgressPage(
-    'Preparing Disk Activity Monitor',
-    'Setup is securing folders and replacing the existing installation.');
+    CustomMessage('Progress_Title'),
+    CustomMessage('Progress_Description'));
 end;
 
 procedure BeginInstallPreparation;
@@ -127,7 +141,7 @@ begin
   InstallProgressPosition := 0;
   if not WizardSilent then
   begin
-    InstallProgressPage.SetText('Checking the installation target...', '');
+    InstallProgressPage.SetText(CustomMessage('Status_CheckingTarget'), '');
     InstallProgressPage.SetProgress(0, InstallPreparationStepCount);
     InstallProgressPage.Show;
   end;
@@ -231,7 +245,7 @@ begin
   end
   else
   begin
-    Result := IntToStr(Value) + ' bytes';
+    Result := FmtMessage(CustomMessage('Database_ByteCount'), [IntToStr(Value)]);
     Exit;
   end;
 
@@ -274,7 +288,7 @@ begin
   Result := DatabasePath();
   try
     if FileSize64(DatabasePath(), Size) then
-      Result := Result + #13#10 + 'Size: ' + FormatByteSize(Size);
+      Result := Result + #13#10 + FmtMessage(CustomMessage('Database_Size'), [FormatByteSize(Size)]);
 
     if FindFirst(DatabasePath(), FindRec) then
     begin
@@ -282,9 +296,9 @@ begin
         Created := DescribeFileTime(FindRec.CreationTime);
         Updated := DescribeFileTime(FindRec.LastWriteTime);
         if Created <> '' then
-          Result := Result + #13#10 + 'Collecting since: ' + Created;
+          Result := Result + #13#10 + FmtMessage(CustomMessage('Database_CollectingSince'), [Created]);
         if Updated <> '' then
-          Result := Result + #13#10 + 'Last updated: ' + Updated;
+          Result := Result + #13#10 + FmtMessage(CustomMessage('Database_LastUpdated'), [Updated]);
       finally
         FindClose(FindRec);
       end;
@@ -306,8 +320,7 @@ begin
   Result := False;
   if IsReparsePoint(DataPath()) or IsReparsePoint(DatabasePath()) then
   begin
-    ErrorText := 'Setup refused to replace a database reached through a reparse point:' + #13#10 +
-      DatabasePath();
+    ErrorText := FmtMessage(CustomMessage('Error_DatabaseReparsePoint'), [DatabasePath()]);
     Exit;
   end;
 
@@ -316,8 +329,7 @@ begin
 
   if not RenameFile(DatabasePath(), ArchiveBase + '.db') then
   begin
-    ErrorText := 'Setup could not rename the existing database:' + #13#10 + DatabasePath() + #13#10 + #13#10 +
-      'Close anything using it (including the tray dashboard) and run setup again.';
+    ErrorText := FmtMessage(CustomMessage('Error_DatabaseRename'), [DatabasePath()]);
     Exit;
   end;
 
@@ -343,14 +355,13 @@ begin
 
   if IsReparsePoint(ExpandConstant('{autopf}')) then
   begin
-    ErrorText := 'Setup refused to use Program Files because it is a reparse point.';
+    ErrorText := CustomMessage('Error_ProgramFilesReparsePoint');
     Exit;
   end;
 
   if not IsSamePath(AppPath, ExpandConstant('{autopf}\{#AppName}')) then
   begin
-    ErrorText := 'For service security, Disk Activity Monitor must be installed exactly at:' + #13#10 +
-      ExpandConstant('{autopf}\{#AppName}');
+    ErrorText := FmtMessage(CustomMessage('Error_InstallLocation'), [ExpandConstant('{autopf}\{#AppName}')]);
     Exit;
   end;
 
@@ -358,7 +369,7 @@ begin
      (DirExists(ServicePath) and IsReparsePoint(ServicePath)) or
      (DirExists(TrayPath) and IsReparsePoint(TrayPath)) then
   begin
-    ErrorText := 'Setup refused to use an application, service, or tray directory that is a reparse point.';
+    ErrorText := CustomMessage('Error_AppDirectoriesReparsePoint');
     Exit;
   end;
 
@@ -382,8 +393,7 @@ begin
   try
     ExtractTemporaryFile('secure-directory.ps1');
   except
-    ErrorText := 'Setup could not extract its directory security helper: ' +
-      GetExceptionMessage();
+    ErrorText := FmtMessage(CustomMessage('Error_ExtractSecurityHelper'), [GetExceptionMessage()]);
     Exit;
   end;
   ErrorFile := ExpandConstant('{tmp}\dam-security-error.txt');
@@ -395,9 +405,7 @@ begin
       Parameters, '', SW_HIDE,
       ewWaitUntilTerminated, ResultCode)) or (ResultCode <> 0) then
   begin
-    ErrorText := 'Setup could not validate or secure this directory without following ' +
-      'reparse points:' + #13#10 + Path + #13#10 +
-      'Security helper exit code: ' + IntToStr(ResultCode);
+    ErrorText := FmtMessage(CustomMessage('Error_SecureDirectory'), [Path, IntToStr(ResultCode)]);
     if LoadStringFromFile(ErrorFile, HelperDetail) then
       ErrorText := ErrorText + #13#10 + #13#10 + String(HelperDetail);
     Exit;
@@ -416,36 +424,36 @@ begin
   ServicePath := AddBackslash(AppPath) + 'service';
   TrayPath := AddBackslash(AppPath) + 'tray';
 
-  SetInstallPreparationStatus('Checking application folders...', AppPath);
+  SetInstallPreparationStatus(CustomMessage('Status_CheckingAppFolders'), AppPath);
   if not ForceDirectories(AppPath) then
   begin
-    ErrorText := 'Setup could not create the application directory:' + #13#10 + AppPath;
+    ErrorText := FmtMessage(CustomMessage('Error_CreateAppDirectory'), [AppPath]);
     Exit;
   end;
   if IsReparsePoint(AppPath) then
   begin
-    ErrorText := 'Setup refused to secure an application directory that is a reparse point.';
+    ErrorText := CustomMessage('Error_AppDirectoryReparsePoint');
     Exit;
   end;
   CompleteInstallPreparationStep;
 
-  SetInstallPreparationStatus('Validating the Program Files directory...', ExpandConstant('{autopf}'));
+  SetInstallPreparationStatus(CustomMessage('Status_ValidatingProgramFiles'), ExpandConstant('{autopf}'));
   if not RunDirectorySecurity(ExpandConstant('{autopf}'), 'Validate', ErrorText) then
     Exit;
   CompleteInstallPreparationStep;
 
-  SetInstallPreparationStatus('Securing the application directory...', AppPath);
+  SetInstallPreparationStatus(CustomMessage('Status_SecuringAppDirectory'), AppPath);
   if not RunDirectorySecurity(AppPath, 'Install', ErrorText) then
     Exit;
   CompleteInstallPreparationStep;
 
-  SetInstallPreparationStatus('Securing the service directory...', ServicePath);
+  SetInstallPreparationStatus(CustomMessage('Status_SecuringServiceDirectory'), ServicePath);
   if DirExists(ServicePath) and
      (not RunDirectorySecurity(ServicePath, 'Install', ErrorText)) then
     Exit;
   CompleteInstallPreparationStep;
 
-  SetInstallPreparationStatus('Securing the tray directory...', TrayPath);
+  SetInstallPreparationStatus(CustomMessage('Status_SecuringTrayDirectory'), TrayPath);
   if DirExists(TrayPath) and
      (not RunDirectorySecurity(TrayPath, 'Install', ErrorText)) then
     Exit;
@@ -456,39 +464,37 @@ end;
 function SecureDataDirectory(var ErrorText: String): Boolean;
 begin
   Result := False;
-  SetInstallPreparationStatus('Checking the monitoring data directory...', DataPath());
+  SetInstallPreparationStatus(CustomMessage('Status_CheckingDataDirectory'), DataPath());
   if IsReparsePoint(ExpandConstant('{commonappdata}')) then
   begin
-    ErrorText := 'Setup refused to use ProgramData because it is a reparse point.';
+    ErrorText := CustomMessage('Error_ProgramDataReparsePoint');
     Exit;
   end;
   if DirExists(DataPath()) and IsReparsePoint(DataPath()) then
   begin
-    ErrorText := 'Setup refused to use the data directory because it is a reparse point:' + #13#10 +
-      DataPath();
+    ErrorText := FmtMessage(CustomMessage('Error_DataDirectoryReparsePoint'), [DataPath()]);
     Exit;
   end;
 
   if not ForceDirectories(DataPath()) then
   begin
-    ErrorText := 'Setup could not create the data directory:' + #13#10 + DataPath();
+    ErrorText := FmtMessage(CustomMessage('Error_CreateDataDirectory'), [DataPath()]);
     Exit;
   end;
 
   if IsReparsePoint(DataPath()) then
   begin
-    ErrorText := 'Setup refused to secure the data directory because it became a reparse point:' + #13#10 +
-      DataPath();
+    ErrorText := FmtMessage(CustomMessage('Error_DataDirectoryBecameReparsePoint'), [DataPath()]);
     Exit;
   end;
   CompleteInstallPreparationStep;
 
-  SetInstallPreparationStatus('Validating the ProgramData directory...', ExpandConstant('{commonappdata}'));
+  SetInstallPreparationStatus(CustomMessage('Status_ValidatingProgramData'), ExpandConstant('{commonappdata}'));
   if not RunDirectorySecurity(ExpandConstant('{commonappdata}'), 'Validate', ErrorText) then
     Exit;
   CompleteInstallPreparationStep;
 
-  SetInstallPreparationStatus('Securing the monitoring data directory...', DataPath());
+  SetInstallPreparationStatus(CustomMessage('Status_SecuringDataDirectory'), DataPath());
   if not RunDirectorySecurity(DataPath(), 'Data', ErrorText) then
     Exit;
   CompleteInstallPreparationStep;
@@ -516,8 +522,7 @@ begin
   if (not Exec(ExpandConstant('{sys}\WindowsPowerShell\v1.0\powershell.exe'), Parameters,
       '', SW_HIDE, ewWaitUntilTerminated, ResultCode)) or (ResultCode <> 0) then
   begin
-    ErrorText := 'Setup could not safely inspect or stop the installed tray process. ' +
-      'PowerShell exit code: ' + IntToStr(ResultCode);
+    ErrorText := FmtMessage(CustomMessage('Error_StopTray'), [IntToStr(ResultCode)]);
     Exit;
   end;
   Sleep(500);
@@ -548,13 +553,12 @@ begin
   if not Exec(ExpandConstant('{sys}\WindowsPowerShell\v1.0\powershell.exe'), Parameters,
       '', SW_HIDE, ewWaitUntilTerminated, ResultCode) then
   begin
-    ErrorText := 'Setup could not inspect the installed Disk Activity Monitor processes.';
+    ErrorText := CustomMessage('Error_InspectProcesses');
     Exit;
   end;
   if (ResultCode <> 0) and (ResultCode <> 10) then
   begin
-    ErrorText := 'Setup could not inspect the installed Disk Activity Monitor processes. ' +
-      'PowerShell exit code: ' + IntToStr(ResultCode);
+    ErrorText := FmtMessage(CustomMessage('Error_InspectProcessesExitCode'), [IntToStr(ResultCode)]);
     Exit;
   end;
   Running := ResultCode = 10;
@@ -576,7 +580,7 @@ begin
   ContentWidth := FormWidth - (2 * ContentLeft);
   PromptForm := CreateCustomForm(FormWidth, ScaleY(236), True, True);
   try
-    PromptForm.Caption := '{#AppName} Setup';
+    PromptForm.Caption := FmtMessage(CustomMessage('Running_Caption'), ['{#AppName}']);
 
     Title := TNewStaticText.Create(PromptForm);
     Title.Parent := PromptForm;
@@ -585,7 +589,7 @@ begin
     Title.Width := ContentWidth;
     Title.WordWrap := True;
     Title.Font.Style := [fsBold];
-    Title.Caption := 'Disk Activity Monitor must close before setup continues';
+    Title.Caption := CustomMessage('Running_Title');
     Title.AdjustHeight;
 
     Details := TNewStaticText.Create(PromptForm);
@@ -594,22 +598,18 @@ begin
     Details.Top := Title.Top + Title.Height + ScaleY(14);
     Details.Width := ContentWidth;
     Details.WordWrap := True;
-    Details.Caption :=
-      'Setup detected the tray dashboard or collector service running. They must be stopped ' +
-      'before setup writes the new application files.' + #13#10 + #13#10 +
-      'Choose Close automatically to let setup stop them now. Or close the tray and stop the ' +
-      'Disk Activity Monitor service yourself, then click I''ve closed them - continue.';
+    Details.Caption := CustomMessage('Running_Details');
     Details.AdjustHeight;
 
     ButtonWidth := PromptForm.CalculateButtonWidth([
-      'Close automatically and continue',
-      'I''ve closed them - continue',
-      'Cancel']);
+      CustomMessage('Running_AutomaticButton'),
+      CustomMessage('Running_ManualButton'),
+      SetupMessage(msgButtonCancel)]);
     ButtonTop := PromptForm.ClientHeight - ScaleY(47);
 
     AutomaticButton := TNewButton.Create(PromptForm);
     AutomaticButton.Parent := PromptForm;
-    AutomaticButton.Caption := 'Close automatically and continue';
+    AutomaticButton.Caption := CustomMessage('Running_AutomaticButton');
     AutomaticButton.ModalResult := mrYes;
     AutomaticButton.Width := ButtonWidth;
     AutomaticButton.Left := ContentLeft;
@@ -618,7 +618,7 @@ begin
 
     ManualButton := TNewButton.Create(PromptForm);
     ManualButton.Parent := PromptForm;
-    ManualButton.Caption := 'I''ve closed them - continue';
+    ManualButton.Caption := CustomMessage('Running_ManualButton');
     ManualButton.ModalResult := mrOk;
     ManualButton.Width := ButtonWidth;
     ManualButton.Left := AutomaticButton.Left + ButtonWidth + ScaleX(8);
@@ -626,7 +626,7 @@ begin
 
     CancelButton := TNewButton.Create(PromptForm);
     CancelButton.Parent := PromptForm;
-    CancelButton.Caption := 'Cancel';
+    CancelButton.Caption := SetupMessage(msgButtonCancel);
     CancelButton.ModalResult := mrCancel;
     CancelButton.Width := ButtonWidth;
     CancelButton.Left := ManualButton.Left + ButtonWidth + ScaleX(8);
@@ -670,7 +670,7 @@ begin
     end;
     if Choice <> mrOk then
     begin
-      ErrorText := 'Setup was canceled before the running application was closed.';
+      ErrorText := CustomMessage('Error_CanceledBeforeClose');
       Exit;
     end;
 
@@ -682,11 +682,7 @@ begin
       Exit;
     end;
 
-    MsgBox(
-      'Disk Activity Monitor is still running.' + #13#10 + #13#10 +
-      'Close the tray dashboard and stop the Disk Activity Monitor service, then click ' +
-      'I''ve closed them - continue again.',
-      mbInformation, MB_OK);
+    MsgBox(CustomMessage('Running_StillRunning'), mbInformation, MB_OK);
   end;
 end;
 
@@ -695,13 +691,12 @@ begin
   Result := False;
   if IsReparsePoint(Path) then
   begin
-    ErrorText := 'Setup refused to delete a settings file that is a reparse point:' + #13#10 + Path;
+    ErrorText := FmtMessage(CustomMessage('Error_SettingsFileReparsePoint'), [Path]);
     Exit;
   end;
   if FileExists(Path) and (not DeleteFile(Path)) then
   begin
-    ErrorText := 'Setup could not remove the settings file. Close any programs using it:' + #13#10 +
-      Path;
+    ErrorText := FmtMessage(CustomMessage('Error_SettingsFileInUse'), [Path]);
     Exit;
   end;
   Result := True;
@@ -712,8 +707,7 @@ begin
   Result := False;
   if DirExists(UserSettingsDirectory()) and IsReparsePoint(UserSettingsDirectory()) then
   begin
-    ErrorText := 'Setup refused to delete settings through a reparse point:' + #13#10 +
-      UserSettingsDirectory();
+    ErrorText := FmtMessage(CustomMessage('Error_SettingsDirectoryReparsePoint'), [UserSettingsDirectory()]);
     Exit;
   end;
   if not DeleteRegularFile(SettingsPath(), ErrorText) then
@@ -785,8 +779,7 @@ var
 procedure RetentionDeleteClick(Sender: TObject);
 begin
   if SuppressibleMsgBox(
-      RetentionDeleteWarning + #13#10 + #13#10 +
-      'Are you sure you want to continue?',
+      FmtMessage(CustomMessage('Retention_DeleteConfirm'), [RetentionDeleteWarning]),
       mbConfirmation, MB_YESNO, IDNO) = IDYES then
   begin
     RetentionDeleteConfirmed := True;
@@ -855,17 +848,18 @@ begin
 
     RetentionDeleteButton := TNewButton.Create(RetentionForm);
     RetentionDeleteButton.Parent := RetentionForm;
-    RetentionDeleteButton.Caption := '&Delete existing data';
+    RetentionDeleteButton.Caption := CustomMessage('Retention_DeleteButton');
     RetentionDeleteButton.ModalResult := mrNone;
     RetentionDeleteButton.Default := False;
     RetentionDeleteButton.OnClick := @RetentionDeleteClick;
 
-    ButtonWidth := RetentionForm.CalculateButtonWidth(['&Delete existing data', 'Keep existing data']);
+    ButtonWidth := RetentionForm.CalculateButtonWidth([
+      CustomMessage('Retention_DeleteButton'), CustomMessage('Retention_KeepButton')]);
 
     // Native dark mode paints the default/focused button blue. Keep is intentionally primary.
     RetentionKeepButton := TNewButton.Create(RetentionForm);
     RetentionKeepButton.Parent := RetentionForm;
-    RetentionKeepButton.Caption := 'Keep existing data';
+    RetentionKeepButton.Caption := CustomMessage('Retention_KeepButton');
     RetentionKeepButton.ModalResult := mrOk;
     RetentionKeepButton.Default := True;
     RetentionKeepButton.Width := ButtonWidth;
@@ -893,8 +887,8 @@ begin
   if DirExists(DataPath()) and IsReparsePoint(DataPath()) then
   begin
     SuppressibleMsgBox(
-      'Setup cannot use the Disk Activity Monitor data directory because it is a reparse point.' + #13#10 + #13#10 +
-      DataPath(), mbCriticalError, MB_OK, IDOK);
+      FmtMessage(CustomMessage('Error_DataDirectoryReparsePointAtStart'), [DataPath()]),
+      mbCriticalError, MB_OK, IDOK);
     Result := False;
     Exit;
   end;
@@ -903,29 +897,17 @@ begin
   if FileExists(SettingsPath()) or FileExists(UserSettingsPath()) or FileExists(AiSecretsPath()) then
     UseExistingSettings :=
       AskKeepExistingData(
-        'Settings from a previous installation were found',
-        'Machine settings, current-account preferences, or API credentials are already present.' + #13#10 + #13#10 +
-        'Keep existing data reuses your saved values. Settings added by this version use their ' +
-        'new defaults.' + #13#10 + #13#10 +
-        'Delete existing data starts from default settings and will remove saved API credentials. ' +
-        'Your monitoring history is not affected by this choice.',
-        'This deletes the existing machine settings, current-account preferences, and saved API ' +
-        'credentials. Monitoring history is not deleted.');
+        CustomMessage('Settings_PromptTitle'),
+        CustomMessage('Settings_PromptBody'),
+        CustomMessage('Settings_DeleteWarning'));
 
   KeepExistingDatabase := True;
   if FileExists(DatabasePath()) then
     KeepExistingDatabase :=
       AskKeepExistingData(
-        'A monitoring database from a previous installation was found',
-        DescribeExistingDatabase() + #13#10 + #13#10 +
-        'Keep existing data continues adding to this history, so your trends, endurance ' +
-        'history, and alert log carry over.' + #13#10 + #13#10 +
-        'Delete existing data starts a new, empty database. The existing file is renamed with ' +
-        'a timestamp beside it so you can inspect or remove it yourself; setup does not erase ' +
-        'your history.',
-        'This replaces the active monitoring database with a new, empty database. Your trends, ' +
-        'endurance history, and alert log will no longer appear in the app. The existing database ' +
-        'is renamed with a timestamp beside the new one; setup does not erase it.');
+        CustomMessage('Database_PromptTitle'),
+        FmtMessage(CustomMessage('Database_PromptBody'), [DescribeExistingDatabase()]),
+        CustomMessage('Database_DeleteWarning'));
   Result := True;
 end;
 
@@ -937,10 +919,7 @@ begin
   if FileExists(SettingsPath()) or FileExists(UserSettingsPath()) or FileExists(AiSecretsPath()) then
     KeepSettingsAfterUninstall :=
       SuppressibleMsgBox(
-        'Do you want to keep your Disk Activity Monitor settings for a future reinstall?' + #13#10 + #13#10 +
-        'Choose Yes to keep them, or No to delete the machine settings, ' +
-        'preferences, and saved API credentials for this Windows account.' + #13#10 + #13#10 +
-        'Your monitoring history will remain on this computer either way.',
+        CustomMessage('Uninstall_KeepSettingsPrompt'),
         mbConfirmation, MB_YESNO, IDYES) = IDYES;
   if not StopInstalledTray(ErrorText) then
   begin
@@ -982,7 +961,7 @@ begin
   Result := '';
   BeginInstallPreparation;
   try
-    SetInstallPreparationStatus('Validating the installation target...', ExpandConstant('{app}'));
+    SetInstallPreparationStatus(CustomMessage('Status_ValidatingTarget'), ExpandConstant('{app}'));
     if not ValidateInstallDirectory(Result) then
       Exit;
     CompleteInstallPreparationStep;
@@ -990,31 +969,29 @@ begin
     if not ConfirmRunningInstancesCanClose(Result) then
       Exit;
 
-    SetInstallPreparationStatus('Closing the existing tray application...', '');
+    SetInstallPreparationStatus(CustomMessage('Status_ClosingTray'), '');
     if not StopInstalledTray(Result) then
       Exit;
     CompleteInstallPreparationStep;
 
-    SetInstallPreparationStatus('Stopping the collector service...', '');
+    SetInstallPreparationStatus(CustomMessage('Status_StoppingService'), '');
     if ServiceExists() then
       Exec(ExpandConstant('{sys}\sc.exe'), 'stop {#ServiceName}', '', SW_HIDE, ewWaitUntilTerminated, rc);
     CompleteInstallPreparationStep;
 
-    SetInstallPreparationStatus('Waiting for the collector service to stop...', '');
+    SetInstallPreparationStatus(CustomMessage('Status_WaitingForServiceStop'), '');
     Sleep(1500);
     CompleteInstallPreparationStep;
 
-    SetInstallPreparationStatus('Removing the previous collector service...', '');
+    SetInstallPreparationStatus(CustomMessage('Status_RemovingService'), '');
     if ServiceExists() then
       Exec(ExpandConstant('{sys}\sc.exe'), 'delete {#ServiceName}', '', SW_HIDE, ewWaitUntilTerminated, rc);
     CompleteInstallPreparationStep;
 
-    SetInstallPreparationStatus('Waiting for service removal to complete...', '');
+    SetInstallPreparationStatus(CustomMessage('Status_WaitingForServiceRemoval'), '');
     if not WaitForServiceRemoval(30000) then
     begin
-      Result := 'Setup could not unregister the existing "{#ServiceDisplay}" service.' + #13#10 +
-        'A deletion stays pending while something still holds the service open.' + #13#10 + #13#10 +
-        'Close the Services console (services.msc) and Task Manager, then run setup again.';
+      Result := FmtMessage(CustomMessage('Error_UnregisterService'), ['{#ServiceDisplay}']);
       Exit;
     end;
     CompleteInstallPreparationStep;
@@ -1025,7 +1002,7 @@ begin
     if not SecureDataDirectory(Result) then
       Exit;
 
-    SetInstallPreparationStatus('Applying your settings choice...', '');
+    SetInstallPreparationStatus(CustomMessage('Status_ApplyingSettingsChoice'), '');
     if not UseExistingSettings then
     begin
       if not DeleteSelectedSettings(Result) then
@@ -1033,7 +1010,7 @@ begin
     end;
     CompleteInstallPreparationStep;
 
-    SetInstallPreparationStatus('Applying your database choice...', '');
+    SetInstallPreparationStatus(CustomMessage('Status_ApplyingDatabaseChoice'), '');
     if not KeepExistingDatabase then
     begin
       if not ArchiveExistingDatabase(Result) then
@@ -1054,10 +1031,9 @@ procedure CurStepChanged(CurStep: TSetupStep);
 begin
   if (CurStep = ssDone) and (not ServiceExists()) then
     MsgBox(
-      'Setup finished copying files, but the "{#ServiceDisplay}" service is not registered.' + #13#10 + #13#10 +
-      'Collection will not run until it exists. Run setup again, or register it manually with:' + #13#10 +
-      'sc create {#ServiceName} binPath= "' + ExpandConstant('{app}\service\{#ServiceExe}') +
-      '" start= auto obj= LocalSystem', mbError, MB_OK);
+      FmtMessage(CustomMessage('Error_ServiceNotRegistered'), ['{#ServiceDisplay}',
+        'sc create {#ServiceName} binPath= "' + ExpandConstant('{app}\service\{#ServiceExe}') +
+        '" start= auto obj= LocalSystem']), mbError, MB_OK);
 end;
 
 // Setup unregisters the old service before copying files. If the install then aborts (a locked
@@ -1085,8 +1061,6 @@ begin
   if (CurUninstallStep = usPostUninstall) and (not KeepSettingsAfterUninstall) then
   begin
     if not DeleteSelectedSettings(ErrorText) then
-      MsgBox(
-        ErrorText + #13#10 + #13#10 +
-        'You can remove the files manually after checking their paths.', mbError, MB_OK);
+      MsgBox(FmtMessage(CustomMessage('Uninstall_RemoveSettingsFailed'), [ErrorText]), mbError, MB_OK);
   end;
 end;

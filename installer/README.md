@@ -26,6 +26,55 @@ version. Choosing fresh settings removes machine `config.json` and the current a
 `user-settings.json` and DPAPI-protected `ai-secrets.json`; monitoring history remains. The
 packaged uninstaller offers the same settings choice.
 
+## Languages
+
+Setup and the uninstaller are prepared for 10 languages. With `ShowLanguageDialog=auto` and the
+default `LanguageDetectionMethod` (`uilanguage`), setup uses the language that matches the Windows
+display language and shows the language dialog only when none matches (English, listed first, is
+preselected there). The uninstaller uses the language that was chosen during installation.
+
+Each `[Languages]` entry in `DiskActivityMonitor.iss` combines two message files: Inno Setup's
+wizard texts, then this app's own texts.
+
+| Language | `[Languages]` Name | Wizard messages | App messages (`Languages\`) |
+| --- | --- | --- | --- |
+| English | `english` | `compiler:Default.isl` | `DiskActivityMonitor.en.isl` |
+| Chinese (Simplified) | `chinesesimplified` | `Languages\ChineseSimplified.isl` * | `DiskActivityMonitor.zh-Hans.isl` |
+| Hindi | `hindi` | `Languages\Hindi.isl` * | `DiskActivityMonitor.hi.isl` |
+| Spanish | `spanish` | `compiler:Languages\Spanish.isl` | `DiskActivityMonitor.es.isl` |
+| Arabic (right-to-left) | `arabic` | `compiler:Languages\Arabic.isl` | `DiskActivityMonitor.ar.isl` |
+| French | `french` | `compiler:Languages\French.isl` | `DiskActivityMonitor.fr.isl` |
+| Bengali | `bengali` | `Languages\Bengali.isl` * | `DiskActivityMonitor.bn.isl` |
+| Portuguese (Brazil) | `portuguese` | `compiler:Languages\BrazilianPortuguese.isl` | `DiskActivityMonitor.pt.isl` |
+| Russian | `russian` | `compiler:Languages\Russian.isl` | `DiskActivityMonitor.ru.isl` |
+| Indonesian | `indonesian` | `Languages\Indonesian.isl` * | `DiskActivityMonitor.id.isl` |
+
+\* Inno Setup does not ship these languages. Each file is a copy of Inno Setup 6.5's `Default.isl`
+with its own `[LangOptions]` (`LanguageName`, `LanguageID`, `LanguageCodePage`) and still-English
+messages; its first line reads `; Translation pending: copy of Inno Setup 6.5 Default.isl`.
+
+**App messages.** Every user-visible text of the script (tasks, shortcut names, status lines,
+prompts, buttons, errors and the service description) is a key in the `[CustomMessages]` section
+of `Languages\DiskActivityMonitor.<code>.isl`. Sections reference it as `{cm:Key}` and `[Code]` as
+`CustomMessage('Key')` or `FmtMessage(CustomMessage('Key'), [...])`. Shortcuts such as
+"Uninstall Disk Activity Monitor" reuse Inno's built-in, already translated `UninstallProgram`
+message, and the Cancel button uses `SetupMessage(msgButtonCancel)`.
+`DiskActivityMonitor.en.isl` is the source of truth: a comment above each key says where the text
+appears and what `%1`, `%2` contain. The other nine files are English copies whose first line reads
+`; Translation pending: copy of DiskActivityMonitor.en.isl` until a translator replaces them.
+
+**Adding or changing text.** Add the key with a translator comment to `DiskActivityMonitor.en.isl`
+and the same key (English text for now) to every other `DiskActivityMonitor.<code>.isl`.
+`InstallerScriptTests` checks that every key the script uses is defined, that every language file
+has exactly the English keys with the same `%1`..`%9` placeholders, and that every referenced
+language file exists and is saved as UTF-8 with a BOM.
+
+**Translating.** Replace only the text after `=`; keep key names, every `%1`..`%9`, `%n` line
+breaks, a single `&` in button captions, and the product name. Save as UTF-8 **with BOM** (Inno
+Setup garbles non-ASCII text without it) and delete the "Translation pending" line. Dates in the
+existing-database prompt keep their fixed `yyyy-mm-dd h:mm AM/PM` format and sizes keep `.` and
+`KB`/`MB`/`GB`; paths and the `sc create` command stay literal.
+
 ## Building locally
 
 Run from the repository root:
