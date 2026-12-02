@@ -21,14 +21,21 @@ public sealed class LiveDiskChart : FrameworkElement
     public Brush AxisBrush { get; set; } = new SolidColorBrush(Color.FromRgb(0x55, 0x5A, 0x60));
     public Brush TextBrush { get; set; } = new SolidColorBrush(Color.FromRgb(0xB8, 0xBE, 0xC6));
 
+    public LiveDiskChart()
+    {
+        // The chart draws its own text and keeps a left-to-right time axis in every language, so a
+        // right-to-left window must not mirror it.
+        FlowDirection = System.Windows.FlowDirection.LeftToRight;
+    }
+
     public void SetData(IReadOnlyList<LiveDiskPoint>? points)
     {
         IReadOnlyList<LiveDiskPoint> safePoints = points ?? [];
         _series =
         [
-            new ChartSeries("read", "Read", ReadBrush,
+            new ChartSeries("read", Loc.T("Chart_Read"), ReadBrush,
                 safePoints.Select(point => new TimeValuePoint(point.TimestampUtc, point.ReadMbps)).ToList()),
-            new ChartSeries("write", "Write", WriteBrush,
+            new ChartSeries("write", Loc.T("Chart_Write"), WriteBrush,
                 safePoints.Select(point => new TimeValuePoint(point.TimestampUtc, point.WriteMbps)).ToList()),
         ];
         _hoverTooltip.Hide();
@@ -59,7 +66,7 @@ public sealed class LiveDiskChart : FrameworkElement
         IReadOnlyList<ChartSeries> populated = _series.Where(series => series.Points.Count > 0).ToList();
         if (populated.Count == 0)
         {
-            FormattedText empty = MakeText("Waiting for granular collector samples...", typeface, 11, TextBrush, dpi);
+            FormattedText empty = MakeText(Loc.T("Chart_WaitingForSamples"), typeface, 11, TextBrush, dpi);
             drawingContext.DrawText(empty, new Point((width - empty.Width) / 2, (height - empty.Height) / 2));
             return;
         }

@@ -1348,4 +1348,608 @@
     <value>Disk Activity Monitor - {0}</value>
     <comment>Message box caption. {0} = the warning title</comment>
   </data>
+  <data name="Chart_NoDataYet" xml:space="preserve">
+    <value>No data yet - the collector needs a few minutes of history.</value>
+    <comment>Text drawn in the middle of an empty bar chart (write volume per hour/day/week, write timeline) before any data has been collected.</comment>
+  </data>
+  <data name="Chart_NoWriteActivity" xml:space="preserve">
+    <value>No write activity in this window.</value>
+    <comment>Text drawn in the middle of the empty 'Share of writes by process' donut chart when the selected time window has no writes.</comment>
+  </data>
+  <data name="Chart_NoWriteHistory" xml:space="preserve">
+    <value>No write history in this range yet.</value>
+    <comment>Text drawn in the middle of the empty 'Total written over time' chart.</comment>
+  </data>
+  <data name="Chart_Read" xml:space="preserve">
+    <value>Read</value>
+    <comment>Name of the read-throughput line in the live disk activity chart; first line of its hover tooltip. Keep short.</comment>
+  </data>
+  <data name="Chart_Write" xml:space="preserve">
+    <value>Write</value>
+    <comment>Name of the write-throughput line in the live disk activity chart; first line of its hover tooltip. Keep short.</comment>
+  </data>
+  <data name="Chart_WaitingForSamples" xml:space="preserve">
+    <value>Waiting for granular collector samples...</value>
+    <comment>Text drawn in the middle of the empty live disk activity chart until the collector delivers its first samples.</comment>
+  </data>
+  <data name="Chart_ValueWritten" xml:space="preserve">
+    <value>{0} written</value>
+    <comment>Second line of the hover tooltip on a point of the 'Total written over time' chart. {0} = total amount written up to that time, e.g. '1.2 TB'.</comment>
+  </data>
+  <data name="Files_OtherProcesses" xml:space="preserve">
+    <value>Other processes</value>
+    <comment>Legend label of the donut-chart wedge that groups every process outside the top ranks (file breakdown analytics). Keep short.</comment>
+  </data>
+  <data name="Files_TrackedShareEmpty" xml:space="preserve">
+    <value>No tracked file writes were recorded on the selected disks in this window.</value>
+    <comment>Caption under the 'Share of writes by process' donut chart in the All files view when nothing was recorded.</comment>
+  </data>
+  <data name="Files_TrackedShare" xml:space="preserve">
+    <value>Process share of {0} in tracked writes on the selected disks.</value>
+    <comment>Caption under the 'Share of writes by process' donut chart in the All files view. {0} = total tracked bytes written, e.g. '3.4 GB'.</comment>
+  </data>
+  <data name="Files_TrackedTimelineEmpty" xml:space="preserve">
+    <value>No per-minute tracked file samples on the selected disks in this window.</value>
+    <comment>Caption under the 'Write volume over time' bar chart in the All files view when nothing was recorded.</comment>
+  </data>
+  <data name="Files_TimelineGrouped" xml:space="preserve">
+    <value>{0:N0} recorded minute(s) grouped into {1} interval(s); tall bars are write bursts.</value>
+    <comment>Caption under the 'Write volume over time' bar chart in the file breakdown. {0} = number of minutes that have samples, e.g. '1,240'; {1} = number of bars, e.g. '48'.</comment>
+  </data>
+  <data name="Files_TypesGroupedFromPairs" xml:space="preserve">
+    <value>Grouped from {0:N0} tracked process/file pair(s) on the selected disks.</value>
+    <comment>Caption under 'Bytes written by file type' in the All files view. {0} = number of process/file pairs, e.g. '200'.</comment>
+  </data>
+  <data name="Files_ProcessShareEmpty" xml:space="preserve">
+    <value>No write activity was recorded for any process in this window.</value>
+    <comment>Caption under the 'Share of writes by process' donut chart in a process's file breakdown when nothing was recorded.</comment>
+  </data>
+  <data name="Files_ProcessShare" xml:space="preserve">
+    <value>{0} accounts for {1:P0} of all recorded writes in this window.</value>
+    <comment>Caption under the 'Share of writes by process' donut chart. {0} = process name, e.g. 'chrome'; {1} = its share as a percentage, e.g. '42%'.</comment>
+  </data>
+  <data name="Files_ProcessTimelineEmpty" xml:space="preserve">
+    <value>No per-minute samples for this process in the selected window.</value>
+    <comment>Caption under the 'Write volume over time' bar chart in a process's file breakdown when the process has no samples.</comment>
+  </data>
+  <data name="Files_TypesGroupedFromFiles" xml:space="preserve">
+    <value>Grouped from the {0:N0} busiest tracked file(s) for {1}.</value>
+    <comment>Caption under 'Bytes written by file type' in a process's file breakdown. {0} = number of files, e.g. '200'; {1} = process name, e.g. 'chrome'.</comment>
+  </data>
+  <data name="Files_OtherTypes" xml:space="preserve">
+    <value>Other</value>
+    <comment>Row label in 'Bytes written by file type' that groups all remaining file extensions. Keep short.</comment>
+  </data>
+  <data name="Files_NoExtension" xml:space="preserve">
+    <value>(no extension)</value>
+    <comment>Row label in 'Bytes written by file type' for files whose name has no extension; also quoted in the live-tail message about binary files. Keep short.</comment>
+  </data>
+  <data name="Files_OpenedFolder" xml:space="preserve">
+    <value>Opened the containing folder for {0}.</value>
+    <comment>Status line at the bottom of the file breakdown. {0} = file name, e.g. 'app.log'.</comment>
+  </data>
+  <data name="Files_OpenFolderFailed" xml:space="preserve">
+    <value>The containing folder for {0} could not be opened.</value>
+    <comment>Status line at the bottom of the file breakdown. {0} = file name, e.g. 'app.log'.</comment>
+  </data>
+  <data name="Files_CopiedPath" xml:space="preserve">
+    <value>Copied full path for {0} to the clipboard.</value>
+    <comment>Status line at the bottom of the file breakdown. {0} = file name, e.g. 'app.log'.</comment>
+  </data>
+  <data name="Files_ClipboardUnavailable" xml:space="preserve">
+    <value>The clipboard is currently unavailable.</value>
+    <comment>Status line when copying to the clipboard fails (file breakdown and handle trace dialog).</comment>
+  </data>
+  <data name="Files_TailEmptyFile" xml:space="preserve">
+    <value>The file is currently empty; new lines appear here as they are written.</value>
+    <comment>Status line in the live file tail viewer.</comment>
+  </data>
+  <data name="Files_TailShowingNewest" xml:space="preserve">
+    <value>Showing the newest bounded tail ({0:N0} line(s)); earlier content was skipped. Watching for new output.</value>
+    <comment>Status line in the live file tail viewer. {0} = number of lines shown, e.g. '1,000'.</comment>
+  </data>
+  <data name="Files_TailShowingLast" xml:space="preserve">
+    <value>Showing the last {0:N0} line(s). Watching for new output.</value>
+    <comment>Status line in the live file tail viewer. {0} = number of lines shown, e.g. '200'.</comment>
+  </data>
+  <data name="Files_TailBinaryExtension" xml:space="preserve">
+    <value>"{0}" is on the binary extensions list, so this file is not tailed as text. Adjust the list in Settings if it should be treated as text.</value>
+    <comment>Status line in the live file tail viewer for a file treated as binary. {0} = file extension, e.g. '.db', or the text of Files_NoExtension.</comment>
+  </data>
+  <data name="Files_TailRestarted" xml:space="preserve">
+    <value>The file was truncated or replaced; the view restarted from the beginning.</value>
+    <comment>Status line in the live file tail viewer.</comment>
+  </data>
+  <data name="Files_TailLiveClipped" xml:space="preserve">
+    <value>Live. A large burst or display limit clipped older text; {0:N0} line(s) buffered.</value>
+    <comment>Status line in the live file tail viewer. {0} = number of lines kept, e.g. '5,000'.</comment>
+  </data>
+  <data name="Files_TailLiveBuffered" xml:space="preserve">
+    <value>Live. {0:N0} line(s) buffered.</value>
+    <comment>Status line in the live file tail viewer. {0} = number of lines kept, e.g. '120'.</comment>
+  </data>
+  <data name="Files_TailResume" xml:space="preserve">
+    <value>Resume</value>
+    <comment>Button in the live file tail viewer that shows new lines again after Pause. Keep short.</comment>
+  </data>
+  <data name="Files_TailPaused" xml:space="preserve">
+    <value>Paused. New output is still being written but is not shown.</value>
+    <comment>Status line in the live file tail viewer while it is paused.</comment>
+  </data>
+  <data name="Files_TailLive" xml:space="preserve">
+    <value>Live.</value>
+    <comment>Status line in the live file tail viewer after it is resumed. Keep short.</comment>
+  </data>
+  <data name="Files_DeleteTitle" xml:space="preserve">
+    <value>Delete {0}?</value>
+    <comment>Title of the delete-file confirmation dialog. {0} = file name, e.g. 'cache.bin'.</comment>
+  </data>
+  <data name="Files_DeleteWarning" xml:space="preserve">
+    <value>This permanently removes the file from disk. It is not sent to the Recycle Bin and cannot be undone from here.</value>
+    <comment>Message in the delete-file confirmation dialog. 'Recycle Bin' is the Windows feature; use its name in your language.</comment>
+  </data>
+  <data name="Files_FileDeleted" xml:space="preserve">
+    <value>File deleted</value>
+    <comment>Title of the delete-file dialog after the file was removed.</comment>
+  </data>
+  <data name="Files_FileNotDeleted" xml:space="preserve">
+    <value>The file was not deleted</value>
+    <comment>Title of the delete-file dialog when deleting failed.</comment>
+  </data>
+  <data name="Files_CheckingLockers" xml:space="preserve">
+    <value>Checking which processes have this file open...</value>
+    <comment>Progress line in the delete-file dialog while the Sysinternals Handle tool runs.</comment>
+  </data>
+  <data name="Files_HandleNotInstalled" xml:space="preserve">
+    <value>Sysinternals Handle is not installed.</value>
+    <comment>Line in the delete-file dialog. 'Sysinternals Handle' is a product name; do not translate it.</comment>
+  </data>
+  <data name="Files_HandleNoOutput" xml:space="preserve">
+    <value>Handle did not return any output.</value>
+    <comment>Status line when the Sysinternals Handle tool produced no output. 'Handle' is the tool's name; do not translate it.</comment>
+  </data>
+  <data name="Files_LockersOne" xml:space="preserve">
+    <value>1 process currently has this file open:</value>
+    <comment>Heading above the list of processes holding a file open, when there is exactly one.</comment>
+  </data>
+  <data name="Files_LockersMany" xml:space="preserve">
+    <value>{0} processes currently have this file open:</value>
+    <comment>Heading above the list of processes holding a file open. {0} = number of processes (2 or more), e.g. '3'.</comment>
+  </data>
+  <data name="Files_NoLockersElevated" xml:space="preserve">
+    <value>No process currently holds an open handle to this file, so the failure was not a lock. It is most likely a permission or attribute problem.</value>
+    <comment>Result of a file lock check when the app runs as administrator.</comment>
+  </data>
+  <data name="Files_NoLockersNotElevated" xml:space="preserve">
+    <value>No open handle was found, but this app is not running as administrator, so handles held by other accounts are not visible. Run Disk Activity Monitor as administrator for a complete answer.</value>
+    <comment>Result of a file lock check when the app does not run as administrator.</comment>
+  </data>
+  <data name="Files_Pid" xml:space="preserve">
+    <value>PID {0}</value>
+    <comment>Column in the list of processes holding a file open. {0} = Windows process ID, e.g. '4812'. Keep short.</comment>
+  </data>
+  <data name="Files_HandlesForProcess" xml:space="preserve">
+    <value>Open handles for {0}</value>
+    <comment>Title of the handle trace dialog for a process. {0} = process name, e.g. 'chrome'.</comment>
+  </data>
+  <data name="Files_HandlesForProcessSubtitle" xml:space="preserve">
+    <value>Every file, key and object this process currently holds open.</value>
+    <comment>Subtitle of the handle trace dialog for a process.</comment>
+  </data>
+  <data name="Files_WhoHasFileOpen" xml:space="preserve">
+    <value>Who has {0} open?</value>
+    <comment>Title of the handle trace dialog for one file. {0} = file name, e.g. 'app.log'.</comment>
+  </data>
+  <data name="Files_RunningHandle" xml:space="preserve">
+    <value>Running Handle...</value>
+    <comment>Status line while the Sysinternals Handle tool runs. 'Handle' is the tool's name; do not translate it.</comment>
+  </data>
+  <data name="Files_HandleEmptyOutput" xml:space="preserve">
+    <value>Handle returned no output for this target.</value>
+    <comment>Shown in the output box of the handle trace dialog. 'Handle' is the tool's name; do not translate it.</comment>
+  </data>
+  <data name="Files_HandleSummary" xml:space="preserve">
+    <value>{0:N0} open handle(s), {1:N0} of them files.</value>
+    <comment>Status line of the handle trace dialog for a process. {0} = number of open handles, e.g. '1,532'; {1} = how many of them are files, e.g. '87'.</comment>
+  </data>
+  <data name="Files_HandleSummaryNotElevated" xml:space="preserve">
+    <value>{0:N0} open handle(s), {1:N0} of them files. Run as administrator to include handles owned by other accounts.</value>
+    <comment>Same as Files_HandleSummary, shown when the app does not run as administrator. {0} = number of open handles; {1} = how many of them are files.</comment>
+  </data>
+  <data name="Files_HandleSource" xml:space="preserve">
+    <value>Source: {0}</value>
+    <comment>Footer of the handle trace dialog. {0} = full path of the Handle executable, e.g. 'C:\ProgramData\DiskActivityMonitor\handle64.exe'.</comment>
+  </data>
+  <data name="Files_HandleInstallPrompt" xml:space="preserve">
+    <value>Handle is a free Microsoft Sysinternals utility that lists open file handles. It was not found on PATH or in {0}. Downloading it fetches {1} and stores the executable next to the monitoring database. Nothing is installed system-wide.</value>
+    <comment>Explanation in the handle trace dialog before the tool is downloaded. {0} = data folder, e.g. 'C:\ProgramData\DiskActivityMonitor'; {1} = download URL. Keep 'Handle', 'Microsoft Sysinternals' and 'PATH' as they are.</comment>
+  </data>
+  <data name="Files_DownloadingHandle" xml:space="preserve">
+    <value>Downloading Handle from Sysinternals...</value>
+    <comment>Status line while the Sysinternals Handle tool downloads. 'Handle' and 'Sysinternals' are names.</comment>
+  </data>
+  <data name="Files_HandleDownloadFailed" xml:space="preserve">
+    <value>Handle could not be downloaded: {0}</value>
+    <comment>Status line in the handle trace dialog. {0} = error message from the system (may be in English).</comment>
+  </data>
+  <data name="Files_OutputCopied" xml:space="preserve">
+    <value>Output copied to the clipboard.</value>
+    <comment>Footer of the handle trace dialog after 'Copy output'.</comment>
+  </data>
+  <data name="Files_DatabaseWarning" xml:space="preserve">
+    <value>The monitoring database is {0}, above your {1:0.##} GB threshold. Compacting rebuilds the file and returns space freed by expired history.</value>
+    <comment>Message of the database-size dialog and body of its Windows notification. {0} = database size, e.g. '12.4 GB'; {1} = the configured threshold in GB, e.g. '10'.</comment>
+  </data>
+  <data name="Files_DatabaseDetail" xml:space="preserve">
+    <value>Database {0}  ·  write-ahead log {1}  ·  index {2}. Compaction can take a while on a large file and briefly blocks the collector; no history is lost.</value>
+    <comment>Detail line in the database-size dialog. {0}, {1}, {2} = sizes of the database file, its write-ahead log and its shared-memory index, e.g. '9.1 GB'.</comment>
+  </data>
+  <data name="Files_DatabaseToastTitle" xml:space="preserve">
+    <value>Disk Activity Monitor database is large</value>
+    <comment>Title of the Windows notification about the size of the monitoring database.</comment>
+  </data>
+  <data name="Files_Compacting" xml:space="preserve">
+    <value>Compacting...</value>
+    <comment>Button text while the database is being compacted. Keep short.</comment>
+  </data>
+  <data name="Files_Rebuilding" xml:space="preserve">
+    <value>Rebuilding the database. This can take several minutes on a large file.</value>
+    <comment>Detail line in the database-size dialog during compaction.</comment>
+  </data>
+  <data name="Files_CompactionComplete" xml:space="preserve">
+    <value>Compaction complete</value>
+    <comment>Title of the database-size dialog after a successful compaction.</comment>
+  </data>
+  <data name="Files_CompactionFailed" xml:space="preserve">
+    <value>Compaction failed</value>
+    <comment>Title of the database-size dialog after a failed compaction.</comment>
+  </data>
+  <data name="Files_CompactionReclaimed" xml:space="preserve">
+    <value>Reclaimed {0}. The database is now {1}.</value>
+    <comment>Message after a successful compaction. {0} = space freed, e.g. '2.1 GB'; {1} = new database size, e.g. '7.9 GB'.</comment>
+  </data>
+  <data name="Files_CompactionError" xml:space="preserve">
+    <value>The database could not be compacted: {0}</value>
+    <comment>Message after a failed compaction. {0} = error message (may be in English).</comment>
+  </data>
+  <data name="Files_DatabaseCurrentSize" xml:space="preserve">
+    <value>Currently {0} on disk.</value>
+    <comment>Caption beside the database-size threshold in Settings. {0} = current database size, e.g. '1.3 GB'.</comment>
+  </data>
+  <data name="Files_CompactDatabaseTitle" xml:space="preserve">
+    <value>Compact the monitoring database</value>
+    <comment>Title of the database dialog opened with 'Compact database now' in Settings.</comment>
+  </data>
+  <data name="Files_CompactDatabaseMessage" xml:space="preserve">
+    <value>The database is {0}. Compacting rebuilds the file and returns space freed by expired history.</value>
+    <comment>Message of the database dialog opened from Settings. {0} = database size, e.g. '1.3 GB'.</comment>
+  </data>
+  <data name="Suspend_Duration5Minutes" xml:space="preserve">
+    <value>5 minutes</value>
+    <comment>Item in the 'Snooze for' and 'Suspend for' selection boxes of notifications and in the dashboard's snooze menu. Keep short.</comment>
+  </data>
+  <data name="Suspend_Duration15Minutes" xml:space="preserve">
+    <value>15 minutes</value>
+    <comment>Item in the 'Suspend for' selection box of notifications. Keep short.</comment>
+  </data>
+  <data name="Suspend_Duration30Minutes" xml:space="preserve">
+    <value>30 minutes</value>
+    <comment>Item in the 'Snooze for' and 'Suspend for' selection boxes of notifications and in the dashboard's snooze menu. Keep short.</comment>
+  </data>
+  <data name="Suspend_Duration1Hour" xml:space="preserve">
+    <value>1 hour</value>
+    <comment>Item in the 'Snooze for' and 'Suspend for' selection boxes of notifications and in the dashboard's snooze menu. Keep short.</comment>
+  </data>
+  <data name="Suspend_Duration1Day" xml:space="preserve">
+    <value>1 day</value>
+    <comment>Item in the 'Snooze for' selection box of notifications and in the dashboard's snooze menu. Keep short.</comment>
+  </data>
+  <data name="Suspend_Duration1Week" xml:space="preserve">
+    <value>1 week</value>
+    <comment>Item in the 'Snooze for' selection box of notifications and in the dashboard's snooze menu. Keep short.</comment>
+  </data>
+  <data name="Suspend_UntilIResumeIt" xml:space="preserve">
+    <value>Until I resume it</value>
+    <comment>Last item in the 'Suspend for' selection box of notifications: the process stays suspended until the user resumes it. Keep short.</comment>
+  </data>
+  <data name="Suspend_GateTimeout" xml:space="preserve">
+    <value>Timed out waiting for another suspend or resume to finish.</value>
+    <comment>Error shown in the dashboard after 'Could not resume ...:' when another suspend or resume kept the process list locked too long.</comment>
+  </data>
+  <data name="Toast_SnoozeFor" xml:space="preserve">
+    <value>Snooze for</value>
+    <comment>Title of the duration selection box in an alert notification. Keep short.</comment>
+  </data>
+  <data name="Toast_SuspendFor" xml:space="preserve">
+    <value>Suspend for</value>
+    <comment>Title of the duration selection box in a notification that offers to suspend a process. Keep short.</comment>
+  </data>
+  <data name="Toast_SuspendProcess" xml:space="preserve">
+    <value>Suspend {0}</value>
+    <comment>Notification button that suspends the process. {0} = process name, e.g. 'HandBrake'. Keep short.</comment>
+  </data>
+  <data name="Toast_SnoozeProcess" xml:space="preserve">
+    <value>Snooze {0}</value>
+    <comment>Notification button that silences alerts for one process. {0} = process name, e.g. 'HandBrake'. Keep short.</comment>
+  </data>
+  <data name="Toast_SnoozeThisDisk" xml:space="preserve">
+    <value>Snooze this disk</value>
+    <comment>Notification button on a drive endurance warning that silences it for the chosen time. Keep short.</comment>
+  </data>
+  <data name="Toast_SnoozeAllAlerts" xml:space="preserve">
+    <value>Snooze all alerts</value>
+    <comment>Notification button that silences every alert for the chosen time. Keep short.</comment>
+  </data>
+  <data name="Toast_Dismiss" xml:space="preserve">
+    <value>Dismiss</value>
+    <comment>Notification button that dismisses the alert or warning. Keep short.</comment>
+  </data>
+  <data name="Toast_SuspendNow" xml:space="preserve">
+    <value>Suspend now</value>
+    <comment>Notification button that confirms suspending a process for an auto-suspend rule. Keep short.</comment>
+  </data>
+  <data name="Toast_Ignore" xml:space="preserve">
+    <value>Ignore</value>
+    <comment>Notification button that declines suspending a process. Keep short.</comment>
+  </data>
+  <data name="Toast_Resume" xml:space="preserve">
+    <value>Resume</value>
+    <comment>Notification button that resumes a suspended process. Keep short.</comment>
+  </data>
+  <data name="Toast_HighWritesTitle" xml:space="preserve">
+    <value>High logical writes: {0}</value>
+    <comment>Notification title when one process writes more than its hourly limit. {0} = process name, e.g. 'HandBrake'.</comment>
+  </data>
+  <data name="Toast_HighCombinedWritesTitle" xml:space="preserve">
+    <value>High combined logical writes</value>
+    <comment>Notification title when all processes together write more than their hourly limit.</comment>
+  </data>
+  <data name="Toast_WriteWindows" xml:space="preserve">
+    <value>5m: {0}, 15m: {1}, 30m: {2}, 24h: {3}</value>
+    <comment>Start of several notification texts: amount written in the last 5 minutes, 15 minutes, 30 minutes and 24 hours. {0}-{3} = sizes, e.g. '1.2 GB'. Keep it compact; m = minutes, h = hours.</comment>
+  </data>
+  <data name="Toast_HourLimitBody" xml:space="preserve">
+    <value>{0}. 1h limit: {1}.</value>
+    <comment>Notification text for an hourly write alert. {0} = the recent-writes summary (Toast_WriteWindows); {1} = hourly limit, e.g. '5 GB'. 1h = one hour.</comment>
+  </data>
+  <data name="Toast_DayLimitBody" xml:space="preserve">
+    <value>{0}. 24h limit: {1}.</value>
+    <comment>Notification text for a daily drive-write warning. {0} = the recent-writes summary (Toast_WriteWindows); {1} = daily limit, e.g. '100 GB'. 24h = 24 hours.</comment>
+  </data>
+  <data name="Toast_DayCriticalLimitBody" xml:space="preserve">
+    <value>{0}. 24h critical limit: {1}.</value>
+    <comment>Notification text when a drive passes its critical daily write limit. {0} = the recent-writes summary (Toast_WriteWindows); {1} = critical daily limit, e.g. '250 GB'.</comment>
+  </data>
+  <data name="Toast_SsdWearBody" xml:space="preserve">
+    <value>SMART endurance used: {0:0.#}% (warning {1:0.#}%). Back up data and plan replacement.</value>
+    <comment>Notification text for an SSD wear alert. {0} = percentage of rated endurance used, e.g. '92'; {1} = warning threshold percentage, e.g. '85'. SMART is a technology name.</comment>
+  </data>
+  <data name="Toast_ProjectedLifeBody" xml:space="preserve">
+    <value>Projected life: ~{0} at the recent write rate.</value>
+    <comment>Notification text for a drive endurance projection. {0} = remaining time, e.g. '3.2 years' or '6 months' (Toast_Years, Toast_Months, Toast_OneMonth). ~ means approximately.</comment>
+  </data>
+  <data name="Toast_ProjectedLifeUnknownBody" xml:space="preserve">
+    <value>Projected life: ~an unknown time at the recent write rate.</value>
+    <comment>Notification text for a drive endurance projection when the remaining time cannot be estimated.</comment>
+  </data>
+  <data name="Toast_UnknownTime" xml:space="preserve">
+    <value>an unknown time</value>
+    <comment>Remaining drive life when it cannot be estimated, as a phrase inside a sentence.</comment>
+  </data>
+  <data name="Toast_Years" xml:space="preserve">
+    <value>{0:0.0} years</value>
+    <comment>Remaining drive life in a notification. {0} = number of years, 1 or more, e.g. '3.2'.</comment>
+  </data>
+  <data name="Toast_OneMonth" xml:space="preserve">
+    <value>1 month</value>
+    <comment>Remaining drive life of one month in a notification.</comment>
+  </data>
+  <data name="Toast_Months" xml:space="preserve">
+    <value>{0} months</value>
+    <comment>Remaining drive life in a notification. {0} = number of months, 2 to 12.</comment>
+  </data>
+  <data name="Toast_ControllerErrorBody" xml:space="preserve">
+    <value>Windows logged {0:0} Disk event 11 error. Back up data; check cable, port, power, enclosure, or controller.</value>
+    <comment>Notification text when Windows logged one storage controller error. {0} = 1. 'Disk event 11' names the Windows event (source Disk, ID 11).</comment>
+  </data>
+  <data name="Toast_ControllerErrorsBody" xml:space="preserve">
+    <value>Windows logged {0:0} Disk event 11 errors. Back up data; check cable, port, power, enclosure, or controller.</value>
+    <comment>Notification text when Windows logged several storage controller errors. {0} = number of errors, e.g. '3'. 'Disk event 11' names the Windows event (source Disk, ID 11).</comment>
+  </data>
+  <data name="Toast_SuspendConfirmBody" xml:space="preserve">
+    <value>{0}. 1h limit: {1:0.#} GB. Suspend?</value>
+    <comment>Notification text asking whether to suspend a process. {0} = the recent-writes summary (Toast_WriteWindows); {1} = hourly limit in GB, e.g. '5'.</comment>
+  </data>
+  <data name="Toast_SuspendedTitle" xml:space="preserve">
+    <value>{0} suspended</value>
+    <comment>Notification title after an auto-suspend rule suspended a process. {0} = process name, e.g. 'HandBrake'.</comment>
+  </data>
+  <data name="Toast_AutoSuspendedTimedBody" xml:space="preserve">
+    <value>{0}. 1h limit: {1:0.#} GB. Resumes in {2} min.</value>
+    <comment>Notification text after an auto-suspend. {0} = the recent-writes summary (Toast_WriteWindows); {1} = hourly limit in GB, e.g. '5'; {2} = minutes until the process resumes automatically, e.g. '30'.</comment>
+  </data>
+  <data name="Toast_AutoSuspendedManualBody" xml:space="preserve">
+    <value>{0}. 1h limit: {1:0.#} GB. Resume manually.</value>
+    <comment>Notification text after an auto-suspend that lasts until the user resumes the process. {0} = the recent-writes summary (Toast_WriteWindows); {1} = hourly limit in GB, e.g. '5'.</comment>
+  </data>
+  <data name="Toast_CouldNotSuspendTitle" xml:space="preserve">
+    <value>Could not suspend {0}</value>
+    <comment>Notification title when Windows refused to suspend a process. {0} = process name, e.g. 'HandBrake'.</comment>
+  </data>
+  <data name="Toast_AccessDeniedBody" xml:space="preserve">
+    <value>Write limit exceeded; access denied. Elevation may be required.</value>
+    <comment>Notification text when Windows refused to suspend a process. Elevation = running as administrator.</comment>
+  </data>
+  <data name="Toast_NotSuspendedTitle" xml:space="preserve">
+    <value>{0} not suspended</value>
+    <comment>Notification title when a process could not be suspended or was released again. {0} = process name, e.g. 'HandBrake'.</comment>
+  </data>
+  <data name="Toast_ProcessExitedBody" xml:space="preserve">
+    <value>Write limit exceeded, but the process had exited.</value>
+    <comment>Notification text when a process exited before it could be suspended.</comment>
+  </data>
+  <data name="Toast_StillSuspendedTitle" xml:space="preserve">
+    <value>{0} still suspended</value>
+    <comment>Notification title when some instances of a process could not be resumed after the suspension interval. {0} = process name, e.g. 'HandBrake'.</comment>
+  </data>
+  <data name="Toast_ResumePartialBody" xml:space="preserve">
+    <value>Suspension expired. {0} instance(s) resumed; {1} could not be resumed and stay listed; DAM retries every 5 minutes.</value>
+    <comment>Notification text. {0} = number of process instances resumed, e.g. '2'; {1} = number still suspended, e.g. '1'. DAM = Disk Activity Monitor.</comment>
+  </data>
+  <data name="Toast_ResumeFailedBody" xml:space="preserve">
+    <value>Suspension expired. {0} could not be resumed and stay listed; DAM retries every 5 minutes.</value>
+    <comment>Notification text. {0} = number of process instances still suspended, e.g. '1'. DAM = Disk Activity Monitor.</comment>
+  </data>
+  <data name="Toast_ResumedTitle" xml:space="preserve">
+    <value>{0} resumed</value>
+    <comment>Notification title when a suspension interval ended and the process runs again. {0} = process name, e.g. 'HandBrake'.</comment>
+  </data>
+  <data name="Toast_ResumedBody" xml:space="preserve">
+    <value>Suspension expired; process resumed automatically.</value>
+    <comment>Notification text when a suspension interval ended.</comment>
+  </data>
+  <data name="Toast_NoLongerSuspendedTitle" xml:space="preserve">
+    <value>{0} no longer suspended</value>
+    <comment>Notification title when a suspension interval ended but the process had already exited or been resumed. {0} = process name, e.g. 'HandBrake'.</comment>
+  </data>
+  <data name="Toast_NoLongerSuspendedBody" xml:space="preserve">
+    <value>Suspension expired; process exited or was already resumed.</value>
+    <comment>Notification text when a suspension interval ended.</comment>
+  </data>
+  <data name="Toast_NotRecordedReleasedBody" xml:space="preserve">
+    <value>DAM could not save the suspension to its database, so it resumed the process again.</value>
+    <comment>Notification text (title Toast_NotSuspendedTitle). DAM = Disk Activity Monitor.</comment>
+  </data>
+  <data name="Toast_StillSuspendedRecordedTitle" xml:space="preserve">
+    <value>{0} is still suspended</value>
+    <comment>Notification title when a suspension could not be saved at first and the process stays suspended. {0} = process name, e.g. 'HandBrake'.</comment>
+  </data>
+  <data name="Toast_NotRecordedListedBody" xml:space="preserve">
+    <value>DAM could not save the suspension at first or undo it. PID {0} is now listed as suspended; resume it from the dashboard.</value>
+    <comment>Notification text. {0} = comma-separated Windows process IDs, e.g. '4812, 5120'. DAM = Disk Activity Monitor.</comment>
+  </data>
+  <data name="Toast_SuspendedWithoutRecordTitle" xml:space="preserve">
+    <value>{0} is suspended without a record</value>
+    <comment>Notification title when a process stays suspended but the app could not record it. {0} = process name, e.g. 'HandBrake'.</comment>
+  </data>
+  <data name="Toast_NotRecordedStrandedBody" xml:space="preserve">
+    <value>DAM could not save the suspension or undo it, so it cannot resume PID {0}. Resume it in Resource Monitor (right-click &gt; Resume Process) or restart it.</value>
+    <comment>Notification text. {0} = comma-separated Windows process IDs, e.g. '4812, 5120'. DAM = Disk Activity Monitor. 'Resource Monitor' and 'Resume Process' are the names Windows shows; use the names of the Windows version in your language.</comment>
+  </data>
+  <data name="Tray_OpenDashboard" xml:space="preserve">
+    <value>Open dashboard</value>
+    <comment>Command in the tray icon's right-click menu.</comment>
+  </data>
+  <data name="Tray_OpenDataFolder" xml:space="preserve">
+    <value>Open data folder</value>
+    <comment>Command in the tray icon's right-click menu that opens the folder holding the database and logs.</comment>
+  </data>
+  <data name="Tray_Exit" xml:space="preserve">
+    <value>Exit</value>
+    <comment>Command in the tray icon's right-click menu that closes the app.</comment>
+  </data>
+  <data name="Tray_TooltipWrittenToday" xml:space="preserve">
+    <value>{0} today: {1} written</value>
+    <comment>Second line of the tray icon tooltip, under 'Disk Activity Monitor'. {0} = drive letter(s) or drive name, e.g. 'C:'; {1} = amount written today, e.g. '12.4 GB'. Windows cuts the whole tooltip at 63 characters, so keep it short.</comment>
+  </data>
+  <data name="Updates_ChecksDisabledTitle" xml:space="preserve">
+    <value>Update checks are disabled</value>
+    <comment>Title of the application update dialog.</comment>
+  </data>
+  <data name="Updates_ChecksDisabledMessage" xml:space="preserve">
+    <value>Choose Automatic or Only when I ask under Settings &gt; Updates, save settings, and try again.</value>
+    <comment>Message in the application update dialog. 'Automatic' and 'Only when I ask' are options of the update-check setting and 'Settings &gt; Updates' is its section; use the same translations as there.</comment>
+  </data>
+  <data name="Updates_CheckingTitle" xml:space="preserve">
+    <value>Checking for updates</value>
+    <comment>Title of the application update dialog while it checks GitHub.</comment>
+  </data>
+  <data name="Updates_CheckingMessage" xml:space="preserve">
+    <value>Reading the official Disk Activity Monitor release from GitHub...</value>
+    <comment>Message in the application update dialog while it checks GitHub.</comment>
+  </data>
+  <data name="Updates_CheckFailedTitle" xml:space="preserve">
+    <value>Update check did not complete</value>
+    <comment>Title of the application update dialog.</comment>
+  </data>
+  <data name="Updates_CheckFailedMessage" xml:space="preserve">
+    <value>Disk Activity Monitor could not read the official GitHub release information. Check your connection and try again.</value>
+    <comment>Message in the application update dialog.</comment>
+  </data>
+  <data name="Updates_UpToDateTitle" xml:space="preserve">
+    <value>Disk Activity Monitor is up to date</value>
+    <comment>Title of the application update dialog.</comment>
+  </data>
+  <data name="Updates_UpToDateMessage" xml:space="preserve">
+    <value>You are running version {0}, the latest official release.</value>
+    <comment>Message in the application update dialog. {0} = installed version, e.g. '1.4.2'.</comment>
+  </data>
+  <data name="Updates_UnverifiedTitle" xml:space="preserve">
+    <value>Update installer could not be verified</value>
+    <comment>Title of the application update dialog.</comment>
+  </data>
+  <data name="Updates_UnverifiedMessage" xml:space="preserve">
+    <value>Version {0} is available, but GitHub did not provide exactly one architecture-matched installer with valid SHA-256 metadata. Nothing was downloaded.</value>
+    <comment>Message in the application update dialog. {0} = newest version, e.g. '1.5.0'. SHA-256 is a technical name.</comment>
+  </data>
+  <data name="Updates_AvailableTitle" xml:space="preserve">
+    <value>Disk Activity Monitor {0} is available</value>
+    <comment>Title of the application update dialog. {0} = new version, e.g. '1.5.0'.</comment>
+  </data>
+  <data name="Updates_AvailableMessage" xml:space="preserve">
+    <value>You are running {0}. The architecture-matched installer is {1} MB and carries a GitHub SHA-256 digest.</value>
+    <comment>Message in the application update dialog. {0} = installed version, e.g. '1.4.2'; {1} = installer size in MB, e.g. '42.5'.</comment>
+  </data>
+  <data name="Updates_NoReleaseNotes" xml:space="preserve">
+    <value>No release notes were provided.</value>
+    <comment>Shown in the release notes box of the application update dialog when the release has none.</comment>
+  </data>
+  <data name="Updates_Downloading" xml:space="preserve">
+    <value>Downloading {0}...</value>
+    <comment>Status line in the application update dialog. {0} = installer file name, e.g. 'DiskActivityMonitor-1.5.0-x64.msi'.</comment>
+  </data>
+  <data name="Updates_DownloadProgress" xml:space="preserve">
+    <value>Downloaded {0} of {1} MB</value>
+    <comment>Progress line in the application update dialog. {0} = megabytes downloaded, e.g. '12.5'; {1} = total megabytes, e.g. '42.5'.</comment>
+  </data>
+  <data name="Updates_DownloadVerificationFailed" xml:space="preserve">
+    <value>The downloaded installer failed its final size or SHA-256 verification and was deleted.</value>
+    <comment>Status line in the application update dialog.</comment>
+  </data>
+  <data name="Updates_DownloadComplete" xml:space="preserve">
+    <value>Download complete. GitHub size and SHA-256 verification passed.</value>
+    <comment>Status line in the application update dialog.</comment>
+  </data>
+  <data name="Updates_InstallAndExit" xml:space="preserve">
+    <value>Install and exit</value>
+    <comment>Main button of the application update dialog once the installer is downloaded. Keep short.</comment>
+  </data>
+  <data name="Updates_DownloadCanceled" xml:space="preserve">
+    <value>Download canceled.</value>
+    <comment>Status line in the application update dialog.</comment>
+  </data>
+  <data name="Updates_Reverifying" xml:space="preserve">
+    <value>Verifying the installer again before launch...</value>
+    <comment>Status line in the application update dialog.</comment>
+  </data>
+  <data name="Updates_InstallerMismatch" xml:space="preserve">
+    <value>The installer no longer matches GitHub's size and SHA-256 metadata. It was deleted and was not launched.</value>
+    <comment>Status line in the application update dialog.</comment>
+  </data>
+  <data name="Updates_InstallerNotStarted" xml:space="preserve">
+    <value>The update installer did not start. Disk Activity Monitor remains open.</value>
+    <comment>Status line in the application update dialog.</comment>
+  </data>
+  <data name="Updates_InstallerStartFailed" xml:space="preserve">
+    <value>The update installer did not start: {0}</value>
+    <comment>Status line in the application update dialog. {0} = error message from the system (may be in English).</comment>
+  </data>
+  <data name="Updates_SkippedVersion" xml:space="preserve">
+    <value>Skipped version {0}.</value>
+    <comment>Status line under Settings &gt; Updates after 'Skip this version'. {0} = skipped version, e.g. '1.5.0'.</comment>
+  </data>
+  <data name="Updates_ChooseModeFirst" xml:space="preserve">
+    <value>Choose Automatic or Only when I ask, then save settings before checking.</value>
+    <comment>Status line under Settings &gt; Updates when 'Check now' is clicked while checks are off. 'Automatic' and 'Only when I ask' are options of the update-check setting; use the same translations as there.</comment>
+  </data>
 </root>

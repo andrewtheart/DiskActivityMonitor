@@ -1,6 +1,5 @@
 using System.Collections.ObjectModel;
 using System.Diagnostics;
-using System.Globalization;
 using System.IO;
 using System.Net.Http;
 using System.Windows;
@@ -119,26 +118,26 @@ public partial class MainWindow
             .ToList();
         long accounted = topProcesses.Sum(process => process.WriteBytes);
         if (trackedWrite > accounted)
-            slices.Add(new PieSlice("Other processes", trackedWrite - accounted));
+            slices.Add(new PieSlice(Loc.T("Files_OtherProcesses"), trackedWrite - accounted));
 
         FileTargetsPie.SetData(
             slices,
             value => ByteFormat.Humanize((long)value),
             ByteFormat.Humanize(trackedWrite));
         FileTargetsPieCaption.Text = trackedWrite <= 0
-            ? "No tracked file writes were recorded on the selected disks in this window."
-            : $"Process share of {ByteFormat.Humanize(trackedWrite)} in tracked writes on the selected disks.";
+            ? Loc.T("Files_TrackedShareEmpty")
+            : Loc.F("Files_TrackedShare", ByteFormat.Humanize(trackedWrite));
 
         var minutes = _repo.GetFileTargetMinuteWrites(startUtc, endUtc, volumeRoots);
         var bars = BuildTimelineBars(minutes, startUtc, endUtc);
         FileTargetsTimeline.SetData(bars, value => ByteFormat.Humanize((long)value));
         FileTargetsTimelineCaption.Text = minutes.Count == 0
-            ? "No per-minute tracked file samples on the selected disks in this window."
-            : $"{minutes.Count:N0} recorded minute(s) grouped into {bars.Count} interval(s); tall bars are write bursts.";
+            ? Loc.T("Files_TrackedTimelineEmpty")
+            : Loc.F("Files_TimelineGrouped", minutes.Count, bars.Count);
 
         SetFileTypeBreakdown(
             targets.Select(target => (target.Path, target.WriteBytes)),
-            $"Grouped from {targets.Count:N0} tracked process/file pair(s) on the selected disks.");
+            Loc.F("Files_TypesGroupedFromPairs", targets.Count));
     }
 
     /// <summary>Shows how much of all disk writing this process is responsible for.</summary>
@@ -156,7 +155,7 @@ public partial class MainWindow
             slices.Add(new PieSlice(processName, processWrite, true));
 
         long accounted = slices.Sum(s => (long)s.Value);
-        if (total > accounted) slices.Add(new PieSlice("Other processes", total - accounted));
+        if (total > accounted) slices.Add(new PieSlice(Loc.T("Files_OtherProcesses"), total - accounted));
 
         FileTargetsPie.SetData(slices, v => ByteFormat.Humanize((long)v), ByteFormat.Humanize(total));
         FileTargetsPieCaption.Text = DescribeProcessShare(processName, processWrite, total);
@@ -166,10 +165,10 @@ public partial class MainWindow
     internal static string DescribeProcessShare(string processName, long processWrite, long totalWrite)
     {
         if (totalWrite <= 0 || processWrite <= 0)
-            return "No write activity was recorded for any process in this window.";
+            return Loc.T("Files_ProcessShareEmpty");
 
         double share = Math.Min(1, (double)processWrite / totalWrite);
-        return $"{processName} accounts for {share:P0} of all recorded writes in this window.";
+        return Loc.F("Files_ProcessShare", processName, share);
     }
 
     /// <summary>Plots per-minute writes, bucketed so a long window stays legible.</summary>
@@ -184,8 +183,8 @@ public partial class MainWindow
 
     internal static string DescribeTimeline(int recordedMinutes, int bucketCount)
         => recordedMinutes == 0
-            ? "No per-minute samples for this process in the selected window."
-            : $"{recordedMinutes:N0} recorded minute(s) grouped into {bucketCount} interval(s); tall bars are write bursts.";
+            ? Loc.T("Files_ProcessTimelineEmpty")
+            : Loc.F("Files_TimelineGrouped", recordedMinutes, bucketCount);
 
     /// <summary>
     /// Groups a sparse per-minute series into at most <paramref name="maxBuckets"/> equal
@@ -237,7 +236,7 @@ public partial class MainWindow
 
         SetFileTypeBreakdown(
             targets.Select(target => (target.Path, target.WriteBytes)),
-            $"Grouped from the {targets.Count:N0} busiest tracked file(s) for {processName}.");
+            Loc.F("Files_TypesGroupedFromFiles", targets.Count, processName));
     }
 
     private void SetFileTypeBreakdown(
@@ -257,7 +256,7 @@ public partial class MainWindow
         {
             long rest = groups.Skip(maxRows).Sum(g => g.Bytes);
             groups = groups.Take(maxRows).ToList();
-            if (rest > 0) groups.Add(("Other", rest));
+            if (rest > 0) groups.Add((Loc.T("Files_OtherTypes"), rest));
         }
 
         double max = groups.Count > 0 ? Math.Max(1, groups.Max(g => g.Bytes)) : 1;
@@ -281,7 +280,7 @@ public partial class MainWindow
     internal static string ExtensionLabel(string path)
     {
         string extension = System.IO.Path.GetExtension(path);
-        return extension.Length > 1 ? extension.ToLowerInvariant() : "(no extension)";
+        return extension.Length > 1 ? extension.ToLowerInvariant() : Loc.T("Files_NoExtension");
     }
 
     private static Brush PaletteBrush(int index)
@@ -317,11 +316,11 @@ public partial class MainWindow
             {
                 UseShellExecute = true,
             });
-            FileTargetsFooter.Text = $"Opened the containing folder for {row.FileName}.";
+            FileTargetsFooter.Text = Loc.F("Files_OpenedFolder", row.FileName);
         }
         catch
         {
-            FileTargetsFooter.Text = $"The containing folder for {row.FileName} could not be opened.";
+            FileTargetsFooter.Text = Loc.F("Files_OpenFolderFailed", row.FileName);
         }
     }
 
@@ -343,11 +342,11 @@ public partial class MainWindow
         try
         {
             ClipboardWriter(row.Path);
-            FileTargetsFooter.Text = $"Copied full path for {row.FileName} to the clipboard.";
+            FileTargetsFooter.Text = Loc.F("Files_CopiedPath", row.FileName);
         }
         catch
         {
-            FileTargetsFooter.Text = "The clipboard is currently unavailable.";
+            FileTargetsFooter.Text = Loc.T("Files_ClipboardUnavailable");
         }
     }
 
@@ -370,7 +369,7 @@ public partial class MainWindow
 
         FileTailTitle.Text = row.FileName;
         FileTailPath.Text = row.Path;
-        BtnFileTailPause.Content = "Pause";
+        BtnFileTailPause.Content = Loc.T("Ui_Pause");
         FileTailOutput.Text = "";
 
         var seed = TailInitialReader(
@@ -388,10 +387,10 @@ public partial class MainWindow
         _tailOffset = seed.NextOffset;
         bool displayTrimmed = AppendTailLines(seed.Lines);
         FileTailStatus.Text = seed.Lines.Count == 0
-            ? "The file is currently empty; new lines appear here as they are written."
+            ? Loc.T("Files_TailEmptyFile")
             : seed.SkippedBytes > 0 || displayTrimmed
-                ? $"Showing the newest bounded tail ({_tailLines.Count:N0} line(s)); earlier content was skipped. Watching for new output."
-                : $"Showing the last {seed.Lines.Count:N0} line(s). Watching for new output.";
+                ? Loc.F("Files_TailShowingNewest", _tailLines.Count)
+                : Loc.F("Files_TailShowingLast", seed.Lines.Count);
 
         _tailTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
         _tailTimer.Tick += TailTimer_Tick;
@@ -410,9 +409,7 @@ public partial class MainWindow
         FileTailTitle.Text = row.FileName;
         FileTailPath.Text = row.Path;
         FileTailOutput.Text = "";
-        FileTailStatus.Text =
-            $"\"{ExtensionLabel(row.Path)}\" is on the binary extensions list, so this file is not tailed as text. "
-            + "Adjust the list in Settings if it should be treated as text.";
+        FileTailStatus.Text = Loc.F("Files_TailBinaryExtension", ExtensionLabel(row.Path));
 
         FileTailOverlay.Visibility = Visibility.Visible;
         FileTailOverlay.Focus();
@@ -437,7 +434,7 @@ public partial class MainWindow
         if (batch.Truncated)
         {
             _tailLines.Clear();
-            FileTailStatus.Text = "The file was truncated or replaced; the view restarted from the beginning.";
+            FileTailStatus.Text = Loc.T("Files_TailRestarted");
         }
 
         _tailOffset = batch.NextOffset;
@@ -445,8 +442,8 @@ public partial class MainWindow
         {
             bool displayTrimmed = AppendTailLines(batch.Lines);
             FileTailStatus.Text = batch.SkippedBytes > 0 || displayTrimmed
-                ? $"Live. A large burst or display limit clipped older text; {_tailLines.Count:N0} line(s) buffered."
-                : $"Live. {_tailLines.Count:N0} line(s) buffered.";
+                ? Loc.F("Files_TailLiveClipped", _tailLines.Count)
+                : Loc.F("Files_TailLiveBuffered", _tailLines.Count);
         }
     }
 
@@ -499,10 +496,10 @@ public partial class MainWindow
         if (_tailPath is null) return;
 
         _tailPaused = !_tailPaused;
-        BtnFileTailPause.Content = _tailPaused ? "Resume" : "Pause";
+        BtnFileTailPause.Content = _tailPaused ? Loc.T("Files_TailResume") : Loc.T("Ui_Pause");
         FileTailStatus.Text = _tailPaused
-            ? "Paused. New output is still being written but is not shown."
-            : "Live.";
+            ? Loc.T("Files_TailPaused")
+            : Loc.T("Files_TailLive");
     }
 
     internal void FileTailClose_Click(object sender, RoutedEventArgs e) => CloseFileTail();
@@ -540,17 +537,16 @@ public partial class MainWindow
         _pendingDeleteConfirmed = false;
 
         FileDeleteIcon.Text = "\uE74D";
-        FileDeleteTitle.Text = $"Delete {row.FileName}?";
-        FileDeleteMessage.Text =
-            "This permanently removes the file from disk. It is not sent to the Recycle Bin and cannot be undone from here.";
+        FileDeleteTitle.Text = Loc.F("Files_DeleteTitle", row.FileName);
+        FileDeleteMessage.Text = Loc.T("Files_DeleteWarning");
         FileDeletePath.Text = row.Path;
 
         FileDeleteLockBorder.Visibility = Visibility.Collapsed;
         FileDeleteLockList.ItemsSource = null;
         BtnFileDeleteDiagnose.Visibility = Visibility.Collapsed;
         BtnFileDeleteConfirm.Visibility = Visibility.Visible;
-        BtnFileDeleteConfirm.Content = "Delete file";
-        BtnFileDeleteCancel.Content = "Cancel";
+        BtnFileDeleteConfirm.Content = Loc.T("Ui_DeleteFile");
+        BtnFileDeleteCancel.Content = Loc.T("Ui_Cancel");
 
         FileDeleteOverlay.Visibility = Visibility.Visible;
         FileDeleteOverlay.Focus();
@@ -563,11 +559,11 @@ public partial class MainWindow
         var outcome = FileDeleter(path);
         _pendingDeleteConfirmed = true;
 
-        FileDeleteTitle.Text = outcome.Removed ? "File deleted" : "The file was not deleted";
+        FileDeleteTitle.Text = outcome.Removed ? Loc.T("Files_FileDeleted") : Loc.T("Files_FileNotDeleted");
         FileDeleteIcon.Text = outcome.Removed ? "\uE73E" : "\uE7BA";
         FileDeleteMessage.Text = outcome.Message;
         BtnFileDeleteConfirm.Visibility = Visibility.Collapsed;
-        BtnFileDeleteCancel.Content = "Close";
+        BtnFileDeleteCancel.Content = Loc.T("Ui_Close");
 
         // Only a lock or permission failure has a process worth naming.
         BtnFileDeleteDiagnose.Visibility = outcome.NeedsLockAnalysis ? Visibility.Visible : Visibility.Collapsed;
@@ -591,7 +587,7 @@ public partial class MainWindow
 
         BtnFileDeleteDiagnose.IsEnabled = false;
         FileDeleteLockBorder.Visibility = Visibility.Visible;
-        FileDeleteLockTitle.Text = "Checking which processes have this file open...";
+        FileDeleteLockTitle.Text = Loc.T("Files_CheckingLockers");
         FileDeleteLockList.ItemsSource = null;
 
         try
@@ -600,7 +596,7 @@ public partial class MainWindow
             if (tool is null)
             {
                 // Handle is missing: hand off to the trace dialog, which offers the download.
-                FileDeleteLockTitle.Text = "Sysinternals Handle is not installed.";
+                FileDeleteLockTitle.Text = Loc.T("Files_HandleNotInstalled");
                 FileDeleteOverlay.Visibility = Visibility.Collapsed;
                 await TraceFileHandlesAsync(path).ConfigureAwait(true);
                 return;
@@ -609,7 +605,7 @@ public partial class MainWindow
             var result = await PathHandleRunner(tool, path).ConfigureAwait(true);
             if (!result.Success)
             {
-                FileDeleteLockTitle.Text = result.Error ?? "Handle did not return any output.";
+                FileDeleteLockTitle.Text = result.Error ?? Loc.T("Files_HandleNoOutput");
                 return;
             }
 
@@ -629,21 +625,19 @@ public partial class MainWindow
         if (lockerCount > 0)
         {
             return lockerCount == 1
-                ? "1 process currently has this file open:"
-                : $"{lockerCount} processes currently have this file open:";
+                ? Loc.T("Files_LockersOne")
+                : Loc.F("Files_LockersMany", lockerCount);
         }
 
         return elevated
-            ? "No process currently holds an open handle to this file, so the failure was not a lock. "
-              + "It is most likely a permission or attribute problem."
-            : "No open handle was found, but this app is not running as administrator, so handles held by "
-              + "other accounts are not visible. Run Disk Activity Monitor as administrator for a complete answer.";
+            ? Loc.T("Files_NoLockersElevated")
+            : Loc.T("Files_NoLockersNotElevated");
     }
 
     private static HandleOwnerRow ToOwnerRow(HandleEntry entry)
         => new(
             entry.ProcessName,
-            $"PID {entry.ProcessId}",
+            Loc.F("Files_Pid", entry.ProcessId),
             string.IsNullOrWhiteSpace(entry.User) ? entry.Name : $"{entry.User}  \u00b7  {entry.Name}");
 
     private void FileDeleteCancel_Click(object sender, RoutedEventArgs e) => CloseFileDelete();
@@ -673,8 +667,8 @@ public partial class MainWindow
         if (string.IsNullOrWhiteSpace(_fileTargetsProcess)) return;
 
         PrepareHandleOverlay(
-            $"Open handles for {_fileTargetsProcess}",
-            "Every file, key and object this process currently holds open.",
+            Loc.F("Files_HandlesForProcess", _fileTargetsProcess),
+            Loc.T("Files_HandlesForProcessSubtitle"),
             HandleTraceMode.Process,
             _fileTargetsProcess);
 
@@ -685,7 +679,7 @@ public partial class MainWindow
     private async Task TraceFileHandlesAsync(string path)
     {
         PrepareHandleOverlay(
-            $"Who has {System.IO.Path.GetFileName(path)} open?",
+            Loc.F("Files_WhoHasFileOpen", System.IO.Path.GetFileName(path)),
             path,
             HandleTraceMode.File,
             path);
@@ -728,7 +722,7 @@ public partial class MainWindow
             return;
         }
 
-        SetHandleStatus("Running Handle...");
+        SetHandleStatus(Loc.T("Files_RunningHandle"));
         BtnHandleCopy.IsEnabled = false;
 
         try
@@ -739,12 +733,12 @@ public partial class MainWindow
 
             if (!result.Success)
             {
-                SetHandleStatus(result.Error ?? "Handle did not return any output.");
+                SetHandleStatus(result.Error ?? Loc.T("Files_HandleNoOutput"));
                 return;
             }
 
             HandleTraceOutput.Text = result.Output.Trim().Length == 0
-                ? "Handle returned no output for this target."
+                ? Loc.T("Files_HandleEmptyOutput")
                 : result.Output;
 
             if (_handleMode == HandleTraceMode.File)
@@ -757,11 +751,12 @@ public partial class MainWindow
             {
                 var entries = HandleOutputParser.Parse(result.Output);
                 int files = entries.Count(x => x.Type.Equals("File", StringComparison.OrdinalIgnoreCase));
-                SetHandleStatus($"{entries.Count:N0} open handle(s), {files:N0} of them files."
-                    + (result.Elevated ? "" : " Run as administrator to include handles owned by other accounts."));
+                SetHandleStatus(result.Elevated
+                    ? Loc.F("Files_HandleSummary", entries.Count, files)
+                    : Loc.F("Files_HandleSummaryNotElevated", entries.Count, files));
             }
 
-            HandleTraceFooter.Text = $"Source: {tool}";
+            HandleTraceFooter.Text = Loc.F("Files_HandleSource", tool);
         }
         finally
         {
@@ -777,10 +772,7 @@ public partial class MainWindow
 
     private void ShowHandleInstallPrompt()
     {
-        HandleInstallText.Text =
-            "Handle is a free Microsoft Sysinternals utility that lists open file handles. It was not found on "
-            + $"PATH or in {Paths.BaseDirectory}. Downloading it fetches {HandleTool.DownloadUrl} and stores the "
-            + "executable next to the monitoring database. Nothing is installed system-wide.";
+        HandleInstallText.Text = Loc.F("Files_HandleInstallPrompt", Paths.BaseDirectory, HandleTool.DownloadUrl);
         HandleInstallPrompt.Visibility = Visibility.Visible;
     }
 
@@ -790,7 +782,7 @@ public partial class MainWindow
     internal async Task DownloadHandleAsync()
     {
         BtnHandleDownload.IsEnabled = false;
-        SetHandleStatus("Downloading Handle from Sysinternals...");
+        SetHandleStatus(Loc.T("Files_DownloadingHandle"));
 
         try
         {
@@ -801,7 +793,7 @@ public partial class MainWindow
         catch (Exception ex) when (ex is HttpRequestException or IOException or InvalidOperationException
                                        or UnauthorizedAccessException or TaskCanceledException)
         {
-            SetHandleStatus($"Handle could not be downloaded: {ex.Message}");
+            SetHandleStatus(Loc.F("Files_HandleDownloadFailed", ex.Message));
         }
         finally
         {
@@ -816,12 +808,12 @@ public partial class MainWindow
         try
         {
             ClipboardWriter(HandleTraceOutput.Text);
-            HandleTraceFooter.Text = "Output copied to the clipboard.";
+            HandleTraceFooter.Text = Loc.T("Files_OutputCopied");
         }
         catch (System.Runtime.InteropServices.ExternalException)
         {
             // Another process owns the clipboard; nothing useful to do.
-            HandleTraceFooter.Text = "The clipboard is currently unavailable.";
+            HandleTraceFooter.Text = Loc.T("Files_ClipboardUnavailable");
         }
     }
 
@@ -876,21 +868,21 @@ public partial class MainWindow
         DatabaseSizeMessage.Text = FormatDatabaseWarning(size.TotalBytes, warnGb);
         DatabaseSizeDetail.Text = FormatDatabaseDetail(size);
         BtnDatabaseCompact.IsEnabled = true;
-        BtnDatabaseCompact.Content = "Compact now";
+        BtnDatabaseCompact.Content = Loc.T("Ui_CompactNow");
 
         DatabaseSizeOverlay.Visibility = Visibility.Visible;
         DatabaseSizeOverlay.Focus();
     }
 
     internal static string FormatDatabaseWarning(long totalBytes, double warnGb)
-        => $"The monitoring database is {ByteFormat.Humanize(totalBytes)}, above your "
-           + $"{warnGb.ToString("0.##", CultureInfo.CurrentCulture)} GB threshold. Compacting rebuilds the file and "
-           + "returns space freed by expired history.";
+        => Loc.F("Files_DatabaseWarning", ByteFormat.Humanize(totalBytes), warnGb);
 
     internal static string FormatDatabaseDetail(DatabaseSize size)
-        => $"Database {ByteFormat.Humanize(size.MainBytes)}  \u00b7  write-ahead log {ByteFormat.Humanize(size.WalBytes)}"
-           + $"  \u00b7  index {ByteFormat.Humanize(size.ShmBytes)}. Compaction can take a while on a large file and "
-           + "briefly blocks the collector; no history is lost.";
+        => Loc.F(
+            "Files_DatabaseDetail",
+            ByteFormat.Humanize(size.MainBytes),
+            ByteFormat.Humanize(size.WalBytes),
+            ByteFormat.Humanize(size.ShmBytes));
 
     /// <summary>Raises a Windows notification when the dashboard is minimised or in the tray.</summary>
     private void ShowDatabaseSizeToast(DatabaseSize size, double warnGb)
@@ -898,13 +890,13 @@ public partial class MainWindow
         try
         {
             var builder = new ToastContentBuilder()
-                .AddText("Disk Activity Monitor database is large")
+                .AddText(Loc.T("Files_DatabaseToastTitle"))
                 .AddText(FormatDatabaseWarning(size.TotalBytes, warnGb))
                 .AddButton(new ToastButton()
-                    .SetContent("Compact now")
+                    .SetContent(Loc.T("Ui_CompactNow"))
                     .AddArgument("action", "compact-database"))
                 .AddButton(new ToastButton()
-                    .SetContent("Dismiss")
+                    .SetContent(Loc.T("Toast_Dismiss"))
                     .AddArgument("action", "dismiss-database-size"));
             DatabaseToastShower(builder);
         }
@@ -924,32 +916,31 @@ public partial class MainWindow
 
         _databaseCompactionRunning = true;
         BtnDatabaseCompact.IsEnabled = false;
-        BtnDatabaseCompact.Content = "Compacting...";
-        DatabaseSizeDetail.Text = "Rebuilding the database. This can take several minutes on a large file.";
+        BtnDatabaseCompact.Content = Loc.T("Files_Compacting");
+        DatabaseSizeDetail.Text = Loc.T("Files_Rebuilding");
 
         try
         {
             var result = await DatabaseCompactor(_repo).ConfigureAwait(true);
 
-            DatabaseSizeTitle.Text = result.Success ? "Compaction complete" : "Compaction failed";
+            DatabaseSizeTitle.Text = result.Success ? Loc.T("Files_CompactionComplete") : Loc.T("Files_CompactionFailed");
             DatabaseSizeMessage.Text = FormatCompactionResult(result);
             DatabaseSizeDetail.Text = FormatDatabaseDetail(DatabaseMeasurer());
             BtnDatabaseCompact.Visibility = Visibility.Collapsed;
-            BtnDatabaseSizeLater.Content = "Close";
+            BtnDatabaseSizeLater.Content = Loc.T("Ui_Close");
         }
         finally
         {
             _databaseCompactionRunning = false;
             BtnDatabaseCompact.IsEnabled = true;
-            BtnDatabaseCompact.Content = "Compact now";
+            BtnDatabaseCompact.Content = Loc.T("Ui_CompactNow");
         }
     }
 
     internal static string FormatCompactionResult(CompactionResult result)
         => result.Success
-            ? $"Reclaimed {ByteFormat.Humanize(result.ReclaimedBytes)}. The database is now "
-              + $"{ByteFormat.Humanize(result.AfterBytes)}."
-            : $"The database could not be compacted: {result.Error}";
+            ? Loc.F("Files_CompactionReclaimed", ByteFormat.Humanize(result.ReclaimedBytes), ByteFormat.Humanize(result.AfterBytes))
+            : Loc.F("Files_CompactionError", result.Error);
 
     private void DatabaseSizeSettings_Click(object sender, RoutedEventArgs e)
     {
@@ -961,9 +952,9 @@ public partial class MainWindow
     private void DatabaseSizeClose_Click(object sender, RoutedEventArgs e)
     {
         DatabaseSizeOverlay.Visibility = Visibility.Collapsed;
-        DatabaseSizeTitle.Text = "The monitoring database is large";
+        DatabaseSizeTitle.Text = Loc.T("Ui_TheMonitoringDatabaseIsLarge");
         BtnDatabaseCompact.Visibility = Visibility.Visible;
-        BtnDatabaseSizeLater.Content = "Not now";
+        BtnDatabaseSizeLater.Content = Loc.T("Ui_NotNow");
     }
 
     private void DatabaseSizeOverlay_PreviewKeyDown(object sender, System.Windows.Input.KeyEventArgs e)
@@ -979,7 +970,7 @@ public partial class MainWindow
     private void UpdateDatabaseSizeCaption()
     {
         var size = DatabaseMeasurer();
-        TxtDatabaseSizeCurrent.Text = $"Currently {ByteFormat.Humanize(size.TotalBytes)} on disk.";
+        TxtDatabaseSizeCurrent.Text = Loc.F("Files_DatabaseCurrentSize", ByteFormat.Humanize(size.TotalBytes));
     }
 
     /// <summary>
@@ -1002,15 +993,13 @@ public partial class MainWindow
     private void DatabaseCompactFromSettings_Click(object sender, RoutedEventArgs e)
     {
         var size = DatabaseMeasurer();
-        DatabaseSizeTitle.Text = "Compact the monitoring database";
-        DatabaseSizeMessage.Text =
-            $"The database is {ByteFormat.Humanize(size.TotalBytes)}. Compacting rebuilds the file and returns "
-            + "space freed by expired history.";
+        DatabaseSizeTitle.Text = Loc.T("Files_CompactDatabaseTitle");
+        DatabaseSizeMessage.Text = Loc.F("Files_CompactDatabaseMessage", ByteFormat.Humanize(size.TotalBytes));
         DatabaseSizeDetail.Text = FormatDatabaseDetail(size);
         BtnDatabaseCompact.Visibility = Visibility.Visible;
         BtnDatabaseCompact.IsEnabled = true;
-        BtnDatabaseCompact.Content = "Compact now";
-        BtnDatabaseSizeLater.Content = "Not now";
+        BtnDatabaseCompact.Content = Loc.T("Ui_CompactNow");
+        BtnDatabaseSizeLater.Content = Loc.T("Ui_NotNow");
 
         DatabaseSizeOverlay.Visibility = Visibility.Visible;
         DatabaseSizeOverlay.Focus();
