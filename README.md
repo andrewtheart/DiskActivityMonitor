@@ -70,6 +70,12 @@ warns you when a drive or process crosses a threshold you set.
       Act on heavy-write alerts from Windows: choose a snooze duration, snooze one process or all alerts, or dismiss the notification.
     </td>
   </tr>
+  <tr>
+    <td colspan="3" align="center">
+      <h3>🌐 Ten Languages</h3>
+      English, Chinese (Simplified), Hindi, Spanish, Arabic (right-to-left), French, Bengali, Portuguese, Russian, and Indonesian across the dashboard, notifications, CLI, installer, and help. Follows the Windows display language or a choice in Settings, switching live.
+    </td>
+  </tr>
 </table>
 
 ---
