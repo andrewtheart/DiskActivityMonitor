@@ -1,5 +1,4 @@
-﻿; Translation pending: copy of Inno Setup 6.5 Default.isl
-; *** Inno Setup version 6.5.0+ English messages ***
+﻿; *** Inno Setup version 6.5.0+ Hindi messages ***
 ;
 ; To download user-contributed translations of this file, go to:
 ;   https://jrsoftware.org/files/istrans/
@@ -29,381 +28,381 @@ LanguageCodePage=0
 [Messages]
 
 ; *** Application titles
-SetupAppTitle=Setup
-SetupWindowTitle=Setup - %1
-UninstallAppTitle=Uninstall
-UninstallAppFullTitle=%1 Uninstall
+SetupAppTitle=सेटअप
+SetupWindowTitle=सेटअप - %1
+UninstallAppTitle=अनइंस्टॉल
+UninstallAppFullTitle=%1 अनइंस्टॉल
 
 ; *** Misc. common
-InformationTitle=Information
-ConfirmTitle=Confirm
-ErrorTitle=Error
+InformationTitle=जानकारी
+ConfirmTitle=पुष्टि करें
+ErrorTitle=त्रुटि
 
 ; *** SetupLdr messages
-SetupLdrStartupMessage=This will install %1. Do you wish to continue?
-LdrCannotCreateTemp=Unable to create a temporary file. Setup aborted
-LdrCannotExecTemp=Unable to execute file in the temporary directory. Setup aborted
+SetupLdrStartupMessage=यह %1 को इंस्टॉल करेगा। क्या आप जारी रखना चाहते हैं?
+LdrCannotCreateTemp=अस्थायी फ़ाइल नहीं बनाई जा सकी। सेटअप निरस्त किया गया
+LdrCannotExecTemp=अस्थायी फ़ोल्डर में फ़ाइल निष्पादित नहीं की जा सकी। सेटअप निरस्त किया गया
 HelpTextNote=
 
 ; *** Startup error messages
-LastErrorMessage=%1.%n%nError %2: %3
-SetupFileMissing=The file %1 is missing from the installation directory. Please correct the problem or obtain a new copy of the program.
-SetupFileCorrupt=The setup files are corrupted. Please obtain a new copy of the program.
-SetupFileCorruptOrWrongVer=The setup files are corrupted, or are incompatible with this version of Setup. Please correct the problem or obtain a new copy of the program.
-InvalidParameter=An invalid parameter was passed on the command line:%n%n%1
-SetupAlreadyRunning=Setup is already running.
-WindowsVersionNotSupported=This program does not support the version of Windows your computer is running.
-WindowsServicePackRequired=This program requires %1 Service Pack %2 or later.
-NotOnThisPlatform=This program will not run on %1.
-OnlyOnThisPlatform=This program must be run on %1.
-OnlyOnTheseArchitectures=This program can only be installed on versions of Windows designed for the following processor architectures:%n%n%1
-WinVersionTooLowError=This program requires %1 version %2 or later.
-WinVersionTooHighError=This program cannot be installed on %1 version %2 or later.
-AdminPrivilegesRequired=You must be logged in as an administrator when installing this program.
-PowerUserPrivilegesRequired=You must be logged in as an administrator or as a member of the Power Users group when installing this program.
-SetupAppRunningError=Setup has detected that %1 is currently running.%n%nPlease close all instances of it now, then click OK to continue, or Cancel to exit.
-UninstallAppRunningError=Uninstall has detected that %1 is currently running.%n%nPlease close all instances of it now, then click OK to continue, or Cancel to exit.
+LastErrorMessage=%1।%n%nत्रुटि %2: %3
+SetupFileMissing=इंस्टॉलेशन फ़ोल्डर में फ़ाइल %1 मौजूद नहीं है। कृपया समस्या ठीक करें या प्रोग्राम की नई प्रति प्राप्त करें।
+SetupFileCorrupt=सेटअप फ़ाइलें दूषित हैं। कृपया प्रोग्राम की नई प्रति प्राप्त करें।
+SetupFileCorruptOrWrongVer=सेटअप फ़ाइलें दूषित हैं, या सेटअप के इस संस्करण के साथ संगत नहीं हैं। कृपया समस्या ठीक करें या प्रोग्राम की नई प्रति प्राप्त करें।
+InvalidParameter=कमांड लाइन पर एक अमान्य पैरामीटर दिया गया था:%n%n%1
+SetupAlreadyRunning=सेटअप पहले से चल रहा है।
+WindowsVersionNotSupported=यह प्रोग्राम आपके कंप्यूटर पर चल रहे Windows संस्करण का समर्थन नहीं करता।
+WindowsServicePackRequired=इस प्रोग्राम के लिए %1 Service Pack %2 या उसके बाद का संस्करण आवश्यक है।
+NotOnThisPlatform=यह प्रोग्राम %1 पर नहीं चलेगा।
+OnlyOnThisPlatform=यह प्रोग्राम केवल %1 पर ही चलाया जाना चाहिए।
+OnlyOnTheseArchitectures=यह प्रोग्राम केवल निम्न प्रोसेसर आर्किटेक्चर के लिए डिज़ाइन किए गए Windows संस्करणों पर ही इंस्टॉल किया जा सकता है:%n%n%1
+WinVersionTooLowError=इस प्रोग्राम के लिए %1 संस्करण %2 या उसके बाद का संस्करण आवश्यक है।
+WinVersionTooHighError=यह प्रोग्राम %1 संस्करण %2 या उसके बाद के संस्करण पर इंस्टॉल नहीं किया जा सकता।
+AdminPrivilegesRequired=इस प्रोग्राम को इंस्टॉल करते समय आपको व्यवस्थापक के रूप में लॉग इन होना चाहिए।
+PowerUserPrivilegesRequired=इस प्रोग्राम को इंस्टॉल करते समय आपको व्यवस्थापक के रूप में या Power Users समूह के सदस्य के रूप में लॉग इन होना चाहिए।
+SetupAppRunningError=सेटअप ने पाया है कि %1 इस समय चल रहा है।%n%nकृपया अभी इसके सभी इंस्टेंस बंद करें, फिर जारी रखने के लिए "ठीक है" पर या बाहर निकलने के लिए "रद्द करें" पर क्लिक करें।
+UninstallAppRunningError=अनइंस्टॉलर ने पाया है कि %1 इस समय चल रहा है।%n%nकृपया अभी इसके सभी इंस्टेंस बंद करें, फिर जारी रखने के लिए "ठीक है" पर या बाहर निकलने के लिए "रद्द करें" पर क्लिक करें।
 
 ; *** Startup questions
-PrivilegesRequiredOverrideTitle=Select Setup Install Mode
-PrivilegesRequiredOverrideInstruction=Select install mode
-PrivilegesRequiredOverrideText1=%1 can be installed for all users (requires administrative privileges), or for you only.
-PrivilegesRequiredOverrideText2=%1 can be installed for you only, or for all users (requires administrative privileges).
-PrivilegesRequiredOverrideAllUsers=Install for &all users
-PrivilegesRequiredOverrideAllUsersRecommended=Install for &all users (recommended)
-PrivilegesRequiredOverrideCurrentUser=Install for &me only
-PrivilegesRequiredOverrideCurrentUserRecommended=Install for &me only (recommended)
+PrivilegesRequiredOverrideTitle=सेटअप इंस्टॉल मोड चुनें
+PrivilegesRequiredOverrideInstruction=इंस्टॉल मोड चुनें
+PrivilegesRequiredOverrideText1=%1 को सभी उपयोगकर्ताओं के लिए (व्यवस्थापकीय विशेषाधिकार आवश्यक) या केवल आपके लिए इंस्टॉल किया जा सकता है।
+PrivilegesRequiredOverrideText2=%1 को केवल आपके लिए या सभी उपयोगकर्ताओं के लिए (व्यवस्थापकीय विशेषाधिकार आवश्यक) इंस्टॉल किया जा सकता है।
+PrivilegesRequiredOverrideAllUsers=&सभी उपयोगकर्ताओं के लिए इंस्टॉल करें
+PrivilegesRequiredOverrideAllUsersRecommended=&सभी उपयोगकर्ताओं के लिए इंस्टॉल करें (अनुशंसित)
+PrivilegesRequiredOverrideCurrentUser=केवल &मेरे लिए इंस्टॉल करें
+PrivilegesRequiredOverrideCurrentUserRecommended=केवल &मेरे लिए इंस्टॉल करें (अनुशंसित)
 
 ; *** Misc. errors
-ErrorCreatingDir=Setup was unable to create the directory "%1"
-ErrorTooManyFilesInDir=Unable to create a file in the directory "%1" because it contains too many files
+ErrorCreatingDir=सेटअप फ़ोल्डर "%1" नहीं बना सका
+ErrorTooManyFilesInDir=फ़ोल्डर "%1" में फ़ाइल नहीं बनाई जा सकी क्योंकि इसमें बहुत अधिक फ़ाइलें हैं
 
 ; *** Setup common messages
-ExitSetupTitle=Exit Setup
-ExitSetupMessage=Setup is not complete. If you exit now, the program will not be installed.%n%nYou may run Setup again at another time to complete the installation.%n%nExit Setup?
-AboutSetupMenuItem=&About Setup...
-AboutSetupTitle=About Setup
-AboutSetupMessage=%1 version %2%n%3%n%n%1 home page:%n%4
+ExitSetupTitle=सेटअप से बाहर निकलें
+ExitSetupMessage=सेटअप पूरा नहीं हुआ है। यदि आप अभी बाहर निकलते हैं, तो प्रोग्राम इंस्टॉल नहीं होगा।%n%nइंस्टॉलेशन पूरा करने के लिए आप किसी अन्य समय सेटअप फिर से चला सकते हैं।%n%nसेटअप से बाहर निकलें?
+AboutSetupMenuItem=सेटअप के &बारे में...
+AboutSetupTitle=सेटअप के बारे में
+AboutSetupMessage=%1 संस्करण %2%n%3%n%n%1 होम पेज:%n%4
 AboutSetupNote=
 TranslatorNote=
 
 ; *** Buttons
-ButtonBack=< &Back
-ButtonNext=&Next >
-ButtonInstall=&Install
-ButtonOK=OK
-ButtonCancel=Cancel
-ButtonYes=&Yes
-ButtonYesToAll=Yes to &All
-ButtonNo=&No
-ButtonNoToAll=N&o to All
-ButtonFinish=&Finish
-ButtonBrowse=&Browse...
-ButtonWizardBrowse=B&rowse...
-ButtonNewFolder=&Make New Folder
+ButtonBack=< &वापस
+ButtonNext=&आगे >
+ButtonInstall=&इंस्टॉल करें
+ButtonOK=ठीक है
+ButtonCancel=रद्द करें
+ButtonYes=&हाँ
+ButtonYesToAll=&सभी के लिए हाँ
+ButtonNo=&नहीं
+ButtonNoToAll=सभी के &लिए नहीं
+ButtonFinish=&समाप्त करें
+ButtonBrowse=&ब्राउज़ करें...
+ButtonWizardBrowse=&ब्राउज़ करें...
+ButtonNewFolder=&नया फ़ोल्डर बनाएँ
 
 ; *** "Select Language" dialog messages
-SelectLanguageTitle=Select Setup Language
-SelectLanguageLabel=Select the language to use during the installation.
+SelectLanguageTitle=सेटअप की भाषा चुनें
+SelectLanguageLabel=इंस्टॉलेशन के दौरान उपयोग की जाने वाली भाषा चुनें।
 
 ; *** Common wizard text
-ClickNext=Click Next to continue, or Cancel to exit Setup.
+ClickNext=जारी रखने के लिए "आगे" पर या सेटअप से बाहर निकलने के लिए "रद्द करें" पर क्लिक करें।
 BeveledLabel=
-BrowseDialogTitle=Browse For Folder
-BrowseDialogLabel=Select a folder in the list below, then click OK.
-NewFolderName=New Folder
+BrowseDialogTitle=फ़ोल्डर के लिए ब्राउज़ करें
+BrowseDialogLabel=नीचे दी गई सूची में से कोई फ़ोल्डर चुनें, फिर "ठीक है" पर क्लिक करें।
+NewFolderName=नया फ़ोल्डर
 
 ; *** "Welcome" wizard page
-WelcomeLabel1=Welcome to the [name] Setup Wizard
-WelcomeLabel2=This will install [name/ver] on your computer.%n%nIt is recommended that you close all other applications before continuing.
+WelcomeLabel1=[name] सेटअप विज़ार्ड में आपका स्वागत है
+WelcomeLabel2=यह आपके कंप्यूटर पर [name/ver] इंस्टॉल करेगा।%n%nजारी रखने से पहले अन्य सभी ऐप्लिकेशन बंद करने की अनुशंसा की जाती है।
 
 ; *** "Password" wizard page
-WizardPassword=Password
-PasswordLabel1=This installation is password protected.
-PasswordLabel3=Please provide the password, then click Next to continue. Passwords are case-sensitive.
-PasswordEditLabel=&Password:
-IncorrectPassword=The password you entered is not correct. Please try again.
+WizardPassword=पासवर्ड
+PasswordLabel1=यह इंस्टॉलेशन पासवर्ड से सुरक्षित है।
+PasswordLabel3=कृपया पासवर्ड दर्ज करें, फिर जारी रखने के लिए "आगे" पर क्लिक करें। पासवर्ड केस-संवेदी होते हैं।
+PasswordEditLabel=&पासवर्ड:
+IncorrectPassword=आपके द्वारा दर्ज किया गया पासवर्ड सही नहीं है। कृपया फिर से प्रयास करें।
 
 ; *** "License Agreement" wizard page
-WizardLicense=License Agreement
-LicenseLabel=Please read the following important information before continuing.
-LicenseLabel3=Please read the following License Agreement. You must accept the terms of this agreement before continuing with the installation.
-LicenseAccepted=I &accept the agreement
-LicenseNotAccepted=I &do not accept the agreement
+WizardLicense=लाइसेंस अनुबंध
+LicenseLabel=कृपया जारी रखने से पहले निम्न महत्वपूर्ण जानकारी पढ़ें।
+LicenseLabel3=कृपया निम्न लाइसेंस अनुबंध पढ़ें। इंस्टॉलेशन जारी रखने से पहले आपको इस अनुबंध की शर्तें स्वीकार करनी होंगी।
+LicenseAccepted=मुझे अनुबंध &स्वीकार है
+LicenseNotAccepted=मुझे अनुबंध स्वीकार &नहीं है
 
 ; *** "Information" wizard pages
-WizardInfoBefore=Information
-InfoBeforeLabel=Please read the following important information before continuing.
-InfoBeforeClickLabel=When you are ready to continue with Setup, click Next.
-WizardInfoAfter=Information
-InfoAfterLabel=Please read the following important information before continuing.
-InfoAfterClickLabel=When you are ready to continue with Setup, click Next.
+WizardInfoBefore=जानकारी
+InfoBeforeLabel=कृपया जारी रखने से पहले निम्न महत्वपूर्ण जानकारी पढ़ें।
+InfoBeforeClickLabel=जब आप सेटअप जारी रखने के लिए तैयार हों, तो "आगे" पर क्लिक करें।
+WizardInfoAfter=जानकारी
+InfoAfterLabel=कृपया जारी रखने से पहले निम्न महत्वपूर्ण जानकारी पढ़ें।
+InfoAfterClickLabel=जब आप सेटअप जारी रखने के लिए तैयार हों, तो "आगे" पर क्लिक करें।
 
 ; *** "User Information" wizard page
-WizardUserInfo=User Information
-UserInfoDesc=Please enter your information.
-UserInfoName=&User Name:
-UserInfoOrg=&Organization:
-UserInfoSerial=&Serial Number:
-UserInfoNameRequired=You must enter a name.
+WizardUserInfo=उपयोगकर्ता जानकारी
+UserInfoDesc=कृपया अपनी जानकारी दर्ज करें।
+UserInfoName=&उपयोगकर्ता नाम:
+UserInfoOrg=&संगठन:
+UserInfoSerial=सीरियल &नंबर:
+UserInfoNameRequired=आपको एक नाम दर्ज करना होगा।
 
 ; *** "Select Destination Location" wizard page
-WizardSelectDir=Select Destination Location
-SelectDirDesc=Where should [name] be installed?
-SelectDirLabel3=Setup will install [name] into the following folder.
-SelectDirBrowseLabel=To continue, click Next. If you would like to select a different folder, click Browse.
-DiskSpaceGBLabel=At least [gb] GB of free disk space is required.
-DiskSpaceMBLabel=At least [mb] MB of free disk space is required.
-CannotInstallToNetworkDrive=Setup cannot install to a network drive.
-CannotInstallToUNCPath=Setup cannot install to a UNC path.
-InvalidPath=You must enter a full path with drive letter; for example:%n%nC:\APP%n%nor a UNC path in the form:%n%n\\server\share
-InvalidDrive=The drive or UNC share you selected does not exist or is not accessible. Please select another.
-DiskSpaceWarningTitle=Not Enough Disk Space
-DiskSpaceWarning=Setup requires at least %1 KB of free space to install, but the selected drive only has %2 KB available.%n%nDo you want to continue anyway?
-DirNameTooLong=The folder name or path is too long.
-InvalidDirName=The folder name is not valid.
-BadDirName32=Folder names cannot include any of the following characters:%n%n%1
-DirExistsTitle=Folder Exists
-DirExists=The folder:%n%n%1%n%nalready exists. Would you like to install to that folder anyway?
-DirDoesntExistTitle=Folder Does Not Exist
-DirDoesntExist=The folder:%n%n%1%n%ndoes not exist. Would you like the folder to be created?
+WizardSelectDir=गंतव्य स्थान चुनें
+SelectDirDesc=[name] को कहाँ इंस्टॉल किया जाना चाहिए?
+SelectDirLabel3=सेटअप [name] को निम्न फ़ोल्डर में इंस्टॉल करेगा।
+SelectDirBrowseLabel=जारी रखने के लिए "आगे" पर क्लिक करें। यदि आप कोई अन्य फ़ोल्डर चुनना चाहते हैं, तो "ब्राउज़ करें" पर क्लिक करें।
+DiskSpaceGBLabel=कम से कम [gb] GB खाली डिस्क स्थान आवश्यक है।
+DiskSpaceMBLabel=कम से कम [mb] MB खाली डिस्क स्थान आवश्यक है।
+CannotInstallToNetworkDrive=सेटअप नेटवर्क ड्राइव पर इंस्टॉल नहीं कर सकता।
+CannotInstallToUNCPath=सेटअप UNC पथ पर इंस्टॉल नहीं कर सकता।
+InvalidPath=आपको ड्राइव अक्षर के साथ पूरा पथ दर्ज करना होगा; उदाहरण के लिए:%n%nC:\APP%n%nया इस रूप में UNC पथ:%n%n\\server\share
+InvalidDrive=आपके द्वारा चुना गया ड्राइव या UNC शेयर मौजूद नहीं है या उस तक पहुँचा नहीं जा सकता। कृपया कोई अन्य चुनें।
+DiskSpaceWarningTitle=पर्याप्त डिस्क स्थान नहीं है
+DiskSpaceWarning=इंस्टॉल करने के लिए सेटअप को कम से कम %1 KB खाली स्थान की आवश्यकता है, लेकिन चुने गए ड्राइव पर केवल %2 KB उपलब्ध है।%n%nक्या आप फिर भी जारी रखना चाहते हैं?
+DirNameTooLong=फ़ोल्डर का नाम या पथ बहुत लंबा है।
+InvalidDirName=फ़ोल्डर का नाम मान्य नहीं है।
+BadDirName32=फ़ोल्डर के नामों में निम्न में से कोई भी वर्ण शामिल नहीं हो सकता:%n%n%1
+DirExistsTitle=फ़ोल्डर मौजूद है
+DirExists=यह फ़ोल्डर:%n%n%1%n%nपहले से मौजूद है। क्या आप फिर भी उसी फ़ोल्डर में इंस्टॉल करना चाहते हैं?
+DirDoesntExistTitle=फ़ोल्डर मौजूद नहीं है
+DirDoesntExist=यह फ़ोल्डर:%n%n%1%n%nमौजूद नहीं है। क्या आप चाहते हैं कि यह फ़ोल्डर बनाया जाए?
 
 ; *** "Select Components" wizard page
-WizardSelectComponents=Select Components
-SelectComponentsDesc=Which components should be installed?
-SelectComponentsLabel2=Select the components you want to install; clear the components you do not want to install. Click Next when you are ready to continue.
-FullInstallation=Full installation
+WizardSelectComponents=घटक चुनें
+SelectComponentsDesc=कौन-से घटक इंस्टॉल किए जाने चाहिए?
+SelectComponentsLabel2=वे घटक चुनें जिन्हें आप इंस्टॉल करना चाहते हैं; जिन घटकों को आप इंस्टॉल नहीं करना चाहते, उनका चयन हटा दें। जारी रखने के लिए तैयार होने पर "आगे" पर क्लिक करें।
+FullInstallation=पूर्ण इंस्टॉलेशन
 ; if possible don't translate 'Compact' as 'Minimal' (I mean 'Minimal' in your language)
-CompactInstallation=Compact installation
-CustomInstallation=Custom installation
-NoUninstallWarningTitle=Components Exist
-NoUninstallWarning=Setup has detected that the following components are already installed on your computer:%n%n%1%n%nDeselecting these components will not uninstall them.%n%nWould you like to continue anyway?
+CompactInstallation=कॉम्पैक्ट इंस्टॉलेशन
+CustomInstallation=कस्टम इंस्टॉलेशन
+NoUninstallWarningTitle=घटक मौजूद हैं
+NoUninstallWarning=सेटअप ने पाया है कि निम्न घटक आपके कंप्यूटर पर पहले से इंस्टॉल हैं:%n%n%1%n%nइन घटकों का चयन हटाने से वे अनइंस्टॉल नहीं होंगे।%n%nक्या आप फिर भी जारी रखना चाहते हैं?
 ComponentSize1=%1 KB
 ComponentSize2=%1 MB
-ComponentsDiskSpaceGBLabel=Current selection requires at least [gb] GB of disk space.
-ComponentsDiskSpaceMBLabel=Current selection requires at least [mb] MB of disk space.
+ComponentsDiskSpaceGBLabel=वर्तमान चयन के लिए कम से कम [gb] GB डिस्क स्थान आवश्यक है।
+ComponentsDiskSpaceMBLabel=वर्तमान चयन के लिए कम से कम [mb] MB डिस्क स्थान आवश्यक है।
 
 ; *** "Select Additional Tasks" wizard page
-WizardSelectTasks=Select Additional Tasks
-SelectTasksDesc=Which additional tasks should be performed?
-SelectTasksLabel2=Select the additional tasks you would like Setup to perform while installing [name], then click Next.
+WizardSelectTasks=अतिरिक्त कार्य चुनें
+SelectTasksDesc=कौन-से अतिरिक्त कार्य किए जाने चाहिए?
+SelectTasksLabel2=वे अतिरिक्त कार्य चुनें जिन्हें आप [name] इंस्टॉल करते समय सेटअप से करवाना चाहते हैं, फिर "आगे" पर क्लिक करें।
 
 ; *** "Select Start Menu Folder" wizard page
-WizardSelectProgramGroup=Select Start Menu Folder
-SelectStartMenuFolderDesc=Where should Setup place the program's shortcuts?
-SelectStartMenuFolderLabel3=Setup will create the program's shortcuts in the following Start Menu folder.
-SelectStartMenuFolderBrowseLabel=To continue, click Next. If you would like to select a different folder, click Browse.
-MustEnterGroupName=You must enter a folder name.
-GroupNameTooLong=The folder name or path is too long.
-InvalidGroupName=The folder name is not valid.
-BadGroupName=The folder name cannot include any of the following characters:%n%n%1
-NoProgramGroupCheck2=&Don't create a Start Menu folder
+WizardSelectProgramGroup=Start मेनू फ़ोल्डर चुनें
+SelectStartMenuFolderDesc=सेटअप को प्रोग्राम के शॉर्टकट कहाँ रखने चाहिए?
+SelectStartMenuFolderLabel3=सेटअप प्रोग्राम के शॉर्टकट निम्न Start मेनू फ़ोल्डर में बनाएगा।
+SelectStartMenuFolderBrowseLabel=जारी रखने के लिए "आगे" पर क्लिक करें। यदि आप कोई अन्य फ़ोल्डर चुनना चाहते हैं, तो "ब्राउज़ करें" पर क्लिक करें।
+MustEnterGroupName=आपको फ़ोल्डर का नाम दर्ज करना होगा।
+GroupNameTooLong=फ़ोल्डर का नाम या पथ बहुत लंबा है।
+InvalidGroupName=फ़ोल्डर का नाम मान्य नहीं है।
+BadGroupName=फ़ोल्डर के नाम में निम्न में से कोई भी वर्ण शामिल नहीं हो सकता:%n%n%1
+NoProgramGroupCheck2=Start मेनू फ़ोल्डर &न बनाएँ
 
 ; *** "Ready to Install" wizard page
-WizardReady=Ready to Install
-ReadyLabel1=Setup is now ready to begin installing [name] on your computer.
-ReadyLabel2a=Click Install to continue with the installation, or click Back if you want to review or change any settings.
-ReadyLabel2b=Click Install to continue with the installation.
-ReadyMemoUserInfo=User information:
-ReadyMemoDir=Destination location:
-ReadyMemoType=Setup type:
-ReadyMemoComponents=Selected components:
-ReadyMemoGroup=Start Menu folder:
-ReadyMemoTasks=Additional tasks:
+WizardReady=इंस्टॉल करने के लिए तैयार
+ReadyLabel1=सेटअप अब आपके कंप्यूटर पर [name] इंस्टॉल करना शुरू करने के लिए तैयार है।
+ReadyLabel2a=इंस्टॉलेशन जारी रखने के लिए "इंस्टॉल करें" पर क्लिक करें, या यदि आप किसी सेटिंग की समीक्षा करना या उसे बदलना चाहते हैं, तो "वापस" पर क्लिक करें।
+ReadyLabel2b=इंस्टॉलेशन जारी रखने के लिए "इंस्टॉल करें" पर क्लिक करें।
+ReadyMemoUserInfo=उपयोगकर्ता जानकारी:
+ReadyMemoDir=गंतव्य स्थान:
+ReadyMemoType=सेटअप का प्रकार:
+ReadyMemoComponents=चयनित घटक:
+ReadyMemoGroup=Start मेनू फ़ोल्डर:
+ReadyMemoTasks=अतिरिक्त कार्य:
 
 ; *** TDownloadWizardPage wizard page and DownloadTemporaryFile
-DownloadingLabel2=Downloading files...
-ButtonStopDownload=&Stop download
-StopDownload=Are you sure you want to stop the download?
-ErrorDownloadAborted=Download aborted
-ErrorDownloadFailed=Download failed: %1 %2
-ErrorDownloadSizeFailed=Getting size failed: %1 %2
-ErrorProgress=Invalid progress: %1 of %2
-ErrorFileSize=Invalid file size: expected %1, found %2
+DownloadingLabel2=फ़ाइलें डाउनलोड की जा रही हैं...
+ButtonStopDownload=डाउनलोड &रोकें
+StopDownload=क्या आप वाकई डाउनलोड रोकना चाहते हैं?
+ErrorDownloadAborted=डाउनलोड निरस्त किया गया
+ErrorDownloadFailed=डाउनलोड विफल रहा: %1 %2
+ErrorDownloadSizeFailed=आकार प्राप्त करना विफल रहा: %1 %2
+ErrorProgress=अमान्य प्रगति: %2 में से %1
+ErrorFileSize=अमान्य फ़ाइल आकार: अपेक्षित %1, मिला %2
 
 ; *** TExtractionWizardPage wizard page and ExtractArchive
-ExtractingLabel=Extracting files...
-ButtonStopExtraction=&Stop extraction
-StopExtraction=Are you sure you want to stop the extraction?
-ErrorExtractionAborted=Extraction aborted
-ErrorExtractionFailed=Extraction failed: %1
+ExtractingLabel=फ़ाइलें एक्सट्रैक्ट की जा रही हैं...
+ButtonStopExtraction=एक्सट्रैक्शन &रोकें
+StopExtraction=क्या आप वाकई एक्सट्रैक्शन रोकना चाहते हैं?
+ErrorExtractionAborted=एक्सट्रैक्शन निरस्त किया गया
+ErrorExtractionFailed=एक्सट्रैक्शन विफल रहा: %1
 
 ; *** Archive extraction failure details
-ArchiveIncorrectPassword=The password is incorrect
-ArchiveIsCorrupted=The archive is corrupted
-ArchiveUnsupportedFormat=The archive format is unsupported
+ArchiveIncorrectPassword=पासवर्ड गलत है
+ArchiveIsCorrupted=आर्काइव दूषित है
+ArchiveUnsupportedFormat=आर्काइव का फ़ॉर्मेट समर्थित नहीं है
 
 ; *** "Preparing to Install" wizard page
-WizardPreparing=Preparing to Install
-PreparingDesc=Setup is preparing to install [name] on your computer.
-PreviousInstallNotCompleted=The installation/removal of a previous program was not completed. You will need to restart your computer to complete that installation.%n%nAfter restarting your computer, run Setup again to complete the installation of [name].
-CannotContinue=Setup cannot continue. Please click Cancel to exit.
-ApplicationsFound=The following applications are using files that need to be updated by Setup. It is recommended that you allow Setup to automatically close these applications.
-ApplicationsFound2=The following applications are using files that need to be updated by Setup. It is recommended that you allow Setup to automatically close these applications. After the installation has completed, Setup will attempt to restart the applications.
-CloseApplications=&Automatically close the applications
-DontCloseApplications=&Do not close the applications
-ErrorCloseApplications=Setup was unable to automatically close all applications. It is recommended that you close all applications using files that need to be updated by Setup before continuing.
-PrepareToInstallNeedsRestart=Setup must restart your computer. After restarting your computer, run Setup again to complete the installation of [name].%n%nWould you like to restart now?
+WizardPreparing=इंस्टॉल करने की तैयारी
+PreparingDesc=सेटअप आपके कंप्यूटर पर [name] इंस्टॉल करने की तैयारी कर रहा है।
+PreviousInstallNotCompleted=पिछले प्रोग्राम का इंस्टॉलेशन/निष्कासन पूरा नहीं हुआ था। उस इंस्टॉलेशन को पूरा करने के लिए आपको अपना कंप्यूटर पुनः आरंभ करना होगा।%n%nकंप्यूटर पुनः आरंभ करने के बाद, [name] का इंस्टॉलेशन पूरा करने के लिए सेटअप फिर से चलाएँ।
+CannotContinue=सेटअप जारी नहीं रह सकता। कृपया बाहर निकलने के लिए "रद्द करें" पर क्लिक करें।
+ApplicationsFound=निम्न ऐप्लिकेशन ऐसी फ़ाइलों का उपयोग कर रहे हैं जिन्हें सेटअप द्वारा अपडेट किया जाना है। अनुशंसा की जाती है कि आप सेटअप को इन ऐप्लिकेशन को स्वचालित रूप से बंद करने दें।
+ApplicationsFound2=निम्न ऐप्लिकेशन ऐसी फ़ाइलों का उपयोग कर रहे हैं जिन्हें सेटअप द्वारा अपडेट किया जाना है। अनुशंसा की जाती है कि आप सेटअप को इन ऐप्लिकेशन को स्वचालित रूप से बंद करने दें। इंस्टॉलेशन पूरा होने के बाद, सेटअप इन ऐप्लिकेशन को फिर से शुरू करने का प्रयास करेगा।
+CloseApplications=ऐप्लिकेशन को &स्वचालित रूप से बंद करें
+DontCloseApplications=ऐप्लिकेशन को बंद &न करें
+ErrorCloseApplications=सेटअप सभी ऐप्लिकेशन को स्वचालित रूप से बंद नहीं कर सका। अनुशंसा की जाती है कि जारी रखने से पहले आप उन सभी ऐप्लिकेशन को बंद कर दें जो ऐसी फ़ाइलों का उपयोग कर रहे हैं जिन्हें सेटअप द्वारा अपडेट किया जाना है।
+PrepareToInstallNeedsRestart=सेटअप को आपका कंप्यूटर पुनः आरंभ करना होगा। कंप्यूटर पुनः आरंभ करने के बाद, [name] का इंस्टॉलेशन पूरा करने के लिए सेटअप फिर से चलाएँ।%n%nक्या आप अभी पुनः आरंभ करना चाहते हैं?
 
 ; *** "Installing" wizard page
-WizardInstalling=Installing
-InstallingLabel=Please wait while Setup installs [name] on your computer.
+WizardInstalling=इंस्टॉल किया जा रहा है
+InstallingLabel=कृपया प्रतीक्षा करें, सेटअप आपके कंप्यूटर पर [name] इंस्टॉल कर रहा है।
 
 ; *** "Setup Completed" wizard page
-FinishedHeadingLabel=Completing the [name] Setup Wizard
-FinishedLabelNoIcons=Setup has finished installing [name] on your computer.
-FinishedLabel=Setup has finished installing [name] on your computer. The application may be launched by selecting the installed shortcuts.
-ClickFinish=Click Finish to exit Setup.
-FinishedRestartLabel=To complete the installation of [name], Setup must restart your computer. Would you like to restart now?
-FinishedRestartMessage=To complete the installation of [name], Setup must restart your computer.%n%nWould you like to restart now?
-ShowReadmeCheck=Yes, I would like to view the README file
-YesRadio=&Yes, restart the computer now
-NoRadio=&No, I will restart the computer later
+FinishedHeadingLabel=[name] सेटअप विज़ार्ड पूरा हो रहा है
+FinishedLabelNoIcons=सेटअप ने आपके कंप्यूटर पर [name] इंस्टॉल करना पूरा कर लिया है।
+FinishedLabel=सेटअप ने आपके कंप्यूटर पर [name] इंस्टॉल करना पूरा कर लिया है। इंस्टॉल किए गए शॉर्टकट चुनकर ऐप्लिकेशन लॉन्च किया जा सकता है।
+ClickFinish=सेटअप से बाहर निकलने के लिए "समाप्त करें" पर क्लिक करें।
+FinishedRestartLabel=[name] का इंस्टॉलेशन पूरा करने के लिए, सेटअप को आपका कंप्यूटर पुनः आरंभ करना होगा। क्या आप अभी पुनः आरंभ करना चाहते हैं?
+FinishedRestartMessage=[name] का इंस्टॉलेशन पूरा करने के लिए, सेटअप को आपका कंप्यूटर पुनः आरंभ करना होगा।%n%nक्या आप अभी पुनः आरंभ करना चाहते हैं?
+ShowReadmeCheck=हाँ, README फ़ाइल दिखाएँ
+YesRadio=&हाँ, कंप्यूटर को अभी पुनः आरंभ करें
+NoRadio=&नहीं, कंप्यूटर को बाद में पुनः आरंभ करें
 ; used for example as 'Run MyProg.exe'
-RunEntryExec=Run %1
+RunEntryExec=%1 चलाएँ
 ; used for example as 'View Readme.txt'
-RunEntryShellExec=View %1
+RunEntryShellExec=%1 देखें
 
 ; *** "Setup Needs the Next Disk" stuff
-ChangeDiskTitle=Setup Needs the Next Disk
-SelectDiskLabel2=Please insert Disk %1 and click OK.%n%nIf the files on this disk can be found in a folder other than the one displayed below, enter the correct path or click Browse.
-PathLabel=&Path:
-FileNotInDir2=The file "%1" could not be located in "%2". Please insert the correct disk or select another folder.
-SelectDirectoryLabel=Please specify the location of the next disk.
+ChangeDiskTitle=सेटअप को अगली डिस्क चाहिए
+SelectDiskLabel2=कृपया डिस्क %1 डालें और "ठीक है" पर क्लिक करें।%n%nयदि इस डिस्क की फ़ाइलें नीचे दिखाए गए फ़ोल्डर के अलावा किसी अन्य फ़ोल्डर में मिल सकती हैं, तो सही पथ दर्ज करें या "ब्राउज़ करें" पर क्लिक करें।
+PathLabel=&पथ:
+FileNotInDir2=फ़ाइल "%1" को "%2" में नहीं ढूँढा जा सका। कृपया सही डिस्क डालें या कोई अन्य फ़ोल्डर चुनें।
+SelectDirectoryLabel=कृपया अगली डिस्क का स्थान बताएँ।
 
 ; *** Installation phase messages
-SetupAborted=Setup was not completed.%n%nPlease correct the problem and run Setup again.
-AbortRetryIgnoreSelectAction=Select action
-AbortRetryIgnoreRetry=&Try again
-AbortRetryIgnoreIgnore=&Ignore the error and continue
-AbortRetryIgnoreCancel=Cancel installation
-RetryCancelSelectAction=Select action
-RetryCancelRetry=&Try again
-RetryCancelCancel=Cancel
+SetupAborted=सेटअप पूरा नहीं हुआ।%n%nकृपया समस्या ठीक करें और सेटअप फिर से चलाएँ।
+AbortRetryIgnoreSelectAction=कार्रवाई चुनें
+AbortRetryIgnoreRetry=&फिर से प्रयास करें
+AbortRetryIgnoreIgnore=त्रुटि को &अनदेखा करें और जारी रखें
+AbortRetryIgnoreCancel=इंस्टॉलेशन रद्द करें
+RetryCancelSelectAction=कार्रवाई चुनें
+RetryCancelRetry=&फिर से प्रयास करें
+RetryCancelCancel=रद्द करें
 
 ; *** Installation status messages
-StatusClosingApplications=Closing applications...
-StatusCreateDirs=Creating directories...
-StatusExtractFiles=Extracting files...
-StatusDownloadFiles=Downloading files...
-StatusCreateIcons=Creating shortcuts...
-StatusCreateIniEntries=Creating INI entries...
-StatusCreateRegistryEntries=Creating registry entries...
-StatusRegisterFiles=Registering files...
-StatusSavingUninstall=Saving uninstall information...
-StatusRunProgram=Finishing installation...
-StatusRestartingApplications=Restarting applications...
-StatusRollback=Rolling back changes...
+StatusClosingApplications=ऐप्लिकेशन बंद किए जा रहे हैं...
+StatusCreateDirs=फ़ोल्डर बनाए जा रहे हैं...
+StatusExtractFiles=फ़ाइलें एक्सट्रैक्ट की जा रही हैं...
+StatusDownloadFiles=फ़ाइलें डाउनलोड की जा रही हैं...
+StatusCreateIcons=शॉर्टकट बनाए जा रहे हैं...
+StatusCreateIniEntries=INI प्रविष्टियाँ बनाई जा रही हैं...
+StatusCreateRegistryEntries=रजिस्ट्री प्रविष्टियाँ बनाई जा रही हैं...
+StatusRegisterFiles=फ़ाइलें पंजीकृत की जा रही हैं...
+StatusSavingUninstall=अनइंस्टॉल जानकारी सहेजी जा रही है...
+StatusRunProgram=इंस्टॉलेशन पूरा किया जा रहा है...
+StatusRestartingApplications=ऐप्लिकेशन फिर से शुरू किए जा रहे हैं...
+StatusRollback=परिवर्तन वापस लिए जा रहे हैं...
 
 ; *** Misc. errors
-ErrorInternal2=Internal error: %1
-ErrorFunctionFailedNoCode=%1 failed
-ErrorFunctionFailed=%1 failed; code %2
-ErrorFunctionFailedWithMessage=%1 failed; code %2.%n%3
-ErrorExecutingProgram=Unable to execute file:%n%1
+ErrorInternal2=आंतरिक त्रुटि: %1
+ErrorFunctionFailedNoCode=%1 विफल रहा
+ErrorFunctionFailed=%1 विफल रहा; कोड %2
+ErrorFunctionFailedWithMessage=%1 विफल रहा; कोड %2।%n%3
+ErrorExecutingProgram=फ़ाइल निष्पादित नहीं की जा सकी:%n%1
 
 ; *** Registry errors
-ErrorRegOpenKey=Error opening registry key:%n%1\%2
-ErrorRegCreateKey=Error creating registry key:%n%1\%2
-ErrorRegWriteKey=Error writing to registry key:%n%1\%2
+ErrorRegOpenKey=रजिस्ट्री कुंजी खोलने में त्रुटि:%n%1\%2
+ErrorRegCreateKey=रजिस्ट्री कुंजी बनाने में त्रुटि:%n%1\%2
+ErrorRegWriteKey=रजिस्ट्री कुंजी में लिखने में त्रुटि:%n%1\%2
 
 ; *** INI errors
-ErrorIniEntry=Error creating INI entry in file "%1".
+ErrorIniEntry=फ़ाइल "%1" में INI प्रविष्टि बनाने में त्रुटि।
 
 ; *** File copying errors
-FileAbortRetryIgnoreSkipNotRecommended=&Skip this file (not recommended)
-FileAbortRetryIgnoreIgnoreNotRecommended=&Ignore the error and continue (not recommended)
-SourceIsCorrupted=The source file is corrupted
-SourceDoesntExist=The source file "%1" does not exist
-SourceVerificationFailed=Verification of the source file failed: %1
-VerificationSignatureDoesntExist=The signature file "%1" does not exist
-VerificationSignatureInvalid=The signature file "%1" is invalid
-VerificationKeyNotFound=The signature file "%1" uses an unknown key
-VerificationFileNameIncorrect=The name of the file is incorrect
-VerificationFileTagIncorrect=The tag of the file is incorrect
-VerificationFileSizeIncorrect=The size of the file is incorrect
-VerificationFileHashIncorrect=The hash of the file is incorrect
-ExistingFileReadOnly2=The existing file could not be replaced because it is marked read-only.
-ExistingFileReadOnlyRetry=&Remove the read-only attribute and try again
-ExistingFileReadOnlyKeepExisting=&Keep the existing file
-ErrorReadingExistingDest=An error occurred while trying to read the existing file:
-FileExistsSelectAction=Select action
-FileExists2=The file already exists.
-FileExistsOverwriteExisting=&Overwrite the existing file
-FileExistsKeepExisting=&Keep the existing file
-FileExistsOverwriteOrKeepAll=&Do this for the next conflicts
-ExistingFileNewerSelectAction=Select action
-ExistingFileNewer2=The existing file is newer than the one Setup is trying to install.
-ExistingFileNewerOverwriteExisting=&Overwrite the existing file
-ExistingFileNewerKeepExisting=&Keep the existing file (recommended)
-ExistingFileNewerOverwriteOrKeepAll=&Do this for the next conflicts
-ErrorChangingAttr=An error occurred while trying to change the attributes of the existing file:
-ErrorCreatingTemp=An error occurred while trying to create a file in the destination directory:
-ErrorReadingSource=An error occurred while trying to read the source file:
-ErrorCopying=An error occurred while trying to copy a file:
-ErrorDownloading=An error occurred while trying to download a file:
-ErrorExtracting=An error occurred while trying to extract an archive:
-ErrorReplacingExistingFile=An error occurred while trying to replace the existing file:
-ErrorRestartReplace=RestartReplace failed:
-ErrorRenamingTemp=An error occurred while trying to rename a file in the destination directory:
-ErrorRegisterServer=Unable to register the DLL/OCX: %1
-ErrorRegSvr32Failed=RegSvr32 failed with exit code %1
-ErrorRegisterTypeLib=Unable to register the type library: %1
+FileAbortRetryIgnoreSkipNotRecommended=यह फ़ाइल &छोड़ें (अनुशंसित नहीं)
+FileAbortRetryIgnoreIgnoreNotRecommended=त्रुटि को &अनदेखा करें और जारी रखें (अनुशंसित नहीं)
+SourceIsCorrupted=स्रोत फ़ाइल दूषित है
+SourceDoesntExist=स्रोत फ़ाइल "%1" मौजूद नहीं है
+SourceVerificationFailed=स्रोत फ़ाइल का सत्यापन विफल रहा: %1
+VerificationSignatureDoesntExist=हस्ताक्षर फ़ाइल "%1" मौजूद नहीं है
+VerificationSignatureInvalid=हस्ताक्षर फ़ाइल "%1" अमान्य है
+VerificationKeyNotFound=हस्ताक्षर फ़ाइल "%1" एक अज्ञात कुंजी का उपयोग करती है
+VerificationFileNameIncorrect=फ़ाइल का नाम गलत है
+VerificationFileTagIncorrect=फ़ाइल का टैग गलत है
+VerificationFileSizeIncorrect=फ़ाइल का आकार गलत है
+VerificationFileHashIncorrect=फ़ाइल का हैश गलत है
+ExistingFileReadOnly2=मौजूदा फ़ाइल को बदला नहीं जा सका क्योंकि वह केवल-पढ़ने के लिए चिह्नित है।
+ExistingFileReadOnlyRetry=केवल-पढ़ने की विशेषता &निकालें और फिर से प्रयास करें
+ExistingFileReadOnlyKeepExisting=मौजूदा फ़ाइल &रखें
+ErrorReadingExistingDest=मौजूदा फ़ाइल को पढ़ने का प्रयास करते समय एक त्रुटि हुई:
+FileExistsSelectAction=कार्रवाई चुनें
+FileExists2=फ़ाइल पहले से मौजूद है।
+FileExistsOverwriteExisting=मौजूदा फ़ाइल को &अधिलेखित करें
+FileExistsKeepExisting=मौजूदा फ़ाइल &रखें
+FileExistsOverwriteOrKeepAll=अगले विरोधों के लिए भी &यही करें
+ExistingFileNewerSelectAction=कार्रवाई चुनें
+ExistingFileNewer2=मौजूदा फ़ाइल उस फ़ाइल से नई है जिसे सेटअप इंस्टॉल करने का प्रयास कर रहा है।
+ExistingFileNewerOverwriteExisting=मौजूदा फ़ाइल को &अधिलेखित करें
+ExistingFileNewerKeepExisting=मौजूदा फ़ाइल &रखें (अनुशंसित)
+ExistingFileNewerOverwriteOrKeepAll=अगले विरोधों के लिए भी &यही करें
+ErrorChangingAttr=मौजूदा फ़ाइल की विशेषताएँ बदलने का प्रयास करते समय एक त्रुटि हुई:
+ErrorCreatingTemp=गंतव्य फ़ोल्डर में फ़ाइल बनाने का प्रयास करते समय एक त्रुटि हुई:
+ErrorReadingSource=स्रोत फ़ाइल को पढ़ने का प्रयास करते समय एक त्रुटि हुई:
+ErrorCopying=फ़ाइल कॉपी करने का प्रयास करते समय एक त्रुटि हुई:
+ErrorDownloading=फ़ाइल डाउनलोड करने का प्रयास करते समय एक त्रुटि हुई:
+ErrorExtracting=आर्काइव एक्सट्रैक्ट करने का प्रयास करते समय एक त्रुटि हुई:
+ErrorReplacingExistingFile=मौजूदा फ़ाइल को बदलने का प्रयास करते समय एक त्रुटि हुई:
+ErrorRestartReplace=RestartReplace विफल रहा:
+ErrorRenamingTemp=गंतव्य फ़ोल्डर में फ़ाइल का नाम बदलने का प्रयास करते समय एक त्रुटि हुई:
+ErrorRegisterServer=DLL/OCX पंजीकृत नहीं किया जा सका: %1
+ErrorRegSvr32Failed=RegSvr32 निकास कोड %1 के साथ विफल रहा
+ErrorRegisterTypeLib=टाइप लाइब्रेरी पंजीकृत नहीं की जा सकी: %1
 
 ; *** Uninstall display name markings
 ; used for example as 'My Program (32-bit)'
 UninstallDisplayNameMark=%1 (%2)
 ; used for example as 'My Program (32-bit, All users)'
 UninstallDisplayNameMarks=%1 (%2, %3)
-UninstallDisplayNameMark32Bit=32-bit
-UninstallDisplayNameMark64Bit=64-bit
-UninstallDisplayNameMarkAllUsers=All users
-UninstallDisplayNameMarkCurrentUser=Current user
+UninstallDisplayNameMark32Bit=32-बिट
+UninstallDisplayNameMark64Bit=64-बिट
+UninstallDisplayNameMarkAllUsers=सभी उपयोगकर्ता
+UninstallDisplayNameMarkCurrentUser=वर्तमान उपयोगकर्ता
 
 ; *** Post-installation errors
-ErrorOpeningReadme=An error occurred while trying to open the README file.
-ErrorRestartingComputer=Setup was unable to restart the computer. Please do this manually.
+ErrorOpeningReadme=README फ़ाइल खोलने का प्रयास करते समय एक त्रुटि हुई।
+ErrorRestartingComputer=सेटअप कंप्यूटर को पुनः आरंभ नहीं कर सका। कृपया इसे मैन्युअल रूप से करें।
 
 ; *** Uninstaller messages
-UninstallNotFound=File "%1" does not exist. Cannot uninstall.
-UninstallOpenError=File "%1" could not be opened. Cannot uninstall
-UninstallUnsupportedVer=The uninstall log file "%1" is in a format not recognized by this version of the uninstaller. Cannot uninstall
-UninstallUnknownEntry=An unknown entry (%1) was encountered in the uninstall log
-ConfirmUninstall=Are you sure you want to completely remove %1 and all of its components?
-UninstallOnlyOnWin64=This installation can only be uninstalled on 64-bit Windows.
-OnlyAdminCanUninstall=This installation can only be uninstalled by a user with administrative privileges.
-UninstallStatusLabel=Please wait while %1 is removed from your computer.
-UninstalledAll=%1 was successfully removed from your computer.
-UninstalledMost=%1 uninstall complete.%n%nSome elements could not be removed. These can be removed manually.
-UninstalledAndNeedsRestart=To complete the uninstallation of %1, your computer must be restarted.%n%nWould you like to restart now?
-UninstallDataCorrupted="%1" file is corrupted. Cannot uninstall
+UninstallNotFound=फ़ाइल "%1" मौजूद नहीं है। अनइंस्टॉल नहीं किया जा सकता।
+UninstallOpenError=फ़ाइल "%1" खोली नहीं जा सकी। अनइंस्टॉल नहीं किया जा सकता
+UninstallUnsupportedVer=अनइंस्टॉल लॉग फ़ाइल "%1" ऐसे फ़ॉर्मेट में है जिसे अनइंस्टॉलर का यह संस्करण नहीं पहचानता। अनइंस्टॉल नहीं किया जा सकता
+UninstallUnknownEntry=अनइंस्टॉल लॉग में एक अज्ञात प्रविष्टि (%1) मिली
+ConfirmUninstall=क्या आप वाकई %1 और उसके सभी घटकों को पूरी तरह से निकालना चाहते हैं?
+UninstallOnlyOnWin64=इस इंस्टॉलेशन को केवल 64-बिट Windows पर ही अनइंस्टॉल किया जा सकता है।
+OnlyAdminCanUninstall=इस इंस्टॉलेशन को केवल व्यवस्थापकीय विशेषाधिकार वाला उपयोगकर्ता ही अनइंस्टॉल कर सकता है।
+UninstallStatusLabel=कृपया प्रतीक्षा करें, %1 को आपके कंप्यूटर से निकाला जा रहा है।
+UninstalledAll=%1 को आपके कंप्यूटर से सफलतापूर्वक निकाल दिया गया।
+UninstalledMost=%1 का अनइंस्टॉल पूरा हुआ।%n%nकुछ तत्व निकाले नहीं जा सके। इन्हें मैन्युअल रूप से निकाला जा सकता है।
+UninstalledAndNeedsRestart=%1 का अनइंस्टॉलेशन पूरा करने के लिए, आपके कंप्यूटर को पुनः आरंभ करना होगा।%n%nक्या आप अभी पुनः आरंभ करना चाहते हैं?
+UninstallDataCorrupted="%1" फ़ाइल दूषित है। अनइंस्टॉल नहीं किया जा सकता
 
 ; *** Uninstallation phase messages
-ConfirmDeleteSharedFileTitle=Remove Shared File?
-ConfirmDeleteSharedFile2=The system indicates that the following shared file is no longer in use by any programs. Would you like for Uninstall to remove this shared file?%n%nIf any programs are still using this file and it is removed, those programs may not function properly. If you are unsure, choose No. Leaving the file on your system will not cause any harm.
-SharedFileNameLabel=File name:
-SharedFileLocationLabel=Location:
-WizardUninstalling=Uninstall Status
-StatusUninstalling=Uninstalling %1...
+ConfirmDeleteSharedFileTitle=साझा फ़ाइल निकालें?
+ConfirmDeleteSharedFile2=सिस्टम के अनुसार निम्न साझा फ़ाइल अब किसी भी प्रोग्राम द्वारा उपयोग में नहीं है। क्या आप चाहते हैं कि अनइंस्टॉलर इस साझा फ़ाइल को निकाल दे?%n%nयदि कोई प्रोग्राम अभी भी इस फ़ाइल का उपयोग कर रहा है और इसे निकाल दिया जाता है, तो हो सकता है कि वे प्रोग्राम ठीक से काम न करें। यदि आप निश्चित नहीं हैं, तो "नहीं" चुनें। फ़ाइल को अपने सिस्टम पर रहने देने से कोई नुकसान नहीं होगा।
+SharedFileNameLabel=फ़ाइल का नाम:
+SharedFileLocationLabel=स्थान:
+WizardUninstalling=अनइंस्टॉल की स्थिति
+StatusUninstalling=%1 अनइंस्टॉल किया जा रहा है...
 
 ; *** Shutdown block reasons
-ShutdownBlockReasonInstallingApp=Installing %1.
-ShutdownBlockReasonUninstallingApp=Uninstalling %1.
+ShutdownBlockReasonInstallingApp=%1 इंस्टॉल किया जा रहा है।
+ShutdownBlockReasonUninstallingApp=%1 अनइंस्टॉल किया जा रहा है।
 
 ; The custom messages below aren't used by Setup itself, but if you make
 ; use of them in your scripts, you'll want to translate them.
 
 [CustomMessages]
 
-NameAndVersion=%1 version %2
-AdditionalIcons=Additional shortcuts:
-CreateDesktopIcon=Create a &desktop shortcut
-CreateQuickLaunchIcon=Create a &Quick Launch shortcut
-ProgramOnTheWeb=%1 on the Web
-UninstallProgram=Uninstall %1
-LaunchProgram=Launch %1
-AssocFileExtension=&Associate %1 with the %2 file extension
-AssocingFileExtension=Associating %1 with the %2 file extension...
-AutoStartProgramGroupDescription=Startup:
-AutoStartProgram=Automatically start %1
-AddonHostProgramNotFound=%1 could not be located in the folder you selected.%n%nDo you want to continue anyway?
+NameAndVersion=%1 संस्करण %2
+AdditionalIcons=अतिरिक्त शॉर्टकट:
+CreateDesktopIcon=&डेस्कटॉप शॉर्टकट बनाएँ
+CreateQuickLaunchIcon=&त्वरित लॉन्च शॉर्टकट बनाएँ
+ProgramOnTheWeb=वेब पर %1
+UninstallProgram=%1 अनइंस्टॉल करें
+LaunchProgram=%1 लॉन्च करें
+AssocFileExtension=%1 को %2 फ़ाइल एक्सटेंशन से &संबद्ध करें
+AssocingFileExtension=%1 को %2 फ़ाइल एक्सटेंशन से संबद्ध किया जा रहा है...
+AutoStartProgramGroupDescription=स्टार्टअप:
+AutoStartProgram=%1 को स्वचालित रूप से शुरू करें
+AddonHostProgramNotFound=आपके द्वारा चुने गए फ़ोल्डर में %1 नहीं मिला।%n%nक्या आप फिर भी जारी रखना चाहते हैं?

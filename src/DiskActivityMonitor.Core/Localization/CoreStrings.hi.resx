@@ -1,0 +1,987 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Alert_HighSsdWriteRateTitle" xml:space="preserve">
+    <value>{0} पर उच्च SSD लेखन दर</value>
+    <comment>Alert title (toast notification title, dashboard alert list, `dam alerts`). {0} = drive display name, e.g. "C:  (Samsung SSD 990 PRO 2TB)".</comment>
+  </data>
+  <data name="Alert_HighSsdWriteRateMessage" xml:space="preserve">
+    <value>पिछले घंटे में {0} लिखा गया (थ्रेशोल्ड {1})।</value>
+    <comment>Alert message for the hourly SSD write rule. {0} = bytes written, e.g. "12.4 GB"; {1} = configured threshold, e.g. "10 GB".</comment>
+  </data>
+  <data name="Alert_VeryHighDailySsdWritesTitle" xml:space="preserve">
+    <value>{0} पर बहुत अधिक दैनिक SSD लेखन</value>
+    <comment>Alert title (critical). {0} = drive display name, e.g. "C:  (Samsung SSD 990 PRO 2TB)".</comment>
+  </data>
+  <data name="Alert_VeryHighDailySsdWritesMessage" xml:space="preserve">
+    <value>24 घंटे में {0} लिखा गया (गंभीर थ्रेशोल्ड {1})। इस स्तर पर लगातार गतिविधि से SSD का जीवनकाल घटता है।</value>
+    <comment>Alert message for the critical 24-hour SSD write rule. {0} = bytes written, e.g. "210 GB"; {1} = critical threshold, e.g. "200 GB".</comment>
+  </data>
+  <data name="Alert_ElevatedDailySsdWritesTitle" xml:space="preserve">
+    <value>{0} पर बढ़ा हुआ दैनिक SSD लेखन</value>
+    <comment>Alert title (warning). {0} = drive display name, e.g. "C:  (Samsung SSD 990 PRO 2TB)".</comment>
+  </data>
+  <data name="Alert_ElevatedDailySsdWritesMessage" xml:space="preserve">
+    <value>पिछले 24 घंटों में {0} लिखा गया (थ्रेशोल्ड {1})।</value>
+    <comment>Alert message for the 24-hour SSD write warning rule. {0} = bytes written, e.g. "64.2 GB"; {1} = threshold, e.g. "50 GB".</comment>
+  </data>
+  <data name="Alert_ProcessHeavyWritesTitle" xml:space="preserve">
+    <value>प्रोसेस '{0}' भारी मात्रा में फ़ाइल लेखन का अनुरोध कर रहा है</value>
+    <comment>Alert title. {0} = process name, e.g. "chrome".</comment>
+  </data>
+  <data name="Alert_ProcessHeavyWritesMessage" xml:space="preserve">
+    <value>{0} के तार्किक फ़ाइल-लेखन अनुरोध — {1} (थ्रेशोल्ड {2}/घं)। भौतिक डिस्क लेखन इससे कम हो सकता है। {3}</value>
+    <comment>Alert message for a heavy-writing process. {0} = process name, e.g. "chrome"; {1} = comma-separated write totals per rolling window built from Alert_BreakdownMinutes/Alert_BreakdownHours, e.g. "1m: 0.8 GB, 5m: 4.1 GB, 15m: 9 GB, 30m: 12 GB, 1h: 15 GB"; {2} = threshold per hour, e.g. "5 GB" ("/h" means per hour); {3} = a sentence about physical writes per drive (Alert_PhysicalWritesByDrive or Alert_NoPhysicalWritesLastHour).</comment>
+  </data>
+  <data name="Alert_AllProcessesHeavyWritesTitle" xml:space="preserve">
+    <value>सभी प्रोसेस मिलकर भारी मात्रा में फ़ाइल लेखन का अनुरोध कर रहे हैं</value>
+    <comment>Alert title for the rule that adds up the writes of all processes.</comment>
+  </data>
+  <data name="Alert_AllProcessesHeavyWritesMessage" xml:space="preserve">
+    <value>सभी प्रोसेस के संयुक्त तार्किक फ़ाइल-लेखन अनुरोध — {0} (थ्रेशोल्ड {1}/घं)। भौतिक डिस्क लेखन इससे कम हो सकता है। {2}</value>
+    <comment>Alert message. {0} = comma-separated write totals per rolling window built from Alert_BreakdownMinutes/Alert_BreakdownHours, e.g. "1m: 0.8 GB, 5m: 4.1 GB, ..., 1h: 15 GB"; {1} = threshold per hour, e.g. "20 GB" ("/h" means per hour); {2} = a sentence about physical writes per drive (Alert_PhysicalWritesByDrive or Alert_NoPhysicalWritesLastHour).</comment>
+  </data>
+  <data name="Alert_BreakdownMinutes" xml:space="preserve">
+    <value>{0} मि: {1}</value>
+    <comment>One item of a write-volume breakdown inside a process alert message; keep it very short. {0} = window length in minutes (1, 5, 15 or 30), "m" abbreviates minutes; {1} = bytes written in that window, e.g. "0.8 GB".</comment>
+  </data>
+  <data name="Alert_BreakdownHours" xml:space="preserve">
+    <value>{0} घं: {1}</value>
+    <comment>One item of a write-volume breakdown inside a process alert message; keep it very short. {0} = window length in hours (1), "h" abbreviates hours; {1} = bytes written in that window, e.g. "15 GB".</comment>
+  </data>
+  <data name="Alert_NoPhysicalWritesLastHour" xml:space="preserve">
+    <value>पिछले पूरे हुए घंटे में कोई प्रति-ड्राइव भौतिक लेखन रिकॉर्ड नहीं किया गया।</value>
+    <comment>Last sentence of a process write alert message when no drive recorded writes.</comment>
+  </data>
+  <data name="Alert_PhysicalWritesByDrive" xml:space="preserve">
+    <value>ड्राइव के अनुसार भौतिक लेखन (सभी प्रोसेस, पिछला घंटा): {0}। प्रोसेस अनुरोधों को ठीक-ठीक किसी एक ड्राइव से नहीं जोड़ा जा सकता।</value>
+    <comment>Last sentences of a process write alert message. {0} = semicolon-separated list of drive and bytes, e.g. "C:  (Samsung SSD 990 PRO 2TB): 3.2 GB; D:  (WD Blue): 120 MB".</comment>
+  </data>
+  <data name="Alert_ControllerErrorsRepeatedTitle" xml:space="preserve">
+    <value>{0} पर बार-बार कंट्रोलर त्रुटियाँ</value>
+    <comment>Alert title (critical) for Windows Disk event 11 storage controller errors. {0} = volume letters or device name, e.g. "E:" or "Harddisk2".</comment>
+  </data>
+  <data name="Alert_ControllerErrorsStorageTitle" xml:space="preserve">
+    <value>{0} पर संग्रहण कंट्रोलर त्रुटियाँ</value>
+    <comment>Alert title (warning) for Windows Disk event 11 storage controller errors. {0} = volume letters or device name, e.g. "E:" or "Harddisk2".</comment>
+  </data>
+  <data name="Alert_ControllerErrorsMessageOne" xml:space="preserve">
+    <value>Windows ने पिछले {2} दिनों में {1} के लिए {0} Disk इवेंट 11 कंट्रोलर त्रुटि लॉग की; नवीनतम: {3}। {4} ड्राइव तब भी स्वस्थ/ऑनलाइन रिपोर्ट कर सकती है, जब USB/SATA केबल, पोर्ट, पावर, एनक्लोज़र या कंट्रोलर की अस्थिरता के कारण रुक-रुककर पठन विफलताएँ हो रही हों। महत्वपूर्ण डेटा का बैकअप लें और कनेक्शन की जाँच करें या उसे बदलें।</value>
+    <comment>Alert message when exactly one controller error was logged. {0} = error count (always 1); {1} = Windows device path, e.g. "\Device\Harddisk2\DR2"; {2} = number of days in the window, e.g. 7; {3} = local date and time of the latest error, e.g. "Mar 4, 2026 9:15 PM (Pacific Standard Time)"; {4} = a sentence from Alert_ControllerDiskMapsTo or Alert_ControllerDiskNotPresent. "Disk event 11" is the Windows event name. "Healthy/Online" are status values Windows shows.</comment>
+  </data>
+  <data name="Alert_ControllerErrorsMessageMany" xml:space="preserve">
+    <value>Windows ने पिछले {2} दिनों में {1} के लिए {0} Disk इवेंट 11 कंट्रोलर त्रुटियाँ लॉग कीं; नवीनतम: {3}। {4} ड्राइव तब भी स्वस्थ/ऑनलाइन रिपोर्ट कर सकती है, जब USB/SATA केबल, पोर्ट, पावर, एनक्लोज़र या कंट्रोलर की अस्थिरता के कारण रुक-रुककर पठन विफलताएँ हो रही हों। महत्वपूर्ण डेटा का बैकअप लें और कनेक्शन की जाँच करें या उसे बदलें।</value>
+    <comment>Alert message when several controller errors were logged. {0} = error count, e.g. 14; {1} = Windows device path, e.g. "\Device\Harddisk2\DR2"; {2} = number of days in the window, e.g. 7; {3} = local date and time of the latest error, e.g. "Mar 4, 2026 9:15 PM (Pacific Standard Time)"; {4} = a sentence from Alert_ControllerDiskMapsTo or Alert_ControllerDiskNotPresent. "Disk event 11" is the Windows event name. "Healthy/Online" are status values Windows shows.</comment>
+  </data>
+  <data name="Alert_ControllerDiskNotPresent" xml:space="preserve">
+    <value>भौतिक डिस्क इस समय मौजूद नहीं है, इसलिए कोई वॉल्यूम मैपिंग उपलब्ध नहीं है।</value>
+    <comment>Sentence inside a controller-error alert message when the disk is not attached.</comment>
+  </data>
+  <data name="Alert_ControllerDiskMapsTo" xml:space="preserve">
+    <value>वह डिवाइस नंबर इस समय {0} से मैप होता है।</value>
+    <comment>Sentence inside a controller-error alert message. {0} = drive display name, e.g. "E:  (WD Elements 25A3)".</comment>
+  </data>
+  <data name="Alert_ProcessAttributionFallbackTitle" xml:space="preserve">
+    <value>प्रोसेस लेखन ट्रैकिंग Win32 काउंटर पर स्विच हो गई</value>
+    <comment>Alert title when per-process tracking fell back from ETW to Win32 process I/O counters. "Win32" and "ETW" are technical names; HELP refers to this alert by its title.</comment>
+  </data>
+  <data name="Alert_ProcessAttributionFallbackMessage" xml:space="preserve">
+    <value>लेखन को प्रोसेस से जोड़ने वाला ETW कर्नेल फ़ाइल-I/O सत्र {0} को रुक गया ({1}), और कलेक्टर उसे चालू नहीं रख सका। {2} से प्रोसेस के कुल मान Win32 प्रोसेस I/O काउंटर से आते हैं: ये पाइप और डिवाइस I/O भी गिनते हैं, इसलिए अधिक दिखाते हैं, और प्रति-फ़ाइल विवरण उपलब्ध नहीं हैं। इन दोनों समयों के बीच का प्रोसेस I/O रिकॉर्ड नहीं किया गया। ETW पर लौटने के लिए DiskActivityMonitor सेवा को पुनः प्रारंभ करें।</value>
+    <comment>Alert message. {0} = local time ETW stopped, e.g. "Mar 4, 9:15:02 PM (Pacific Standard Time)"; {1} = technical error, e.g. "IOException: session lost"; {2} = local time the fallback started, same format. "DiskActivityMonitor" is the Windows service name; do not translate it.</comment>
+  </data>
+  <data name="Alert_EnduranceWarningTitle" xml:space="preserve">
+    <value>{0} के लिए सहनशक्ति चेतावनी</value>
+    <comment>Alert title for SSD wear/endurance warnings. {0} = drive display name, e.g. "C:  (Samsung SSD 990 PRO 2TB)".</comment>
+  </data>
+  <data name="Alert_TbwLabel" xml:space="preserve">
+    <value>{0:0.#} TBW</value>
+    <comment>Rated endurance inserted into Alert_ConfiguredRating/Alert_AssumedDefaultRating. {0} = terabytes written, e.g. "600". TBW = terabytes written.</comment>
+  </data>
+  <data name="Alert_TbwRangeLabel" xml:space="preserve">
+    <value>{0:0.#} से {1:0.#} TBW</value>
+    <comment>Rated endurance range inserted into Alert_ConfiguredRating/Alert_AssumedDefaultRating. {0} = lower bound, e.g. "600"; {1} = upper bound, e.g. "1200". TBW = terabytes written.</comment>
+  </data>
+  <data name="Alert_ConfiguredRating" xml:space="preserve">
+    <value>इस ड्राइव की कॉन्फ़िगर की गई {0} रेटिंग</value>
+    <comment>Phrase inserted into endurance alert sentences (Alert_TbwConsumedReason, Alert_RatingProjection, ...), so it starts lowercase. {0} = Alert_TbwLabel or Alert_TbwRangeLabel, e.g. "600 TBW".</comment>
+  </data>
+  <data name="Alert_AssumedDefaultRating" xml:space="preserve">
+    <value>मानी गई {0} डिफ़ॉल्ट रेटिंग</value>
+    <comment>Phrase inserted into endurance alert sentences (Alert_TbwConsumedReason, Alert_RatingProjection, ...), so it starts lowercase. {0} = Alert_TbwLabel, e.g. "600 TBW".</comment>
+  </data>
+  <data name="Alert_SmartWearReason" xml:space="preserve">
+    <value>ड्राइव का SMART डेटा बताता है कि उसकी सहनशक्ति का {0}% उपयोग हो चुका है ({1:0.##}% शेष); चेतावनी थ्रेशोल्ड {2:0.##}% शेष है।</value>
+    <comment>Sentence in an endurance alert message. {0} = percent used, e.g. 93; {1} = percent remaining, e.g. 7; {2} = threshold percent remaining, e.g. 10.</comment>
+  </data>
+  <data name="Alert_SmartWearUsed" xml:space="preserve">
+    <value>ड्राइव का SMART डेटा बताता है कि उसकी सहनशक्ति का {0}% उपयोग हो चुका है।</value>
+    <comment>Sentence in an endurance alert message. {0} = percent used, e.g. 42.</comment>
+  </data>
+  <data name="Alert_TbwShare" xml:space="preserve">
+    <value>{0:0.##}%</value>
+    <comment>Share of the rating, inserted as {1} into Alert_TbwConsumedReason. {0} = percent, e.g. 91.5.</comment>
+  </data>
+  <data name="Alert_TbwShareRange" xml:space="preserve">
+    <value>{0:0.##}% से {1:0.##}%</value>
+    <comment>Share of a rating range, inserted as {1} into Alert_TbwConsumedReasonLowerBound. {0} = share of the upper bound, e.g. 45.2; {1} = share of the lower bound, e.g. 90.4.</comment>
+  </data>
+  <data name="Alert_TbwConsumedReason" xml:space="preserve">
+    <value>जीवनकाल लेखन {0} है, जो {2} का {1} है; चेतावनी थ्रेशोल्ड रेटिंग का {3:0.##}% है।</value>
+    <comment>Sentence in an endurance alert message. {0} = lifetime bytes written, e.g. "550 TB"; {1} = share from Alert_TbwShare, e.g. "91.67%"; {2} = phrase from Alert_ConfiguredRating or Alert_AssumedDefaultRating; {3} = threshold percent, e.g. 90.</comment>
+  </data>
+  <data name="Alert_TbwConsumedReasonLowerBound" xml:space="preserve">
+    <value>जीवनकाल लेखन {0} है, जो {2} का {1} है; चेतावनी थ्रेशोल्ड रेटिंग की निचली सीमा का {3:0.##}% है।</value>
+    <comment>Sentence in an endurance alert message for a rating range. {0} = lifetime bytes written, e.g. "550 TB"; {1} = share range from Alert_TbwShareRange, e.g. "45.83% to 91.67%"; {2} = phrase from Alert_ConfiguredRating; {3} = threshold percent, e.g. 90.</comment>
+  </data>
+  <data name="Alert_TbwEstimateCaveat" xml:space="preserve">
+    <value>यह ड्राइव कोई SMART घिसाव रिपोर्ट नहीं करती और इसकी कोई कॉन्फ़िगर की गई TBW रेटिंग नहीं है, इसलिए यह केवल एक अनुमान है।</value>
+    <comment>Sentence appended to an endurance alert reason.</comment>
+  </data>
+  <data name="Alert_SmartWearReached" xml:space="preserve">
+    <value>ड्राइव का SMART घिसाव पहले ही {0}% तक पहुँच चुका है।</value>
+    <comment>Sentence in an endurance alert message. {0} = SMART wear percent, e.g. 100.</comment>
+  </data>
+  <data name="Alert_SmartWearProjection" xml:space="preserve">
+    <value>{0}/दिन की दर से ड्राइव का SMART घिसाव {1} में 100% तक पहुँच जाएगा; यह अनुमान {3} लिखे जाने के बाद {2}% उपयोग के आधार पर लगाया गया है।</value>
+    <comment>Sentence in an endurance alert message. {0} = average bytes written per day, e.g. "85 GB" ("/day" means per day); {1} = projected time from Alert_Days/Alert_Months/Alert_Years or a range from Alert_TimeRange, e.g. "4.2 months to 4.5 months"; {2} = percent used, e.g. 93; {3} = lifetime bytes written, e.g. "410 TB".</comment>
+  </data>
+  <data name="Alert_LifetimePassedRating" xml:space="preserve">
+    <value>जीवनकाल लेखन पहले ही {0} को पार कर चुका है।</value>
+    <comment>Sentence in an endurance alert message. {0} = phrase from Alert_ConfiguredRating or Alert_AssumedDefaultRating, e.g. "this drive's configured 600 TBW rating".</comment>
+  </data>
+  <data name="Alert_LowerBoundPassedProjection" xml:space="preserve">
+    <value>जीवनकाल लेखन {0} की निचली सीमा पार कर चुका है; {1}/दिन की दर से लेखन {2} में ऊपरी सीमा तक पहुँच जाएगा।</value>
+    <comment>Sentence in an endurance alert message. {0} = phrase from Alert_ConfiguredRating, e.g. "this drive's configured 600 to 1200 TBW rating"; {1} = average bytes written per day, e.g. "85 GB"; {2} = time from Alert_Days/Alert_Months/Alert_Years, e.g. "8.1 months".</comment>
+  </data>
+  <data name="Alert_LowerBoundPassedNoWrites" xml:space="preserve">
+    <value>जीवनकाल लेखन {0} की निचली सीमा पार कर चुका है; हाल में कोई लेखन रिकॉर्ड नहीं किया गया, इसलिए इसकी ऊपरी सीमा तक पहुँचने के समय का अनुमान नहीं लगाया जा सकता।</value>
+    <comment>Sentence in an endurance alert message. {0} = phrase from Alert_ConfiguredRating, e.g. "this drive's configured 600 to 1200 TBW rating".</comment>
+  </data>
+  <data name="Alert_LowerBoundPassedNeedsCoverage" xml:space="preserve">
+    <value>जीवनकाल लेखन {0} की निचली सीमा पार कर चुका है; इसकी ऊपरी सीमा तक पहुँचने का समय जानने के लिए अधिक निगरानी कवरेज की आवश्यकता है।</value>
+    <comment>Sentence in an endurance alert message. {0} = phrase from Alert_ConfiguredRating, e.g. "this drive's configured 600 to 1200 TBW rating".</comment>
+  </data>
+  <data name="Alert_RatingProjection" xml:space="preserve">
+    <value>{0}/दिन की दर से लेखन {2} में {1} तक पहुँच जाएगा।</value>
+    <comment>Sentence in an endurance alert message. {0} = average bytes written per day, e.g. "85 GB"; {1} = phrase from Alert_ConfiguredRating or Alert_AssumedDefaultRating; {2} = time from Alert_Days/Alert_Months/Alert_Years or a range from Alert_TimeRange.</comment>
+  </data>
+  <data name="Alert_ProjectedTimeThreshold" xml:space="preserve">
+    <value>अनुमानित समय के लिए चेतावनी थ्रेशोल्ड {0} है।</value>
+    <comment>Sentence in an endurance alert message. {0} = time from Alert_Days/Alert_Months/Alert_Years, e.g. "6 months".</comment>
+  </data>
+  <data name="Alert_EarlierWritesUnknown" xml:space="preserve">
+    <value>निगरानी शुरू होने से पहले किए गए लेखन अज्ञात हैं, इसलिए वास्तविक समय इससे कम हो सकता है।</value>
+    <comment>Sentence appended to an endurance projection in an alert message.</comment>
+  </data>
+  <data name="Alert_AdvicePlanReplacement" xml:space="preserve">
+    <value>महत्वपूर्ण डेटा का बैकअप लें और ड्राइव बदलने की योजना बनाएँ।</value>
+    <comment>Last sentence of an endurance alert based on SMART wear.</comment>
+  </data>
+  <data name="Alert_AdviceWatchSmartHealth" xml:space="preserve">
+    <value>ड्राइव अक्सर अपने रेटेड TBW से आगे भी काम करती रहती हैं; महत्वपूर्ण डेटा का बैकअप लें और ड्राइव के SMART स्वास्थ्य पर नज़र रखें।</value>
+    <comment>Last sentence of an endurance alert based on a configured TBW rating.</comment>
+  </data>
+  <data name="Alert_AdviceSetRatedTbw" xml:space="preserve">
+    <value>महत्वपूर्ण डेटा का बैकअप लें, और सटीक अनुमान के लिए सेटिंग्स में इस ड्राइव का रेटेड TBW सेट करें (या "रेटेड TBW खोजें" का उपयोग करें)।</value>
+    <comment>Last sentence of an endurance alert based on the default rating. "Look up rated TBW" is the name of a button in the dashboard; translate it the same way as that button.</comment>
+  </data>
+  <data name="Alert_UnknownTime" xml:space="preserve">
+    <value>अज्ञात समय</value>
+    <comment>Time phrase inserted into endurance alert sentences where a duration cannot be computed (lowercase, follows "in" / "is").</comment>
+  </data>
+  <data name="Alert_DaysFraction" xml:space="preserve">
+    <value>{0:0.#} दिन</value>
+    <comment>Duration under 2 days inserted into endurance alert sentences. {0} = days with one decimal, e.g. "1.5".</comment>
+  </data>
+  <data name="Alert_Days" xml:space="preserve">
+    <value>{0:0} दिन</value>
+    <comment>Duration inserted into endurance alert sentences. {0} = whole days, e.g. "45".</comment>
+  </data>
+  <data name="Alert_Months" xml:space="preserve">
+    <value>{0:0.#} महीने</value>
+    <comment>Duration inserted into endurance alert sentences. {0} = months with one decimal, e.g. "8.1".</comment>
+  </data>
+  <data name="Alert_Years" xml:space="preserve">
+    <value>{0:0.#} वर्ष</value>
+    <comment>Duration inserted into endurance alert sentences. {0} = years with one decimal, e.g. "3.4".</comment>
+  </data>
+  <data name="Alert_TimeRange" xml:space="preserve">
+    <value>{0} से {1}</value>
+    <comment>Range of two durations inserted into endurance alert sentences. {0} = shorter duration, e.g. "4.2 months"; {1} = longer duration, e.g. "4.5 months".</comment>
+  </data>
+  <data name="Smart_ProgressLocating" xml:space="preserve">
+    <value>Windows संग्रहण में भौतिक डिस्क का पता लगाया जा रहा है...</value>
+    <comment>Progress line shown in the dashboard while a live SMART health scan runs.</comment>
+  </data>
+  <data name="Smart_ProgressDeviceStatus" xml:space="preserve">
+    <value>डिवाइस स्थिति और फ़र्मवेयर की जाँच की जा रही है...</value>
+    <comment>Progress line shown in the dashboard while a live SMART health scan runs.</comment>
+  </data>
+  <data name="Smart_ProgressNvmeTelemetry" xml:space="preserve">
+    <value>सीधे NVMe से SMART/Health टेलीमेट्री का अनुरोध किया जा रहा है...</value>
+    <comment>Progress line shown in the dashboard while a live SMART health scan runs. "SMART/Health" is the name of an NVMe log page.</comment>
+  </data>
+  <data name="Smart_ProgressPreparingReport" xml:space="preserve">
+    <value>स्वास्थ्य रिपोर्ट तैयार की जा रही है...</value>
+    <comment>Progress line shown in the dashboard while a live SMART health scan runs.</comment>
+  </data>
+  <data name="Smart_Unknown" xml:space="preserve">
+    <value>अज्ञात</value>
+    <comment>Status value in the SMART scan report (Windows health, operational status or device status) when Windows reported an unknown state or nothing was scanned yet.</comment>
+  </data>
+  <data name="Smart_NotReported" xml:space="preserve">
+    <value>रिपोर्ट नहीं किया गया</value>
+    <comment>Status value in the SMART scan report when Windows did not report a value at all (Windows health, operational status, device status).</comment>
+  </data>
+  <data name="Smart_CountNotReported" xml:space="preserve">
+    <value>रिपोर्ट नहीं किया गया</value>
+    <comment>Replaces an error count inside Smart_FindingReliabilityCounters when Windows did not report it (lowercase, mid-sentence).</comment>
+  </data>
+  <data name="Smart_NotAttached" xml:space="preserve">
+    <value>कनेक्ट नहीं है</value>
+    <comment>Shown in the SMART scan report's device path field when the drive is not currently connected.</comment>
+  </data>
+  <data name="Smart_AccessNotAvailable" xml:space="preserve">
+    <value>उपलब्ध नहीं</value>
+    <comment>SMART telemetry access shown under the telemetry tile of the SMART scan report before anything was read; keep short.</comment>
+  </data>
+  <data name="Smart_AccessDirectAndWindows" xml:space="preserve">
+    <value>सीधा NVMe + Windows काउंटर</value>
+    <comment>How SMART telemetry was read, shown under the telemetry tile of the SMART scan report; keep short.</comment>
+  </data>
+  <data name="Smart_AccessDirectNvme" xml:space="preserve">
+    <value>सीधा NVMe SMART/Health</value>
+    <comment>How SMART telemetry was read, shown under the telemetry tile of the SMART scan report; keep short. "SMART/Health" is an NVMe log page name.</comment>
+  </data>
+  <data name="Smart_AccessWindowsCounters" xml:space="preserve">
+    <value>Windows विश्वसनीयता काउंटर</value>
+    <comment>How SMART telemetry was read, shown under the telemetry tile of the SMART scan report; keep short.</comment>
+  </data>
+  <data name="Smart_AccessNotExposedUsb" xml:space="preserve">
+    <value>USB ब्रिज द्वारा उपलब्ध नहीं</value>
+    <comment>Why no SMART telemetry was read, shown under the telemetry tile of the SMART scan report; keep short.</comment>
+  </data>
+  <data name="Smart_AccessNotExposedProcess" xml:space="preserve">
+    <value>इस प्रोसेस के लिए उपलब्ध नहीं</value>
+    <comment>Why no SMART telemetry was read, shown under the telemetry tile of the SMART scan report; keep short.</comment>
+  </data>
+  <data name="Smart_BusUnknown" xml:space="preserve">
+    <value>अज्ञात</value>
+    <comment>Storage bus type shown in the SMART scan report when Windows did not name it; keep short.</comment>
+  </data>
+  <data name="Smart_BusVirtual" xml:space="preserve">
+    <value>वर्चुअल</value>
+    <comment>Storage bus type shown in the SMART scan report (a virtual disk); keep short.</comment>
+  </data>
+  <data name="Smart_BusFileBackedVirtual" xml:space="preserve">
+    <value>फ़ाइल-आधारित वर्चुअल</value>
+    <comment>Storage bus type shown in the SMART scan report (a virtual disk backed by a file); keep short.</comment>
+  </data>
+  <data name="Smart_BusStorageSpaces" xml:space="preserve">
+    <value>संग्रहण स्थान</value>
+    <comment>Storage bus type shown in the SMART scan report. "Storage Spaces" is a Windows feature name; use Windows' own translation.</comment>
+  </data>
+  <data name="Smart_BusStorageClassMemory" xml:space="preserve">
+    <value>स्टोरेज-क्लास मेमोरी</value>
+    <comment>Storage bus type shown in the SMART scan report (persistent memory such as Intel Optane); keep short.</comment>
+  </data>
+  <data name="Smart_BusCode" xml:space="preserve">
+    <value>बस {0}</value>
+    <comment>Storage bus type shown in the SMART scan report when Windows reported an unlisted bus code. {0} = numeric code, e.g. 20.</comment>
+  </data>
+  <data name="Smart_StatusCode" xml:space="preserve">
+    <value>स्थिति {0}</value>
+    <comment>Windows health or operational status shown in the SMART scan report when Windows reported an unlisted code. {0} = numeric code, e.g. 53250.</comment>
+  </data>
+  <data name="Smart_HealthHealthy" xml:space="preserve">
+    <value>स्वस्थ</value>
+    <comment>Windows storage health value shown in the SMART scan report.</comment>
+  </data>
+  <data name="Smart_HealthWarning" xml:space="preserve">
+    <value>चेतावनी</value>
+    <comment>Windows storage health value shown in the SMART scan report.</comment>
+  </data>
+  <data name="Smart_HealthUnhealthy" xml:space="preserve">
+    <value>अस्वस्थ</value>
+    <comment>Windows storage health value shown in the SMART scan report.</comment>
+  </data>
+  <data name="Smart_OpOther" xml:space="preserve">
+    <value>अन्य</value>
+    <comment>Windows operational status of a disk (MSFT_PhysicalDisk OperationalStatus), shown in the SMART scan report; several are joined with commas.</comment>
+  </data>
+  <data name="Smart_OpOk" xml:space="preserve">
+    <value>ठीक</value>
+    <comment>Windows operational status of a disk (MSFT_PhysicalDisk OperationalStatus), shown in the SMART scan report.</comment>
+  </data>
+  <data name="Smart_OpDegraded" xml:space="preserve">
+    <value>निम्नीकृत</value>
+    <comment>Windows operational status of a disk, shown in the SMART scan report.</comment>
+  </data>
+  <data name="Smart_OpStressed" xml:space="preserve">
+    <value>दबाव में</value>
+    <comment>Windows operational status of a disk, shown in the SMART scan report.</comment>
+  </data>
+  <data name="Smart_OpPredictiveFailure" xml:space="preserve">
+    <value>संभावित विफलता</value>
+    <comment>Windows operational status of a disk, shown in the SMART scan report.</comment>
+  </data>
+  <data name="Smart_OpError" xml:space="preserve">
+    <value>त्रुटि</value>
+    <comment>Windows operational status of a disk, shown in the SMART scan report.</comment>
+  </data>
+  <data name="Smart_OpNonRecoverableError" xml:space="preserve">
+    <value>अपूरणीय त्रुटि</value>
+    <comment>Windows operational status of a disk, shown in the SMART scan report.</comment>
+  </data>
+  <data name="Smart_OpStarting" xml:space="preserve">
+    <value>प्रारंभ हो रहा है</value>
+    <comment>Windows operational status of a disk, shown in the SMART scan report.</comment>
+  </data>
+  <data name="Smart_OpStopping" xml:space="preserve">
+    <value>रुक रहा है</value>
+    <comment>Windows operational status of a disk, shown in the SMART scan report.</comment>
+  </data>
+  <data name="Smart_OpStopped" xml:space="preserve">
+    <value>रुका हुआ</value>
+    <comment>Windows operational status of a disk, shown in the SMART scan report.</comment>
+  </data>
+  <data name="Smart_OpInService" xml:space="preserve">
+    <value>सेवा में</value>
+    <comment>Windows operational status of a disk, shown in the SMART scan report.</comment>
+  </data>
+  <data name="Smart_OpNoContact" xml:space="preserve">
+    <value>कोई संपर्क नहीं</value>
+    <comment>Windows operational status of a disk, shown in the SMART scan report.</comment>
+  </data>
+  <data name="Smart_OpLostCommunication" xml:space="preserve">
+    <value>संचार टूट गया</value>
+    <comment>Windows operational status of a disk, shown in the SMART scan report.</comment>
+  </data>
+  <data name="Smart_OpAborted" xml:space="preserve">
+    <value>निरस्त</value>
+    <comment>Windows operational status of a disk, shown in the SMART scan report.</comment>
+  </data>
+  <data name="Smart_OpDormant" xml:space="preserve">
+    <value>निष्क्रिय</value>
+    <comment>Windows operational status of a disk, shown in the SMART scan report.</comment>
+  </data>
+  <data name="Smart_OpSupportingEntityInError" xml:space="preserve">
+    <value>सहायक इकाई में त्रुटि</value>
+    <comment>Windows operational status of a disk, shown in the SMART scan report.</comment>
+  </data>
+  <data name="Smart_OpCompleted" xml:space="preserve">
+    <value>पूर्ण</value>
+    <comment>Windows operational status of a disk, shown in the SMART scan report.</comment>
+  </data>
+  <data name="Smart_OpPowerMode" xml:space="preserve">
+    <value>पावर मोड</value>
+    <comment>Windows operational status of a disk, shown in the SMART scan report.</comment>
+  </data>
+  <data name="Smart_OpRelocating" xml:space="preserve">
+    <value>स्थानांतरित हो रहा है</value>
+    <comment>Windows operational status of a disk, shown in the SMART scan report.</comment>
+  </data>
+  <data name="Smart_OpFailedMedia" xml:space="preserve">
+    <value>विफल मीडिया</value>
+    <comment>Windows operational status of a disk, shown in the SMART scan report.</comment>
+  </data>
+  <data name="Smart_OpSplit" xml:space="preserve">
+    <value>विभाजित</value>
+    <comment>Windows operational status of a disk in a storage pool (its data is split from the pool), shown in the SMART scan report.</comment>
+  </data>
+  <data name="Smart_OpStaleMetadata" xml:space="preserve">
+    <value>पुराना मेटाडेटा</value>
+    <comment>Windows operational status of a disk, shown in the SMART scan report.</comment>
+  </data>
+  <data name="Smart_OpIoError" xml:space="preserve">
+    <value>IO त्रुटि</value>
+    <comment>Windows operational status of a disk (input/output error), shown in the SMART scan report.</comment>
+  </data>
+  <data name="Smart_OpUnrecognizedMetadata" xml:space="preserve">
+    <value>अपरिचित मेटाडेटा</value>
+    <comment>Windows operational status of a disk, shown in the SMART scan report.</comment>
+  </data>
+  <data name="Smart_OpRemovingFromPool" xml:space="preserve">
+    <value>पूल से निकाला जा रहा है</value>
+    <comment>Windows operational status of a disk in a storage pool, shown in the SMART scan report.</comment>
+  </data>
+  <data name="Smart_OpInMaintenanceMode" xml:space="preserve">
+    <value>रखरखाव मोड में</value>
+    <comment>Windows operational status of a disk, shown in the SMART scan report.</comment>
+  </data>
+  <data name="Smart_OpUpdatingFirmware" xml:space="preserve">
+    <value>फ़र्मवेयर अपडेट हो रहा है</value>
+    <comment>Windows operational status of a disk, shown in the SMART scan report.</comment>
+  </data>
+  <data name="Smart_OpDeviceHardwareError" xml:space="preserve">
+    <value>डिवाइस हार्डवेयर त्रुटि</value>
+    <comment>Windows operational status of a disk, shown in the SMART scan report.</comment>
+  </data>
+  <data name="Smart_OpNotUsable" xml:space="preserve">
+    <value>उपयोग योग्य नहीं</value>
+    <comment>Windows operational status of a disk, shown in the SMART scan report.</comment>
+  </data>
+  <data name="Smart_OpTransientError" xml:space="preserve">
+    <value>अस्थायी त्रुटि</value>
+    <comment>Windows operational status of a disk, shown in the SMART scan report.</comment>
+  </data>
+  <data name="Smart_OpStartingMaintenanceMode" xml:space="preserve">
+    <value>रखरखाव मोड प्रारंभ हो रहा है</value>
+    <comment>Windows operational status of a disk, shown in the SMART scan report.</comment>
+  </data>
+  <data name="Smart_OpStoppingMaintenanceMode" xml:space="preserve">
+    <value>रखरखाव मोड रुक रहा है</value>
+    <comment>Windows operational status of a disk, shown in the SMART scan report.</comment>
+  </data>
+  <data name="Smart_OpThresholdExceeded" xml:space="preserve">
+    <value>थ्रेशोल्ड पार हो गया</value>
+    <comment>Windows operational status of a disk, shown in the SMART scan report.</comment>
+  </data>
+  <data name="Smart_OpAbnormalLatency" xml:space="preserve">
+    <value>असामान्य विलंबता</value>
+    <comment>Windows operational status of a disk, shown in the SMART scan report.</comment>
+  </data>
+  <data name="Smart_NvmeWarningSpare" xml:space="preserve">
+    <value>उपलब्ध स्पेयर थ्रेशोल्ड से नीचे</value>
+    <comment>One flag of the NVMe critical warning, joined with semicolons into {1} of Smart_FindingCriticalWarning (lowercase).</comment>
+  </data>
+  <data name="Smart_NvmeWarningTemperature" xml:space="preserve">
+    <value>तापमान अपने थ्रेशोल्ड से बाहर</value>
+    <comment>One flag of the NVMe critical warning, joined with semicolons into {1} of Smart_FindingCriticalWarning (lowercase).</comment>
+  </data>
+  <data name="Smart_NvmeWarningReliability" xml:space="preserve">
+    <value>मीडिया या आंतरिक त्रुटियों के कारण विश्वसनीयता घटी</value>
+    <comment>One flag of the NVMe critical warning, joined with semicolons into {1} of Smart_FindingCriticalWarning (lowercase).</comment>
+  </data>
+  <data name="Smart_NvmeWarningReadOnly" xml:space="preserve">
+    <value>मीडिया केवल-पठन मोड में रखा गया</value>
+    <comment>One flag of the NVMe critical warning, joined with semicolons into {1} of Smart_FindingCriticalWarning (lowercase).</comment>
+  </data>
+  <data name="Smart_NvmeWarningBackupFailed" xml:space="preserve">
+    <value>वोलेटाइल मेमोरी बैकअप विफल</value>
+    <comment>One flag of the NVMe critical warning, joined with semicolons into {1} of Smart_FindingCriticalWarning (lowercase).</comment>
+  </data>
+  <data name="Smart_NvmeWarningPersistentMemory" xml:space="preserve">
+    <value>स्थायी मेमोरी क्षेत्र केवल-पठन या अविश्वसनीय</value>
+    <comment>One flag of the NVMe critical warning, joined with semicolons into {1} of Smart_FindingCriticalWarning (lowercase).</comment>
+  </data>
+  <data name="Smart_NvmeWarningReservedBits" xml:space="preserve">
+    <value>आरक्षित बिट सेट हैं</value>
+    <comment>One flag of the NVMe critical warning, joined with semicolons into {1} of Smart_FindingCriticalWarning (lowercase).</comment>
+  </data>
+  <data name="Smart_NvmeWarningNone" xml:space="preserve">
+    <value>कोई नहीं</value>
+    <comment>Shown as {1} of Smart_FindingCriticalWarning when no NVMe critical warning flag is set (lowercase).</comment>
+  </data>
+  <data name="Smart_AlsoRecordsErrorsOne" xml:space="preserve">
+    <value>यह अलर्ट {0} कंट्रोलर त्रुटि भी दर्ज करता है।</value>
+    <comment>Sentence appended to a SMART scan summary opened from a controller-error alert. {0} = error count (always 1).</comment>
+  </data>
+  <data name="Smart_AlsoRecordsErrorsMany" xml:space="preserve">
+    <value>यह अलर्ट {0} कंट्रोलर त्रुटियाँ भी दर्ज करता है।</value>
+    <comment>Sentence appended to a SMART scan summary opened from a controller-error alert. {0} = error count, e.g. 14.</comment>
+  </data>
+  <data name="Smart_HeadlineCritical" xml:space="preserve">
+    <value>ड्राइव स्वास्थ्य चेतावनी मिली</value>
+    <comment>Headline of the SMART scan report (critical result).</comment>
+  </data>
+  <data name="Smart_SummaryCritical" xml:space="preserve">
+    <value>लाइव स्कैन में SMART या Windows संग्रहण दोष मिला। Windows स्वास्थ्य {0} है; परिचालन स्थिति {1} है। अभी महत्वपूर्ण डेटा का बैकअप लें।</value>
+    <comment>Summary of the SMART scan report (critical result). {0} = Windows health, e.g. "Unhealthy" (Smart_Health*); {1} = operational statuses, e.g. "Predictive failure, Degraded" (Smart_Op*).</comment>
+  </data>
+  <data name="Smart_HeadlineWindowsWarning" xml:space="preserve">
+    <value>Windows संग्रहण चेतावनी रिपोर्ट कर रहा है</value>
+    <comment>Headline of the SMART scan report when Windows reports a warning.</comment>
+  </data>
+  <data name="Smart_SummaryWindowsWarning" xml:space="preserve">
+    <value>Windows संग्रहण स्वास्थ्य {0} है; परिचालन स्थिति {1} है; डिवाइस स्थिति {2} है। महत्वपूर्ण डेटा का बैकअप लें और ड्राइव के निर्माता के टूल से उसकी जाँच करें।</value>
+    <comment>Summary of the SMART scan report when Windows reports a warning. {0} = Windows health, e.g. "Warning"; {1} = operational statuses, e.g. "Degraded"; {2} = device status reported by Windows, e.g. "OK" or "Pred Fail" (not translated).</comment>
+  </data>
+  <data name="Smart_HeadlineTemperature" xml:space="preserve">
+    <value>ड्राइव तापमान चेतावनी</value>
+    <comment>Headline of the SMART scan report when the drive reports a temperature warning.</comment>
+  </data>
+  <data name="Smart_SummaryTemperature" xml:space="preserve">
+    <value>ड्राइव की NVMe गंभीर चेतावनी बताती है कि तापमान अपने थ्रेशोल्ड से बाहर है, यानी ड्राइव बहुत गर्म या बहुत ठंडी हो सकती है। ड्राइव को उसकी रेटेड परिचालन तापमान सीमा के भीतर वापस लाएँ, फिर दोबारा स्कैन करें।</value>
+    <comment>Summary of the SMART scan report when the drive reports a temperature warning.</comment>
+  </data>
+  <data name="Smart_HeadlineConnection" xml:space="preserve">
+    <value>कनेक्शन की अस्थिरता पर ध्यान देना ज़रूरी है</value>
+    <comment>Headline of the SMART scan report when only Windows controller errors point to a connection problem.</comment>
+  </data>
+  <data name="Smart_SummaryConnectionNoHealthOne" xml:space="preserve">
+    <value>Windows ने इस डिस्क के लिए संग्रहण स्वास्थ्य रिपोर्ट नहीं किया, और यह अलर्ट {0} कंट्रोलर त्रुटि दर्ज करता है। SMART केबल, पोर्ट, पावर या एनक्लोज़र के दोषों की संभावना से इनकार नहीं कर सकता।</value>
+    <comment>Summary of the SMART scan report (connection problem, no Windows health). {0} = controller error count (always 1).</comment>
+  </data>
+  <data name="Smart_SummaryConnectionNoHealthMany" xml:space="preserve">
+    <value>Windows ने इस डिस्क के लिए संग्रहण स्वास्थ्य रिपोर्ट नहीं किया, और यह अलर्ट {0} कंट्रोलर त्रुटियाँ दर्ज करता है। SMART केबल, पोर्ट, पावर या एनक्लोज़र के दोषों की संभावना से इनकार नहीं कर सकता।</value>
+    <comment>Summary of the SMART scan report (connection problem, no Windows health). {0} = controller error count, e.g. 14.</comment>
+  </data>
+  <data name="Smart_SummaryConnectionOne" xml:space="preserve">
+    <value>Windows इस समय {0} रिपोर्ट करता है, लेकिन यह अलर्ट {1} कंट्रोलर त्रुटि दर्ज करता है। SMART केबल, पोर्ट, पावर या एनक्लोज़र के दोषों की संभावना से इनकार नहीं कर सकता।</value>
+    <comment>Summary of the SMART scan report (connection problem). {0} = Windows health, e.g. "Healthy"; {1} = controller error count (always 1).</comment>
+  </data>
+  <data name="Smart_SummaryConnectionMany" xml:space="preserve">
+    <value>Windows इस समय {0} रिपोर्ट करता है, लेकिन यह अलर्ट {1} कंट्रोलर त्रुटियाँ दर्ज करता है। SMART केबल, पोर्ट, पावर या एनक्लोज़र के दोषों की संभावना से इनकार नहीं कर सकता।</value>
+    <comment>Summary of the SMART scan report (connection problem). {0} = Windows health, e.g. "Healthy"; {1} = controller error count, e.g. 14.</comment>
+  </data>
+  <data name="Smart_HeadlineHealthy" xml:space="preserve">
+    <value>ड्राइव-स्तर के कोई चेतावनी संकेत नहीं मिले</value>
+    <comment>Headline of the SMART scan report (healthy result).</comment>
+  </data>
+  <data name="Smart_SummaryHealthy" xml:space="preserve">
+    <value>लाइव SMART टेलीमेट्री और Windows संग्रहण स्वास्थ्य किसी वर्तमान ड्राइव-स्तरीय चेतावनी की रिपोर्ट नहीं करते। निगरानी जारी रखें, क्योंकि किसी एक समय का स्कैन यह सिद्ध नहीं कर सकता कि कनेक्शन स्थिर है।</value>
+    <comment>Summary of the SMART scan report (healthy result, Windows reports Healthy).</comment>
+  </data>
+  <data name="Smart_SummaryHealthyNoWindowsHealth" xml:space="preserve">
+    <value>लाइव SMART टेलीमेट्री किसी वर्तमान ड्राइव-स्तरीय चेतावनी की रिपोर्ट नहीं करती; Windows ने इस डिस्क के लिए संग्रहण स्वास्थ्य रिपोर्ट नहीं किया। निगरानी जारी रखें, क्योंकि किसी एक समय का स्कैन यह सिद्ध नहीं कर सकता कि कनेक्शन स्थिर है।</value>
+    <comment>Summary of the SMART scan report (healthy result, no Windows health).</comment>
+  </data>
+  <data name="Smart_SummaryHealthyWindowsHealth" xml:space="preserve">
+    <value>लाइव SMART टेलीमेट्री किसी वर्तमान ड्राइव-स्तरीय चेतावनी की रिपोर्ट नहीं करती; Windows संग्रहण स्वास्थ्य {0} है। निगरानी जारी रखें, क्योंकि किसी एक समय का स्कैन यह सिद्ध नहीं कर सकता कि कनेक्शन स्थिर है।</value>
+    <comment>Summary of the SMART scan report (healthy result). {0} = Windows health, e.g. "Unknown".</comment>
+  </data>
+  <data name="Smart_HeadlineLimitedWindowsHealthy" xml:space="preserve">
+    <value>Windows स्वस्थ रिपोर्ट करता है; SMART पहुँच सीमित है</value>
+    <comment>Headline of the SMART scan report when Windows reports Healthy but no SMART telemetry could be read.</comment>
+  </data>
+  <data name="Smart_HeadlineLimited" xml:space="preserve">
+    <value>SMART पहुँच सीमित है</value>
+    <comment>Headline of the SMART scan report when no SMART telemetry could be read.</comment>
+  </data>
+  <data name="Smart_SummaryLimitedNoHealth" xml:space="preserve">
+    <value>Windows ने इस डिस्क के लिए संग्रहण स्वास्थ्य रिपोर्ट नहीं किया, और विस्तृत SMART टेलीमेट्री इस कनेक्शन पर उपलब्ध नहीं है। इसका अर्थ यह नहीं है कि ड्राइव पूरी तरह स्वस्थ है।</value>
+    <comment>Summary of the SMART scan report (limited access, no Windows health, unknown bus).</comment>
+  </data>
+  <data name="Smart_SummaryLimitedNoHealthBus" xml:space="preserve">
+    <value>Windows ने इस डिस्क के लिए संग्रहण स्वास्थ्य रिपोर्ट नहीं किया, और विस्तृत SMART टेलीमेट्री इस {0} पथ पर उपलब्ध नहीं है। इसका अर्थ यह नहीं है कि ड्राइव पूरी तरह स्वस्थ है।</value>
+    <comment>Summary of the SMART scan report (limited access, no Windows health). {0} = bus type, e.g. "USB" or "SATA".</comment>
+  </data>
+  <data name="Smart_SummaryLimited" xml:space="preserve">
+    <value>Windows {0} रिपोर्ट करता है, लेकिन विस्तृत SMART टेलीमेट्री इस कनेक्शन पर उपलब्ध नहीं है। इसका अर्थ यह नहीं है कि ड्राइव पूरी तरह स्वस्थ है।</value>
+    <comment>Summary of the SMART scan report (limited access, unknown bus). {0} = Windows health, e.g. "Healthy".</comment>
+  </data>
+  <data name="Smart_SummaryLimitedBus" xml:space="preserve">
+    <value>Windows {0} रिपोर्ट करता है, लेकिन विस्तृत SMART टेलीमेट्री इस {1} पथ पर उपलब्ध नहीं है। इसका अर्थ यह नहीं है कि ड्राइव पूरी तरह स्वस्थ है।</value>
+    <comment>Summary of the SMART scan report (limited access). {0} = Windows health, e.g. "Healthy"; {1} = bus type, e.g. "USB" or "SATA".</comment>
+  </data>
+  <data name="Smart_HeadlineUnavailable" xml:space="preserve">
+    <value>भौतिक डिस्क उपलब्ध नहीं</value>
+    <comment>Headline of the SMART scan report when Windows could not find the disk.</comment>
+  </data>
+  <data name="Smart_SummaryUnavailable" xml:space="preserve">
+    <value>Windows लाइव स्कैन के लिए इस भौतिक डिस्क का पता नहीं लगा सका।</value>
+    <comment>Summary of the SMART scan report when Windows could not find the disk.</comment>
+  </data>
+  <data name="Smart_FindingWindowsHealth" xml:space="preserve">
+    <value>Windows संग्रहण स्वास्थ्य: {0}; परिचालन स्थिति: {1}; डिवाइस स्थिति: {2}।</value>
+    <comment>Finding (bullet) in the SMART scan report. {0} = Windows health, e.g. "Healthy"; {1} = operational statuses, e.g. "OK"; {2} = device status reported by Windows, e.g. "OK" (not translated) or "Not reported".</comment>
+  </data>
+  <data name="Smart_FindingOperationalDetails" xml:space="preserve">
+    <value>Windows परिचालन विवरण: {0}।</value>
+    <comment>Finding (bullet) in the SMART scan report. {0} = comma-separated details reported by Windows (not translated), e.g. "Threshold Exceeded".</comment>
+  </data>
+  <data name="Smart_FindingControllerErrorsOne" xml:space="preserve">
+    <value>अलर्ट संदर्भ: {0} Disk इवेंट 11 कंट्रोलर त्रुटि। ये त्रुटियाँ कनेक्शन/कंट्रोलर पथ में होती हैं और हो सकता है कि इनसे SMART स्वास्थ्य न बदले।</value>
+    <comment>Finding (bullet) in the SMART scan report opened from an alert. {0} = error count (always 1). "Disk event 11" is a Windows event name.</comment>
+  </data>
+  <data name="Smart_FindingControllerErrorsMany" xml:space="preserve">
+    <value>अलर्ट संदर्भ: {0} Disk इवेंट 11 कंट्रोलर त्रुटियाँ। ये त्रुटियाँ कनेक्शन/कंट्रोलर पथ में होती हैं और हो सकता है कि इनसे SMART स्वास्थ्य न बदले।</value>
+    <comment>Finding (bullet) in the SMART scan report opened from an alert. {0} = error count, e.g. 14. "Disk event 11" is a Windows event name.</comment>
+  </data>
+  <data name="Smart_FindingUsbBridgeNoSmart" xml:space="preserve">
+    <value>USB ब्रिज ने विस्तृत SMART टेलीमेट्री उपलब्ध नहीं कराई। निर्माता का डायग्नोस्टिक टूल आज़माएँ या समर्थित होने पर ड्राइव को सीधे कनेक्ट करें।</value>
+    <comment>Finding (bullet) in the SMART scan report.</comment>
+  </data>
+  <data name="Smart_FindingSmartUnavailable" xml:space="preserve">
+    <value>विस्तृत SMART टेलीमेट्री इस प्रोसेस या संग्रहण कंट्रोलर के लिए उपलब्ध नहीं थी।</value>
+    <comment>Finding (bullet) in the SMART scan report.</comment>
+  </data>
+  <data name="Smart_FindingSmartUnavailableToScan" xml:space="preserve">
+    <value>इस स्कैन के लिए विस्तृत SMART टेलीमेट्री उपलब्ध नहीं थी: सीधा SMART केवल NVMe ड्राइव से पढ़ा जाता है, और Windows अपने विश्वसनीयता काउंटर केवल व्यवस्थापक के रूप में चल रहे डैशबोर्ड को देता है।</value>
+    <comment>Finding (bullet) in the SMART scan report.</comment>
+  </data>
+  <data name="Smart_FindingTemperature" xml:space="preserve">
+    <value>वर्तमान ड्राइव तापमान (सीधा NVMe SMART): {0}°C।</value>
+    <comment>Finding (bullet) in the SMART scan report. {0} = temperature in degrees Celsius, e.g. 41.</comment>
+  </data>
+  <data name="Smart_FindingEnduranceUsed" xml:space="preserve">
+    <value>रिपोर्ट किया गया सहनशक्ति उपयोग (सीधा NVMe SMART): {0}%।</value>
+    <comment>Finding (bullet) in the SMART scan report. {0} = percent of rated endurance used, e.g. 12.</comment>
+  </data>
+  <data name="Smart_FindingAvailableSpare" xml:space="preserve">
+    <value>NVMe उपलब्ध स्पेयर: {0}%।</value>
+    <comment>Finding (bullet) in the SMART scan report. {0} = percent of spare capacity left, e.g. 100.</comment>
+  </data>
+  <data name="Smart_FindingCriticalWarning" xml:space="preserve">
+    <value>NVMe गंभीर चेतावनी 0x{0:X2} (सीधा SMART): {1}।</value>
+    <comment>Finding (bullet) in the SMART scan report. {0} = warning byte shown as two hex digits after "0x", e.g. "04" (keep "0x{0:X2}" unchanged); {1} = semicolon-separated flags from Smart_NvmeWarning*, e.g. "none".</comment>
+  </data>
+  <data name="Smart_FindingMediaErrors" xml:space="preserve">
+    <value>सीधे NVMe SMART द्वारा रिपोर्ट की गई मीडिया/डेटा-अखंडता त्रुटियाँ: {0:N0}।</value>
+    <comment>Finding (bullet) in the SMART scan report. {0} = error count, e.g. 0 or 1,024.</comment>
+  </data>
+  <data name="Smart_FindingReliabilityCounters" xml:space="preserve">
+    <value>Windows विश्वसनीयता काउंटर - पठन त्रुटियाँ: कुल {0}, असुधारित {1}; लेखन त्रुटियाँ: कुल {2}, असुधारित {3}।</value>
+    <comment>Finding (bullet) in the SMART scan report. {0}-{3} = error counts, e.g. "0" or "1,024", or Smart_CountNotReported.</comment>
+  </data>
+  <data name="Smart_FindingRecommendedConnection" xml:space="preserve">
+    <value>अनुशंसित: महत्वपूर्ण डेटा का बैकअप लें, केबल को दोबारा ठीक से लगाएँ या बदलें, दूसरा पोर्ट और पावर स्रोत आज़माएँ, और एनक्लोज़र/कंट्रोलर का परीक्षण करें।</value>
+    <comment>Finding (bullet) in the SMART scan report opened from a controller-error alert.</comment>
+  </data>
+  <data name="FileTarget_LabelNtfsMetadata" xml:space="preserve">
+    <value>NTFS मेटाडेटा</value>
+    <comment>Kind column of the per-file write tables (dashboard and "dam files") for NTFS internal metadata files ($Mft, $LogFile, $UsnJrnl); keep short.</comment>
+  </data>
+  <data name="FileTarget_LabelPagingFile" xml:space="preserve">
+    <value>पेजिंग फ़ाइल</value>
+    <comment>Kind column of the per-file write tables (dashboard and "dam files") for the paging/swap file (pagefile.sys); keep short.</comment>
+  </data>
+  <data name="FileTarget_LabelHibernation" xml:space="preserve">
+    <value>हाइबरनेशन</value>
+    <comment>Kind column of the per-file write tables (dashboard and "dam files") for the hibernation / fast-startup image (hiberfil.sys); keep short.</comment>
+  </data>
+  <data name="FileTarget_LabelRegistryHive" xml:space="preserve">
+    <value>रजिस्ट्री हाइव</value>
+    <comment>Kind column of the per-file write tables (dashboard and "dam files") for registry hive files (NTUSER.DAT, SYSTEM, ...); keep short.</comment>
+  </data>
+  <data name="FileTarget_LabelEventLog" xml:space="preserve">
+    <value>इवेंट लॉग</value>
+    <comment>Kind column of the per-file write tables (dashboard and "dam files") for Windows event log files (.evtx); keep short.</comment>
+  </data>
+  <data name="FileTarget_LabelWindowsUpdate" xml:space="preserve">
+    <value>Windows अपडेट</value>
+    <comment>Kind column of the per-file write tables (dashboard and "dam files") for Windows Update download and servicing files; "Windows Update" is the Windows feature name; keep short.</comment>
+  </data>
+  <data name="FileTarget_LabelSearchIndex" xml:space="preserve">
+    <value>खोज अनुक्रमणिका</value>
+    <comment>Kind column of the per-file write tables (dashboard and "dam files") for the Windows Search index; keep short.</comment>
+  </data>
+  <data name="FileTarget_LabelDefender" xml:space="preserve">
+    <value>Defender</value>
+    <comment>Kind column of the per-file write tables (dashboard and "dam files") for Microsoft Defender files; "Defender" is a product name; keep short.</comment>
+  </data>
+  <data name="FileTarget_LabelVirtualDisk" xml:space="preserve">
+    <value>वर्चुअल डिस्क</value>
+    <comment>Kind column of the per-file write tables (dashboard and "dam files") for virtual disk images (.vhdx, .vmdk); keep short.</comment>
+  </data>
+  <data name="FileTarget_LabelShadowCopy" xml:space="preserve">
+    <value>शैडो कॉपी</value>
+    <comment>Kind column of the per-file write tables (dashboard and "dam files") for Volume Shadow Copy / System Restore storage; keep short.</comment>
+  </data>
+  <data name="FileTarget_LabelTemporary" xml:space="preserve">
+    <value>अस्थायी</value>
+    <comment>Kind column of the per-file write tables (dashboard and "dam files") for temporary files; keep short.</comment>
+  </data>
+  <data name="FileTarget_LabelLogFile" xml:space="preserve">
+    <value>लॉग फ़ाइल</value>
+    <comment>Kind column of the per-file write tables (dashboard and "dam files") for application or system log files; keep short.</comment>
+  </data>
+  <data name="FileTarget_LabelDatabase" xml:space="preserve">
+    <value>डेटाबेस</value>
+    <comment>Kind column of the per-file write tables (dashboard and "dam files") for database, index and journal files; keep short.</comment>
+  </data>
+  <data name="FileTarget_LabelNetworkPath" xml:space="preserve">
+    <value>नेटवर्क पथ</value>
+    <comment>Kind column of the per-file write tables (dashboard and "dam files") for a network (UNC) path rather than a local disk; keep short.</comment>
+  </data>
+  <data name="FileTarget_LabelFile" xml:space="preserve">
+    <value>फ़ाइल</value>
+    <comment>Kind column of the per-file write tables (dashboard and "dam files") for an ordinary file; keep short.</comment>
+  </data>
+  <data name="FileTarget_ExplainNtfsMetadata" xml:space="preserve">
+    <value>फ़ाइल सिस्टम द्वारा स्वयं लिखा गया NTFS लेखा-जोखा - मास्टर फ़ाइल टेबल, ट्रांज़ैक्शन लॉग, आवंटन बिटमैप और परिवर्तन जर्नल। यहाँ भारी ट्रैफ़िक का अर्थ है कि कई फ़ाइलें बनाई, पुनर्नामित, विस्तारित या हटाई जा रही हैं।</value>
+    <comment>Explanation shown for a file target in the dashboard per-file write list: what causes writes to this kind of file.</comment>
+  </data>
+  <data name="FileTarget_ExplainPagingFile" xml:space="preserve">
+    <value>मेमोरी मैनेजर द्वारा RAM से पेजों को बाहर लिखा जाना। यह तब बढ़ता है जब मशीन में मेमोरी कम होती है, न कि इसलिए कि किसी ऐप ने फ़ाइल लिखने को कहा।</value>
+    <comment>Explanation shown for a file target in the dashboard per-file write list: what causes writes to this kind of file.</comment>
+  </data>
+  <data name="FileTarget_ExplainHibernation" xml:space="preserve">
+    <value>मशीन के हाइबरनेट होने पर या तीव्र स्टार्टअप द्वारा बंद होने पर लिखी गई हाइबरनेशन इमेज।</value>
+    <comment>Explanation shown for a file target in the dashboard per-file write list: what causes writes to this kind of file.</comment>
+  </data>
+  <data name="FileTarget_ExplainRegistry" xml:space="preserve">
+    <value>डिस्क पर फ़्लश किए गए रजिस्ट्री हाइव। लगातार सेटिंग्स लिखने वाले ऐप यहाँ अपने नाम के बजाय कर्नेल के माध्यम से दिखाई देते हैं।</value>
+    <comment>Explanation shown for a file target in the dashboard per-file write list: what causes writes to this kind of file.</comment>
+  </data>
+  <data name="FileTarget_ExplainEventLog" xml:space="preserve">
+    <value>Windows इवेंट लॉग चैनल, जिनमें प्रविष्टियाँ जोड़ी जा रही हैं।</value>
+    <comment>Explanation shown for a file target in the dashboard per-file write list: what causes writes to this kind of file.</comment>
+  </data>
+  <data name="FileTarget_ExplainWindowsUpdate" xml:space="preserve">
+    <value>Windows अपडेट पेलोड और घटक सर्विसिंग।</value>
+    <comment>Explanation shown for a file target in the dashboard per-file write list: what causes writes to this kind of file.</comment>
+  </data>
+  <data name="FileTarget_ExplainSearchIndex" xml:space="preserve">
+    <value>Windows खोज अनुक्रमणिका, जिसे फिर से बनाया या अपडेट किया जा रहा है।</value>
+    <comment>Explanation shown for a file target in the dashboard per-file write list: what causes writes to this kind of file.</comment>
+  </data>
+  <data name="FileTarget_ExplainDefender" xml:space="preserve">
+    <value>Microsoft Defender परिभाषा अपडेट और स्कैन का लेखा-जोखा।</value>
+    <comment>Explanation shown for a file target in the dashboard per-file write list: what causes writes to this kind of file.</comment>
+  </data>
+  <data name="FileTarget_ExplainVirtualDisk" xml:space="preserve">
+    <value>एक वर्चुअल डिस्क इमेज। वर्चुअल मशीन, कंटेनर या WSL वितरण के अंदर लिखा गया सब कुछ इसी एक होस्ट फ़ाइल में जाता है।</value>
+    <comment>Explanation shown for a file target in the dashboard per-file write list: what causes writes to this kind of file.</comment>
+  </data>
+  <data name="FileTarget_ExplainShadowCopy" xml:space="preserve">
+    <value>वॉल्यूम शैडो कॉपी / सिस्टम पुनर्स्थापना डेटा, जो आमतौर पर बैकअप या पुनर्स्थापना बिंदु बनाते समय लिखा जाता है।</value>
+    <comment>Explanation shown for a file target in the dashboard per-file write list: what causes writes to this kind of file.</comment>
+  </data>
+  <data name="FileTarget_ExplainTemporary" xml:space="preserve">
+    <value>अस्थायी स्क्रैच फ़ाइलें, जो आमतौर पर थोड़ी देर बाद फिर से हटा दी जाती हैं।</value>
+    <comment>Explanation shown for a file target in the dashboard per-file write list: what causes writes to this kind of file.</comment>
+  </data>
+  <data name="FileTarget_ExplainLogFile" xml:space="preserve">
+    <value>लॉग, ट्रेस या क्रैश-डंप आउटपुट।</value>
+    <comment>Explanation shown for a file target in the dashboard per-file write list: what causes writes to this kind of file.</comment>
+  </data>
+  <data name="FileTarget_ExplainDatabase" xml:space="preserve">
+    <value>एक डेटाबेस, अनुक्रमणिका या जर्नल फ़ाइल, जिसे उसी स्थान पर अपडेट किया जा रहा है।</value>
+    <comment>Explanation shown for a file target in the dashboard per-file write list: what causes writes to this kind of file.</comment>
+  </data>
+  <data name="FileTarget_ExplainNetwork" xml:space="preserve">
+    <value>एक नेटवर्क पथ, इसलिए बाइट स्थानीय डिस्क पर जाने के बजाय नेटवर्क पर भेजे जाते हैं।</value>
+    <comment>Explanation shown for a file target in the dashboard per-file write list: what causes writes to this kind of file.</comment>
+  </data>
+  <data name="FileTarget_ExplainFile" xml:space="preserve">
+    <value>एक सामान्य फ़ाइल लेखन।</value>
+    <comment>Explanation shown for a file target in the dashboard per-file write list: what causes writes to this kind of file.</comment>
+  </data>
+  <data name="FileTarget_ExplainOtherFiles" xml:space="preserve">
+    <value>इस प्रोसेस द्वारा लिखा गया बाकी सब कुछ, एक साथ जोड़कर। यहाँ बड़े हिस्से का अर्थ है कि लेखन कुछ फ़ाइलों में केंद्रित होने के बजाय कई फ़ाइलों में थोड़ा-थोड़ा फैला हुआ है - जो पूरी मशीन के लिए कैश किए गए पेज फ़्लश करने वाले कर्नेल की विशेषता है।</value>
+    <comment>Explanation shown for the "(all other files)" row of the dashboard per-file write list, which adds up the files too small or too many to list.</comment>
+  </data>
+  <data name="FileTarget_ProcessSystem" xml:space="preserve">
+    <value>System स्वयं Windows कर्नेल है (PID 4), कोई ऐप नहीं। इसके लेखन पूरी मशीन की ओर से कर्नेल घटकों द्वारा किए जाते हैं: कैश मैनेजर द्वारा उन पेजों को फ़्लश करना जिन्हें अन्य ऐप ने बदला था, NTFS मेटाडेटा और जर्नल अपडेट, मेमोरी मैनेजर द्वारा पेजिंग फ़ाइल लिखना, और कर्नेल-मोड ड्राइवर। नीचे दी गई फ़ाइलें बताती हैं कि इनमें से कौन-सी गतिविधि ज़िम्मेदार है।</value>
+    <comment>Note shown above the per-file write list (dashboard and "dam files") for the process named "System"; keep the process name "System" untranslated.</comment>
+  </data>
+  <data name="FileTarget_ProcessRegistry" xml:space="preserve">
+    <value>Registry वह कर्नेल प्रोसेस है जो रजिस्ट्री हाइव मेमोरी का स्वामी है; इसके लेखन उन ऐप के लिए किए गए हाइव फ़्लश हैं जिन्होंने सेटिंग्स बदलीं।</value>
+    <comment>Note shown above the per-file write list (dashboard and "dam files") for the process named "Registry"; keep the leading process name "Registry" untranslated.</comment>
+  </data>
+  <data name="FileTarget_ProcessMemCompression" xml:space="preserve">
+    <value>Memory Compression एक कर्नेल प्रोसेस है जो संपीड़ित मेमोरी पेजों का प्रबंधन करता है; इसके फ़ाइल लेखन ऐप डेटा के बजाय पेजिंग से संबंधित हैं।</value>
+    <comment>Note shown above the per-file write list (dashboard and "dam files") for the Windows process "MemCompression" (shown as Memory Compression in Task Manager).</comment>
+  </data>
+  <data name="Tbw_LookupDisabled" xml:space="preserve">
+    <value>वेब TBW खोज सेटिंग्स में अक्षम है।</value>
+    <comment>Reason shown in the dashboard's TBW lookup panel when the lookup cannot run. TBW = terabytes written (rated SSD endurance).</comment>
+  </data>
+  <data name="Tbw_ProviderNotConfigured" xml:space="preserve">
+    <value>{0} कॉन्फ़िगर नहीं है। सेटिंग्स में खोज API कुंजी जोड़ें।</value>
+    <comment>Reason shown in the dashboard's TBW lookup panel. {0} = web search service name, e.g. "Serper.dev" or "Google Custom Search" (not translated).</comment>
+  </data>
+  <data name="Tbw_FoundryNotInstalled" xml:space="preserve">
+    <value>Foundry Local इंस्टॉल नहीं है। Windows Package Manager के माध्यम से आधिकारिक Microsoft पैकेज इंस्टॉल करें; Windows अनुमोदन का अनुरोध कर सकता है।</value>
+    <comment>Reason shown in the dashboard's TBW lookup panel. "Foundry Local" is a Microsoft product name; "Windows Package Manager" is a Windows feature name.</comment>
+  </data>
+  <data name="Tbw_FoundryServiceNotStarted" xml:space="preserve">
+    <value>Foundry Local सेवा प्रारंभ नहीं की जा सकी।</value>
+    <comment>Reason shown in the dashboard's TBW lookup panel. "Foundry Local" is a Microsoft product name.</comment>
+  </data>
+  <data name="Tbw_NoModelInstalled" xml:space="preserve">
+    <value>अभी तक कोई संगत ऑन-डिवाइस मॉडल इंस्टॉल नहीं है।</value>
+    <comment>Reason shown in the dashboard's TBW lookup panel when no local AI model has been downloaded.</comment>
+  </data>
+  <data name="Tbw_NoDriveModel" xml:space="preserve">
+    <value>कोई ड्राइव मॉडल उपलब्ध नहीं है।</value>
+    <comment>Note shown in the dashboard's TBW lookup panel when the drive reports no model name to search for.</comment>
+  </data>
+  <data name="Tbw_NoWebResults" xml:space="preserve">
+    <value>इस ड्राइव के लिए कोई वेब परिणाम नहीं मिला।</value>
+    <comment>Note shown in the dashboard's TBW lookup panel when the web search returned nothing.</comment>
+  </data>
+  <data name="Tbw_DeterministicParser" xml:space="preserve">
+    <value>नियम-आधारित साक्ष्य पार्सर</value>
+    <comment>Progress detail of the TBW lookup naming the analysis method used instead of an AI model (a rule-based text parser).</comment>
+  </data>
+  <data name="Tbw_NoExplicitSerperRating" xml:space="preserve">
+    <value>Serper साक्ष्य में क्षमता से मेल खाती कोई स्पष्ट TBW रेटिंग मौजूद नहीं थी।</value>
+    <comment>Note shown in the dashboard's TBW lookup panel. "Serper" is a web search service name.</comment>
+  </data>
+  <data name="Tbw_NoRatingExtracted" xml:space="preserve">
+    <value>खोज परिणामों से कोई TBW रेटिंग नहीं निकाली जा सकी।</value>
+    <comment>Note shown in the dashboard's TBW lookup panel.</comment>
+  </data>
+  <data name="Tbw_LookupFailed" xml:space="preserve">
+    <value>खोज विफल: {0}</value>
+    <comment>Note shown in the dashboard's TBW lookup panel. {0} = technical error message, e.g. "Response status code does not indicate success: 403 (Forbidden)."</comment>
+  </data>
+  <data name="Tbw_SearchProviderFallback" xml:space="preserve">
+    <value>खोज प्रदाता</value>
+    <comment>Generic name shown in the TBW lookup diagnostics ("Provider: ...") when the search service is unknown.</comment>
+  </data>
+  <data name="Tbw_GoogleNotConfigured" xml:space="preserve">
+    <value>Google Custom Search कुंजी/इंजन ID कॉन्फ़िगर नहीं है।</value>
+    <comment>Error shown in the TBW lookup panel when a search runs without Google Custom Search credentials. "Google Custom Search" is a product name.</comment>
+  </data>
+  <data name="Tbw_SerperNotConfigured" xml:space="preserve">
+    <value>Serper.dev API कुंजी कॉन्फ़िगर नहीं है।</value>
+    <comment>Error shown in the TBW lookup panel when a search runs without a Serper.dev key. "Serper.dev" is a product name.</comment>
+  </data>
+  <data name="Foundry_WingetUnavailable" xml:space="preserve">
+    <value>Windows Package Manager (winget) उपलब्ध नहीं है। Microsoft Store से ऐप इंस्टॉलर इंस्टॉल करें, इसके बाद फिर से प्रयास करें।</value>
+    <comment>Error shown in the dashboard when Foundry Local cannot be installed. "Windows Package Manager", "winget", "App Installer" and "Microsoft Store" are product names; use Microsoft's translations.</comment>
+  </data>
+  <data name="Foundry_ProgressInstalling" xml:space="preserve">
+    <value>आधिकारिक Microsoft पैकेज डाउनलोड और इंस्टॉल किया जा रहा है...</value>
+    <comment>Progress line shown in the dashboard while Foundry Local is installed.</comment>
+  </data>
+  <data name="Foundry_InstallFailed" xml:space="preserve">
+    <value>Foundry Local का इंस्टॉलेशन विफल हुआ (winget निकास कोड 0x{0:X8})। इंटरनेट कनेक्शन और Windows Package Manager की जाँच करें, इसके बाद फिर से प्रयास करें।</value>
+    <comment>Error shown in the dashboard. {0} = winget exit code shown as 8 hex digits after "0x", e.g. "8A150014" (keep "0x{0:X8}" unchanged).</comment>
+  </data>
+  <data name="Foundry_ProgressVerifying" xml:space="preserve">
+    <value>Foundry Local कमांड का सत्यापन किया जा रहा है...</value>
+    <comment>Progress line shown in the dashboard while Foundry Local is installed.</comment>
+  </data>
+  <data name="Foundry_CommandUnavailable" xml:space="preserve">
+    <value>Foundry Local इंस्टॉल हो गया, लेकिन इसकी कमांड उपलब्ध नहीं है। साइन आउट करके फिर से साइन इन करें, इसके बाद फिर से प्रयास करें।</value>
+    <comment>Error shown in the dashboard after installing Foundry Local.</comment>
+  </data>
+  <data name="Foundry_VerificationFailed" xml:space="preserve">
+    <value>Foundry Local इंस्टॉल हो गया, लेकिन सत्यापन विफल हुआ (निकास कोड 0x{0:X8})।</value>
+    <comment>Error shown in the dashboard after installing Foundry Local. {0} = exit code shown as 8 hex digits after "0x", e.g. "00000001" (keep "0x{0:X8}" unchanged).</comment>
+  </data>
+  <data name="Foundry_EndpointNotLoopback" xml:space="preserve">
+    <value>Foundry Local एंडपॉइंट को लूपबैक पते का उपयोग करना होगा।</value>
+    <comment>Error that can appear after "Lookup failed:" in the TBW lookup panel when the local AI service address is not on this computer.</comment>
+  </data>
+  <data name="FileOps_NoPathSupplied" xml:space="preserve">
+    <value>कोई फ़ाइल पथ नहीं दिया गया।</value>
+    <comment>Result message of a file delete in the dashboard's file tools.</comment>
+  </data>
+  <data name="FileOps_FileNoLongerExists" xml:space="preserve">
+    <value>फ़ाइल अब मौजूद नहीं है।</value>
+    <comment>Result message of a file delete or a live file tail in the dashboard's file tools.</comment>
+  </data>
+  <data name="FileOps_DeleteReadOnly" xml:space="preserve">
+    <value>फ़ाइल केवल-पठन के रूप में चिह्नित है। केवल-पठन विशेषता हटाएँ और फिर से प्रयास करें।</value>
+    <comment>Result message of a file delete in the dashboard's file tools.</comment>
+  </data>
+  <data name="FileOps_FileDeleted" xml:space="preserve">
+    <value>फ़ाइल हटा दी गई।</value>
+    <comment>Result message of a successful file delete in the dashboard's file tools.</comment>
+  </data>
+  <data name="FileOps_DeleteAccessDenied" xml:space="preserve">
+    <value>पहुँच अस्वीकृत। फ़ाइल सुरक्षित हो सकती है, किसी अन्य खाते के स्वामित्व में हो सकती है, या उसके लिए व्यवस्थापक अधिकारों की आवश्यकता हो सकती है।</value>
+    <comment>Result message of a file delete in the dashboard's file tools.</comment>
+  </data>
+  <data name="FileOps_DeleteFailed" xml:space="preserve">
+    <value>फ़ाइल हटाई नहीं जा सकी: {0}</value>
+    <comment>Result message of a file delete in the dashboard's file tools. {0} = technical error message from Windows, e.g. "The directory name is invalid."</comment>
+  </data>
+  <data name="FileOps_DeleteInUse" xml:space="preserve">
+    <value>फ़ाइल किसी अन्य प्रोसेस द्वारा उपयोग में है।</value>
+    <comment>Result message of a file delete in the dashboard's file tools.</comment>
+  </data>
+  <data name="FileOps_ReadAccessDenied" xml:space="preserve">
+    <value>पहुँच अस्वीकृत। इस फ़ाइल को पढ़ने के लिए अतिरिक्त अनुमतियों की आवश्यकता है।</value>
+    <comment>Error shown in the dashboard's live file tail viewer.</comment>
+  </data>
+  <data name="FileOps_ReadLocked" xml:space="preserve">
+    <value>फ़ाइल किसी अन्य प्रोसेस द्वारा अनन्य पहुँच के साथ लॉक की गई है, इसलिए इसे पढ़ा नहीं जा सकता।</value>
+    <comment>Error shown in the dashboard's live file tail viewer.</comment>
+  </data>
+  <data name="FileOps_ReadFailed" xml:space="preserve">
+    <value>फ़ाइल पढ़ी नहीं जा सकी: {0}</value>
+    <comment>Error shown in the dashboard's live file tail viewer. {0} = technical error message from Windows.</comment>
+  </data>
+  <data name="Handle_DownloadUrlUntrusted" xml:space="preserve">
+    <value>Handle डाउनलोड URL आधिकारिक Sysinternals एंडपॉइंट नहीं है।</value>
+    <comment>Error shown after "Handle could not be downloaded:" in the dashboard. "Handle" is the Sysinternals Handle tool (product name, do not translate); "Sysinternals" is a product name.</comment>
+  </data>
+  <data name="Handle_DownloadRedirectUntrusted" xml:space="preserve">
+    <value>Handle डाउनलोड एक अविश्वसनीय होस्ट पर रीडायरेक्ट हुआ: {0}।</value>
+    <comment>Error shown after "Handle could not be downloaded:" in the dashboard. {0} = host name, e.g. "example.com". "Handle" is the Sysinternals Handle tool (do not translate).</comment>
+  </data>
+  <data name="Handle_ArchiveMissingExecutable" xml:space="preserve">
+    <value>डाउनलोड किए गए आर्काइव में Handle की एक्ज़िक्यूटेबल फ़ाइल नहीं थी।</value>
+    <comment>Error shown after "Handle could not be downloaded:" in the dashboard. "Handle" is the Sysinternals Handle tool (do not translate).</comment>
+  </data>
+  <data name="Handle_CouldNotStart" xml:space="preserve">
+    <value>Handle प्रारंभ नहीं किया जा सका।</value>
+    <comment>Status shown in the dashboard's "who holds this file" tool. "Handle" is the Sysinternals Handle tool (do not translate).</comment>
+  </data>
+  <data name="Handle_TimedOut" xml:space="preserve">
+    <value>Handle 45 सेकंड के भीतर पूरा नहीं हुआ।</value>
+    <comment>Status shown in the dashboard's "who holds this file" tool. "Handle" is the Sysinternals Handle tool (do not translate).</comment>
+  </data>
+  <data name="Handle_CouldNotStartReason" xml:space="preserve">
+    <value>Handle प्रारंभ नहीं किया जा सका: {0}</value>
+    <comment>Status shown in the dashboard's "who holds this file" tool. {0} = technical error message from Windows, e.g. "Access is denied." "Handle" is the Sysinternals Handle tool (do not translate).</comment>
+  </data>
+  <data name="Update_DownloadSizeMismatch" xml:space="preserve">
+    <value>इंस्टॉलर डाउनलोड का आकार विश्वसनीय रिलीज़ मेटाडेटा से मेल नहीं खाता।</value>
+    <comment>Status line in the dashboard's app update panel when an update download is rejected.</comment>
+  </data>
+  <data name="Update_DownloadTooLarge" xml:space="preserve">
+    <value>इंस्टॉलर डाउनलोड विश्वसनीय रिलीज़ मेटाडेटा में दिए गए आकार से बड़ा हो गया।</value>
+    <comment>Status line in the dashboard's app update panel when an update download is rejected.</comment>
+  </data>
+  <data name="Update_HashMismatch" xml:space="preserve">
+    <value>इंस्टॉलर SHA-256 अखंडता सत्यापन में विफल रहा।</value>
+    <comment>Status line in the dashboard's app update panel when an update download is rejected. "SHA-256" is a checksum name.</comment>
+  </data>
+  <data name="Update_UntrustedAsset" xml:space="preserve">
+    <value>रिलीज़ में कोई विश्वसनीय इंस्टॉलर एसेट नहीं है।</value>
+    <comment>Status line in the dashboard's app update panel when an update download is rejected.</comment>
+  </data>
+  <data name="Update_TooManyRedirects" xml:space="preserve">
+    <value>इंस्टॉलर डाउनलोड करते समय बहुत अधिक रीडायरेक्ट हुए।</value>
+    <comment>Status line in the dashboard's app update panel when an update download fails.</comment>
+  </data>
+  <data name="Update_InsecureRedirect" xml:space="preserve">
+    <value>असुरक्षित इंस्टॉलर डाउनलोड रीडायरेक्ट अस्वीकार किया जा रहा है।</value>
+    <comment>Status line in the dashboard's app update panel when an update download is rejected.</comment>
+  </data>
+  <data name="Update_HttpError" xml:space="preserve">
+    <value>GitHub ने HTTP {0} लौटाया।</value>
+    <comment>Status line in the dashboard's app update panel. {0} = HTTP status code, e.g. 404.</comment>
+  </data>
+  <data name="Update_ReleaseNotesTruncated" xml:space="preserve">
+    <value>[रिलीज़ नोट्स को Disk Activity Monitor ने छोटा किया है।]</value>
+    <comment>Appended on its own line to very long release notes shown in the dashboard's app update panel. "Disk Activity Monitor" is the product name (do not translate).</comment>
+  </data>
+  <data name="Time_ZoneLabel" xml:space="preserve">
+    <value>समय स्थानीय समय ({0}) में दिखाए गए हैं</value>
+    <comment>Note under time-based tables ("dam trends" in the CLI). {0} = Windows time zone id, e.g. "Pacific Standard Time" (not translated).</comment>
+  </data>
+  <data name="Disk_Label" xml:space="preserve">
+    <value>डिस्क {0}</value>
+    <comment>Short name of a drive without volume letters or model name (dashboard, tray tooltip, alerts, CLI). {0} = Windows disk number or stored drive id, e.g. 2.</comment>
+  </data>
+  <data name="Disk_Win32ProcessCountersDescription" xml:space="preserve">
+    <value>Win32 प्रोसेस I/O काउंटर (ऊपरी सीमा: फ़ाइल + पाइप + डिवाइस I/O)</value>
+    <comment>How per-process writes are measured, shown after "Process tracking :" in "dam status". "Win32" is a technical name.</comment>
+  </data>
+  <data name="Service_EtwDescription" xml:space="preserve">
+    <value>ETW तार्किक फ़ाइल-I/O अनुरोध (प्रति प्रोसेस/सेवा; पाइप/डिवाइस I/O शामिल नहीं)</value>
+    <comment>How per-process writes are measured, shown after "Process tracking :" in "dam status". "ETW" (Event Tracing for Windows) is a technical name.</comment>
+  </data>
+  <data name="Service_InterruptionRestarted" xml:space="preserve">
+    <value>ETW {0} को रुका ({1}) और {2} को पुनः प्रारंभ किया गया; बीच का प्रोसेस I/O रिकॉर्ड नहीं किया गया</value>
+    <comment>Shown after "Last interruption :" in "dam status". {0} = local time ETW stopped, e.g. "Mar 4, 9:15:02 PM (Pacific Standard Time)"; {1} = technical error, e.g. "IOException: session lost"; {2} = local time it was restarted, same format. No final period.</comment>
+  </data>
+  <data name="Service_InterruptionRestartFailed" xml:space="preserve">
+    <value>ETW {0} को रुका ({1}) और ETW सत्र पुनः प्रारंभ नहीं किया जा सका; {2} को Win32 काउंटर पर स्विच किया गया; बीच का प्रोसेस I/O रिकॉर्ड नहीं किया गया</value>
+    <comment>Shown after "Last interruption :" in "dam status". {0} = local time ETW stopped, e.g. "Mar 4, 9:15:02 PM (Pacific Standard Time)"; {1} = technical error, e.g. "IOException: session lost"; {2} = local time the fallback started, same format. No final period.</comment>
+  </data>
+  <data name="Service_InterruptionStoppedAgain" xml:space="preserve">
+    <value>ETW {0} को रुका ({1}) और पुनः प्रारंभ के एक घंटे के भीतर फिर से रुक गया; {2} को Win32 काउंटर पर स्विच किया गया; बीच का प्रोसेस I/O रिकॉर्ड नहीं किया गया</value>
+    <comment>Shown after "Last interruption :" in "dam status". {0} = local time ETW stopped, e.g. "Mar 4, 9:15:02 PM (Pacific Standard Time)"; {1} = technical error, e.g. "IOException: session lost"; {2} = local time the fallback started, same format. No final period.</comment>
+  </data>
+</root>
