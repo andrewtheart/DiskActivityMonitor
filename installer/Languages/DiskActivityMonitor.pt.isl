@@ -1,5 +1,4 @@
-﻿; Translation pending: copy of DiskActivityMonitor.en.isl
-; Disk Activity Monitor setup - English custom messages. This file is the source of truth.
+﻿; Disk Activity Monitor setup - Portuguese (pt, Brazilian Portuguese) custom messages, translated from DiskActivityMonitor.en.isl.
 ;
 ; Every language listed in [Languages] of DiskActivityMonitor.iss has a copy of this file named
 ; DiskActivityMonitor.<code>.isl. To translate, replace the text after '=' and keep:
@@ -16,150 +15,150 @@
 [CustomMessages]
 
 ; [Tasks] checkbox on the "Select Additional Tasks" wizard page.
-Task_AutoStart=Start the tray icon automatically at sign-in (all users)
+Task_AutoStart=Iniciar o ícone da bandeja automaticamente ao entrar (todos os usuários)
 ; [Tasks] checkbox on the "Select Additional Tasks" wizard page (unchecked by default).
-Task_DesktopIcon=Create a desktop shortcut for the dashboard
+Task_DesktopIcon=Criar um atalho do painel na área de trabalho
 ; Start menu shortcut name that opens the monitoring data folder. Used as a file name: do not use \ / : * ? " < > |
-Icon_OpenDataFolder=Open data folder
+Icon_OpenDataFolder=Abrir pasta de dados
 ; Status line on the "Installing" page while the collector Windows service is registered.
-Run_RegisteringService=Registering Windows service...
+Run_RegisteringService=Registrando o serviço do Windows...
 ; Status line on the "Installing" page while the collector Windows service is started.
-Run_StartingService=Starting service...
+Run_StartingService=Iniciando o serviço...
 ; Description of the collector service shown in the Windows Services console (services.msc). Do not use double quotes (").
-Run_ServiceDescription=Collects SSD/HDD read-write trends to protect drive endurance.
+Run_ServiceDescription=Coleta as tendências de leitura e gravação de SSD/HDD para proteger a durabilidade das unidades.
 ; Checkbox on the final wizard page. %1 = product name "Disk Activity Monitor".
-Run_LaunchNow=Launch %1 now
+Run_LaunchNow=Iniciar o %1 agora
 
 ; Title of the wizard page shown while setup prepares the installation.
-Progress_Title=Preparing Disk Activity Monitor
+Progress_Title=Preparando o Disk Activity Monitor
 ; Subtitle of the wizard page shown while setup prepares the installation.
-Progress_Description=Setup is securing folders and replacing the existing installation.
+Progress_Description=O instalador está protegendo as pastas e substituindo a instalação existente.
 
 ; Progress status line while setup prepares the installation (the folder path is shown below it).
-Status_CheckingTarget=Checking the installation target...
+Status_CheckingTarget=Verificando o destino da instalação...
 ; Progress status line while setup prepares the installation (the folder path is shown below it).
-Status_ValidatingTarget=Validating the installation target...
+Status_ValidatingTarget=Validando o destino da instalação...
 ; Progress status line while setup prepares the installation (the folder path is shown below it).
-Status_CheckingAppFolders=Checking application folders...
+Status_CheckingAppFolders=Verificando as pastas do aplicativo...
 ; Progress status line; "Program Files" is the Windows folder name, keep it as is.
-Status_ValidatingProgramFiles=Validating the Program Files directory...
+Status_ValidatingProgramFiles=Validando o diretório Program Files...
 ; Progress status line while setup prepares the installation (the folder path is shown below it).
-Status_SecuringAppDirectory=Securing the application directory...
+Status_SecuringAppDirectory=Protegendo o diretório do aplicativo...
 ; Progress status line; the service directory holds the collector Windows service.
-Status_SecuringServiceDirectory=Securing the service directory...
+Status_SecuringServiceDirectory=Protegendo o diretório do serviço...
 ; Progress status line; the tray directory holds the notification-area (tray) dashboard app.
-Status_SecuringTrayDirectory=Securing the tray directory...
+Status_SecuringTrayDirectory=Protegendo o diretório da bandeja...
 ; Progress status line while setup prepares the folder that stores the monitoring database.
-Status_CheckingDataDirectory=Checking the monitoring data directory...
+Status_CheckingDataDirectory=Verificando o diretório de dados de monitoramento...
 ; Progress status line; "ProgramData" is the Windows folder name, keep it as is.
-Status_ValidatingProgramData=Validating the ProgramData directory...
+Status_ValidatingProgramData=Validando o diretório ProgramData...
 ; Progress status line while setup prepares the folder that stores the monitoring database.
-Status_SecuringDataDirectory=Securing the monitoring data directory...
+Status_SecuringDataDirectory=Protegendo o diretório de dados de monitoramento...
 ; Progress status line; the tray application is the dashboard icon in the notification area.
-Status_ClosingTray=Closing the existing tray application...
+Status_ClosingTray=Fechando o aplicativo da bandeja existente...
 ; Progress status line; the collector service is the Windows service that records disk activity.
-Status_StoppingService=Stopping the collector service...
+Status_StoppingService=Parando o serviço coletor...
 ; Progress status line; the collector service is the Windows service that records disk activity.
-Status_WaitingForServiceStop=Waiting for the collector service to stop...
+Status_WaitingForServiceStop=Aguardando o serviço coletor parar...
 ; Progress status line; the collector service is the Windows service that records disk activity.
-Status_RemovingService=Removing the previous collector service...
+Status_RemovingService=Removendo o serviço coletor anterior...
 ; Progress status line shown while Windows finishes removing the old service registration.
-Status_WaitingForServiceRemoval=Waiting for service removal to complete...
+Status_WaitingForServiceRemoval=Aguardando a conclusão da remoção do serviço...
 ; Progress status line; applies the keep/delete choice the user made for existing settings.
-Status_ApplyingSettingsChoice=Applying your settings choice...
+Status_ApplyingSettingsChoice=Aplicando sua escolha para as configurações...
 ; Progress status line; applies the keep/delete choice the user made for the existing database.
-Status_ApplyingDatabaseChoice=Applying your database choice...
+Status_ApplyingDatabaseChoice=Aplicando sua escolha para o banco de dados...
 
 ; Database details line for sizes under 1 KB. %1 = whole number of bytes, e.g. 512.
 Database_ByteCount=%1 bytes
 ; Database details line. %1 = file size, e.g. "12.50 MB" or "512 bytes".
-Database_Size=Size: %1
+Database_Size=Tamanho: %1
 ; Database details line. %1 = date and time the database file was created, e.g. "2026-03-14 9:05 AM".
-Database_CollectingSince=Collecting since: %1
+Database_CollectingSince=Coletando desde: %1
 ; Database details line. %1 = date and time the database file was last written, e.g. "2026-12-01 6:10 PM".
-Database_LastUpdated=Last updated: %1
+Database_LastUpdated=Última atualização: %1
 ; Bold heading of the dialog that asks whether to keep the existing monitoring database.
-Database_PromptTitle=A monitoring database from a previous installation was found
+Database_PromptTitle=Foi encontrado um banco de dados de monitoramento de uma instalação anterior
 ; Body of the database dialog. %1 = the database path followed by its Size/Collecting since/Last updated lines. "Keep existing data" and "Delete existing data" must match Retention_KeepButton and Retention_DeleteButton.
-Database_PromptBody=%1%n%nKeep existing data continues adding to this history, so your trends, endurance history, and alert log carry over.%n%nDelete existing data starts a new, empty database. The existing file is renamed with a timestamp beside it so you can inspect or remove it yourself; setup does not erase your history.
+Database_PromptBody=%1%n%nManter dados existentes continua adicionando a este histórico, então suas tendências, o histórico de durabilidade e o log de alertas são mantidos.%n%nExcluir dados existentes inicia um novo banco de dados vazio. O arquivo existente é renomeado com um carimbo de data/hora, na mesma pasta, para que você possa inspecioná-lo ou removê-lo; o instalador não apaga o seu histórico.
 ; Warning shown (followed by Retention_DeleteConfirm) when the user clicks "Delete existing data" in the database dialog.
-Database_DeleteWarning=This replaces the active monitoring database with a new, empty database. Your trends, endurance history, and alert log will no longer appear in the app. The existing database is renamed with a timestamp beside the new one; setup does not erase it.
+Database_DeleteWarning=Isso substitui o banco de dados de monitoramento ativo por um novo banco de dados vazio. Suas tendências, o histórico de durabilidade e o log de alertas não aparecerão mais no aplicativo. O banco de dados existente é renomeado com um carimbo de data/hora, ao lado do novo; o instalador não o apaga.
 
 ; Bold heading of the dialog that asks whether to keep the settings of a previous installation.
-Settings_PromptTitle=Settings from a previous installation were found
+Settings_PromptTitle=Foram encontradas configurações de uma instalação anterior
 ; Body of the settings dialog. "Keep existing data" and "Delete existing data" must match Retention_KeepButton and Retention_DeleteButton.
-Settings_PromptBody=Machine settings, current-account preferences, or API credentials are already present.%n%nKeep existing data reuses your saved values. Settings added by this version use their new defaults.%n%nDelete existing data starts from default settings and will remove saved API credentials. Your monitoring history is not affected by this choice.
+Settings_PromptBody=Já existem configurações da máquina, preferências da conta atual ou credenciais de API.%n%nManter dados existentes reutiliza os valores salvos. As configurações adicionadas por esta versão usam os novos padrões.%n%nExcluir dados existentes começa com as configurações padrão e remove as credenciais de API salvas. Seu histórico de monitoramento não é afetado por essa escolha.
 ; Warning shown (followed by Retention_DeleteConfirm) when the user clicks "Delete existing data" in the settings dialog.
-Settings_DeleteWarning=This deletes the existing machine settings, current-account preferences, and saved API credentials. Monitoring history is not deleted.
+Settings_DeleteWarning=Isso exclui as configurações da máquina, as preferências da conta atual e as credenciais de API salvas existentes. O histórico de monitoramento não é excluído.
 
 ; Button in the settings and database dialogs (left button). Keep exactly one '&' accelerator.
-Retention_DeleteButton=&Delete existing data
+Retention_DeleteButton=&Excluir dados existentes
 ; Default button in the settings and database dialogs (right button).
-Retention_KeepButton=Keep existing data
+Retention_KeepButton=Manter dados existentes
 ; Yes/No confirmation after clicking Retention_DeleteButton. %1 = Settings_DeleteWarning or Database_DeleteWarning.
-Retention_DeleteConfirm=%1%n%nAre you sure you want to continue?
+Retention_DeleteConfirm=%1%n%nTem certeza de que deseja continuar?
 
 ; Title bar of the dialog shown when the app is still running. %1 = product name "Disk Activity Monitor".
-Running_Caption=%1 Setup
+Running_Caption=Instalação do %1
 ; Bold heading of the dialog shown when the tray app or collector service is still running.
-Running_Title=Disk Activity Monitor must close before setup continues
+Running_Title=O Disk Activity Monitor precisa ser fechado antes de a instalação continuar
 ; Body of the "must close" dialog. "Close automatically" and "I've closed them - continue" refer to Running_AutomaticButton and Running_ManualButton; keep them consistent.
-Running_Details=Setup detected the tray dashboard or collector service running. They must be stopped before setup writes the new application files.%n%nChoose Close automatically to let setup stop them now. Or close the tray and stop the Disk Activity Monitor service yourself, then click I've closed them - continue.
+Running_Details=O instalador detectou que o painel da bandeja ou o serviço coletor está em execução. Eles precisam ser parados antes que o instalador grave os novos arquivos do aplicativo.%n%nEscolha Fechar automaticamente para que o instalador os pare agora. Ou feche a bandeja e pare o serviço Disk Activity Monitor você mesmo e clique em Já fechei - continuar.
 ; Default button of the "must close" dialog; setup stops the tray app and service itself. Three buttons share one width: keep it short.
-Running_AutomaticButton=Close automatically and continue
+Running_AutomaticButton=Fechar automaticamente
 ; Button of the "must close" dialog; the user closed the app and service manually. Three buttons share one width: keep it short.
-Running_ManualButton=I've closed them - continue
+Running_ManualButton=Já fechei - continuar
 ; Message box when the user clicked Running_ManualButton but the app is still running. Keep "I've closed them - continue" consistent with Running_ManualButton.
-Running_StillRunning=Disk Activity Monitor is still running.%n%nClose the tray dashboard and stop the Disk Activity Monitor service, then click I've closed them - continue again.
+Running_StillRunning=O Disk Activity Monitor ainda está em execução.%n%nFeche o painel da bandeja, pare o serviço Disk Activity Monitor e clique novamente em Já fechei - continuar.
 
 ; Setup error (shown on the "Preparing to Install" page). %1 = full path of the database file.
-Error_DatabaseReparsePoint=Setup refused to replace a database reached through a reparse point:%n%1
+Error_DatabaseReparsePoint=O instalador se recusou a substituir um banco de dados acessado por meio de um ponto de nova análise:%n%1
 ; Setup error. %1 = full path of the database file.
-Error_DatabaseRename=Setup could not rename the existing database:%n%1%n%nClose anything using it (including the tray dashboard) and run setup again.
+Error_DatabaseRename=O instalador não conseguiu renomear o banco de dados existente:%n%1%n%nFeche tudo o que o estiver usando (incluindo o painel da bandeja) e execute o instalador novamente.
 ; Setup error; "Program Files" is the Windows folder name, keep it as is.
-Error_ProgramFilesReparsePoint=Setup refused to use Program Files because it is a reparse point.
+Error_ProgramFilesReparsePoint=O instalador se recusou a usar Program Files porque é um ponto de nova análise.
 ; Setup error. %1 = the required installation folder, e.g. "C:\Program Files\Disk Activity Monitor".
-Error_InstallLocation=For service security, Disk Activity Monitor must be installed exactly at:%n%1
+Error_InstallLocation=Por segurança do serviço, o Disk Activity Monitor deve ser instalado exatamente em:%n%1
 ; Setup error about the program, service, or tray folders inside the installation folder.
-Error_AppDirectoriesReparsePoint=Setup refused to use an application, service, or tray directory that is a reparse point.
+Error_AppDirectoriesReparsePoint=O instalador se recusou a usar um diretório de aplicativo, serviço ou bandeja que é um ponto de nova análise.
 ; Setup error. %1 = the underlying Windows error message (may be in English).
-Error_ExtractSecurityHelper=Setup could not extract its directory security helper: %1
+Error_ExtractSecurityHelper=O instalador não conseguiu extrair o auxiliar de segurança de diretórios: %1
 ; Setup error. %1 = folder path. %2 = exit code number of the PowerShell security helper, e.g. 1.
-Error_SecureDirectory=Setup could not validate or secure this directory without following reparse points:%n%1%nSecurity helper exit code: %2
+Error_SecureDirectory=O instalador não conseguiu validar ou proteger este diretório sem seguir pontos de nova análise:%n%1%nCódigo de saída do auxiliar de segurança: %2
 ; Setup error. %1 = the installation folder path.
-Error_CreateAppDirectory=Setup could not create the application directory:%n%1
+Error_CreateAppDirectory=O instalador não conseguiu criar o diretório do aplicativo:%n%1
 ; Setup error about the installation folder.
-Error_AppDirectoryReparsePoint=Setup refused to secure an application directory that is a reparse point.
+Error_AppDirectoryReparsePoint=O instalador se recusou a proteger um diretório de aplicativo que é um ponto de nova análise.
 ; Setup error; "ProgramData" is the Windows folder name, keep it as is.
-Error_ProgramDataReparsePoint=Setup refused to use ProgramData because it is a reparse point.
+Error_ProgramDataReparsePoint=O instalador se recusou a usar ProgramData porque é um ponto de nova análise.
 ; Setup error. %1 = path of the monitoring data folder, e.g. "C:\ProgramData\DiskActivityMonitor".
-Error_DataDirectoryReparsePoint=Setup refused to use the data directory because it is a reparse point:%n%1
+Error_DataDirectoryReparsePoint=O instalador se recusou a usar o diretório de dados porque é um ponto de nova análise:%n%1
 ; Setup error. %1 = path of the monitoring data folder, e.g. "C:\ProgramData\DiskActivityMonitor".
-Error_CreateDataDirectory=Setup could not create the data directory:%n%1
+Error_CreateDataDirectory=O instalador não conseguiu criar o diretório de dados:%n%1
 ; Setup error. %1 = path of the monitoring data folder, e.g. "C:\ProgramData\DiskActivityMonitor".
-Error_DataDirectoryBecameReparsePoint=Setup refused to secure the data directory because it became a reparse point:%n%1
+Error_DataDirectoryBecameReparsePoint=O instalador se recusou a proteger o diretório de dados porque ele se tornou um ponto de nova análise:%n%1
 ; Error message box shown when setup starts. %1 = path of the monitoring data folder, e.g. "C:\ProgramData\DiskActivityMonitor".
-Error_DataDirectoryReparsePointAtStart=Setup cannot use the Disk Activity Monitor data directory because it is a reparse point.%n%n%1
+Error_DataDirectoryReparsePointAtStart=O instalador não pode usar o diretório de dados do Disk Activity Monitor porque ele é um ponto de nova análise.%n%n%1
 ; Setup or uninstall error. %1 = PowerShell exit code number, e.g. 1.
-Error_StopTray=Setup could not safely inspect or stop the installed tray process. PowerShell exit code: %1
+Error_StopTray=O instalador não conseguiu inspecionar ou parar com segurança o processo da bandeja instalado. Código de saída do PowerShell: %1
 ; Setup error when PowerShell could not be started to look for running instances.
-Error_InspectProcesses=Setup could not inspect the installed Disk Activity Monitor processes.
+Error_InspectProcesses=O instalador não conseguiu inspecionar os processos instalados do Disk Activity Monitor.
 ; Setup error. %1 = PowerShell exit code number, e.g. 1.
-Error_InspectProcessesExitCode=Setup could not inspect the installed Disk Activity Monitor processes. PowerShell exit code: %1
+Error_InspectProcessesExitCode=O instalador não conseguiu inspecionar os processos instalados do Disk Activity Monitor. Código de saída do PowerShell: %1
 ; Setup error after the user clicked Cancel in the "must close" dialog.
-Error_CanceledBeforeClose=Setup was canceled before the running application was closed.
+Error_CanceledBeforeClose=A instalação foi cancelada antes que o aplicativo em execução fosse fechado.
 ; Setup or uninstall error. %1 = full path of the settings file.
-Error_SettingsFileReparsePoint=Setup refused to delete a settings file that is a reparse point:%n%1
+Error_SettingsFileReparsePoint=O instalador se recusou a excluir um arquivo de configurações que é um ponto de nova análise:%n%1
 ; Setup or uninstall error. %1 = full path of the settings file.
-Error_SettingsFileInUse=Setup could not remove the settings file. Close any programs using it:%n%1
+Error_SettingsFileInUse=O instalador não conseguiu remover o arquivo de configurações. Feche os programas que o estiverem usando:%n%1
 ; Setup or uninstall error. %1 = path of the per-user settings folder, e.g. "C:\Users\Ana\AppData\Local\DiskActivityMonitor".
-Error_SettingsDirectoryReparsePoint=Setup refused to delete settings through a reparse point:%n%1
+Error_SettingsDirectoryReparsePoint=O instalador se recusou a excluir configurações por meio de um ponto de nova análise:%n%1
 ; Setup error. %1 = service display name "Disk Activity Monitor". "Services console" and "Task Manager" are Windows tools: use their names in your Windows language.
-Error_UnregisterService=Setup could not unregister the existing "%1" service.%nA deletion stays pending while something still holds the service open.%n%nClose the Services console (services.msc) and Task Manager, then run setup again.
+Error_UnregisterService=O instalador não conseguiu cancelar o registro do serviço "%1" existente.%nA exclusão fica pendente enquanto algo ainda mantém o serviço aberto.%n%nFeche o console Serviços (services.msc) e o Gerenciador de Tarefas e execute o instalador novamente.
 ; Error message box at the end of setup. %1 = service display name "Disk Activity Monitor". %2 = an "sc create ..." command line to copy (not translated).
-Error_ServiceNotRegistered=Setup finished copying files, but the "%1" service is not registered.%n%nCollection will not run until it exists. Run setup again, or register it manually with:%n%2
+Error_ServiceNotRegistered=O instalador terminou de copiar os arquivos, mas o serviço "%1" não está registrado.%n%nA coleta não será executada até que ele exista. Execute o instalador novamente ou registre-o manualmente com:%n%2
 
 ; Yes/No message box when uninstalling. "Yes" and "No" are the message box buttons; use the words Windows shows on them in your language.
-Uninstall_KeepSettingsPrompt=Do you want to keep your Disk Activity Monitor settings for a future reinstall?%n%nChoose Yes to keep them, or No to delete the machine settings, preferences, and saved API credentials for this Windows account.%n%nYour monitoring history will remain on this computer either way.
+Uninstall_KeepSettingsPrompt=Deseja manter as configurações do Disk Activity Monitor para uma futura reinstalação?%n%nEscolha Sim para mantê-las ou Não para excluir as configurações da máquina, as preferências e as credenciais de API salvas desta conta do Windows.%n%nSeu histórico de monitoramento permanecerá neste computador de qualquer forma.
 ; Error message box after uninstall. %1 = one of the Error_Settings* messages above.
-Uninstall_RemoveSettingsFailed=%1%n%nYou can remove the files manually after checking their paths.
+Uninstall_RemoveSettingsFailed=%1%n%nVocê pode remover os arquivos manualmente depois de verificar os caminhos deles.
