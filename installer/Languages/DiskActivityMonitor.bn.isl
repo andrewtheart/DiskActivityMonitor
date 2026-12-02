@@ -1,5 +1,4 @@
-﻿; Translation pending: copy of DiskActivityMonitor.en.isl
-; Disk Activity Monitor setup - English custom messages. This file is the source of truth.
+﻿; Disk Activity Monitor setup - Bengali (bn) custom messages, translated from DiskActivityMonitor.en.isl (the source of truth).
 ;
 ; Every language listed in [Languages] of DiskActivityMonitor.iss has a copy of this file named
 ; DiskActivityMonitor.<code>.isl. To translate, replace the text after '=' and keep:
@@ -16,150 +15,150 @@
 [CustomMessages]
 
 ; [Tasks] checkbox on the "Select Additional Tasks" wizard page.
-Task_AutoStart=Start the tray icon automatically at sign-in (all users)
+Task_AutoStart=সাইন ইন করার সময় ট্রে আইকন স্বয়ংক্রিয়ভাবে চালু করুন (সব ব্যবহারকারী)
 ; [Tasks] checkbox on the "Select Additional Tasks" wizard page (unchecked by default).
-Task_DesktopIcon=Create a desktop shortcut for the dashboard
+Task_DesktopIcon=ড্যাশবোর্ডের জন্য একটি ডেস্কটপ শর্টকাট তৈরি করুন
 ; Start menu shortcut name that opens the monitoring data folder. Used as a file name: do not use \ / : * ? " < > |
-Icon_OpenDataFolder=Open data folder
+Icon_OpenDataFolder=ডেটা ফোল্ডার খুলুন
 ; Status line on the "Installing" page while the collector Windows service is registered.
-Run_RegisteringService=Registering Windows service...
+Run_RegisteringService=Windows সার্ভিস নিবন্ধন করা হচ্ছে...
 ; Status line on the "Installing" page while the collector Windows service is started.
-Run_StartingService=Starting service...
+Run_StartingService=সার্ভিস চালু করা হচ্ছে...
 ; Description of the collector service shown in the Windows Services console (services.msc). Do not use double quotes (").
-Run_ServiceDescription=Collects SSD/HDD read-write trends to protect drive endurance.
+Run_ServiceDescription=ড্রাইভের সহনক্ষমতা রক্ষায় SSD/HDD-এর পড়া-লেখার প্রবণতা সংগ্রহ করে।
 ; Checkbox on the final wizard page. %1 = product name "Disk Activity Monitor".
-Run_LaunchNow=Launch %1 now
+Run_LaunchNow=এখনই %1 চালু করুন
 
 ; Title of the wizard page shown while setup prepares the installation.
-Progress_Title=Preparing Disk Activity Monitor
+Progress_Title=Disk Activity Monitor প্রস্তুত করা হচ্ছে
 ; Subtitle of the wizard page shown while setup prepares the installation.
-Progress_Description=Setup is securing folders and replacing the existing installation.
+Progress_Description=সেটআপ ফোল্ডারগুলো সুরক্ষিত করছে এবং বিদ্যমান ইনস্টলেশন প্রতিস্থাপন করছে।
 
 ; Progress status line while setup prepares the installation (the folder path is shown below it).
-Status_CheckingTarget=Checking the installation target...
+Status_CheckingTarget=ইনস্টলেশনের গন্তব্য পরীক্ষা করা হচ্ছে...
 ; Progress status line while setup prepares the installation (the folder path is shown below it).
-Status_ValidatingTarget=Validating the installation target...
+Status_ValidatingTarget=ইনস্টলেশনের গন্তব্য যাচাই করা হচ্ছে...
 ; Progress status line while setup prepares the installation (the folder path is shown below it).
-Status_CheckingAppFolders=Checking application folders...
+Status_CheckingAppFolders=অ্যাপ্লিকেশন ফোল্ডারগুলো পরীক্ষা করা হচ্ছে...
 ; Progress status line; "Program Files" is the Windows folder name, keep it as is.
-Status_ValidatingProgramFiles=Validating the Program Files directory...
+Status_ValidatingProgramFiles=Program Files ডিরেক্টরি যাচাই করা হচ্ছে...
 ; Progress status line while setup prepares the installation (the folder path is shown below it).
-Status_SecuringAppDirectory=Securing the application directory...
+Status_SecuringAppDirectory=অ্যাপ্লিকেশন ডিরেক্টরি সুরক্ষিত করা হচ্ছে...
 ; Progress status line; the service directory holds the collector Windows service.
-Status_SecuringServiceDirectory=Securing the service directory...
+Status_SecuringServiceDirectory=সার্ভিস ডিরেক্টরি সুরক্ষিত করা হচ্ছে...
 ; Progress status line; the tray directory holds the notification-area (tray) dashboard app.
-Status_SecuringTrayDirectory=Securing the tray directory...
+Status_SecuringTrayDirectory=ট্রে ডিরেক্টরি সুরক্ষিত করা হচ্ছে...
 ; Progress status line while setup prepares the folder that stores the monitoring database.
-Status_CheckingDataDirectory=Checking the monitoring data directory...
+Status_CheckingDataDirectory=পর্যবেক্ষণ ডেটা ডিরেক্টরি পরীক্ষা করা হচ্ছে...
 ; Progress status line; "ProgramData" is the Windows folder name, keep it as is.
-Status_ValidatingProgramData=Validating the ProgramData directory...
+Status_ValidatingProgramData=ProgramData ডিরেক্টরি যাচাই করা হচ্ছে...
 ; Progress status line while setup prepares the folder that stores the monitoring database.
-Status_SecuringDataDirectory=Securing the monitoring data directory...
+Status_SecuringDataDirectory=পর্যবেক্ষণ ডেটা ডিরেক্টরি সুরক্ষিত করা হচ্ছে...
 ; Progress status line; the tray application is the dashboard icon in the notification area.
-Status_ClosingTray=Closing the existing tray application...
+Status_ClosingTray=বিদ্যমান ট্রে অ্যাপ্লিকেশন বন্ধ করা হচ্ছে...
 ; Progress status line; the collector service is the Windows service that records disk activity.
-Status_StoppingService=Stopping the collector service...
+Status_StoppingService=কালেক্টর সার্ভিস বন্ধ করা হচ্ছে...
 ; Progress status line; the collector service is the Windows service that records disk activity.
-Status_WaitingForServiceStop=Waiting for the collector service to stop...
+Status_WaitingForServiceStop=কালেক্টর সার্ভিস বন্ধ হওয়ার জন্য অপেক্ষা করা হচ্ছে...
 ; Progress status line; the collector service is the Windows service that records disk activity.
-Status_RemovingService=Removing the previous collector service...
+Status_RemovingService=আগের কালেক্টর সার্ভিস সরানো হচ্ছে...
 ; Progress status line shown while Windows finishes removing the old service registration.
-Status_WaitingForServiceRemoval=Waiting for service removal to complete...
+Status_WaitingForServiceRemoval=সার্ভিস সরানো সম্পূর্ণ হওয়ার জন্য অপেক্ষা করা হচ্ছে...
 ; Progress status line; applies the keep/delete choice the user made for existing settings.
-Status_ApplyingSettingsChoice=Applying your settings choice...
+Status_ApplyingSettingsChoice=সেটিংস নিয়ে আপনার পছন্দ প্রয়োগ করা হচ্ছে...
 ; Progress status line; applies the keep/delete choice the user made for the existing database.
-Status_ApplyingDatabaseChoice=Applying your database choice...
+Status_ApplyingDatabaseChoice=ডেটাবেস নিয়ে আপনার পছন্দ প্রয়োগ করা হচ্ছে...
 
 ; Database details line for sizes under 1 KB. %1 = whole number of bytes, e.g. 512.
-Database_ByteCount=%1 bytes
+Database_ByteCount=%1 বাইট
 ; Database details line. %1 = file size, e.g. "12.50 MB" or "512 bytes".
-Database_Size=Size: %1
+Database_Size=আকার: %1
 ; Database details line. %1 = date and time the database file was created, e.g. "2026-03-14 9:05 AM".
-Database_CollectingSince=Collecting since: %1
+Database_CollectingSince=সংগ্রহ শুরু: %1
 ; Database details line. %1 = date and time the database file was last written, e.g. "2026-12-01 6:10 PM".
-Database_LastUpdated=Last updated: %1
+Database_LastUpdated=সর্বশেষ আপডেট: %1
 ; Bold heading of the dialog that asks whether to keep the existing monitoring database.
-Database_PromptTitle=A monitoring database from a previous installation was found
+Database_PromptTitle=আগের ইনস্টলেশনের একটি পর্যবেক্ষণ ডেটাবেস পাওয়া গেছে
 ; Body of the database dialog. %1 = the database path followed by its Size/Collecting since/Last updated lines. "Keep existing data" and "Delete existing data" must match Retention_KeepButton and Retention_DeleteButton.
-Database_PromptBody=%1%n%nKeep existing data continues adding to this history, so your trends, endurance history, and alert log carry over.%n%nDelete existing data starts a new, empty database. The existing file is renamed with a timestamp beside it so you can inspect or remove it yourself; setup does not erase your history.
+Database_PromptBody=%1%n%n"বিদ্যমান ডেটা রাখুন" বেছে নিলে এই ইতিহাসেই নতুন ডেটা যোগ হতে থাকে, তাই আপনার প্রবণতা, সহনক্ষমতার ইতিহাস ও অ্যালার্ট লগ বজায় থাকে।%n%n"বিদ্যমান ডেটা মুছুন" একটি নতুন, খালি ডেটাবেস শুরু করে। বিদ্যমান ফাইলটির নামের সঙ্গে টাইমস্ট্যাম্প যোগ করে সেটি পাশেই রাখা হয়, যাতে আপনি নিজে সেটি পরীক্ষা করতে বা সরাতে পারেন; সেটআপ আপনার ইতিহাস মুছে ফেলে না।
 ; Warning shown (followed by Retention_DeleteConfirm) when the user clicks "Delete existing data" in the database dialog.
-Database_DeleteWarning=This replaces the active monitoring database with a new, empty database. Your trends, endurance history, and alert log will no longer appear in the app. The existing database is renamed with a timestamp beside the new one; setup does not erase it.
+Database_DeleteWarning=এটি সক্রিয় পর্যবেক্ষণ ডেটাবেসকে একটি নতুন, খালি ডেটাবেস দিয়ে প্রতিস্থাপন করে। আপনার প্রবণতা, সহনক্ষমতার ইতিহাস ও অ্যালার্ট লগ আর অ্যাপে দেখা যাবে না। বিদ্যমান ডেটাবেসের নামের সঙ্গে টাইমস্ট্যাম্প যোগ করে সেটি নতুনটির পাশে রাখা হয়; সেটআপ এটি মুছে ফেলে না।
 
 ; Bold heading of the dialog that asks whether to keep the settings of a previous installation.
-Settings_PromptTitle=Settings from a previous installation were found
+Settings_PromptTitle=আগের ইনস্টলেশনের সেটিংস পাওয়া গেছে
 ; Body of the settings dialog. "Keep existing data" and "Delete existing data" must match Retention_KeepButton and Retention_DeleteButton.
-Settings_PromptBody=Machine settings, current-account preferences, or API credentials are already present.%n%nKeep existing data reuses your saved values. Settings added by this version use their new defaults.%n%nDelete existing data starts from default settings and will remove saved API credentials. Your monitoring history is not affected by this choice.
+Settings_PromptBody=মেশিনের সেটিংস, বর্তমান অ্যাকাউন্টের পছন্দ বা API ক্রেডেনশিয়াল ইতিমধ্যে আছে।%n%n"বিদ্যমান ডেটা রাখুন" আপনার সংরক্ষিত মানগুলো আবার ব্যবহার করে। এই সংস্করণে যোগ হওয়া সেটিংস তাদের নতুন ডিফল্ট মান ব্যবহার করে।%n%n"বিদ্যমান ডেটা মুছুন" ডিফল্ট সেটিংস থেকে শুরু করে এবং সংরক্ষিত API ক্রেডেনশিয়াল সরিয়ে দেয়। এই পছন্দ আপনার পর্যবেক্ষণ ইতিহাসকে প্রভাবিত করে না।
 ; Warning shown (followed by Retention_DeleteConfirm) when the user clicks "Delete existing data" in the settings dialog.
-Settings_DeleteWarning=This deletes the existing machine settings, current-account preferences, and saved API credentials. Monitoring history is not deleted.
+Settings_DeleteWarning=এটি বিদ্যমান মেশিন সেটিংস, বর্তমান অ্যাকাউন্টের পছন্দ ও সংরক্ষিত API ক্রেডেনশিয়াল মুছে ফেলে। পর্যবেক্ষণ ইতিহাস মোছা হয় না।
 
 ; Button in the settings and database dialogs (left button). Keep exactly one '&' accelerator.
-Retention_DeleteButton=&Delete existing data
+Retention_DeleteButton=বিদ্যমান ডেটা &মুছুন
 ; Default button in the settings and database dialogs (right button).
-Retention_KeepButton=Keep existing data
+Retention_KeepButton=বিদ্যমান ডেটা রাখুন
 ; Yes/No confirmation after clicking Retention_DeleteButton. %1 = Settings_DeleteWarning or Database_DeleteWarning.
-Retention_DeleteConfirm=%1%n%nAre you sure you want to continue?
+Retention_DeleteConfirm=%1%n%nআপনি কি নিশ্চিতভাবে চালিয়ে যেতে চান?
 
 ; Title bar of the dialog shown when the app is still running. %1 = product name "Disk Activity Monitor".
-Running_Caption=%1 Setup
+Running_Caption=%1 সেটআপ
 ; Bold heading of the dialog shown when the tray app or collector service is still running.
-Running_Title=Disk Activity Monitor must close before setup continues
+Running_Title=সেটআপ চালিয়ে যাওয়ার আগে Disk Activity Monitor বন্ধ করতে হবে
 ; Body of the "must close" dialog. "Close automatically" and "I've closed them - continue" refer to Running_AutomaticButton and Running_ManualButton; keep them consistent.
-Running_Details=Setup detected the tray dashboard or collector service running. They must be stopped before setup writes the new application files.%n%nChoose Close automatically to let setup stop them now. Or close the tray and stop the Disk Activity Monitor service yourself, then click I've closed them - continue.
+Running_Details=সেটআপ দেখেছে যে ট্রে ড্যাশবোর্ড বা কালেক্টর সার্ভিস চলছে। সেটআপ নতুন অ্যাপ্লিকেশন ফাইল লেখার আগে এগুলো বন্ধ করতে হবে।%n%nসেটআপকে এখনই এগুলো বন্ধ করতে দিতে "স্বয়ংক্রিয়ভাবে বন্ধ করে চালিয়ে যান" বেছে নিন। অথবা নিজে ট্রে বন্ধ করুন ও Disk Activity Monitor সার্ভিস থামান, তারপর "আমি বন্ধ করেছি - চালিয়ে যান" ক্লিক করুন।
 ; Default button of the "must close" dialog; setup stops the tray app and service itself. Three buttons share one width: keep it short.
-Running_AutomaticButton=Close automatically and continue
+Running_AutomaticButton=স্বয়ংক্রিয়ভাবে বন্ধ করে চালিয়ে যান
 ; Button of the "must close" dialog; the user closed the app and service manually. Three buttons share one width: keep it short.
-Running_ManualButton=I've closed them - continue
+Running_ManualButton=আমি বন্ধ করেছি - চালিয়ে যান
 ; Message box when the user clicked Running_ManualButton but the app is still running. Keep "I've closed them - continue" consistent with Running_ManualButton.
-Running_StillRunning=Disk Activity Monitor is still running.%n%nClose the tray dashboard and stop the Disk Activity Monitor service, then click I've closed them - continue again.
+Running_StillRunning=Disk Activity Monitor এখনও চলছে।%n%nট্রে ড্যাশবোর্ড বন্ধ করুন এবং Disk Activity Monitor সার্ভিস থামান, তারপর আবার "আমি বন্ধ করেছি - চালিয়ে যান" ক্লিক করুন।
 
 ; Setup error (shown on the "Preparing to Install" page). %1 = full path of the database file.
-Error_DatabaseReparsePoint=Setup refused to replace a database reached through a reparse point:%n%1
+Error_DatabaseReparsePoint=রিপার্স পয়েন্টের মাধ্যমে পৌঁছানো একটি ডেটাবেস প্রতিস্থাপন করতে সেটআপ অস্বীকার করেছে:%n%1
 ; Setup error. %1 = full path of the database file.
-Error_DatabaseRename=Setup could not rename the existing database:%n%1%n%nClose anything using it (including the tray dashboard) and run setup again.
+Error_DatabaseRename=সেটআপ বিদ্যমান ডেটাবেসের নাম পরিবর্তন করতে পারেনি:%n%1%n%nএটি ব্যবহার করছে এমন সবকিছু (ট্রে ড্যাশবোর্ডসহ) বন্ধ করুন এবং আবার সেটআপ চালান।
 ; Setup error; "Program Files" is the Windows folder name, keep it as is.
-Error_ProgramFilesReparsePoint=Setup refused to use Program Files because it is a reparse point.
+Error_ProgramFilesReparsePoint=Program Files একটি রিপার্স পয়েন্ট হওয়ায় সেটআপ এটি ব্যবহার করতে অস্বীকার করেছে।
 ; Setup error. %1 = the required installation folder, e.g. "C:\Program Files\Disk Activity Monitor".
-Error_InstallLocation=For service security, Disk Activity Monitor must be installed exactly at:%n%1
+Error_InstallLocation=সার্ভিসের নিরাপত্তার জন্য Disk Activity Monitor অবশ্যই ঠিক এই অবস্থানে ইনস্টল করতে হবে:%n%1
 ; Setup error about the program, service, or tray folders inside the installation folder.
-Error_AppDirectoriesReparsePoint=Setup refused to use an application, service, or tray directory that is a reparse point.
+Error_AppDirectoriesReparsePoint=রিপার্স পয়েন্ট এমন কোনো অ্যাপ্লিকেশন, সার্ভিস বা ট্রে ডিরেক্টরি ব্যবহার করতে সেটআপ অস্বীকার করেছে।
 ; Setup error. %1 = the underlying Windows error message (may be in English).
-Error_ExtractSecurityHelper=Setup could not extract its directory security helper: %1
+Error_ExtractSecurityHelper=সেটআপ তার ডিরেক্টরি নিরাপত্তা সহায়ক বের করতে পারেনি: %1
 ; Setup error. %1 = folder path. %2 = exit code number of the PowerShell security helper, e.g. 1.
-Error_SecureDirectory=Setup could not validate or secure this directory without following reparse points:%n%1%nSecurity helper exit code: %2
+Error_SecureDirectory=রিপার্স পয়েন্ট অনুসরণ না করে সেটআপ এই ডিরেক্টরি যাচাই বা সুরক্ষিত করতে পারেনি:%n%1%nনিরাপত্তা সহায়কের এক্সিট কোড: %2
 ; Setup error. %1 = the installation folder path.
-Error_CreateAppDirectory=Setup could not create the application directory:%n%1
+Error_CreateAppDirectory=সেটআপ অ্যাপ্লিকেশন ডিরেক্টরি তৈরি করতে পারেনি:%n%1
 ; Setup error about the installation folder.
-Error_AppDirectoryReparsePoint=Setup refused to secure an application directory that is a reparse point.
+Error_AppDirectoryReparsePoint=রিপার্স পয়েন্ট এমন একটি অ্যাপ্লিকেশন ডিরেক্টরি সুরক্ষিত করতে সেটআপ অস্বীকার করেছে।
 ; Setup error; "ProgramData" is the Windows folder name, keep it as is.
-Error_ProgramDataReparsePoint=Setup refused to use ProgramData because it is a reparse point.
+Error_ProgramDataReparsePoint=ProgramData একটি রিপার্স পয়েন্ট হওয়ায় সেটআপ এটি ব্যবহার করতে অস্বীকার করেছে।
 ; Setup error. %1 = path of the monitoring data folder, e.g. "C:\ProgramData\DiskActivityMonitor".
-Error_DataDirectoryReparsePoint=Setup refused to use the data directory because it is a reparse point:%n%1
+Error_DataDirectoryReparsePoint=ডেটা ডিরেক্টরিটি একটি রিপার্স পয়েন্ট হওয়ায় সেটআপ এটি ব্যবহার করতে অস্বীকার করেছে:%n%1
 ; Setup error. %1 = path of the monitoring data folder, e.g. "C:\ProgramData\DiskActivityMonitor".
-Error_CreateDataDirectory=Setup could not create the data directory:%n%1
+Error_CreateDataDirectory=সেটআপ ডেটা ডিরেক্টরি তৈরি করতে পারেনি:%n%1
 ; Setup error. %1 = path of the monitoring data folder, e.g. "C:\ProgramData\DiskActivityMonitor".
-Error_DataDirectoryBecameReparsePoint=Setup refused to secure the data directory because it became a reparse point:%n%1
+Error_DataDirectoryBecameReparsePoint=ডেটা ডিরেক্টরিটি একটি রিপার্স পয়েন্টে পরিণত হওয়ায় সেটআপ এটি সুরক্ষিত করতে অস্বীকার করেছে:%n%1
 ; Error message box shown when setup starts. %1 = path of the monitoring data folder, e.g. "C:\ProgramData\DiskActivityMonitor".
-Error_DataDirectoryReparsePointAtStart=Setup cannot use the Disk Activity Monitor data directory because it is a reparse point.%n%n%1
+Error_DataDirectoryReparsePointAtStart=Disk Activity Monitor-এর ডেটা ডিরেক্টরিটি একটি রিপার্স পয়েন্ট হওয়ায় সেটআপ এটি ব্যবহার করতে পারছে না।%n%n%1
 ; Setup or uninstall error. %1 = PowerShell exit code number, e.g. 1.
-Error_StopTray=Setup could not safely inspect or stop the installed tray process. PowerShell exit code: %1
+Error_StopTray=সেটআপ ইনস্টল করা ট্রে প্রসেস নিরাপদে পরীক্ষা বা বন্ধ করতে পারেনি। PowerShell এক্সিট কোড: %1
 ; Setup error when PowerShell could not be started to look for running instances.
-Error_InspectProcesses=Setup could not inspect the installed Disk Activity Monitor processes.
+Error_InspectProcesses=সেটআপ ইনস্টল করা Disk Activity Monitor প্রসেসগুলো পরীক্ষা করতে পারেনি।
 ; Setup error. %1 = PowerShell exit code number, e.g. 1.
-Error_InspectProcessesExitCode=Setup could not inspect the installed Disk Activity Monitor processes. PowerShell exit code: %1
+Error_InspectProcessesExitCode=সেটআপ ইনস্টল করা Disk Activity Monitor প্রসেসগুলো পরীক্ষা করতে পারেনি। PowerShell এক্সিট কোড: %1
 ; Setup error after the user clicked Cancel in the "must close" dialog.
-Error_CanceledBeforeClose=Setup was canceled before the running application was closed.
+Error_CanceledBeforeClose=চলমান অ্যাপ্লিকেশন বন্ধ হওয়ার আগেই সেটআপ বাতিল করা হয়েছে।
 ; Setup or uninstall error. %1 = full path of the settings file.
-Error_SettingsFileReparsePoint=Setup refused to delete a settings file that is a reparse point:%n%1
+Error_SettingsFileReparsePoint=রিপার্স পয়েন্ট এমন একটি সেটিংস ফাইল মুছতে সেটআপ অস্বীকার করেছে:%n%1
 ; Setup or uninstall error. %1 = full path of the settings file.
-Error_SettingsFileInUse=Setup could not remove the settings file. Close any programs using it:%n%1
+Error_SettingsFileInUse=সেটআপ সেটিংস ফাইলটি সরাতে পারেনি। এটি ব্যবহার করছে এমন সব প্রোগ্রাম বন্ধ করুন:%n%1
 ; Setup or uninstall error. %1 = path of the per-user settings folder, e.g. "C:\Users\Ana\AppData\Local\DiskActivityMonitor".
-Error_SettingsDirectoryReparsePoint=Setup refused to delete settings through a reparse point:%n%1
+Error_SettingsDirectoryReparsePoint=রিপার্স পয়েন্টের মাধ্যমে সেটিংস মুছতে সেটআপ অস্বীকার করেছে:%n%1
 ; Setup error. %1 = service display name "Disk Activity Monitor". "Services console" and "Task Manager" are Windows tools: use their names in your Windows language.
-Error_UnregisterService=Setup could not unregister the existing "%1" service.%nA deletion stays pending while something still holds the service open.%n%nClose the Services console (services.msc) and Task Manager, then run setup again.
+Error_UnregisterService=সেটআপ বিদ্যমান "%1" সার্ভিসের নিবন্ধন বাতিল করতে পারেনি।%nকোনো কিছু সার্ভিসটি খুলে রাখলে মুছে ফেলার কাজ অপেক্ষমাণ থাকে।%n%nসার্ভিস কনসোল (services.msc) ও টাস্ক ম্যানেজার বন্ধ করুন, তারপর আবার সেটআপ চালান।
 ; Error message box at the end of setup. %1 = service display name "Disk Activity Monitor". %2 = an "sc create ..." command line to copy (not translated).
-Error_ServiceNotRegistered=Setup finished copying files, but the "%1" service is not registered.%n%nCollection will not run until it exists. Run setup again, or register it manually with:%n%2
+Error_ServiceNotRegistered=সেটআপ ফাইল কপি করা শেষ করেছে, কিন্তু "%1" সার্ভিসটি নিবন্ধিত নয়।%n%nএটি না থাকা পর্যন্ত সংগ্রহ চলবে না। আবার সেটআপ চালান, অথবা এই কমান্ড দিয়ে নিজে নিবন্ধন করুন:%n%2
 
 ; Yes/No message box when uninstalling. "Yes" and "No" are the message box buttons; use the words Windows shows on them in your language.
-Uninstall_KeepSettingsPrompt=Do you want to keep your Disk Activity Monitor settings for a future reinstall?%n%nChoose Yes to keep them, or No to delete the machine settings, preferences, and saved API credentials for this Windows account.%n%nYour monitoring history will remain on this computer either way.
+Uninstall_KeepSettingsPrompt=ভবিষ্যতে আবার ইনস্টল করার জন্য আপনি কি আপনার Disk Activity Monitor সেটিংস রাখতে চান?%n%nরাখতে "হ্যাঁ" বেছে নিন, অথবা এই Windows অ্যাকাউন্টের মেশিন সেটিংস, পছন্দ ও সংরক্ষিত API ক্রেডেনশিয়াল মুছতে "না" বেছে নিন।%n%nযেকোনো ক্ষেত্রেই আপনার পর্যবেক্ষণ ইতিহাস এই কম্পিউটারে থেকে যাবে।
 ; Error message box after uninstall. %1 = one of the Error_Settings* messages above.
-Uninstall_RemoveSettingsFailed=%1%n%nYou can remove the files manually after checking their paths.
+Uninstall_RemoveSettingsFailed=%1%n%nপাথগুলো পরীক্ষা করে আপনি ফাইলগুলো নিজে সরাতে পারেন।
