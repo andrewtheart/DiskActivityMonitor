@@ -788,7 +788,7 @@ notificações de suspensão têm uma ação **Retomar**.
 - Se um registro de suspensão mais antigo ou danificado não tiver as identidades exatas, a retomada falha de forma segura e mantém
   o registro, em vez de selecionar um processo pelo nome.
 - Se o app suspender um processo, mas não conseguir salvar isso no banco de dados, ele retoma o processo
-  novamente e informa isso em uma notificação. Se também não conseguir retomá-lo, a notificação mostra o
+  novamente e informa isso em uma notificação. Uma regra de suspensão automática cuja tentativa falhou dessa forma ou foi recusada (por exemplo, acesso negado) espera 5 minutos antes de tentar esse processo novamente. Se também não conseguir retomá-lo, a notificação mostra o
   ID do processo; retome-o no Monitor de Recursos (clique com o botão direito > Retomar Processo) ou reinicie-o.
 - Suspender processos do sistema, de segurança, de armazenamento ou do shell pode desestabilizar o Windows ou interromper operações de dados.
 - A bandeja pode controlar processos comuns do usuário atual. Processos elevados ou de outros usuários podem exigir uma instância da bandeja com privilégios elevados.

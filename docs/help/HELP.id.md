@@ -787,7 +787,7 @@ pemberitahuan toast penangguhan memiliki tindakan **Lanjutkan**.
 - Jika catatan penangguhan yang lama atau rusak tidak memiliki identitas yang tepat, pelanjutan gagal secara aman dan mempertahankan
   catatan tersebut alih-alih memilih proses berdasarkan nama.
 - Jika aplikasi menangguhkan proses tetapi tidak dapat menyimpannya ke database, aplikasi melanjutkan proses
-  kembali dan menyatakannya dalam pemberitahuan. Jika aplikasi juga tidak dapat melanjutkannya, pemberitahuan mencantumkan
+  kembali dan menyatakannya dalam pemberitahuan. Aturan penangguhan otomatis yang upayanya gagal dengan cara ini, atau ditolak (misalnya akses ditolak), menunggu 5 menit sebelum mencoba proses tersebut lagi. Jika aplikasi juga tidak dapat melanjutkannya, pemberitahuan mencantumkan
   ID proses; lanjutkan di Monitor Sumber Daya (klik kanan > Lanjutkan Proses) atau mulai ulang prosesnya.
 - Menangguhkan proses sistem, keamanan, penyimpanan, atau shell dapat membuat Windows tidak stabil atau mengganggu operasi data.
 - Aplikasi baki dapat mengendalikan proses biasa milik pengguna saat ini. Proses dengan hak administrator atau milik pengguna lain mungkin memerlukan instans baki dengan hak administrator.

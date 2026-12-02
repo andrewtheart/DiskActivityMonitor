@@ -1866,10 +1866,12 @@ conserve l’enregistrement au lieu de sélectionner un processus par son
 nom.</li>
 <li>Si l’application suspend un processus mais ne parvient pas à
 l’enregistrer dans sa base de données, elle reprend le processus et le
-signale dans une notification. Si elle ne parvient pas non plus à le
-reprendre, la notification indique l’ID du processus ; reprenez-le dans
-le Moniteur de ressources (clic droit &gt; Reprendre le processus) ou
-redémarrez-le.</li>
+signale dans une notification. Une règle de suspension automatique dont
+la tentative a échoué de cette façon, ou a été refusée (par exemple
+accès refusé), attend 5 minutes avant de réessayer sur ce processus. Si
+elle ne parvient pas non plus à le reprendre, la notification indique
+l’ID du processus ; reprenez-le dans le Moniteur de ressources (clic
+droit &gt; Reprendre le processus) ou redémarrez-le.</li>
 <li>La suspension de processus système, de sécurité, de stockage ou du
 shell peut déstabiliser Windows ou interrompre des opérations sur les
 données.</li>

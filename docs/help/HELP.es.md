@@ -788,7 +788,7 @@ notificaciones de suspensión incluyen una acción **Reanudar**.
 - Si a un registro de suspensión antiguo o dañado le faltan las identidades exactas, la reanudación falla de forma segura y conserva
   el registro en lugar de seleccionar un proceso por nombre.
 - Si la aplicación suspende un proceso pero no puede guardarlo en su base de datos, vuelve a reanudar el proceso
-  y lo indica en una notificación. Si tampoco puede reanudarlo, la notificación indica el
+  y lo indica en una notificación. Una regla de suspensión automática cuyo intento falló de esta forma o fue rechazado (por ejemplo, por acceso denegado) espera 5 minutos antes de volver a intentarlo con ese proceso. Si tampoco puede reanudarlo, la notificación indica el
   id. del proceso; reanúdalo en el Monitor de recursos (clic con el botón derecho > Reanudar proceso) o reinícialo.
 - Suspender procesos del sistema, de seguridad, de almacenamiento o del shell puede desestabilizar Windows o interrumpir operaciones con datos.
 - La bandeja puede controlar los procesos normales del usuario actual. Los procesos con privilegios elevados o de otros usuarios pueden requerir una instancia de la bandeja con privilegios elevados.
