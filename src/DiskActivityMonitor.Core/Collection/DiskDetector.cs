@@ -69,6 +69,7 @@ public static class DiskDetector
             {
                 info.LifetimeBytesWritten = l.BytesWritten > 0 ? l.BytesWritten : null;
                 info.LifetimeBytesRead = l.BytesRead > 0 ? l.BytesRead : null;
+                info.LifetimeFromAtaAttributes = l.FromAtaAttributes;
                 info.WearPercent = l.PercentUsed ?? info.WearPercent;
             }
 

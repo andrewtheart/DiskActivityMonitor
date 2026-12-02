@@ -84,9 +84,11 @@ internal sealed class AutoSuspendManager
     private readonly UserSettingsStore _userSettings;
     private readonly Func<IReadOnlyCollection<ProcessControl.ProcessIdentity>, ProcessControl.Result> _resume;
     private readonly Dictionary<string, DateTime> _lastPrompt = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<string, DateTime> _autoSuspendRetryAt = new(StringComparer.OrdinalIgnoreCase);
     private readonly HashSet<string> _failedResumes = new(StringComparer.OrdinalIgnoreCase);
     private static readonly TimeSpan PromptCooldown = TimeSpan.FromMinutes(10);
     private static readonly TimeSpan ResumeRetryInterval = TimeSpan.FromMinutes(5);
+    private static readonly TimeSpan AutoSuspendRetryInterval = TimeSpan.FromMinutes(5);
 
     public AutoSuspendManager(
         MonitorRepository repo,
@@ -96,7 +98,11 @@ internal sealed class AutoSuspendManager
         _repo = repo;
         _userSettings = userSettings;
         _resume = resume ?? ProcessControl.Resume;
+        AutoSuspendAction = (name, executablePath, nowUtc) => Suspend(name, executablePath, SuspendSource.AutoRule, nowUtc);
     }
+
+    /// <summary>How an auto-mode rule suspends its target; tests substitute outcomes no real process can give safely.</summary>
+    internal Func<string, string?, DateTime, ProcessControl.Result> AutoSuspendAction { get; set; }
 
     /// <summary>
     /// Checks every enabled rule at <paramref name="nowUtc"/>. Auto-mode rules whose target is
@@ -128,6 +134,11 @@ internal sealed class AutoSuspendManager
 
                 if (CanAutoSuspend(rule))
                 {
+                    // An attempt that failed - access denied, or a suspension that could not be recorded and
+                    // was undone - is not repeated, and re-notified, on every tick while the cause persists.
+                    if (_autoSuspendRetryAt.TryGetValue(rule.ProcessName, out var retryAt) && nowUtc < retryAt)
+                        continue;
+
                     ProcessControl.Result result;
                     try
                     {
@@ -137,16 +148,20 @@ internal sealed class AutoSuspendManager
                             // extend or otherwise change a hold the user chose, so it only acts on untracked names.
                             if (_repo.GetSuspendedProcessState(rule.ProcessName) is not null)
                                 continue;
-                            result = Suspend(rule.ProcessName, rule.ExecutablePath, SuspendSource.AutoRule, nowUtc);
+                            result = AutoSuspendAction(rule.ProcessName, rule.ExecutablePath, nowUtc);
                         }
                     }
                     catch (SuspensionNotRecordedException notRecorded)
                     {
+                        _autoSuspendRetryAt[rule.ProcessName] = nowUtc + AutoSuspendRetryInterval;
                         events.Add(new SuspendEvent(rule, written, SuspendOutcome.NotRecorded, notRecorded.Undo, notRecorded));
                         continue;
                     }
+                    _autoSuspendRetryAt.Remove(rule.ProcessName);
                     if (result.Affected == 0 && result.AlreadySuspended.Count > 0 && !result.AccessDenied)
                         continue; // already suspended outside the app and nothing failed; nothing was done
+                    if (result.Affected == 0)
+                        _autoSuspendRetryAt[rule.ProcessName] = nowUtc + AutoSuspendRetryInterval;
                     events.Add(new SuspendEvent(rule, written,
                         result.Affected > 0 ? SuspendOutcome.AutoSuspended : SuspendOutcome.AutoSuspendFailed, result));
                 }

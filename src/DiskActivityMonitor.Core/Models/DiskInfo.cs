@@ -67,6 +67,13 @@ public sealed class DiskInfo
     /// <summary>Total host bytes read over the drive's lifetime (NVMe "Data Units Read" / ATA attribute 242), or null.</summary>
     public long? LifetimeBytesRead { get; set; }
 
+    /// <summary>
+    /// True when the lifetime totals come from ATA SMART attributes 241/242. They are read as 512-byte
+    /// LBAs, but some vendors count 32 MiB or GiB units there, so the repository does not store a total
+    /// that claims less than half of what the monitor itself recorded for the drive. Not persisted.
+    /// </summary>
+    public bool LifetimeFromAtaAttributes { get; set; }
+
     public bool IsSsd => MediaType is DiskMediaType.Ssd or DiskMediaType.Scm;
 
     /// <summary>True when the collector's latest scan found this drive attached.</summary>

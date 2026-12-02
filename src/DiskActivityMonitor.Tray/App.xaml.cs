@@ -311,9 +311,9 @@ public partial class App : System.Windows.Application
         catch { /* never crash on a toast callback */ }
         finally
         {
-            Interlocked.Decrement(ref _toastActivationsInProgress);
-            // If this process exists solely to service the toast click, shut it down.
-            if (WasToastActivated())
+            // If this process exists solely to service toast clicks, the last handler to finish shuts
+            // it down: Windows can deliver another click to it while this one is still at work.
+            if (Interlocked.Decrement(ref _toastActivationsInProgress) == 0 && WasToastActivated())
                 DispatcherInvoker(ShutdownRequester);
         }
     }

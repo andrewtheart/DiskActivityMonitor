@@ -21,7 +21,9 @@ public static class SmartLifetimeReader
 {
     /// <summary>
     /// Health and lifetime values reported directly by a drive. The extended fields are populated
-    /// by NVMe SMART/Health log page 0x02; ATA 241/242 reads expose only lifetime bytes.
+    /// by NVMe SMART/Health log page 0x02; ATA 241/242 reads expose only lifetime bytes, and
+    /// <see cref="FromAtaAttributes"/> marks them: they are read as 512-byte LBAs, but some vendors
+    /// count other units, so the repository checks them against the writes it recorded itself.
     /// </summary>
     public readonly record struct SmartLifetime(
         long BytesWritten,
@@ -32,7 +34,8 @@ public static class SmartLifetimeReader
         int? CriticalWarning = null,
         long? PowerOnHours = null,
         long? UnsafeShutdowns = null,
-        long? MediaErrors = null);
+        long? MediaErrors = null,
+        bool FromAtaAttributes = false);
 
     private const uint IOCTL_STORAGE_QUERY_PROPERTY = 0x002d1400;
     private const uint IOCTL_ATA_PASS_THROUGH = 0x0004d02c;
@@ -265,7 +268,7 @@ public static class SmartLifetimeReader
         }
 
         if (written is null && read is null) return null;
-        return new SmartLifetime(written ?? 0, read ?? 0, null);
+        return new SmartLifetime(written ?? 0, read ?? 0, null, FromAtaAttributes: true);
     }
 
     private static SmartLifetime? ReadAta(string path)

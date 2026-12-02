@@ -33,6 +33,7 @@ public class SmartLifetimeReaderTests
         Assert.Equal(9, value.PowerOnHours);
         Assert.Equal(4, value.UnsafeShutdowns);
         Assert.Equal(2, value.MediaErrors);
+        Assert.False(value.FromAtaAttributes);
     }
 
     [Theory]
@@ -184,6 +185,7 @@ public class SmartLifetimeReaderTests
         Assert.Equal(512_000, value.Value.BytesWritten);
         Assert.Equal(1_024_000, value.Value.BytesRead);
         Assert.Null(value.Value.PercentUsed);
+        Assert.True(value.Value.FromAtaAttributes);
     }
 
     [Fact]
