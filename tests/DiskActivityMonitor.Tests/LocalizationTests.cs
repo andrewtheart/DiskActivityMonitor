@@ -212,6 +212,10 @@ public sealed class LocalizationTests
         Assert.Equal("磁盘磁盘", DiskActivityMonitor.Cli.TextWidth.PadRight("磁盘磁盘", 6));
     }
 
+    [Fact]
+    public void CliFieldLabels_KeepTheEnglishColumnWidth()
+        => Assert.Equal(17, DiskActivityMonitor.Cli.CliRunner.FieldLabelWidth());
+
     internal static Dictionary<string, string> ReadResx(string path)
         => XDocument.Load(path).Root!.Elements("data")
             .ToDictionary(

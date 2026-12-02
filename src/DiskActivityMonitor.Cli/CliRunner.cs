@@ -122,9 +122,25 @@ internal static class CliRunner
         return months == 1 ? CliText.T("Cli_Duration_OneMonth") : CliText.F("Cli_Duration_Months", months);
     }
 
+    /// <summary>
+    /// Labels of the "dam status" and "dam endurance" field lists. Their label column is as wide as
+    /// the widest of them in the current language (17 columns in English), so the colons line up.
+    /// </summary>
+    private static readonly string[] FieldLabelKeys =
+    [
+        "Cli_Status_CollectorService", "Cli_Status_TrayApp", "Cli_Status_DataDirectory", "Cli_Status_Database",
+        "Cli_Status_MonitoringSince", "Cli_Status_Disks", "Cli_Status_UnackedAlerts", "Cli_Status_Snoozes",
+        "Cli_Status_ProcessTracking", "Cli_Status_LastInterruption",
+        "Cli_Endurance_SmartWear", "Cli_Endurance_LifetimeDrive", "Cli_Endurance_WrittenTracked",
+        "Cli_Endurance_MonitoredAverage", "Cli_Endurance_CalendarAverage", "Cli_Endurance_ProjectedToTbw",
+    ];
+
+    internal static int FieldLabelWidth()
+        => Math.Max(17, FieldLabelKeys.Max(key => TextWidth.Of(CliText.T(key))));
+
     /// <summary>Writes "  Label : value", padding the label so the colons of consecutive lines line up.</summary>
     private static void Field(string label, string value)
-        => Console.WriteLine($"  {TextWidth.PadRight(label, 17)} : {value}");
+        => Console.WriteLine($"  {TextWidth.PadRight(label, FieldLabelWidth())} : {value}");
 
     // ---------------------------------------------------------------- commands
 
@@ -499,8 +515,10 @@ internal static class CliRunner
         var nowUtc = DateTime.UtcNow;
         var sub = (a.Positional(0) ?? "list").ToLowerInvariant();
 
-        // "  Global : ..." and "  Process: ..." share a 7-character label column.
-        static void SnoozeField(string label, string value) => Console.WriteLine($"  {TextWidth.PadRight(label, 7)}: {value}");
+        // "  Global : ..." and "  Process: ..." share a label column, 7 characters wide in English.
+        int snoozeLabelWidth = Math.Max(7, Math.Max(
+            TextWidth.Of(CliText.T("Cli_Snooze_Global")), TextWidth.Of(CliText.T("Cli_Snooze_Process"))));
+        void SnoozeField(string label, string value) => Console.WriteLine($"  {TextWidth.PadRight(label, snoozeLabelWidth)}: {value}");
 
         switch (sub)
         {
