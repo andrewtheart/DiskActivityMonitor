@@ -1,0 +1,3175 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Ui_Close" xml:space="preserve">
+    <value>Fechar</value>
+    <comment>Button.ToolTip</comment>
+  </data>
+  <data name="Ui_DiskActivityMonitorIcon" xml:space="preserve">
+    <value>Ícone do Disk Activity Monitor</value>
+    <comment>Image.AutomationProperties.Name (HeaderAppIcon)</comment>
+  </data>
+  <data name="Ui_TrackingSSDWriteVolumeToProtectDrive" xml:space="preserve">
+    <value>Acompanhando o volume de gravação do SSD para proteger a durabilidade da unidade</value>
+    <comment>TextBlock.Text (SubtitleText)</comment>
+  </data>
+  <data name="Ui_Disk" xml:space="preserve">
+    <value>Disco</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_Refresh" xml:space="preserve">
+    <value>Atualizar</value>
+    <comment>Button.Content</comment>
+  </data>
+  <data name="Ui_HelpAndTroubleshooting" xml:space="preserve">
+    <value>Ajuda e solução de problemas</value>
+    <comment>Button.ToolTip (HelpButton)</comment>
+  </data>
+  <data name="Ui_Settings" xml:space="preserve">
+    <value>Configurações</value>
+    <comment>Button.ToolTip (GearButton)</comment>
+  </data>
+  <data name="Ui_ThresholdsAutoSuspendRulesAndPerDrive" xml:space="preserve">
+    <value>Limites, regras de suspensão automática e durabilidade por unidade.</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_Dashboard" xml:space="preserve">
+    <value>←  Painel</value>
+    <comment>Button.Content</comment>
+  </data>
+  <data name="Ui_BackToDashboard" xml:space="preserve">
+    <value>Voltar ao painel</value>
+    <comment>Button.ToolTip</comment>
+  </data>
+  <data name="Ui_WRITTENTODAY" xml:space="preserve">
+    <value>GRAVADO HOJE</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_Read" xml:space="preserve">
+    <value>- lidos</value>
+    <comment>TextBlock.Text (TodayReadSub)</comment>
+  </data>
+  <data name="Ui_LAST24HOURS" xml:space="preserve">
+    <value>ÚLTIMAS 24 HORAS</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_LAST7DAYS" xml:space="preserve">
+    <value>ÚLTIMOS 7 DIAS</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_AvgDay" xml:space="preserve">
+    <value>média -/dia</value>
+    <comment>TextBlock.Text (Week7AvgSub)</comment>
+  </data>
+  <data name="Ui_SSDENDURANCE" xml:space="preserve">
+    <value>DURABILIDADE DO SSD</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_ProjectedTimeToTheTBWRatingAt" xml:space="preserve">
+    <value>Tempo projetado até o TBW nominal na taxa de gravação atual.</value>
+    <comment>TextBlock.Text (WearSub)</comment>
+  </data>
+  <data name="Ui_ClickToChangeThisDriveSTBW" xml:space="preserve">
+    <value>Clique para alterar o TBW nominal desta unidade; clique com o botão direito para ver as opções de pesquisa</value>
+    <comment>Button.ToolTip (EnduranceRatedBadge)</comment>
+  </data>
+  <data name="Ui_ChangeRatedTBW" xml:space="preserve">
+    <value>Alterar TBW nominal</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_EnterOneValueOrARange" xml:space="preserve">
+    <value>Insira um valor ou um intervalo</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_LookUpRatedTBW" xml:space="preserve">
+    <value>Pesquisar TBW nominal</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_SearchTheWebWithTheLocalModel" xml:space="preserve">
+    <value>Pesquisar na Web com o modelo local</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_N150To600TBWEstimated" xml:space="preserve">
+    <value>150 a 600 TBW estimado</value>
+    <comment>TextBlock.Text (EnduranceRatedText)</comment>
+  </data>
+  <data name="Ui_DRIVELIFEUSED" xml:space="preserve">
+    <value>VIDA ÚTIL USADA</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_FromTheDriveSSMARTData" xml:space="preserve">
+    <value>pelos dados SMART da unidade</value>
+    <comment>TextBlock.Text (SmartWearText)</comment>
+  </data>
+  <data name="Ui_TIMETOTBWRATING" xml:space="preserve">
+    <value>TEMPO ATÉ O TBW NOMINAL</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_AtTheCurrentWriteRate" xml:space="preserve">
+    <value>na taxa de gravação atual</value>
+    <comment>TextBlock.Text (EnduranceProjSub)</comment>
+  </data>
+  <data name="Ui_AvgWhileMonitored" xml:space="preserve">
+    <value>Média durante o monitoramento</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_PerHour" xml:space="preserve">
+    <value>por hora</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_PerDay" xml:space="preserve">
+    <value>por dia</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_PerWeek" xml:space="preserve">
+    <value>por semana</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_LiveDiskActivity" xml:space="preserve">
+    <value>Atividade de disco ao vivo</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_PhysicalReadWriteThroughputFromGranularCollector" xml:space="preserve">
+    <value>Taxa de transferência física de leitura/gravação das amostras detalhadas do coletor</value>
+    <comment>TextBlock.Text (LiveDiskCaption)</comment>
+  </data>
+  <data name="Ui_ConfigureChart" xml:space="preserve">
+    <value>Configurar gráfico</value>
+    <comment>MenuItem.Header</comment>
+  </data>
+  <data name="Ui_TotalWrittenOverTime" xml:space="preserve">
+    <value>Total gravado ao longo do tempo</value>
+    <comment>TextBlock.Text (TrendTitle)</comment>
+  </data>
+  <data name="Ui_CumulativePhysicalWritesRecordedByThisApp" xml:space="preserve">
+    <value>Gravações físicas acumuladas registradas por este app</value>
+    <comment>TextBlock.Text (TrendCaption)</comment>
+  </data>
+  <data name="Ui_N1h" xml:space="preserve">
+    <value>1h</value>
+    <comment>ToggleButton.Content (Btn1h)</comment>
+  </data>
+  <data name="Ui_N24h" xml:space="preserve">
+    <value>24h</value>
+    <comment>ToggleButton.Content (Btn24h)</comment>
+  </data>
+  <data name="Ui_N7d" xml:space="preserve">
+    <value>7d</value>
+    <comment>ToggleButton.Content (Btn7d)</comment>
+  </data>
+  <data name="Ui_N30d" xml:space="preserve">
+    <value>30d</value>
+    <comment>ToggleButton.Content (Btn30d)</comment>
+  </data>
+  <data name="Ui_Custom" xml:space="preserve">
+    <value>Personalizado</value>
+    <comment>ToggleButton.Content (BtnCustom)</comment>
+  </data>
+  <data name="Ui_From" xml:space="preserve">
+    <value>De</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_Through" xml:space="preserve">
+    <value>Até</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_Apply" xml:space="preserve">
+    <value>Aplicar</value>
+    <comment>Button.Content (TrendApplyCustomButton)</comment>
+  </data>
+  <data name="Ui_DiskThroughputMBS" xml:space="preserve">
+    <value>Taxa de transferência do disco (MB/s)</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_AverageMedianAndBusiestMinuteIO" xml:space="preserve">
+    <value>Taxa de E/S média, mediana e do minuto mais intenso no período selecionado</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_AVERAGE" xml:space="preserve">
+    <value>MÉDIA</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_MEDIAN" xml:space="preserve">
+    <value>MEDIANA</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_PEAK" xml:space="preserve">
+    <value>PICO</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_MBSBusiestMinute" xml:space="preserve">
+    <value>MB/s · minuto mais intenso</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_TopApplicationWriteRequests" xml:space="preserve">
+    <value>Principais solicitações de gravação de aplicativos</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_AllFiles" xml:space="preserve">
+    <value>Todos os arquivos</value>
+    <comment>Button.Content (ShowAllFilesButton)</comment>
+  </data>
+  <data name="Ui_BrowseFilesWrittenAcrossOneOrMore" xml:space="preserve">
+    <value>Procurar arquivos gravados em um ou mais discos</value>
+    <comment>Button.ToolTip (ShowAllFilesButton)</comment>
+  </data>
+  <data name="Ui_BrowseFileActivityAcrossDisks" xml:space="preserve">
+    <value>Procurar atividade de arquivos nos discos</value>
+    <comment>Button.AutomationProperties.Name (ShowAllFilesButton)</comment>
+  </data>
+  <data name="Ui_LogicalFileWriteBytesRequestedByEach" xml:space="preserve">
+    <value>Bytes de gravação lógica em arquivos solicitados por cada processo - úteis para encontrar culpados, mas não são gravações físicas no disco nem desgaste do SSD. O svchost mostra o serviço hospedado quando conhecido. Clique no ícone de informações para ver quais arquivos um processo gravou.</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_ShowFilesWrittenByThisProcess" xml:space="preserve">
+    <value>Mostrar arquivos gravados por este processo</value>
+    <comment>Button.ToolTip (ProcessInfoButton)</comment>
+  </data>
+  <data name="Ui_NoSignificantProcessWritesRecordedYet" xml:space="preserve">
+    <value>Nenhuma gravação significativa de processo registrada ainda.</value>
+    <comment>TextBlock.Text (ProcessEmpty)</comment>
+  </data>
+  <data name="Ui_AlertCenter" xml:space="preserve">
+    <value>Central de alertas</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_FilterAlertsByKeyword" xml:space="preserve">
+    <value>Filtrar alertas por palavra-chave</value>
+    <comment>TextBox.ToolTip (AlertSearchBox)</comment>
+  </data>
+  <data name="Ui_ClearAlertSearch" xml:space="preserve">
+    <value>Limpar pesquisa de alertas</value>
+    <comment>Button.ToolTip (AlertSearchClearButton)</comment>
+  </data>
+  <data name="Ui_LastHour" xml:space="preserve">
+    <value>Última hora</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_AllAlerts" xml:space="preserve">
+    <value>Todos os alertas</value>
+    <comment>Button.Content (ShowAllAlertsButton)</comment>
+  </data>
+  <data name="Ui_AllAlertsIncludingDismissed" xml:space="preserve">
+    <value>Todos os alertas, incluindo os descartados</value>
+    <comment>Button.AutomationProperties.Name (ShowAllAlertsButton)</comment>
+  </data>
+  <data name="Ui_RunLiveSMARTScan" xml:space="preserve">
+    <value>Executar verificação SMART ao vivo</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_ReadOnlyDriveHealthCheck" xml:space="preserve">
+    <value>Verificação de integridade da unidade (somente leitura)</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_DismissFromAlertCenter" xml:space="preserve">
+    <value>Descartar da Central de alertas</value>
+    <comment>MenuItem.Header</comment>
+  </data>
+  <data name="Ui_Snooze" xml:space="preserve">
+    <value>Adiar</value>
+    <comment>Button.Content</comment>
+  </data>
+  <data name="Ui_TemporarilySuppressThisDiskSEnduranceWarning" xml:space="preserve">
+    <value>Suprimir temporariamente o aviso de durabilidade deste disco</value>
+    <comment>Button.ToolTip</comment>
+  </data>
+  <data name="Ui_SnoozeEnduranceWarning" xml:space="preserve">
+    <value>Adiar aviso de durabilidade</value>
+    <comment>Button.AutomationProperties.Name</comment>
+  </data>
+  <data name="Ui_DismissAlert" xml:space="preserve">
+    <value>Descartar alerta</value>
+    <comment>Button.AutomationProperties.Name (AlertDismissButton)</comment>
+  </data>
+  <data name="Ui_RightClickForLiveSMARTScan" xml:space="preserve">
+    <value>Clique com o botão direito para fazer uma verificação SMART ao vivo</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_NoVisibleAlertsInTheLastHour" xml:space="preserve">
+    <value>Nenhum alerta visível na última hora. Os alertas descartados continuam disponíveis em Todos os alertas.</value>
+    <comment>TextBlock.Text (AlertEmpty)</comment>
+  </data>
+  <data name="Ui_SuspendedProcesses" xml:space="preserve">
+    <value>Processos suspensos</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_ResumeAll" xml:space="preserve">
+    <value>Retomar todos</value>
+    <comment>Button.Content (ResumeAllSuspendedButton)</comment>
+  </data>
+  <data name="Ui_ResumeEveryProcessSuspendedByDiskActivity" xml:space="preserve">
+    <value>Retomar todos os processos suspensos pelo Disk Activity Monitor</value>
+    <comment>Button.ToolTip (ResumeAllSuspendedButton)</comment>
+  </data>
+  <data name="Ui_ResumeAllSuspendedProcesses" xml:space="preserve">
+    <value>Retomar todos os processos suspensos</value>
+    <comment>Button.AutomationProperties.Name (ResumeAllSuspendedButton)</comment>
+  </data>
+  <data name="Ui_ProcessesDiskActivityMonitorSuspendedByAn" xml:space="preserve">
+    <value>Processos que o Disk Activity Monitor suspendeu - por uma regra de suspensão automática ou por você a partir de um alerta. Cada um permanece listado aqui até ser retomado; suspensões temporizadas são retomadas sozinhas quando o intervalo termina.</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_Resume" xml:space="preserve">
+    <value>Retomar</value>
+    <comment>Button.Content</comment>
+  </data>
+  <data name="Ui_NoProcessesAreSuspendedByDiskActivity" xml:space="preserve">
+    <value>Nenhum processo está suspenso pelo Disk Activity Monitor.</value>
+    <comment>TextBlock.Text (SuspendedProcessEmpty)</comment>
+  </data>
+  <data name="Ui_AutoSuspendRules" xml:space="preserve">
+    <value>Regras de suspensão automática</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_SuspendAProcessWhenItWritesMore" xml:space="preserve">
+    <value>Suspende um processo quando ele grava mais que seu limite em uma hora móvel. Novas regras pedem confirmação primeiro; marque Automático para suspender sem perguntar.</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_AddASeenProcess" xml:space="preserve">
+    <value>Adicionar um processo já visto</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_Add" xml:space="preserve">
+    <value>Adicionar</value>
+    <comment>Button.Content</comment>
+  </data>
+  <data name="Ui_OrPickAnExecutableOnDisk" xml:space="preserve">
+    <value>Ou escolha um executável no disco</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_BrowseForExe" xml:space="preserve">
+    <value>Procurar .exe...</value>
+    <comment>Button.Content</comment>
+  </data>
+  <data name="Ui_SuspendForMinutes0UntilResumed" xml:space="preserve">
+    <value>Suspender por (minutos, 0 = até ser retomado)</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_DefaultSuspensionMinutes" xml:space="preserve">
+    <value>Minutos de suspensão padrão</value>
+    <comment>TextBox.AutomationProperties.Name (TxtSuspendMinutes)</comment>
+  </data>
+  <data name="Ui_IntervalPreSelectedOnSuspendNotificationsThe" xml:space="preserve">
+    <value>Intervalo pré-selecionado nas notificações de suspensão. O app retoma o processo automaticamente quando ele termina.</value>
+    <comment>TextBox.ToolTip (TxtSuspendMinutes)</comment>
+  </data>
+  <data name="Ui_Limit" xml:space="preserve">
+    <value>limite</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_AutoSkipPrompt" xml:space="preserve">
+    <value>Automático (sem perguntar)</value>
+    <comment>CheckBox.Content</comment>
+  </data>
+  <data name="Ui_Enabled" xml:space="preserve">
+    <value>Habilitada</value>
+    <comment>CheckBox.Content</comment>
+  </data>
+  <data name="Ui_RemoveThisRule" xml:space="preserve">
+    <value>Remover esta regra</value>
+    <comment>Button.ToolTip</comment>
+  </data>
+  <data name="Ui_NoAutoSuspendRulesYet" xml:space="preserve">
+    <value>Nenhuma regra de suspensão automática ainda.</value>
+    <comment>TextBlock.Text (SuspendRuleEmpty)</comment>
+  </data>
+  <data name="Ui_CurrentlySuspended" xml:space="preserve">
+    <value>Suspensos no momento</value>
+    <comment>TextBlock.Text (SuspendedHeader)</comment>
+  </data>
+  <data name="Ui_SaveRules" xml:space="preserve">
+    <value>Salvar regras</value>
+    <comment>Button.Content</comment>
+  </data>
+  <data name="Ui_SettingsThresholds" xml:space="preserve">
+    <value>Configurações e limites</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_SizesUseDecimalUnitsLikeDriveCapacities" xml:space="preserve">
+    <value>Os tamanhos usam unidades decimais, como as capacidades das unidades e os TBW nominais (1 GB = 1.000.000.000 bytes); os limites do acompanhamento ao vivo estão em KiB (1.024 bytes). Os limites de erros da controladora são contagens de eventos do Windows.</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_WriteActivityAlerts" xml:space="preserve">
+    <value>Alertas de atividade de gravação</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_PhysicalDriveAndProcessThresholdsSetA" xml:space="preserve">
+    <value>Limites de unidade física e de processo. Defina um limite de volume de gravação como 0 para desabilitar essa regra.</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_SSDWarningRollingHour" xml:space="preserve">
+    <value>Aviso de SSD · hora móvel</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_SSDWarningRollingDay" xml:space="preserve">
+    <value>Aviso de SSD · dia móvel</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_SSDCriticalRollingDay" xml:space="preserve">
+    <value>SSD crítico · dia móvel</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_OneProcessRollingHour" xml:space="preserve">
+    <value>Um processo · hora móvel</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_AllProcessesRollingHour" xml:space="preserve">
+    <value>Todos os processos · hora móvel</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_RepeatAlertAfter" xml:space="preserve">
+    <value>Repetir alerta após</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_Min" xml:space="preserve">
+    <value>min</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_ShowWindowsDesktopNotifications" xml:space="preserve">
+    <value>Mostrar notificações na área de trabalho do Windows</value>
+    <comment>CheckBox.Content (ChkNotify)</comment>
+  </data>
+  <data name="Ui_DriveShownInTheTrayIconTooltip" xml:space="preserve">
+    <value>Unidade mostrada na dica de ferramenta do ícone da bandeja</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_AutomaticShowsTheSSDThatHoldsWindows" xml:space="preserve">
+    <value>Automático mostra o SSD que contém o Windows. Uma unidade escolhida que não esteja conectada volta para Automático.</value>
+    <comment>ComboBox.ToolTip (TrayDiskSelector)</comment>
+  </data>
+  <data name="Ui_DriveEnduranceAlerts" xml:space="preserve">
+    <value>Alertas de durabilidade da unidade</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_OverrideDefaultsForThisDisk" xml:space="preserve">
+    <value>Substituir os padrões para este disco</value>
+    <comment>CheckBox.Content (ChkEnduranceAlertOverride)</comment>
+  </data>
+  <data name="Ui_ProjectedTimeToTheEnduranceLimitFalls" xml:space="preserve">
+    <value>O tempo projetado até o limite de durabilidade fica abaixo de</value>
+    <comment>CheckBox.Content (ChkEnduranceLife)</comment>
+  </data>
+  <data name="Ui_Days" xml:space="preserve">
+    <value>dias</value>
+    <comment>ComboBoxItem.Content</comment>
+  </data>
+  <data name="Ui_Months" xml:space="preserve">
+    <value>meses</value>
+    <comment>ComboBoxItem.Content</comment>
+  </data>
+  <data name="Ui_Years" xml:space="preserve">
+    <value>anos</value>
+    <comment>ComboBoxItem.Content</comment>
+  </data>
+  <data name="Ui_SMARTReportedEnduranceRemainingFallsBelow" xml:space="preserve">
+    <value>A durabilidade restante informada pelo SMART fica abaixo de</value>
+    <comment>CheckBox.Content (ChkEndurancePercent)</comment>
+  </data>
+  <data name="Ui_Remaining" xml:space="preserve">
+    <value>% restante</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_LifetimeWritesReach" xml:space="preserve">
+    <value>As gravações totais atingem</value>
+    <comment>CheckBox.Content (ChkEnduranceTbw)</comment>
+  </data>
+  <data name="Ui_N1To1000OfTheTBWRating" xml:space="preserve">
+    <value>1 a 1000% do limite inferior do TBW nominal.</value>
+    <comment>TextBox.ToolTip (TxtEnduranceTbwPercent)</comment>
+  </data>
+  <data name="Ui_OfTheTBWRating" xml:space="preserve">
+    <value>% do TBW nominal</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_SMARTWearIsTheDriveSOwn" xml:space="preserve">
+    <value>O desgaste SMART é a medição da própria unidade e é usado sempre que a unidade o informa. A verificação de gravações totais usa o TBW nominal configurado desta unidade e só usa o intervalo padrão presumido quando a unidade não informa desgaste SMART. O limite de durabilidade das projeções é o valor nominal configurado; caso contrário, 100% de desgaste SMART quando for possível extrapolar (desgaste acima de 0% com um contador de gravações totais, ou desgaste já em 100%); caso contrário, o intervalo padrão presumido.</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_CollectionAndControllerHealth" xml:space="preserve">
+    <value>Coleta e integridade da controladora</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_CounterSampleInterval" xml:space="preserve">
+    <value>Intervalo de amostragem dos contadores</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_Sec" xml:space="preserve">
+    <value>s</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_DashboardRefresh" xml:space="preserve">
+    <value>Atualização do painel</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_LiveGraphHistory" xml:space="preserve">
+    <value>Histórico do gráfico ao vivo</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_HighCoverageRequirement" xml:space="preserve">
+    <value>Exigência de alta cobertura</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_CalendarRateAndEnduranceProjectionsRequireThis" xml:space="preserve">
+    <value>As projeções de taxa por calendário e de durabilidade exigem esta cobertura de monitoramento.</value>
+    <comment>TextBox.ToolTip (TxtHighCoveragePercent)</comment>
+  </data>
+  <data name="Ui_EnduranceCoverageWindow1365" xml:space="preserve">
+    <value>Janela de cobertura de durabilidade (1-365)</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_RollingHistoryWindowUsedToValidateEndurance" xml:space="preserve">
+    <value>Janela móvel de histórico usada para validar as projeções de durabilidade.</value>
+    <comment>TextBox.ToolTip (TxtEnduranceCoverageWindowDays)</comment>
+  </data>
+  <data name="Ui_ControllerEventWindow" xml:space="preserve">
+    <value>Janela de eventos da controladora</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_ControllerWarningCritical" xml:space="preserve">
+    <value>Controladora: aviso / crítico</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_MonitorWindowsDiskEvent11ControllerErrors" xml:space="preserve">
+    <value>Monitorar erros da controladora (evento 11 de Disk do Windows)</value>
+    <comment>CheckBox.Content (ChkControllerErrors)</comment>
+  </data>
+  <data name="Ui_PerDriveTBWRating" xml:space="preserve">
+    <value>TBW nominal por unidade</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_SingleRating" xml:space="preserve">
+    <value>Valor único</value>
+    <comment>RadioButton.Content (RadTbwSingle)</comment>
+  </data>
+  <data name="Ui_RatingRange" xml:space="preserve">
+    <value>Intervalo de valores</value>
+    <comment>RadioButton.Content (RadTbwRange)</comment>
+  </data>
+  <data name="Ui_TBWRating" xml:space="preserve">
+    <value>TBW nominal</value>
+    <comment>TextBlock.Text (TbwLowerLabel)</comment>
+  </data>
+  <data name="Ui_MaximumTBW" xml:space="preserve">
+    <value>TBW máximo</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_RecordWhichFilesEachProcessWrites" xml:space="preserve">
+    <value>Registrar quais arquivos cada processo grava</value>
+    <comment>CheckBox.Content (ChkTrackFileTargets)</comment>
+  </data>
+  <data name="Ui_LetsYouClickAProcessInThe" xml:space="preserve">
+    <value>Permite clicar em um processo no painel para ver os arquivos individuais por trás das gravações - a única forma de explicar o processo "System" do kernel, que grava em nome de toda a máquina. Requer o coletor ETW (o serviço instalado).</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_FilesKeptPerProcessMinute" xml:space="preserve">
+    <value>Arquivos mantidos por processo / minuto</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_MinimumPerFileKBMin" xml:space="preserve">
+    <value>Mínimo por arquivo (KB/min)</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_FileHistoryDays" xml:space="preserve">
+    <value>Histórico de arquivos (dias)</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_FilesTrackedInMemory" xml:space="preserve">
+    <value>Arquivos rastreados na memória</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_RowsLoadedPerPage251000" xml:space="preserve">
+    <value>Linhas carregadas por página (25-1000)</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_DatabaseSize" xml:space="preserve">
+    <value>Tamanho do banco de dados</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_DiskActivityMonitorWarnsYouWhenIts" xml:space="preserve">
+    <value>O Disk Activity Monitor avisa quando o próprio banco de dados ultrapassa este tamanho e oferece compactá-lo. A compactação recria o arquivo e devolve o espaço liberado pelo histórico expirado sem perder dados. Quando a janela está minimizada ou na bandeja, o aviso chega como uma notificação do Windows.</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_WarnAboveGB" xml:space="preserve">
+    <value>Avisar acima de (GB)</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_SetTo0ToDisableTheDatabase" xml:space="preserve">
+    <value>Defina como 0 para desabilitar totalmente o aviso de tamanho do banco de dados.</value>
+    <comment>TextBox.ToolTip (TxtDatabaseSizeWarnGb)</comment>
+  </data>
+  <data name="Ui_RepeatWarningAfterHours" xml:space="preserve">
+    <value>Repetir aviso após (horas)</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_CompactDatabaseNow" xml:space="preserve">
+    <value>Compactar banco de dados agora</value>
+    <comment>Button.Content</comment>
+  </data>
+  <data name="Ui_CompactTheMonitoringDatabaseNow" xml:space="preserve">
+    <value>Compactar o banco de dados de monitoramento agora</value>
+    <comment>Button.AutomationProperties.Name</comment>
+  </data>
+  <data name="Ui_LiveFileTail" xml:space="preserve">
+    <value>Acompanhamento de arquivo ao vivo</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_TheEyeIconInAPerFile" xml:space="preserve">
+    <value>O ícone de olho em um detalhamento por arquivo transmite as novas linhas de um arquivo à medida que são gravadas. Arquivos cuja extensão aparece abaixo são tratados como binários e nunca são abertos como texto. Separe as entradas com ponto e vírgula.</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_BinaryFileExtensionsExcludedFromLiveTail" xml:space="preserve">
+    <value>Extensões de arquivos binários excluídas do acompanhamento ao vivo</value>
+    <comment>TextBox.AutomationProperties.Name (TxtBinaryExtensions)</comment>
+  </data>
+  <data name="Ui_LinesShownOnOpen" xml:space="preserve">
+    <value>Linhas mostradas ao abrir</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_MaximumLinesBuffered" xml:space="preserve">
+    <value>Máximo de linhas em buffer</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_MaximumDecodedPerPollKiB" xml:space="preserve">
+    <value>Máximo decodificado por consulta (KiB)</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_BoundsMemoryAndUIWorkPerRead" xml:space="preserve">
+    <value>Limita a memória e o trabalho da interface por leitura. O tamanho total do arquivo não precisa ser limitado, porque o acompanhamento salta para o final.</value>
+    <comment>TextBox.ToolTip (TxtTailMaxReadKb)</comment>
+  </data>
+  <data name="Ui_MaximumDisplayedTextKiB" xml:space="preserve">
+    <value>Máximo de texto exibido (KiB)</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_BoundsRetainedDecodedTextEvenWhenA" xml:space="preserve">
+    <value>Limita o texto decodificado retido mesmo quando um arquivo contém linhas minificadas extremamente longas.</value>
+    <comment>TextBox.ToolTip (TxtTailMaxBufferKb)</comment>
+  </data>
+  <data name="Ui_RestoreDefaultExtensions" xml:space="preserve">
+    <value>Restaurar extensões padrão</value>
+    <comment>Button.Content</comment>
+  </data>
+  <data name="Ui_RestoreTheDefaultBinaryExtensionList" xml:space="preserve">
+    <value>Restaurar a lista padrão de extensões binárias</value>
+    <comment>Button.AutomationProperties.Name</comment>
+  </data>
+  <data name="Ui_SearchTheWebForEachSSDS" xml:space="preserve">
+    <value>Pesquisar na Web o TBW nominal de cada SSD na inicialização</value>
+    <comment>CheckBox.Content (ChkTbwLookup)</comment>
+  </data>
+  <data name="Ui_EvidenceAnalysis" xml:space="preserve">
+    <value>Análise de evidências</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_FoundryLocalVerification" xml:space="preserve">
+    <value>Verificação com Foundry Local</value>
+    <comment>RadioButton.Content (RadTbwLookupFoundry)</comment>
+  </data>
+  <data name="Ui_SerperOnlyEvidenceParsing" xml:space="preserve">
+    <value>Análise de evidências somente com Serper</value>
+    <comment>RadioButton.Content (RadTbwLookupSerperOnly)</comment>
+  </data>
+  <data name="Ui_FoundryVerifiesSearchEvidenceWithAnOn" xml:space="preserve">
+    <value>O Foundry verifica as evidências da pesquisa com um modelo no dispositivo antes de mostrar os candidatos.</value>
+    <comment>TextBlock.Text (TbwLookupMethodHint)</comment>
+  </data>
+  <data name="Ui_GuidedSerperSetup" xml:space="preserve">
+    <value>Configuração guiada do Serper...</value>
+    <comment>Button.Content</comment>
+  </data>
+  <data name="Ui_SearchBackend" xml:space="preserve">
+    <value>Serviço de pesquisa</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_GoogleAPIKey" xml:space="preserve">
+    <value>Chave de API do Google</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_GoogleEngineIdCx" xml:space="preserve">
+    <value>ID do mecanismo do Google (cx)</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_SerperDevAPIKey" xml:space="preserve">
+    <value>Chave de API do Serper.dev</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_KeysAreStoredPerUserNotIn" xml:space="preserve">
+    <value>As chaves são armazenadas por usuário, não na configuração compartilhada. A Google Custom Search JSON API agora aceita apenas clientes existentes; novas configurações devem usar uma chave do Serper obtida em serper.dev.</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_Updates" xml:space="preserve">
+    <value>Atualizações</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_ChecksTheOfficialGitHubReleaseAndAccepts" xml:space="preserve">
+    <value>Verifica a versão oficial no GitHub e aceita apenas o instalador para esta arquitetura do Windows com tamanho e metadados SHA-256 correspondentes.</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_CheckForUpdates" xml:space="preserve">
+    <value>Verificar atualizações</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_AskMeOnStartup" xml:space="preserve">
+    <value>Perguntar na inicialização</value>
+    <comment>ComboBoxItem.Content</comment>
+  </data>
+  <data name="Ui_Automatic" xml:space="preserve">
+    <value>Automático</value>
+    <comment>ComboBoxItem.Content</comment>
+  </data>
+  <data name="Ui_OnlyWhenIAsk" xml:space="preserve">
+    <value>Só quando eu pedir</value>
+    <comment>ComboBoxItem.Content</comment>
+  </data>
+  <data name="Ui_Off" xml:space="preserve">
+    <value>Desativado</value>
+    <comment>ComboBoxItem.Content</comment>
+  </data>
+  <data name="Ui_MaximumInstallerSizeMB" xml:space="preserve">
+    <value>Tamanho máximo do instalador (MB)</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_MaximumUpdateInstallerSizeInMegabytes" xml:space="preserve">
+    <value>Tamanho máximo do instalador de atualização em megabytes</value>
+    <comment>TextBox.AutomationProperties.Name (TxtMaxInstallerSizeMb)</comment>
+  </data>
+  <data name="Ui_CheckNow" xml:space="preserve">
+    <value>Verificar agora</value>
+    <comment>Button.Content</comment>
+  </data>
+  <data name="Ui_SaveSettings" xml:space="preserve">
+    <value>Salvar configurações</value>
+    <comment>Button.Content</comment>
+  </data>
+  <data name="Ui_ChooseAColorForEachVisibleMetric" xml:space="preserve">
+    <value>Escolha uma cor para cada métrica visível.</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_CloseChartConfiguration" xml:space="preserve">
+    <value>Fechar configuração do gráfico</value>
+    <comment>Button.AutomationProperties.Name</comment>
+  </data>
+  <data name="Ui_ChooseColor" xml:space="preserve">
+    <value>Escolher cor</value>
+    <comment>Button.ToolTip</comment>
+  </data>
+  <data name="Ui_ResetDefaults" xml:space="preserve">
+    <value>Redefinir padrões</value>
+    <comment>Button.Content</comment>
+  </data>
+  <data name="Ui_Cancel" xml:space="preserve">
+    <value>Cancelar</value>
+    <comment>Button.Content</comment>
+  </data>
+  <data name="Ui_Save" xml:space="preserve">
+    <value>Salvar</value>
+    <comment>Button.Content</comment>
+  </data>
+  <data name="Ui_DiskActivityMonitorHelp" xml:space="preserve">
+    <value>Ajuda do Disk Activity Monitor</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_UsageSettingsDiagnosticsCLIAndTroubleshooting" xml:space="preserve">
+    <value>Uso, configurações, diagnóstico, CLI e solução de problemas</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_CloseHelpEsc" xml:space="preserve">
+    <value>Fechar ajuda (Esc)</value>
+    <comment>Button.ToolTip</comment>
+  </data>
+  <data name="Ui_CloseHelp" xml:space="preserve">
+    <value>Fechar ajuda</value>
+    <comment>Button.AutomationProperties.Name</comment>
+  </data>
+  <data name="Ui_LoadingCompiledHelp" xml:space="preserve">
+    <value>Carregando a ajuda compilada...</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_HelpCouldNotBeRendered" xml:space="preserve">
+    <value>Não foi possível exibir a ajuda</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_PressEscToCloseExternalLinksOpen" xml:space="preserve">
+    <value>Pressione Esc para fechar. Os links externos abrem no navegador padrão.</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_CompleteHistoryIncludingAlertsDismissedFromThe" xml:space="preserve">
+    <value>Histórico completo, incluindo alertas descartados da Central de alertas principal</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_CloseAllAlerts" xml:space="preserve">
+    <value>Fechar todos os alertas</value>
+    <comment>Button.AutomationProperties.Name</comment>
+  </data>
+  <data name="Ui_DismissedAlertsRemainStoredAndCanBe" xml:space="preserve">
+    <value>Os alertas descartados continuam armazenados e podem ser restaurados aqui.</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_Dismiss" xml:space="preserve">
+    <value>Descartar</value>
+    <comment>Button.Content</comment>
+  </data>
+  <data name="Ui_Restore" xml:space="preserve">
+    <value>Restaurar</value>
+    <comment>Button.Content</comment>
+  </data>
+  <data name="Ui_NoAlertsHaveBeenRecordedYet" xml:space="preserve">
+    <value>Nenhum alerta foi registrado ainda.</value>
+    <comment>TextBlock.Text (AlertHistoryEmpty)</comment>
+  </data>
+  <data name="Ui_DismissalHidesAnOccurrenceAFutureAlert" xml:space="preserve">
+    <value>Descartar oculta uma ocorrência; um alerta futuro para a mesma condição ainda pode aparecer.</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_CURRENTRATING" xml:space="preserve">
+    <value>VALOR ATUAL</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_HowShouldThisDriveSManufacturerEndurance" xml:space="preserve">
+    <value>Como a durabilidade informada pelo fabricante desta unidade deve ser representada?</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_SingleValue" xml:space="preserve">
+    <value>Valor único</value>
+    <comment>RadioButton.Content (TbwEditSingle)</comment>
+  </data>
+  <data name="Ui_ValueRange" xml:space="preserve">
+    <value>Intervalo de valores</value>
+    <comment>RadioButton.Content (TbwEditRange)</comment>
+  </data>
+  <data name="Ui_RatedTBWTB" xml:space="preserve">
+    <value>TBW nominal (TB)</value>
+    <comment>TextBlock.Text (TbwEditLowerLabel)</comment>
+  </data>
+  <data name="Ui_MaximumTBWTB" xml:space="preserve">
+    <value>TBW máximo (TB)</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_AFTERSAVING" xml:space="preserve">
+    <value>APÓS SALVAR</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_ThisChangesOnlyTheSelectedDrive" xml:space="preserve">
+    <value>Isso altera apenas a unidade selecionada.</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_SaveRating" xml:space="preserve">
+    <value>Salvar valor</value>
+    <comment>Button.Content (TbwEditSaveButton)</comment>
+  </data>
+  <data name="Ui_OnlineRatedTBWLookup" xml:space="preserve">
+    <value>Pesquisa online do TBW nominal</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_OptionalSetup" xml:space="preserve">
+    <value>Configuração opcional</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_NotNow" xml:space="preserve">
+    <value>Agora não</value>
+    <comment>Button.ToolTip</comment>
+  </data>
+  <data name="Ui_WouldYouLikeToConfigureOnlineTBW" xml:space="preserve">
+    <value>Deseja configurar as pesquisas online de TBW?</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_DiskActivityMonitorCanSearchForYour" xml:space="preserve">
+    <value>O Disk Activity Monitor pode pesquisar a durabilidade publicada do modelo do seu SSD e verificar as evidências com um modelo local no dispositivo.</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_ONLINESEARCH" xml:space="preserve">
+    <value>PESQUISA ONLINE</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_OnlyTheDriveModelAndSearchTerms" xml:space="preserve">
+    <value>Somente o modelo da unidade e os termos de pesquisa são enviados ao Serper.</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_LOCALANALYSIS" xml:space="preserve">
+    <value>ANÁLISE LOCAL</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_SearchEvidenceIsAnalyzedOnThisComputer" xml:space="preserve">
+    <value>As evidências da pesquisa são analisadas neste computador; valores sem respaldo são rejeitados.</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_SerperOffersFreeStarterCreditsAndDoes" xml:space="preserve">
+    <value>O Serper oferece créditos iniciais gratuitos e não exige cartão de crédito para o cadastro. A chave de API será criptografada para sua conta do Windows usando DPAPI.</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_ConnectSerper" xml:space="preserve">
+    <value>Conectar ao Serper</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_CreateAFreeSerperAccountOpenAPI" xml:space="preserve">
+    <value>Crie uma conta gratuita no Serper, abra API keys e copie a chave padrão. Depois, cole-a abaixo.</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_CreateOrSignInToSerper" xml:space="preserve">
+    <value>Criar uma conta ou entrar no Serper</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_NoCreditCardIsRequiredForThe" xml:space="preserve">
+    <value>Não é necessário cartão de crédito para a conta inicial gratuita.</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_OpenSerperSignup" xml:space="preserve">
+    <value>Abrir cadastro do Serper</value>
+    <comment>Button.Content</comment>
+  </data>
+  <data name="Ui_PasteYourAPIKey" xml:space="preserve">
+    <value>Cole sua chave de API</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_SerperAPIKey" xml:space="preserve">
+    <value>Chave de API do Serper</value>
+    <comment>PasswordBox.AutomationProperties.Name (TbwSetupSerperKey)</comment>
+  </data>
+  <data name="Ui_VisibleSerperAPIKey" xml:space="preserve">
+    <value>Chave de API do Serper visível</value>
+    <comment>TextBox.AutomationProperties.Name (TbwSetupSerperKeyReveal)</comment>
+  </data>
+  <data name="Ui_ShowAPIKey" xml:space="preserve">
+    <value>Mostrar chave de API</value>
+    <comment>ToggleButton.AutomationProperties.Name (TbwSetupSerperKeyRevealButton)</comment>
+  </data>
+  <data name="Ui_DonTShowThisAgain" xml:space="preserve">
+    <value>Não mostrar novamente</value>
+    <comment>CheckBox.Content (TbwSetupDontShowAgain)</comment>
+  </data>
+  <data name="Ui_Configure" xml:space="preserve">
+    <value>Configurar</value>
+    <comment>Button.Content</comment>
+  </data>
+  <data name="Ui_Back" xml:space="preserve">
+    <value>Voltar</value>
+    <comment>Button.Content</comment>
+  </data>
+  <data name="Ui_SaveEnable" xml:space="preserve">
+    <value>Salvar e habilitar</value>
+    <comment>Button.Content</comment>
+  </data>
+  <data name="Ui_RatedTBWLookup" xml:space="preserve">
+    <value>Pesquisa do TBW nominal</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_PreparingLookup" xml:space="preserve">
+    <value>Preparando a pesquisa</value>
+    <comment>TextBlock.Text (TbwLookupHeadline)</comment>
+  </data>
+  <data name="Ui_WEBEVIDENCE" xml:space="preserve">
+    <value>EVIDÊNCIAS DA WEB</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_SerperSearch" xml:space="preserve">
+    <value>Pesquisa do Serper</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_FindsExactModelSpecificationsAndEnduranceReferences" xml:space="preserve">
+    <value>Encontra especificações do modelo exato e referências de durabilidade.</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_LOCALVERIFICATION" xml:space="preserve">
+    <value>VERIFICAÇÃO LOCAL</value>
+    <comment>TextBlock.Text (TbwLookupAnalysisHeading)</comment>
+  </data>
+  <data name="Ui_OnDeviceModel" xml:space="preserve">
+    <value>Modelo no dispositivo</value>
+    <comment>TextBlock.Text (TbwLookupAnalysisTitle)</comment>
+  </data>
+  <data name="Ui_ExtractsCandidatesUnsupportedValuesAreRejected" xml:space="preserve">
+    <value>Extrai candidatos; valores sem respaldo são rejeitados.</value>
+    <comment>TextBlock.Text (TbwLookupAnalysisText)</comment>
+  </data>
+  <data name="Ui_NothingChangesUntilYouExplicitlyApplyA" xml:space="preserve">
+    <value>Nada muda até que você aplique explicitamente um candidato.</value>
+    <comment>TextBlock.Text (TbwLookupFooterText)</comment>
+  </data>
+  <data name="Ui_RawResults" xml:space="preserve">
+    <value>Resultados brutos</value>
+    <comment>Button.Content (TbwLookupRawResultsButton)</comment>
+  </data>
+  <data name="Ui_SearchAgain" xml:space="preserve">
+    <value>Pesquisar novamente</value>
+    <comment>Button.Content (TbwLookupAgainButton)</comment>
+  </data>
+  <data name="Ui_LookupRawResults" xml:space="preserve">
+    <value>Resultados brutos da pesquisa</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_ExactProviderResponseBodiesFormattedForInspection" xml:space="preserve">
+    <value>Corpos exatos das respostas dos provedores, formatados para inspeção</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_CloseRawResults" xml:space="preserve">
+    <value>Fechar resultados brutos</value>
+    <comment>Button.ToolTip</comment>
+  </data>
+  <data name="Ui_SerperResponse" xml:space="preserve">
+    <value>Resposta do Serper</value>
+    <comment>TabItem.Header (TbwRawSearchTab)</comment>
+  </data>
+  <data name="Ui_ModelResponse" xml:space="preserve">
+    <value>Resposta do modelo</value>
+    <comment>TabItem.Header (TbwRawModelTab)</comment>
+  </data>
+  <data name="Ui_APIKeysAreNeverIncludedModelReasoning" xml:space="preserve">
+    <value>As chaves de API nunca são incluídas. O raciocínio do modelo só aparece quando a API local o retornou; o raciocínio oculto não é reconstruído.</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_LiveSMARTScan" xml:space="preserve">
+    <value>Verificação SMART ao vivo</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_ReadingDriveHealthTelemetry" xml:space="preserve">
+    <value>Lendo a telemetria de integridade da unidade</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_PreparingScan" xml:space="preserve">
+    <value>Preparando a verificação...</value>
+    <comment>TextBlock.Text (SmartScanProgressText)</comment>
+  </data>
+  <data name="Ui_ThisIsAReadOnlyScanIt" xml:space="preserve">
+    <value>Esta é uma verificação somente leitura. Ela consulta a integridade do Windows, os contadores de confiabilidade do armazenamento e a telemetria SMART do NVMe diretamente, quando o hardware os expõe.</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_WINDOWSHEALTH" xml:space="preserve">
+    <value>INTEGRIDADE DO WINDOWS</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_SMARTACCESS" xml:space="preserve">
+    <value>ACESSO SMART</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_CONNECTION" xml:space="preserve">
+    <value>CONEXÃO</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_TEMPERATURE" xml:space="preserve">
+    <value>TEMPERATURA</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_Model" xml:space="preserve">
+    <value>Modelo</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_Firmware" xml:space="preserve">
+    <value>Firmware</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_Serial" xml:space="preserve">
+    <value>Número de série</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_DevicePath" xml:space="preserve">
+    <value>Caminho do dispositivo</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_LifetimeIO" xml:space="preserve">
+    <value>E/S total</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_Scanned" xml:space="preserve">
+    <value>Verificado em</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_SCANFINDINGS" xml:space="preserve">
+    <value>RESULTADOS DA VERIFICAÇÃO</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_ReadOnlyDiagnosticNoDestructiveTestOr" xml:space="preserve">
+    <value>Diagnóstico somente leitura. Nenhum teste destrutivo ou comando de gravação é enviado à unidade.</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_ScanAgain" xml:space="preserve">
+    <value>Verificar novamente</value>
+    <comment>Button.Content (SmartScanAgainButton)</comment>
+  </data>
+  <data name="Ui_ApplicationUpdates" xml:space="preserve">
+    <value>Atualizações do aplicativo</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_ChooseWhenDiskActivityMonitorMayContact" xml:space="preserve">
+    <value>Escolha quando o Disk Activity Monitor pode contatar o GitHub.</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_DecideLater" xml:space="preserve">
+    <value>Decidir depois</value>
+    <comment>Button.ToolTip</comment>
+  </data>
+  <data name="Ui_DecideAboutUpdateChecksLater" xml:space="preserve">
+    <value>Decidir depois sobre as verificações de atualização</value>
+    <comment>Button.AutomationProperties.Name</comment>
+  </data>
+  <data name="Ui_UpdateChecksReadThePublicLatestRelease" xml:space="preserve">
+    <value>As verificações de atualização leem os metadados públicos da versão mais recente no repositório oficial do Disk Activity Monitor no GitHub. Nenhuma informação de versão é solicitada até que você faça uma escolha.</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_DownloadsAreNeverInstalledSilentlyTheApp" xml:space="preserve">
+    <value>Os downloads nunca são instalados silenciosamente. O app seleciona apenas a sua arquitetura, verifica o tamanho e o resumo SHA-256 informados pelo GitHub e pergunta novamente antes de iniciar o instalador.</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_ApplicationUpdate" xml:space="preserve">
+    <value>Atualização do aplicativo</value>
+    <comment>TextBlock.Text (AppUpdateTitle)</comment>
+  </data>
+  <data name="Ui_OfficialGitHubRelease" xml:space="preserve">
+    <value>Versão oficial do GitHub</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_CloseApplicationUpdate" xml:space="preserve">
+    <value>Fechar atualização do aplicativo</value>
+    <comment>Button.AutomationProperties.Name</comment>
+  </data>
+  <data name="Ui_ReleaseNotes" xml:space="preserve">
+    <value>Notas de versão</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_DiskActivityMonitorVerifiesTheInstallerAgain" xml:space="preserve">
+    <value>O Disk Activity Monitor verifica o instalador novamente logo antes de iniciá-lo. A instalação ainda exige sua aprovação no Windows.</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_OpenRelease" xml:space="preserve">
+    <value>Abrir versão</value>
+    <comment>Button.Content (AppUpdateOpenReleaseButton)</comment>
+  </data>
+  <data name="Ui_OpenFolder" xml:space="preserve">
+    <value>Abrir pasta</value>
+    <comment>Button.Content (AppUpdateOpenFolderButton)</comment>
+  </data>
+  <data name="Ui_SkipThisVersion" xml:space="preserve">
+    <value>Ignorar esta versão</value>
+    <comment>Button.Content (AppUpdateSkipButton)</comment>
+  </data>
+  <data name="Ui_Later" xml:space="preserve">
+    <value>Mais tarde</value>
+    <comment>Button.Content (AppUpdateLaterButton)</comment>
+  </data>
+  <data name="Ui_DownloadUpdate" xml:space="preserve">
+    <value>Baixar atualização</value>
+    <comment>Button.Content (AppUpdatePrimaryButton)</comment>
+  </data>
+  <data name="Ui_Analytics" xml:space="preserve">
+    <value>Análises</value>
+    <comment>ToggleButton.Content (BtnFileTargetsAnalytics)</comment>
+  </data>
+  <data name="Ui_ShowOrHideTheAnalyticsCharts" xml:space="preserve">
+    <value>Mostrar ou ocultar os gráficos de análise</value>
+    <comment>ToggleButton.ToolTip (BtnFileTargetsAnalytics)</comment>
+  </data>
+  <data name="Ui_ToggleAnalyticsCharts" xml:space="preserve">
+    <value>Alternar gráficos de análise</value>
+    <comment>ToggleButton.AutomationProperties.Name (BtnFileTargetsAnalytics)</comment>
+  </data>
+  <data name="Ui_CloseFileBreakdown" xml:space="preserve">
+    <value>Fechar detalhamento de arquivos</value>
+    <comment>Button.AutomationProperties.Name</comment>
+  </data>
+  <data name="Ui_Disks" xml:space="preserve">
+    <value>Discos</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_ChooseOneOrMoreDisksEveryDisk" xml:space="preserve">
+    <value>Escolha um ou mais discos; todos os discos são incluídos quando esta exibição é aberta.</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_SelectAll" xml:space="preserve">
+    <value>Selecionar tudo</value>
+    <comment>Button.Content (FileTargetsSelectAllDisksButton)</comment>
+  </data>
+  <data name="Ui_SelectAllDisksInFileActivity" xml:space="preserve">
+    <value>Selecionar todos os discos na atividade de arquivos</value>
+    <comment>Button.AutomationProperties.Name (FileTargetsSelectAllDisksButton)</comment>
+  </data>
+  <data name="Ui_ShareOfWritesByProcess" xml:space="preserve">
+    <value>Participação nas gravações por processo</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_WriteVolumeOverTime" xml:space="preserve">
+    <value>Volume de gravação ao longo do tempo</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_BytesWrittenByFileType" xml:space="preserve">
+    <value>Bytes gravados por tipo de arquivo</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_NoPerFileRecordsInThisWindow" xml:space="preserve">
+    <value>Nenhum registro por arquivo nesta janela, então não é possível resumir os tipos de arquivo.</value>
+    <comment>TextBlock.Text (FileTargetsTypesEmpty)</comment>
+  </data>
+  <data name="Ui_CopyFullPath" xml:space="preserve">
+    <value>Copiar caminho completo</value>
+    <comment>MenuItem.Header</comment>
+  </data>
+  <data name="Ui_OpenContainingFolder" xml:space="preserve">
+    <value>Abrir pasta do arquivo</value>
+    <comment>Button.ToolTip</comment>
+  </data>
+  <data name="Ui_FindWhichProcessesHaveThisFileOpen" xml:space="preserve">
+    <value>Descobrir quais processos estão com este arquivo aberto</value>
+    <comment>Button.ToolTip</comment>
+  </data>
+  <data name="Ui_DeleteThisFile" xml:space="preserve">
+    <value>Excluir este arquivo</value>
+    <comment>Button.ToolTip</comment>
+  </data>
+  <data name="Ui_ShowMore" xml:space="preserve">
+    <value>Mostrar mais</value>
+    <comment>Button.Content (BtnFileTargetsShowMore)</comment>
+  </data>
+  <data name="Ui_ShowMoreFileActivityRows" xml:space="preserve">
+    <value>Mostrar mais linhas de atividade de arquivos</value>
+    <comment>Button.AutomationProperties.Name (BtnFileTargetsShowMore)</comment>
+  </data>
+  <data name="Ui_TraceOpenHandles" xml:space="preserve">
+    <value>Rastrear identificadores abertos</value>
+    <comment>Button.Content (BtnTraceProcess)</comment>
+  </data>
+  <data name="Ui_ListEveryFileAndObjectThisProcess" xml:space="preserve">
+    <value>Listar todos os arquivos e objetos que este processo tem abertos no momento (Sysinternals Handle)</value>
+    <comment>Button.ToolTip (BtnTraceProcess)</comment>
+  </data>
+  <data name="Ui_TraceOpenHandlesForThisProcess" xml:space="preserve">
+    <value>Rastrear identificadores abertos deste processo</value>
+    <comment>Button.AutomationProperties.Name (BtnTraceProcess)</comment>
+  </data>
+  <data name="Ui_CloseHandleTrace" xml:space="preserve">
+    <value>Fechar rastreamento de identificadores</value>
+    <comment>Button.AutomationProperties.Name</comment>
+  </data>
+  <data name="Ui_SysinternalsHandleIsRequired" xml:space="preserve">
+    <value>O Sysinternals Handle é necessário</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_DownloadHandle" xml:space="preserve">
+    <value>Baixar o Handle</value>
+    <comment>Button.Content (BtnHandleDownload)</comment>
+  </data>
+  <data name="Ui_DownloadSysinternalsHandle" xml:space="preserve">
+    <value>Baixar o Sysinternals Handle</value>
+    <comment>Button.AutomationProperties.Name (BtnHandleDownload)</comment>
+  </data>
+  <data name="Ui_CopyOutput" xml:space="preserve">
+    <value>Copiar saída</value>
+    <comment>Button.Content (BtnHandleCopy)</comment>
+  </data>
+  <data name="Ui_CopyHandleOutputToClipboard" xml:space="preserve">
+    <value>Copiar a saída do Handle para a área de transferência</value>
+    <comment>Button.AutomationProperties.Name (BtnHandleCopy)</comment>
+  </data>
+  <data name="Ui_CloseLiveTail" xml:space="preserve">
+    <value>Fechar acompanhamento ao vivo</value>
+    <comment>Button.AutomationProperties.Name</comment>
+  </data>
+  <data name="Ui_Follow" xml:space="preserve">
+    <value>Seguir</value>
+    <comment>CheckBox.Content (ChkFileTailFollow)</comment>
+  </data>
+  <data name="Ui_KeepScrollingToTheNewestLine" xml:space="preserve">
+    <value>Continuar rolando até a linha mais recente</value>
+    <comment>CheckBox.ToolTip (ChkFileTailFollow)</comment>
+  </data>
+  <data name="Ui_Pause" xml:space="preserve">
+    <value>Pausar</value>
+    <comment>Button.Content (BtnFileTailPause)</comment>
+  </data>
+  <data name="Ui_PauseOrResumeTheLiveTail" xml:space="preserve">
+    <value>Pausar ou retomar o acompanhamento ao vivo</value>
+    <comment>Button.AutomationProperties.Name (BtnFileTailPause)</comment>
+  </data>
+  <data name="Ui_FindWhatIsLockingIt" xml:space="preserve">
+    <value>Descobrir o que o está bloqueando</value>
+    <comment>Button.Content (BtnFileDeleteDiagnose)</comment>
+  </data>
+  <data name="Ui_FindWhichProcessIsLockingThisFile" xml:space="preserve">
+    <value>Descobrir qual processo está bloqueando este arquivo</value>
+    <comment>Button.AutomationProperties.Name (BtnFileDeleteDiagnose)</comment>
+  </data>
+  <data name="Ui_DeleteFile" xml:space="preserve">
+    <value>Excluir arquivo</value>
+    <comment>Button.Content (BtnFileDeleteConfirm)</comment>
+  </data>
+  <data name="Ui_ConfirmDeletingThisFile" xml:space="preserve">
+    <value>Confirmar a exclusão deste arquivo</value>
+    <comment>Button.AutomationProperties.Name (BtnFileDeleteConfirm)</comment>
+  </data>
+  <data name="Ui_TheMonitoringDatabaseIsLarge" xml:space="preserve">
+    <value>O banco de dados de monitoramento está grande</value>
+    <comment>TextBlock.Text (DatabaseSizeTitle)</comment>
+  </data>
+  <data name="Ui_ChangeThreshold" xml:space="preserve">
+    <value>Alterar limite</value>
+    <comment>Button.Content (BtnDatabaseSizeSettings)</comment>
+  </data>
+  <data name="Ui_CompactNow" xml:space="preserve">
+    <value>Compactar agora</value>
+    <comment>Button.Content (BtnDatabaseCompact)</comment>
+  </data>
+  <data name="Language_Title" xml:space="preserve">
+    <value>Idioma</value>
+    <comment>Settings section title and accessible name of the language picker</comment>
+  </data>
+  <data name="Language_Description" xml:space="preserve">
+    <value>O idioma usado por este painel, pelas notificações e pela linha de comando dam na sua conta do Windows. Ele muda assim que você o escolhe. Os alertas que o serviço em segundo plano gravar a partir de agora também o usarão; os alertas já registrados mantêm o idioma original.</value>
+    <comment>Settings section description under Language</comment>
+  </data>
+  <data name="Language_FollowWindows" xml:space="preserve">
+    <value>Idioma de exibição do Windows ({0})</value>
+    <comment>First entry in the language picker. {0} = the supported language that matches the Windows display language, e.g. 'Français - French'</comment>
+  </data>
+  <data name="Help_HtmlMissing" xml:space="preserve">
+    <value>O arquivo HELP.html gerado não foi encontrado. Recompile o projeto da bandeja com o pandoc instalado.</value>
+    <comment>Help fallback message</comment>
+  </data>
+  <data name="Help_WebViewFailed" xml:space="preserve">
+    <value>O WebView2 não conseguiu exibir a ajuda compilada: {0}</value>
+    <comment>Help fallback message. {0} = error message</comment>
+  </data>
+  <data name="Help_NavigationFailed" xml:space="preserve">
+    <value>Falha na navegação da ajuda compilada ({0}).</value>
+    <comment>Help fallback message. {0} = WebView2 error status name</comment>
+  </data>
+  <data name="Help_MarkdownMissing" xml:space="preserve">
+    <value>O arquivo HELP.md alternativo também não foi encontrado.</value>
+    <comment>Help fallback body</comment>
+  </data>
+  <data name="App_WarningBoxTitle" xml:space="preserve">
+    <value>Disk Activity Monitor - {0}</value>
+    <comment>Message box caption. {0} = the warning title</comment>
+  </data>
+  <data name="Chart_NoDataYet" xml:space="preserve">
+    <value>Nenhum dado ainda - o coletor precisa de alguns minutos de histórico.</value>
+    <comment>Text drawn in the middle of an empty bar chart (write volume per hour/day/week, write timeline) before any data has been collected.</comment>
+  </data>
+  <data name="Chart_NoWriteActivity" xml:space="preserve">
+    <value>Nenhuma atividade de gravação nesta janela.</value>
+    <comment>Text drawn in the middle of the empty 'Share of writes by process' donut chart when the selected time window has no writes.</comment>
+  </data>
+  <data name="Chart_NoWriteHistory" xml:space="preserve">
+    <value>Nenhum histórico de gravação neste intervalo ainda.</value>
+    <comment>Text drawn in the middle of the empty 'Total written over time' chart.</comment>
+  </data>
+  <data name="Chart_Read" xml:space="preserve">
+    <value>Leitura</value>
+    <comment>Name of the read-throughput line in the live disk activity chart; first line of its hover tooltip. Keep short.</comment>
+  </data>
+  <data name="Chart_Write" xml:space="preserve">
+    <value>Gravação</value>
+    <comment>Name of the write-throughput line in the live disk activity chart; first line of its hover tooltip. Keep short.</comment>
+  </data>
+  <data name="Chart_WaitingForSamples" xml:space="preserve">
+    <value>Aguardando amostras detalhadas do coletor...</value>
+    <comment>Text drawn in the middle of the empty live disk activity chart until the collector delivers its first samples.</comment>
+  </data>
+  <data name="Chart_ValueWritten" xml:space="preserve">
+    <value>{0} gravados</value>
+    <comment>Second line of the hover tooltip on a point of the 'Total written over time' chart. {0} = total amount written up to that time, e.g. '1.2 TB'.</comment>
+  </data>
+  <data name="Files_OtherProcesses" xml:space="preserve">
+    <value>Outros processos</value>
+    <comment>Legend label of the donut-chart wedge that groups every process outside the top ranks (file breakdown analytics). Keep short.</comment>
+  </data>
+  <data name="Files_TrackedShareEmpty" xml:space="preserve">
+    <value>Nenhuma gravação de arquivo rastreada foi registrada nos discos selecionados nesta janela.</value>
+    <comment>Caption under the 'Share of writes by process' donut chart in the All files view when nothing was recorded.</comment>
+  </data>
+  <data name="Files_TrackedShare" xml:space="preserve">
+    <value>Participação dos processos em {0} de gravações rastreadas nos discos selecionados.</value>
+    <comment>Caption under the 'Share of writes by process' donut chart in the All files view. {0} = total tracked bytes written, e.g. '3.4 GB'.</comment>
+  </data>
+  <data name="Files_TrackedTimelineEmpty" xml:space="preserve">
+    <value>Nenhuma amostra de arquivo rastreada por minuto nos discos selecionados nesta janela.</value>
+    <comment>Caption under the 'Write volume over time' bar chart in the All files view when nothing was recorded.</comment>
+  </data>
+  <data name="Files_TimelineGrouped" xml:space="preserve">
+    <value>{0:N0} minuto(s) registrado(s) agrupado(s) em {1} intervalo(s); barras altas são picos de gravação.</value>
+    <comment>Caption under the 'Write volume over time' bar chart in the file breakdown. {0} = number of minutes that have samples, e.g. '1,240'; {1} = number of bars, e.g. '48'.</comment>
+  </data>
+  <data name="Files_TypesGroupedFromPairs" xml:space="preserve">
+    <value>Agrupado a partir de {0:N0} par(es) processo/arquivo rastreado(s) nos discos selecionados.</value>
+    <comment>Caption under 'Bytes written by file type' in the All files view. {0} = number of process/file pairs, e.g. '200'.</comment>
+  </data>
+  <data name="Files_ProcessShareEmpty" xml:space="preserve">
+    <value>Nenhuma atividade de gravação foi registrada para nenhum processo nesta janela.</value>
+    <comment>Caption under the 'Share of writes by process' donut chart in a process's file breakdown when nothing was recorded.</comment>
+  </data>
+  <data name="Files_ProcessShare" xml:space="preserve">
+    <value>{0} responde por {1:P0} de todas as gravações registradas nesta janela.</value>
+    <comment>Caption under the 'Share of writes by process' donut chart. {0} = process name, e.g. 'chrome'; {1} = its share as a percentage, e.g. '42%'.</comment>
+  </data>
+  <data name="Files_ProcessTimelineEmpty" xml:space="preserve">
+    <value>Nenhuma amostra por minuto para este processo na janela selecionada.</value>
+    <comment>Caption under the 'Write volume over time' bar chart in a process's file breakdown when the process has no samples.</comment>
+  </data>
+  <data name="Files_TypesGroupedFromFiles" xml:space="preserve">
+    <value>Agrupado a partir do(s) {0:N0} arquivo(s) rastreado(s) mais ativo(s) de {1}.</value>
+    <comment>Caption under 'Bytes written by file type' in a process's file breakdown. {0} = number of files, e.g. '200'; {1} = process name, e.g. 'chrome'.</comment>
+  </data>
+  <data name="Files_OtherTypes" xml:space="preserve">
+    <value>Outros</value>
+    <comment>Row label in 'Bytes written by file type' that groups all remaining file extensions. Keep short.</comment>
+  </data>
+  <data name="Files_NoExtension" xml:space="preserve">
+    <value>(sem extensão)</value>
+    <comment>Row label in 'Bytes written by file type' for files whose name has no extension; also quoted in the live-tail message about binary files. Keep short.</comment>
+  </data>
+  <data name="Files_OpenedFolder" xml:space="preserve">
+    <value>A pasta de {0} foi aberta.</value>
+    <comment>Status line at the bottom of the file breakdown. {0} = file name, e.g. 'app.log'.</comment>
+  </data>
+  <data name="Files_OpenFolderFailed" xml:space="preserve">
+    <value>Não foi possível abrir a pasta de {0}.</value>
+    <comment>Status line at the bottom of the file breakdown. {0} = file name, e.g. 'app.log'.</comment>
+  </data>
+  <data name="Files_CopiedPath" xml:space="preserve">
+    <value>Caminho completo de {0} copiado para a área de transferência.</value>
+    <comment>Status line at the bottom of the file breakdown. {0} = file name, e.g. 'app.log'.</comment>
+  </data>
+  <data name="Files_ClipboardUnavailable" xml:space="preserve">
+    <value>A área de transferência não está disponível no momento.</value>
+    <comment>Status line when copying to the clipboard fails (file breakdown and handle trace dialog).</comment>
+  </data>
+  <data name="Files_TailEmptyFile" xml:space="preserve">
+    <value>O arquivo está vazio no momento; novas linhas aparecem aqui à medida que são gravadas.</value>
+    <comment>Status line in the live file tail viewer.</comment>
+  </data>
+  <data name="Files_TailShowingNewest" xml:space="preserve">
+    <value>Mostrando o final mais recente, limitado a {0:N0} linha(s); o conteúdo anterior foi ignorado. Aguardando nova saída.</value>
+    <comment>Status line in the live file tail viewer. {0} = number of lines shown, e.g. '1,000'.</comment>
+  </data>
+  <data name="Files_TailShowingLast" xml:space="preserve">
+    <value>Mostrando as últimas {0:N0} linha(s). Aguardando nova saída.</value>
+    <comment>Status line in the live file tail viewer. {0} = number of lines shown, e.g. '200'.</comment>
+  </data>
+  <data name="Files_TailBinaryExtension" xml:space="preserve">
+    <value>"{0}" está na lista de extensões binárias, então este arquivo não é acompanhado como texto. Ajuste a lista em Configurações se ele deve ser tratado como texto.</value>
+    <comment>Status line in the live file tail viewer for a file treated as binary. {0} = file extension, e.g. '.db', or the text of Files_NoExtension.</comment>
+  </data>
+  <data name="Files_TailRestarted" xml:space="preserve">
+    <value>O arquivo foi truncado ou substituído; a exibição recomeçou do início.</value>
+    <comment>Status line in the live file tail viewer.</comment>
+  </data>
+  <data name="Files_TailLiveClipped" xml:space="preserve">
+    <value>Ao vivo. Um grande pico ou o limite de exibição cortou o texto mais antigo; {0:N0} linha(s) em buffer.</value>
+    <comment>Status line in the live file tail viewer. {0} = number of lines kept, e.g. '5,000'.</comment>
+  </data>
+  <data name="Files_TailLiveBuffered" xml:space="preserve">
+    <value>Ao vivo. {0:N0} linha(s) em buffer.</value>
+    <comment>Status line in the live file tail viewer. {0} = number of lines kept, e.g. '120'.</comment>
+  </data>
+  <data name="Files_TailResume" xml:space="preserve">
+    <value>Retomar</value>
+    <comment>Button in the live file tail viewer that shows new lines again after Pause. Keep short.</comment>
+  </data>
+  <data name="Files_TailPaused" xml:space="preserve">
+    <value>Pausado. Novas saídas continuam sendo gravadas, mas não são mostradas.</value>
+    <comment>Status line in the live file tail viewer while it is paused.</comment>
+  </data>
+  <data name="Files_TailLive" xml:space="preserve">
+    <value>Ao vivo.</value>
+    <comment>Status line in the live file tail viewer after it is resumed. Keep short.</comment>
+  </data>
+  <data name="Files_DeleteTitle" xml:space="preserve">
+    <value>Excluir {0}?</value>
+    <comment>Title of the delete-file confirmation dialog. {0} = file name, e.g. 'cache.bin'.</comment>
+  </data>
+  <data name="Files_DeleteWarning" xml:space="preserve">
+    <value>Isso remove o arquivo do disco permanentemente. Ele não é enviado para a Lixeira e a ação não pode ser desfeita aqui.</value>
+    <comment>Message in the delete-file confirmation dialog. 'Recycle Bin' is the Windows feature; use its name in your language.</comment>
+  </data>
+  <data name="Files_FileDeleted" xml:space="preserve">
+    <value>Arquivo excluído</value>
+    <comment>Title of the delete-file dialog after the file was removed.</comment>
+  </data>
+  <data name="Files_FileNotDeleted" xml:space="preserve">
+    <value>O arquivo não foi excluído</value>
+    <comment>Title of the delete-file dialog when deleting failed.</comment>
+  </data>
+  <data name="Files_CheckingLockers" xml:space="preserve">
+    <value>Verificando quais processos estão com este arquivo aberto...</value>
+    <comment>Progress line in the delete-file dialog while the Sysinternals Handle tool runs.</comment>
+  </data>
+  <data name="Files_HandleNotInstalled" xml:space="preserve">
+    <value>O Sysinternals Handle não está instalado.</value>
+    <comment>Line in the delete-file dialog. 'Sysinternals Handle' is a product name; do not translate it.</comment>
+  </data>
+  <data name="Files_HandleNoOutput" xml:space="preserve">
+    <value>O Handle não retornou nenhuma saída.</value>
+    <comment>Status line when the Sysinternals Handle tool produced no output. 'Handle' is the tool's name; do not translate it.</comment>
+  </data>
+  <data name="Files_LockersOne" xml:space="preserve">
+    <value>1 processo está com este arquivo aberto no momento:</value>
+    <comment>Heading above the list of processes holding a file open, when there is exactly one.</comment>
+  </data>
+  <data name="Files_LockersMany" xml:space="preserve">
+    <value>{0} processos estão com este arquivo aberto no momento:</value>
+    <comment>Heading above the list of processes holding a file open. {0} = number of processes (2 or more), e.g. '3'.</comment>
+  </data>
+  <data name="Files_NoLockersElevated" xml:space="preserve">
+    <value>Nenhum processo mantém um identificador aberto para este arquivo no momento, então a falha não foi um bloqueio. Provavelmente é um problema de permissão ou de atributo.</value>
+    <comment>Result of a file lock check when the app runs as administrator.</comment>
+  </data>
+  <data name="Files_NoLockersNotElevated" xml:space="preserve">
+    <value>Nenhum identificador aberto foi encontrado, mas este app não está sendo executado como administrador, então os identificadores mantidos por outras contas não ficam visíveis. Execute o Disk Activity Monitor como administrador para obter uma resposta completa.</value>
+    <comment>Result of a file lock check when the app does not run as administrator.</comment>
+  </data>
+  <data name="Files_Pid" xml:space="preserve">
+    <value>PID {0}</value>
+    <comment>Column in the list of processes holding a file open. {0} = Windows process ID, e.g. '4812'. Keep short.</comment>
+  </data>
+  <data name="Files_HandlesForProcess" xml:space="preserve">
+    <value>Identificadores abertos de {0}</value>
+    <comment>Title of the handle trace dialog for a process. {0} = process name, e.g. 'chrome'.</comment>
+  </data>
+  <data name="Files_HandlesForProcessSubtitle" xml:space="preserve">
+    <value>Todos os arquivos, chaves e objetos que este processo mantém abertos no momento.</value>
+    <comment>Subtitle of the handle trace dialog for a process.</comment>
+  </data>
+  <data name="Files_WhoHasFileOpen" xml:space="preserve">
+    <value>Quem está com {0} aberto?</value>
+    <comment>Title of the handle trace dialog for one file. {0} = file name, e.g. 'app.log'.</comment>
+  </data>
+  <data name="Files_RunningHandle" xml:space="preserve">
+    <value>Executando o Handle...</value>
+    <comment>Status line while the Sysinternals Handle tool runs. 'Handle' is the tool's name; do not translate it.</comment>
+  </data>
+  <data name="Files_HandleEmptyOutput" xml:space="preserve">
+    <value>O Handle não retornou nenhuma saída para este destino.</value>
+    <comment>Shown in the output box of the handle trace dialog. 'Handle' is the tool's name; do not translate it.</comment>
+  </data>
+  <data name="Files_HandleSummary" xml:space="preserve">
+    <value>{0:N0} identificador(es) aberto(s), {1:N0} deles de arquivo.</value>
+    <comment>Status line of the handle trace dialog for a process. {0} = number of open handles, e.g. '1,532'; {1} = how many of them are files, e.g. '87'.</comment>
+  </data>
+  <data name="Files_HandleSummaryNotElevated" xml:space="preserve">
+    <value>{0:N0} identificador(es) aberto(s), {1:N0} deles de arquivo. Execute como administrador para incluir os identificadores de outras contas.</value>
+    <comment>Same as Files_HandleSummary, shown when the app does not run as administrator. {0} = number of open handles; {1} = how many of them are files.</comment>
+  </data>
+  <data name="Files_HandleSource" xml:space="preserve">
+    <value>Origem: {0}</value>
+    <comment>Footer of the handle trace dialog. {0} = full path of the Handle executable, e.g. 'C:\ProgramData\DiskActivityMonitor\handle64.exe'.</comment>
+  </data>
+  <data name="Files_HandleInstallPrompt" xml:space="preserve">
+    <value>O Handle é um utilitário gratuito do Microsoft Sysinternals que lista os identificadores de arquivo abertos. Ele não foi encontrado no PATH nem em {0}. O download obtém {1} e armazena o executável ao lado do banco de dados de monitoramento. Nada é instalado no sistema como um todo.</value>
+    <comment>Explanation in the handle trace dialog before the tool is downloaded. {0} = data folder, e.g. 'C:\ProgramData\DiskActivityMonitor'; {1} = download URL. Keep 'Handle', 'Microsoft Sysinternals' and 'PATH' as they are.</comment>
+  </data>
+  <data name="Files_DownloadingHandle" xml:space="preserve">
+    <value>Baixando o Handle do Sysinternals...</value>
+    <comment>Status line while the Sysinternals Handle tool downloads. 'Handle' and 'Sysinternals' are names.</comment>
+  </data>
+  <data name="Files_HandleDownloadFailed" xml:space="preserve">
+    <value>Não foi possível baixar o Handle: {0}</value>
+    <comment>Status line in the handle trace dialog. {0} = error message from the system (may be in English).</comment>
+  </data>
+  <data name="Files_OutputCopied" xml:space="preserve">
+    <value>Saída copiada para a área de transferência.</value>
+    <comment>Footer of the handle trace dialog after 'Copy output'.</comment>
+  </data>
+  <data name="Files_DatabaseWarning" xml:space="preserve">
+    <value>O banco de dados de monitoramento tem {0}, acima do seu limite de {1:0.##} GB. A compactação recria o arquivo e devolve o espaço liberado pelo histórico expirado.</value>
+    <comment>Message of the database-size dialog and body of its Windows notification. {0} = database size, e.g. '12.4 GB'; {1} = the configured threshold in GB, e.g. '10'.</comment>
+  </data>
+  <data name="Files_DatabaseDetail" xml:space="preserve">
+    <value>Banco de dados {0}  ·  log de gravação antecipada {1}  ·  índice {2}. A compactação pode demorar em um arquivo grande e bloqueia o coletor brevemente; nenhum histórico é perdido.</value>
+    <comment>Detail line in the database-size dialog. {0}, {1}, {2} = sizes of the database file, its write-ahead log and its shared-memory index, e.g. '9.1 GB'.</comment>
+  </data>
+  <data name="Files_DatabaseToastTitle" xml:space="preserve">
+    <value>O banco de dados do Disk Activity Monitor está grande</value>
+    <comment>Title of the Windows notification about the size of the monitoring database.</comment>
+  </data>
+  <data name="Files_Compacting" xml:space="preserve">
+    <value>Compactando...</value>
+    <comment>Button text while the database is being compacted. Keep short.</comment>
+  </data>
+  <data name="Files_Rebuilding" xml:space="preserve">
+    <value>Recriando o banco de dados. Isso pode levar vários minutos em um arquivo grande.</value>
+    <comment>Detail line in the database-size dialog during compaction.</comment>
+  </data>
+  <data name="Files_CompactionComplete" xml:space="preserve">
+    <value>Compactação concluída</value>
+    <comment>Title of the database-size dialog after a successful compaction.</comment>
+  </data>
+  <data name="Files_CompactionFailed" xml:space="preserve">
+    <value>Falha na compactação</value>
+    <comment>Title of the database-size dialog after a failed compaction.</comment>
+  </data>
+  <data name="Files_CompactionReclaimed" xml:space="preserve">
+    <value>{0} recuperados. O banco de dados agora tem {1}.</value>
+    <comment>Message after a successful compaction. {0} = space freed, e.g. '2.1 GB'; {1} = new database size, e.g. '7.9 GB'.</comment>
+  </data>
+  <data name="Files_CompactionError" xml:space="preserve">
+    <value>Não foi possível compactar o banco de dados: {0}</value>
+    <comment>Message after a failed compaction. {0} = error message (may be in English).</comment>
+  </data>
+  <data name="Files_DatabaseCurrentSize" xml:space="preserve">
+    <value>Atualmente {0} no disco.</value>
+    <comment>Caption beside the database-size threshold in Settings. {0} = current database size, e.g. '1.3 GB'.</comment>
+  </data>
+  <data name="Files_CompactDatabaseTitle" xml:space="preserve">
+    <value>Compactar o banco de dados de monitoramento</value>
+    <comment>Title of the database dialog opened with 'Compact database now' in Settings.</comment>
+  </data>
+  <data name="Files_CompactDatabaseMessage" xml:space="preserve">
+    <value>O banco de dados tem {0}. A compactação recria o arquivo e devolve o espaço liberado pelo histórico expirado.</value>
+    <comment>Message of the database dialog opened from Settings. {0} = database size, e.g. '1.3 GB'.</comment>
+  </data>
+  <data name="Suspend_Duration5Minutes" xml:space="preserve">
+    <value>5 minutos</value>
+    <comment>Item in the 'Snooze for' and 'Suspend for' selection boxes of notifications and in the dashboard's snooze menu. Keep short.</comment>
+  </data>
+  <data name="Suspend_Duration15Minutes" xml:space="preserve">
+    <value>15 minutos</value>
+    <comment>Item in the 'Suspend for' selection box of notifications. Keep short.</comment>
+  </data>
+  <data name="Suspend_Duration30Minutes" xml:space="preserve">
+    <value>30 minutos</value>
+    <comment>Item in the 'Snooze for' and 'Suspend for' selection boxes of notifications and in the dashboard's snooze menu. Keep short.</comment>
+  </data>
+  <data name="Suspend_Duration1Hour" xml:space="preserve">
+    <value>1 hora</value>
+    <comment>Item in the 'Snooze for' and 'Suspend for' selection boxes of notifications and in the dashboard's snooze menu. Keep short.</comment>
+  </data>
+  <data name="Suspend_Duration1Day" xml:space="preserve">
+    <value>1 dia</value>
+    <comment>Item in the 'Snooze for' selection box of notifications and in the dashboard's snooze menu. Keep short.</comment>
+  </data>
+  <data name="Suspend_Duration1Week" xml:space="preserve">
+    <value>1 semana</value>
+    <comment>Item in the 'Snooze for' selection box of notifications and in the dashboard's snooze menu. Keep short.</comment>
+  </data>
+  <data name="Suspend_UntilIResumeIt" xml:space="preserve">
+    <value>Até eu retomar</value>
+    <comment>Last item in the 'Suspend for' selection box of notifications: the process stays suspended until the user resumes it. Keep short.</comment>
+  </data>
+  <data name="Suspend_GateTimeout" xml:space="preserve">
+    <value>Tempo esgotado aguardando a conclusão de outra suspensão ou retomada.</value>
+    <comment>Error shown in the dashboard after 'Could not resume ...:' when another suspend or resume kept the process list locked too long.</comment>
+  </data>
+  <data name="Toast_SnoozeFor" xml:space="preserve">
+    <value>Adiar por</value>
+    <comment>Title of the duration selection box in an alert notification. Keep short.</comment>
+  </data>
+  <data name="Toast_SuspendFor" xml:space="preserve">
+    <value>Suspender por</value>
+    <comment>Title of the duration selection box in a notification that offers to suspend a process. Keep short.</comment>
+  </data>
+  <data name="Toast_SuspendProcess" xml:space="preserve">
+    <value>Suspender {0}</value>
+    <comment>Notification button that suspends the process. {0} = process name, e.g. 'HandBrake'. Keep short.</comment>
+  </data>
+  <data name="Toast_SnoozeProcess" xml:space="preserve">
+    <value>Adiar {0}</value>
+    <comment>Notification button that silences alerts for one process. {0} = process name, e.g. 'HandBrake'. Keep short.</comment>
+  </data>
+  <data name="Toast_SnoozeThisDisk" xml:space="preserve">
+    <value>Adiar este disco</value>
+    <comment>Notification button on a drive endurance warning that silences it for the chosen time. Keep short.</comment>
+  </data>
+  <data name="Toast_SnoozeAllAlerts" xml:space="preserve">
+    <value>Adiar todos os alertas</value>
+    <comment>Notification button that silences every alert for the chosen time. Keep short.</comment>
+  </data>
+  <data name="Toast_Dismiss" xml:space="preserve">
+    <value>Descartar</value>
+    <comment>Notification button that dismisses the alert or warning. Keep short.</comment>
+  </data>
+  <data name="Toast_SuspendNow" xml:space="preserve">
+    <value>Suspender agora</value>
+    <comment>Notification button that confirms suspending a process for an auto-suspend rule. Keep short.</comment>
+  </data>
+  <data name="Toast_Ignore" xml:space="preserve">
+    <value>Ignorar</value>
+    <comment>Notification button that declines suspending a process. Keep short.</comment>
+  </data>
+  <data name="Toast_Resume" xml:space="preserve">
+    <value>Retomar</value>
+    <comment>Notification button that resumes a suspended process. Keep short.</comment>
+  </data>
+  <data name="Toast_HighWritesTitle" xml:space="preserve">
+    <value>Gravações lógicas altas: {0}</value>
+    <comment>Notification title when one process writes more than its hourly limit. {0} = process name, e.g. 'HandBrake'.</comment>
+  </data>
+  <data name="Toast_HighCombinedWritesTitle" xml:space="preserve">
+    <value>Gravações lógicas combinadas altas</value>
+    <comment>Notification title when all processes together write more than their hourly limit.</comment>
+  </data>
+  <data name="Toast_WriteWindows" xml:space="preserve">
+    <value>5m: {0}, 15m: {1}, 30m: {2}, 24h: {3}</value>
+    <comment>Start of several notification texts: amount written in the last 5 minutes, 15 minutes, 30 minutes and 24 hours. {0}-{3} = sizes, e.g. '1.2 GB'. Keep it compact; m = minutes, h = hours.</comment>
+  </data>
+  <data name="Toast_HourLimitBody" xml:space="preserve">
+    <value>{0}. Limite de 1h: {1}.</value>
+    <comment>Notification text for an hourly write alert. {0} = the recent-writes summary (Toast_WriteWindows); {1} = hourly limit, e.g. '5 GB'. 1h = one hour.</comment>
+  </data>
+  <data name="Toast_DayLimitBody" xml:space="preserve">
+    <value>{0}. Limite de 24h: {1}.</value>
+    <comment>Notification text for a daily drive-write warning. {0} = the recent-writes summary (Toast_WriteWindows); {1} = daily limit, e.g. '100 GB'. 24h = 24 hours.</comment>
+  </data>
+  <data name="Toast_DayCriticalLimitBody" xml:space="preserve">
+    <value>{0}. Limite crítico de 24h: {1}.</value>
+    <comment>Notification text when a drive passes its critical daily write limit. {0} = the recent-writes summary (Toast_WriteWindows); {1} = critical daily limit, e.g. '250 GB'.</comment>
+  </data>
+  <data name="Toast_SsdWearBody" xml:space="preserve">
+    <value>Durabilidade SMART usada: {0:0.#}% (aviso em {1:0.#}%). Faça backup dos dados e planeje a substituição.</value>
+    <comment>Notification text for an SSD wear alert. {0} = percentage of rated endurance used, e.g. '92'; {1} = warning threshold percentage, e.g. '85'. SMART is a technology name.</comment>
+  </data>
+  <data name="Toast_ProjectedLifeBody" xml:space="preserve">
+    <value>Vida útil projetada: ~{0} na taxa de gravação recente.</value>
+    <comment>Notification text for a drive endurance projection. {0} = remaining time, e.g. '3.2 years' or '6 months' (Toast_Years, Toast_Months, Toast_OneMonth). ~ means approximately.</comment>
+  </data>
+  <data name="Toast_ProjectedLifeUnknownBody" xml:space="preserve">
+    <value>Vida útil projetada: ~tempo desconhecido na taxa de gravação recente.</value>
+    <comment>Notification text for a drive endurance projection when the remaining time cannot be estimated.</comment>
+  </data>
+  <data name="Toast_UnknownTime" xml:space="preserve">
+    <value>tempo desconhecido</value>
+    <comment>Remaining drive life when it cannot be estimated, as a phrase inside a sentence.</comment>
+  </data>
+  <data name="Toast_Years" xml:space="preserve">
+    <value>{0:0.0} anos</value>
+    <comment>Remaining drive life in a notification. {0} = number of years, 1 or more, e.g. '3.2'.</comment>
+  </data>
+  <data name="Toast_OneMonth" xml:space="preserve">
+    <value>1 mês</value>
+    <comment>Remaining drive life of one month in a notification.</comment>
+  </data>
+  <data name="Toast_Months" xml:space="preserve">
+    <value>{0} meses</value>
+    <comment>Remaining drive life in a notification. {0} = number of months, 2 to 12.</comment>
+  </data>
+  <data name="Toast_ControllerErrorBody" xml:space="preserve">
+    <value>O Windows registrou {0:0} erro do evento 11 de Disk. Faça backup dos dados; verifique o cabo, a porta, a alimentação, o gabinete ou a controladora.</value>
+    <comment>Notification text when Windows logged one storage controller error. {0} = 1. 'Disk event 11' names the Windows event (source Disk, ID 11).</comment>
+  </data>
+  <data name="Toast_ControllerErrorsBody" xml:space="preserve">
+    <value>O Windows registrou {0:0} erros do evento 11 de Disk. Faça backup dos dados; verifique o cabo, a porta, a alimentação, o gabinete ou a controladora.</value>
+    <comment>Notification text when Windows logged several storage controller errors. {0} = number of errors, e.g. '3'. 'Disk event 11' names the Windows event (source Disk, ID 11).</comment>
+  </data>
+  <data name="Toast_SuspendConfirmBody" xml:space="preserve">
+    <value>{0}. Limite de 1h: {1:0.#} GB. Suspender?</value>
+    <comment>Notification text asking whether to suspend a process. {0} = the recent-writes summary (Toast_WriteWindows); {1} = hourly limit in GB, e.g. '5'.</comment>
+  </data>
+  <data name="Toast_SuspendedTitle" xml:space="preserve">
+    <value>{0} suspenso</value>
+    <comment>Notification title after an auto-suspend rule suspended a process. {0} = process name, e.g. 'HandBrake'.</comment>
+  </data>
+  <data name="Toast_AutoSuspendedTimedBody" xml:space="preserve">
+    <value>{0}. Limite de 1h: {1:0.#} GB. Será retomado em {2} min.</value>
+    <comment>Notification text after an auto-suspend. {0} = the recent-writes summary (Toast_WriteWindows); {1} = hourly limit in GB, e.g. '5'; {2} = minutes until the process resumes automatically, e.g. '30'.</comment>
+  </data>
+  <data name="Toast_AutoSuspendedManualBody" xml:space="preserve">
+    <value>{0}. Limite de 1h: {1:0.#} GB. Retome manualmente.</value>
+    <comment>Notification text after an auto-suspend that lasts until the user resumes the process. {0} = the recent-writes summary (Toast_WriteWindows); {1} = hourly limit in GB, e.g. '5'.</comment>
+  </data>
+  <data name="Toast_CouldNotSuspendTitle" xml:space="preserve">
+    <value>Não foi possível suspender {0}</value>
+    <comment>Notification title when Windows refused to suspend a process. {0} = process name, e.g. 'HandBrake'.</comment>
+  </data>
+  <data name="Toast_AccessDeniedBody" xml:space="preserve">
+    <value>Limite de gravação excedido; acesso negado. Pode ser necessário executar como administrador.</value>
+    <comment>Notification text when Windows refused to suspend a process. Elevation = running as administrator.</comment>
+  </data>
+  <data name="Toast_NotSuspendedTitle" xml:space="preserve">
+    <value>{0} não suspenso</value>
+    <comment>Notification title when a process could not be suspended or was released again. {0} = process name, e.g. 'HandBrake'.</comment>
+  </data>
+  <data name="Toast_ProcessExitedBody" xml:space="preserve">
+    <value>Limite de gravação excedido, mas o processo já tinha sido encerrado.</value>
+    <comment>Notification text when a process exited before it could be suspended.</comment>
+  </data>
+  <data name="Toast_StillSuspendedTitle" xml:space="preserve">
+    <value>{0} ainda suspenso</value>
+    <comment>Notification title when some instances of a process could not be resumed after the suspension interval. {0} = process name, e.g. 'HandBrake'.</comment>
+  </data>
+  <data name="Toast_ResumePartialBody" xml:space="preserve">
+    <value>Suspensão expirada. Instâncias retomadas: {0}; não retomadas: {1} (continuam listadas); o DAM tenta novamente a cada 5 minutos.</value>
+    <comment>Notification text. {0} = number of process instances resumed, e.g. '2'; {1} = number still suspended, e.g. '1'. DAM = Disk Activity Monitor.</comment>
+  </data>
+  <data name="Toast_ResumeFailedBody" xml:space="preserve">
+    <value>Suspensão expirada. Instâncias não retomadas: {0} (continuam listadas); o DAM tenta novamente a cada 5 minutos.</value>
+    <comment>Notification text. {0} = number of process instances still suspended, e.g. '1'. DAM = Disk Activity Monitor.</comment>
+  </data>
+  <data name="Toast_ResumedTitle" xml:space="preserve">
+    <value>{0} retomado</value>
+    <comment>Notification title when a suspension interval ended and the process runs again. {0} = process name, e.g. 'HandBrake'.</comment>
+  </data>
+  <data name="Toast_ResumedBody" xml:space="preserve">
+    <value>Suspensão expirada; processo retomado automaticamente.</value>
+    <comment>Notification text when a suspension interval ended.</comment>
+  </data>
+  <data name="Toast_NoLongerSuspendedTitle" xml:space="preserve">
+    <value>{0} não está mais suspenso</value>
+    <comment>Notification title when a suspension interval ended but the process had already exited or been resumed. {0} = process name, e.g. 'HandBrake'.</comment>
+  </data>
+  <data name="Toast_NoLongerSuspendedBody" xml:space="preserve">
+    <value>Suspensão expirada; o processo foi encerrado ou já tinha sido retomado.</value>
+    <comment>Notification text when a suspension interval ended.</comment>
+  </data>
+  <data name="Toast_NotRecordedReleasedBody" xml:space="preserve">
+    <value>O DAM não conseguiu salvar a suspensão no banco de dados, então retomou o processo.</value>
+    <comment>Notification text (title Toast_NotSuspendedTitle). DAM = Disk Activity Monitor.</comment>
+  </data>
+  <data name="Toast_StillSuspendedRecordedTitle" xml:space="preserve">
+    <value>{0} ainda está suspenso</value>
+    <comment>Notification title when a suspension could not be saved at first and the process stays suspended. {0} = process name, e.g. 'HandBrake'.</comment>
+  </data>
+  <data name="Toast_NotRecordedListedBody" xml:space="preserve">
+    <value>O DAM não conseguiu salvar a suspensão de início nem desfazê-la. O PID {0} agora está listado como suspenso; retome-o pelo painel.</value>
+    <comment>Notification text. {0} = comma-separated Windows process IDs, e.g. '4812, 5120'. DAM = Disk Activity Monitor.</comment>
+  </data>
+  <data name="Toast_SuspendedWithoutRecordTitle" xml:space="preserve">
+    <value>{0} está suspenso sem registro</value>
+    <comment>Notification title when a process stays suspended but the app could not record it. {0} = process name, e.g. 'HandBrake'.</comment>
+  </data>
+  <data name="Toast_NotRecordedStrandedBody" xml:space="preserve">
+    <value>O DAM não conseguiu salvar a suspensão nem desfazê-la, então não pode retomar o PID {0}. Retome-o no Monitor de Recursos (clique com o botão direito &gt; Retomar Processo) ou reinicie-o.</value>
+    <comment>Notification text. {0} = comma-separated Windows process IDs, e.g. '4812, 5120'. DAM = Disk Activity Monitor. 'Resource Monitor' and 'Resume Process' are the names Windows shows; use the names of the Windows version in your language.</comment>
+  </data>
+  <data name="Tray_OpenDashboard" xml:space="preserve">
+    <value>Abrir painel</value>
+    <comment>Command in the tray icon's right-click menu.</comment>
+  </data>
+  <data name="Tray_OpenDataFolder" xml:space="preserve">
+    <value>Abrir pasta de dados</value>
+    <comment>Command in the tray icon's right-click menu that opens the folder holding the database and logs.</comment>
+  </data>
+  <data name="Tray_Exit" xml:space="preserve">
+    <value>Sair</value>
+    <comment>Command in the tray icon's right-click menu that closes the app.</comment>
+  </data>
+  <data name="Tray_TooltipWrittenToday" xml:space="preserve">
+    <value>{0} hoje: {1} gravados</value>
+    <comment>Second line of the tray icon tooltip, under 'Disk Activity Monitor'. {0} = drive letter(s) or drive name, e.g. 'C:'; {1} = amount written today, e.g. '12.4 GB'. Windows cuts the whole tooltip at 63 characters, so keep it short.</comment>
+  </data>
+  <data name="Updates_ChecksDisabledTitle" xml:space="preserve">
+    <value>As verificações de atualização estão desabilitadas</value>
+    <comment>Title of the application update dialog.</comment>
+  </data>
+  <data name="Updates_ChecksDisabledMessage" xml:space="preserve">
+    <value>Escolha Automático ou Só quando eu pedir em Configurações &gt; Atualizações, salve as configurações e tente novamente.</value>
+    <comment>Message in the application update dialog. 'Automatic' and 'Only when I ask' are options of the update-check setting and 'Settings &gt; Updates' is its section; use the same translations as there.</comment>
+  </data>
+  <data name="Updates_CheckingTitle" xml:space="preserve">
+    <value>Verificando atualizações</value>
+    <comment>Title of the application update dialog while it checks GitHub.</comment>
+  </data>
+  <data name="Updates_CheckingMessage" xml:space="preserve">
+    <value>Lendo a versão oficial do Disk Activity Monitor no GitHub...</value>
+    <comment>Message in the application update dialog while it checks GitHub.</comment>
+  </data>
+  <data name="Updates_CheckFailedTitle" xml:space="preserve">
+    <value>A verificação de atualização não foi concluída</value>
+    <comment>Title of the application update dialog.</comment>
+  </data>
+  <data name="Updates_CheckFailedMessage" xml:space="preserve">
+    <value>O Disk Activity Monitor não conseguiu ler as informações da versão oficial no GitHub. Verifique sua conexão e tente novamente.</value>
+    <comment>Message in the application update dialog.</comment>
+  </data>
+  <data name="Updates_UpToDateTitle" xml:space="preserve">
+    <value>O Disk Activity Monitor está atualizado</value>
+    <comment>Title of the application update dialog.</comment>
+  </data>
+  <data name="Updates_UpToDateMessage" xml:space="preserve">
+    <value>Você está executando a versão {0}, a versão oficial mais recente.</value>
+    <comment>Message in the application update dialog. {0} = installed version, e.g. '1.4.2'.</comment>
+  </data>
+  <data name="Updates_UnverifiedTitle" xml:space="preserve">
+    <value>Não foi possível verificar o instalador da atualização</value>
+    <comment>Title of the application update dialog.</comment>
+  </data>
+  <data name="Updates_UnverifiedMessage" xml:space="preserve">
+    <value>A versão {0} está disponível, mas o GitHub não forneceu exatamente um instalador compatível com a arquitetura e com metadados SHA-256 válidos. Nada foi baixado.</value>
+    <comment>Message in the application update dialog. {0} = newest version, e.g. '1.5.0'. SHA-256 is a technical name.</comment>
+  </data>
+  <data name="Updates_AvailableTitle" xml:space="preserve">
+    <value>O Disk Activity Monitor {0} está disponível</value>
+    <comment>Title of the application update dialog. {0} = new version, e.g. '1.5.0'.</comment>
+  </data>
+  <data name="Updates_AvailableMessage" xml:space="preserve">
+    <value>Você está executando a versão {0}. O instalador compatível com a arquitetura tem {1} MB e traz um resumo SHA-256 do GitHub.</value>
+    <comment>Message in the application update dialog. {0} = installed version, e.g. '1.4.2'; {1} = installer size in MB, e.g. '42.5'.</comment>
+  </data>
+  <data name="Updates_NoReleaseNotes" xml:space="preserve">
+    <value>Nenhuma nota de versão foi fornecida.</value>
+    <comment>Shown in the release notes box of the application update dialog when the release has none.</comment>
+  </data>
+  <data name="Updates_Downloading" xml:space="preserve">
+    <value>Baixando {0}...</value>
+    <comment>Status line in the application update dialog. {0} = installer file name, e.g. 'DiskActivityMonitor-1.5.0-x64.msi'.</comment>
+  </data>
+  <data name="Updates_DownloadProgress" xml:space="preserve">
+    <value>{0} de {1} MB baixados</value>
+    <comment>Progress line in the application update dialog. {0} = megabytes downloaded, e.g. '12.5'; {1} = total megabytes, e.g. '42.5'.</comment>
+  </data>
+  <data name="Updates_DownloadVerificationFailed" xml:space="preserve">
+    <value>O instalador baixado falhou na verificação final de tamanho ou SHA-256 e foi excluído.</value>
+    <comment>Status line in the application update dialog.</comment>
+  </data>
+  <data name="Updates_DownloadComplete" xml:space="preserve">
+    <value>Download concluído. A verificação de tamanho e SHA-256 do GitHub foi aprovada.</value>
+    <comment>Status line in the application update dialog.</comment>
+  </data>
+  <data name="Updates_InstallAndExit" xml:space="preserve">
+    <value>Instalar e sair</value>
+    <comment>Main button of the application update dialog once the installer is downloaded. Keep short.</comment>
+  </data>
+  <data name="Updates_DownloadCanceled" xml:space="preserve">
+    <value>Download cancelado.</value>
+    <comment>Status line in the application update dialog.</comment>
+  </data>
+  <data name="Updates_Reverifying" xml:space="preserve">
+    <value>Verificando o instalador novamente antes de iniciar...</value>
+    <comment>Status line in the application update dialog.</comment>
+  </data>
+  <data name="Updates_InstallerMismatch" xml:space="preserve">
+    <value>O instalador não corresponde mais ao tamanho e aos metadados SHA-256 do GitHub. Ele foi excluído e não foi iniciado.</value>
+    <comment>Status line in the application update dialog.</comment>
+  </data>
+  <data name="Updates_InstallerNotStarted" xml:space="preserve">
+    <value>O instalador da atualização não foi iniciado. O Disk Activity Monitor continua aberto.</value>
+    <comment>Status line in the application update dialog.</comment>
+  </data>
+  <data name="Updates_InstallerStartFailed" xml:space="preserve">
+    <value>O instalador da atualização não foi iniciado: {0}</value>
+    <comment>Status line in the application update dialog. {0} = error message from the system (may be in English).</comment>
+  </data>
+  <data name="Updates_SkippedVersion" xml:space="preserve">
+    <value>Versão {0} ignorada.</value>
+    <comment>Status line under Settings &gt; Updates after 'Skip this version'. {0} = skipped version, e.g. '1.5.0'.</comment>
+  </data>
+  <data name="Updates_ChooseModeFirst" xml:space="preserve">
+    <value>Escolha Automático ou Só quando eu pedir e salve as configurações antes de verificar.</value>
+    <comment>Status line under Settings &gt; Updates when 'Check now' is clicked while checks are off. 'Automatic' and 'Only when I ask' are options of the update-check setting; use the same translations as there.</comment>
+  </data>
+  <data name="Main_ChooseColorFor" xml:space="preserve">
+    <value>Escolher cor para {0}</value>
+    <comment>Screen-reader name of the color button on each row of the Configure chart dialog. {0} = chart series name, e.g. "C: read" or "Average".</comment>
+  </data>
+  <data name="Main_ProcessRowAutomationName" xml:space="preserve">
+    <value>{0}, {1} gravados. Mostrar arquivos</value>
+    <comment>Screen-reader name of a row in the "Top application write requests" list; activating it opens the per-file breakdown. {0} = process name, e.g. "chrome"; {1} = amount written, e.g. "1.2 GB".</comment>
+  </data>
+  <data name="Main_IncludeDiskInFileActivity" xml:space="preserve">
+    <value>Incluir {0} na atividade de arquivos</value>
+    <comment>Screen-reader name of a disk filter check box in the file activity view. {0} = drive name, e.g. "C:  (Samsung SSD 980)".</comment>
+  </data>
+  <data name="Main_LiveTailThisFile" xml:space="preserve">
+    <value>Acompanhar este arquivo ao vivo</value>
+    <comment>Tooltip of the eye button on a file row in the per-file breakdown; it streams new lines of the file as they are written.</comment>
+  </data>
+  <data name="Main_FileTypeCannotBeTailed" xml:space="preserve">
+    <value>Este tipo de arquivo está na lista de extensões binárias, então não pode ser acompanhado como texto</value>
+    <comment>Tooltip of the disabled eye (live tail) button on a file row whose extension is configured as binary.</comment>
+  </data>
+  <data name="Main_LiveTailFile" xml:space="preserve">
+    <value>Acompanhar {0} ao vivo</value>
+    <comment>Screen-reader name of the eye (live tail) button on a file row. {0} = file name, e.g. "app.log".</comment>
+  </data>
+  <data name="Main_CopyFullPathFor" xml:space="preserve">
+    <value>Copiar caminho completo de {0}</value>
+    <comment>Screen-reader name of the copy-path button on a file row. {0} = file name, e.g. "app.log".</comment>
+  </data>
+  <data name="Main_OpenContainingFolderFor" xml:space="preserve">
+    <value>Abrir pasta de {0}</value>
+    <comment>Screen-reader name of the open-folder button on a file row. {0} = file name, e.g. "app.log".</comment>
+  </data>
+  <data name="Main_FindProcessesHoldingFileOpen" xml:space="preserve">
+    <value>Descobrir processos que estão com {0} aberto</value>
+    <comment>Screen-reader name of the handle-trace button on a file row. {0} = file name, e.g. "app.log".</comment>
+  </data>
+  <data name="Main_DeleteFileNamed" xml:space="preserve">
+    <value>Excluir {0}</value>
+    <comment>Screen-reader name of the delete button on a file row. {0} = file name, e.g. "app.log".</comment>
+  </data>
+  <data name="Main_RangeLastMinute" xml:space="preserve">
+    <value>Último minuto</value>
+    <comment>Item in the time-range drop-down of "Top application write requests" (150 px wide; keep short).</comment>
+  </data>
+  <data name="Main_RangeLast5Minutes" xml:space="preserve">
+    <value>Últimos 5 minutos</value>
+    <comment>Item in the time-range drop-down of "Top application write requests" (150 px wide; keep short).</comment>
+  </data>
+  <data name="Main_RangeLast15Minutes" xml:space="preserve">
+    <value>Últimos 15 minutos</value>
+    <comment>Item in the time-range drop-down of "Top application write requests" (150 px wide; keep short).</comment>
+  </data>
+  <data name="Main_RangeLast30Minutes" xml:space="preserve">
+    <value>Últimos 30 minutos</value>
+    <comment>Item in the time-range drop-down of "Top application write requests" (150 px wide; keep short).</comment>
+  </data>
+  <data name="Main_RangeLastHour" xml:space="preserve">
+    <value>Última hora</value>
+    <comment>Item in the time-range drop-down of "Top application write requests" (150 px wide; keep short).</comment>
+  </data>
+  <data name="Main_RangeLast3Hours" xml:space="preserve">
+    <value>Últimas 3 horas</value>
+    <comment>Item in the time-range drop-down of "Top application write requests" (150 px wide; keep short).</comment>
+  </data>
+  <data name="Main_RangeLast6Hours" xml:space="preserve">
+    <value>Últimas 6 horas</value>
+    <comment>Item in the time-range drop-down of "Top application write requests" (150 px wide; keep short).</comment>
+  </data>
+  <data name="Main_RangeLast12Hours" xml:space="preserve">
+    <value>Últimas 12 horas</value>
+    <comment>Item in the time-range drop-down of "Top application write requests" (150 px wide; keep short).</comment>
+  </data>
+  <data name="Main_RangeLast24Hours" xml:space="preserve">
+    <value>Últimas 24 horas</value>
+    <comment>Item in the time-range drop-down of "Top application write requests" (150 px wide; keep short). Also starts the subtitle of the per-file breakdown.</comment>
+  </data>
+  <data name="Main_RangePastWeek" xml:space="preserve">
+    <value>Última semana</value>
+    <comment>Item in the time-range drop-down of "Top application write requests" (150 px wide; keep short).</comment>
+  </data>
+  <data name="Main_RangePast2Weeks" xml:space="preserve">
+    <value>Últimas 2 semanas</value>
+    <comment>Item in the time-range drop-down of "Top application write requests" (150 px wide; keep short).</comment>
+  </data>
+  <data name="Main_RangePastMonth" xml:space="preserve">
+    <value>Último mês</value>
+    <comment>Item in the time-range drop-down of "Top application write requests" (150 px wide; keep short).</comment>
+  </data>
+  <data name="Main_RangePast6Months" xml:space="preserve">
+    <value>Últimos 6 meses</value>
+    <comment>Item in the time-range drop-down of "Top application write requests" (150 px wide; keep short).</comment>
+  </data>
+  <data name="Main_RangePastYear" xml:space="preserve">
+    <value>Último ano</value>
+    <comment>Item in the time-range drop-down of "Top application write requests" (150 px wide; keep short).</comment>
+  </data>
+  <data name="Main_TimesShownInLocalTime" xml:space="preserve">
+    <value>Horários mostrados no horário local ({0})</value>
+    <comment>Caption under the "Total written over time" chart title. {0} = Windows time zone id, shown as is, e.g. "Pacific Standard Time".</comment>
+  </data>
+  <data name="Main_PanelWrittenToday" xml:space="preserve">
+    <value>Gravado hoje</value>
+    <comment>Title a dashboard card shows while it is collapsed (the "WRITTEN TODAY" summary card); also used in the card's Expand/Collapse button name.</comment>
+  </data>
+  <data name="Main_PanelLast24Hours" xml:space="preserve">
+    <value>Últimas 24 horas</value>
+    <comment>Title a dashboard card shows while it is collapsed (the "LAST 24 HOURS" summary card); also used in the card's Expand/Collapse button name.</comment>
+  </data>
+  <data name="Main_PanelLast7Days" xml:space="preserve">
+    <value>Últimos 7 dias</value>
+    <comment>Title a dashboard card shows while it is collapsed (the "LAST 7 DAYS" summary card); also used in the card's Expand/Collapse button name.</comment>
+  </data>
+  <data name="Main_PanelSsdEndurance" xml:space="preserve">
+    <value>Durabilidade do SSD</value>
+    <comment>Title the SSD endurance cards show while collapsed; also used in the card's Expand/Collapse button name.</comment>
+  </data>
+  <data name="Main_PanelDiskThroughput" xml:space="preserve">
+    <value>Taxa de transferência do disco</value>
+    <comment>Title the "Disk throughput (MB/s)" card shows while collapsed; also used in the card's Expand/Collapse button name.</comment>
+  </data>
+  <data name="Main_CollapsePanel" xml:space="preserve">
+    <value>Recolher {0}</value>
+    <comment>Tooltip and screen-reader name of the chevron button at the top right of an expanded dashboard card. {0} = card title, e.g. "Alert center".</comment>
+  </data>
+  <data name="Main_ExpandPanel" xml:space="preserve">
+    <value>Expandir {0}</value>
+    <comment>Tooltip and screen-reader name of the chevron button of a collapsed dashboard card. {0} = card title, e.g. "Alert center".</comment>
+  </data>
+  <data name="Main_AllDisks" xml:space="preserve">
+    <value>Todos os discos</value>
+    <comment>First entry of the "Disk" drop-down at the top of the dashboard; shows every drive combined.</comment>
+  </data>
+  <data name="Main_NoDisksDetected" xml:space="preserve">
+    <value>Nenhum disco detectado ainda - inicie o serviço coletor.</value>
+    <comment>Subtitle under the app name in the dashboard header when the database has no drives yet.</comment>
+  </data>
+  <data name="Main_MediaUnknown" xml:space="preserve">
+    <value>mídia desconhecida</value>
+    <comment>Media type shown in a drive picker entry when Windows does not report whether the drive is an SSD or HDD (in place of "SSD", "HDD" or "Optane/SCM").</comment>
+  </data>
+  <data name="Main_DiskChoice" xml:space="preserve">
+    <value>{0}  -  {1}</value>
+    <comment>Entry in the dashboard "Disk" drop-down and the tray-tooltip drive picker in Settings. {0} = drive name, e.g. "C:  (Samsung SSD 980)"; {1} = media type, e.g. "SSD".</comment>
+  </data>
+  <data name="Main_DiskChoiceNotConnected" xml:space="preserve">
+    <value>{0}  -  {1}  -  não conectado</value>
+    <comment>Entry in the dashboard "Disk" drop-down and the tray-tooltip drive picker for a drive that is recorded but not attached now. {0} = drive name, e.g. "E:  (WD Elements)"; {1} = media type, e.g. "HDD".</comment>
+  </data>
+  <data name="Main_ChartAverage" xml:space="preserve">
+    <value>Média</value>
+    <comment>Bar label in the "Disk throughput" chart and series name in its Configure chart dialog (short).</comment>
+  </data>
+  <data name="Main_ChartMedian" xml:space="preserve">
+    <value>Mediana</value>
+    <comment>Bar label in the "Disk throughput" chart and series name in its Configure chart dialog (short).</comment>
+  </data>
+  <data name="Main_ChartPeak" xml:space="preserve">
+    <value>Pico</value>
+    <comment>Bar label in the "Disk throughput" chart and series name in its Configure chart dialog (short).</comment>
+  </data>
+  <data name="Main_MonitoringCoverage" xml:space="preserve">
+    <value>Cobertura do monitoramento: {0:0.#}% ({1:N0} de {2:N0} min).</value>
+    <comment>Coverage line under the "Disk throughput" chart. {0} = share of the period the collector was running, e.g. 97.5; {1} = monitored minutes, e.g. 1,404; {2} = minutes in the selected period, e.g. 1,440. Keep the format specifiers.</comment>
+  </data>
+  <data name="Main_NoMonitoredThroughput" xml:space="preserve">
+    <value>Ainda não há taxa de transferência monitorada disponível.</value>
+    <comment>Sentence appended after the monitoring coverage line under the "Disk throughput" chart when nothing has been recorded in the period.</comment>
+  </data>
+  <data name="Main_CalendarAverageWithheld" xml:space="preserve">
+    <value>A média e a mediana são por minuto monitorado; a média por calendário foi omitida.</value>
+    <comment>Sentence appended after the monitoring coverage line under the "Disk throughput" chart when coverage is too low for a calendar average.</comment>
+  </data>
+  <data name="Main_CalendarAverage" xml:space="preserve">
+    <value>Média por calendário: {0} MB/s.</value>
+    <comment>Sentence appended after the monitoring coverage line under the "Disk throughput" chart. {0} = average rate over the whole period, e.g. "12.5".</comment>
+  </data>
+  <data name="Main_RollingCoverage" xml:space="preserve">
+    <value>Cobertura do monitoramento na janela móvel de {0} dias: {1:0.#}% ({2:N0} de {3:N0} min).</value>
+    <comment>Coverage sentence in the SSD endurance cards. {0} = window length in days, e.g. 30; {1} = coverage percent, e.g. 97.5; {2} = monitored minutes; {3} = minutes in the window.</comment>
+  </data>
+  <data name="Main_CoverageSinceCollectionBegan" xml:space="preserve">
+    <value>Cobertura do monitoramento desde o início da coleta: {0:0.#}% ({1:N0} de {2:N0} min).</value>
+    <comment>Coverage sentence in the SSD endurance cards while less history than the rolling window exists. {0} = coverage percent, e.g. 97.5; {1} = monitored minutes; {2} = minutes since the first sample.</comment>
+  </data>
+  <data name="Main_RollingCoverageExplanation" xml:space="preserve">
+    <value>Ela só muda à medida que minutos monitorados ou ausentes entram ou saem da janela móvel.</value>
+    <comment>Sentence appended after the rolling monitoring coverage sentence in the SSD endurance footnote.</comment>
+  </data>
+  <data name="Main_SeriesRead" xml:space="preserve">
+    <value>{0} leitura</value>
+    <comment>Legend entry of the live disk activity chart and series name in its Configure chart dialog. {0} = drive letters or name, e.g. "C:".</comment>
+  </data>
+  <data name="Main_SeriesWrite" xml:space="preserve">
+    <value>{0} gravação</value>
+    <comment>Legend entry of the live disk activity chart and series name in its Configure chart dialog. {0} = drive letters or name, e.g. "C:".</comment>
+  </data>
+  <data name="Main_LiveDiskCurrentForDisk" xml:space="preserve">
+    <value>{0}  L {1}  G {2} MB/s</value>
+    <comment>Current rate of one drive in the line under the live disk activity chart when several drives are shown. {0} = drive, e.g. "C:"; R = read, W = write (one-letter abbreviations); {1}, {2} = rates, e.g. "1.25".</comment>
+  </data>
+  <data name="Main_LiveDiskCaption" xml:space="preserve">
+    <value>Taxa de transferência física de leitura/gravação dos últimos {0:N0} min de amostras detalhadas do coletor</value>
+    <comment>Caption under the "Live disk activity" title. {0} = minutes shown, e.g. 10.</comment>
+  </data>
+  <data name="Main_LiveDiskNotConnected" xml:space="preserve">
+    <value>Não conectado - sem taxa de transferência atual.</value>
+    <comment>Line under the live disk activity chart when the selected drive is not attached.</comment>
+  </data>
+  <data name="Main_LiveDiskWaiting" xml:space="preserve">
+    <value>Aguardando a próxima amostra detalhada do coletor.</value>
+    <comment>Line under the live disk activity chart before the first sample arrives.</comment>
+  </data>
+  <data name="Main_LiveDiskNowSingle" xml:space="preserve">
+    <value>Agora  Leitura {0} MB/s   Gravação {1} MB/s</value>
+    <comment>Current rate line under the live disk activity chart for one drive. {0} = read rate, e.g. "1.25"; {1} = write rate, e.g. "0.4".</comment>
+  </data>
+  <data name="Main_LiveDiskNowMultiple" xml:space="preserve">
+    <value>Agora  {0}</value>
+    <comment>Current rate line under the live disk activity chart for several drives. {0} = one entry per drive (see Main_LiveDiskCurrentForDisk) separated by "   |   ".</comment>
+  </data>
+  <data name="Main_ReadAmount" xml:space="preserve">
+    <value>{0} lidos</value>
+    <comment>Sub line under the amount written on the "Written today" and "Last 24 hours" cards. {0} = amount read, e.g. "3.4 GB".</comment>
+  </data>
+  <data name="Main_AveragePerDay" xml:space="preserve">
+    <value>média de {0}/dia</value>
+    <comment>Sub line on the "Last 7 days" card. {0} = average written per day, e.g. "12.3 GB".</comment>
+  </data>
+  <data name="Main_DiskCount" xml:space="preserve">
+    <value>{0:N0} discos</value>
+    <comment>Big value of the SSD endurance summary card when "All disks" is selected. {0} = number of drives, e.g. 3.</comment>
+  </data>
+  <data name="Main_AggregateCombinedRate" xml:space="preserve">
+    <value>combinado {0}/dia; o tempo até o TBW é específico de cada unidade</value>
+    <comment>Sub line of the SSD endurance summary card when "All disks" is selected. {0} = combined amount written per day, e.g. "25 GB".</comment>
+  </data>
+  <data name="Main_AggregateCombinedActivity" xml:space="preserve">
+    <value>Atividade física combinada; o tempo até o TBW é específico de cada unidade.</value>
+    <comment>Sub line of the SSD endurance summary card when "All disks" is selected and nothing was written recently.</comment>
+  </data>
+  <data name="Main_AllDisksSelected" xml:space="preserve">
+    <value>Todos os discos selecionados</value>
+    <comment>Drive name line of the SSD endurance card when "All disks" is selected.</comment>
+  </data>
+  <data name="Main_PerDiskRatings" xml:space="preserve">
+    <value>Valores por disco</value>
+    <comment>Rating badge of the SSD endurance card when "All disks" is selected (TBW ratings are per drive).</comment>
+  </data>
+  <data name="Main_PerDrive" xml:space="preserve">
+    <value>Por unidade</value>
+    <comment>Value shown in the "DRIVE LIFE USED" and "TIME TO TBW RATING" tiles when "All disks" is selected (short).</comment>
+  </data>
+  <data name="Main_AggregateSmartWear" xml:space="preserve">
+    <value>O desgaste SMART e o TBW não podem ser combinados com segurança; selecione um disco para ver a porcentagem de durabilidade dele.</value>
+    <comment>Text under the "DRIVE LIFE USED" tile when "All disks" is selected.</comment>
+  </data>
+  <data name="Main_AggregateProjectionHint" xml:space="preserve">
+    <value>selecione um disco para ver o tempo projetado até o TBW</value>
+    <comment>Text under the "TIME TO TBW RATING" tile when "All disks" is selected (lower case: continues the tile).</comment>
+  </data>
+  <data name="Main_AggregateCoverageNote" xml:space="preserve">
+    <value>Cobertura recente combinada do monitoramento: {0:0.#}%. Os totais de vida útil incluem apenas os discos que os expõem; o desgaste por unidade continua disponível ao selecionar o disco.</value>
+    <comment>Footnote of the SSD endurance card when "All disks" is selected. {0} = combined coverage percent, e.g. 97.5.</comment>
+  </data>
+  <data name="Main_NoLifetimeTotals" xml:space="preserve">
+    <value>Nenhuma unidade expõe totais de gravação da vida útil.</value>
+    <comment>Line under the drive life bar when "All disks" is selected and no drive reports SMART lifetime totals.</comment>
+  </data>
+  <data name="Main_AggregateLifetimeWritten" xml:space="preserve">
+    <value>{0} gravados em {1:N0} disco(s) com dados</value>
+    <comment>Line under the drive life bar when "All disks" is selected. {0} = total lifetime writes, e.g. "45.2 TB"; {1} = number of drives reporting it, e.g. 2.</comment>
+  </data>
+  <data name="Main_AggregateLifetimeWrittenRead" xml:space="preserve">
+    <value>{0} gravados em {1:N0} disco(s) com dados · {2} lidos em {3:N0}</value>
+    <comment>Line under the drive life bar when "All disks" is selected. {0} = total lifetime writes, e.g. "45.2 TB"; {1} = drives reporting writes; {2} = total lifetime reads, e.g. "80 TB"; {3} = drives reporting reads.</comment>
+  </data>
+  <data name="Main_TbwRange" xml:space="preserve">
+    <value>{0:0.#} a {1:0.#} TBW</value>
+    <comment>A drive's TBW endurance rating given as a range; used on its own and inside other endurance sentences. {0} = lower rating, e.g. 150; {1} = upper rating, e.g. 600. TBW = terabytes written (keep as is).</comment>
+  </data>
+  <data name="Main_TbwSingle" xml:space="preserve">
+    <value>{0:0.#} TBW</value>
+    <comment>A drive's TBW endurance rating; used on its own and inside other endurance sentences. {0} = rating, e.g. 600. TBW = terabytes written (keep as is).</comment>
+  </data>
+  <data name="Main_TbwDefaultEstimate" xml:space="preserve">
+    <value>{0} (estimativa padrão)</value>
+    <comment>Noun phrase used inside endurance sentences for an assumed (not configured) rating, e.g. "to 150 to 600 TBW default estimate at 20 GB/day". {0} = rating, e.g. "600 TBW" or "150 to 600 TBW".</comment>
+  </data>
+  <data name="Main_TbwLowerBound" xml:space="preserve">
+    <value>limite inferior de {0:0.#} TBW</value>
+    <comment>Noun phrase used inside endurance sentences after "past the". {0} = lower rating, e.g. 150.</comment>
+  </data>
+  <data name="Main_TbwAssumedLowerBound" xml:space="preserve">
+    <value>limite inferior presumido de {0:0.#} TBW</value>
+    <comment>Noun phrase used inside endurance sentences after "past the" when the rating is the default estimate. {0} = lower rating, e.g. 150.</comment>
+  </data>
+  <data name="Main_RecordedOnlyNote" xml:space="preserve">
+    <value>; as gravações anteriores ao início do monitoramento são desconhecidas, então isto pode ser otimista</value>
+    <comment>Clause appended to the end of an endurance projection when the drive does not report its lifetime writes. Keep the leading "; " (or the equivalent clause separator).</comment>
+  </data>
+  <data name="Main_UpperTimeNoRecentWrites" xml:space="preserve">
+    <value>sem gravações recentes para projetar o tempo até {0:0.#} TBW</value>
+    <comment>Clause used as {1} of Main_PastLowerBound. {0} = upper rating, e.g. 600.</comment>
+  </data>
+  <data name="Main_UpperTimeNeedsCoverage" xml:space="preserve">
+    <value>o tempo até {0:0.#} TBW precisa de mais cobertura de monitoramento</value>
+    <comment>Clause used as {1} of Main_PastLowerBound. {0} = upper rating, e.g. 600.</comment>
+  </data>
+  <data name="Main_Years" xml:space="preserve">
+    <value>{0} anos</value>
+    <comment>Projected years until the TBW rating is reached, in the SSD endurance cards (short). {0} = number, e.g. "4.2" or "100+".</comment>
+  </data>
+  <data name="Main_YearsOver100" xml:space="preserve">
+    <value>100+ anos</value>
+    <comment>Projected years until the TBW rating is reached when both ends of the range exceed 100 years (short).</comment>
+  </data>
+  <data name="Main_YearsRange" xml:space="preserve">
+    <value>{0} a {1} anos</value>
+    <comment>Projected years until the TBW rating range is reached (short). {0} = years to the lower rating, e.g. "2.1"; {1} = years to the upper rating, e.g. "8.4" or "100+".</comment>
+  </data>
+  <data name="Main_WearNoRating" xml:space="preserve">
+    <value>Nenhum TBW nominal definido, então não há tempo até o TBW para projetar.</value>
+    <comment>Sub line of the SSD endurance summary card when the drive has no TBW rating.</comment>
+  </data>
+  <data name="Main_Reached" xml:space="preserve">
+    <value>Atingido</value>
+    <comment>Big value of the SSD endurance summary card and "TIME TO TBW RATING" tile once lifetime writes passed the TBW rating (short).</comment>
+  </data>
+  <data name="Main_WearLifetimeExceeds" xml:space="preserve">
+    <value>as gravações totais já excedem {0}</value>
+    <comment>Sub line of the SSD endurance summary card. {0} = rating, e.g. "600 TBW" or "600 TBW default estimate".</comment>
+  </data>
+  <data name="Main_WearPastLowerBoundProjection" xml:space="preserve">
+    <value>além do {0}; até {1:0.#} TBW a {2}/dia</value>
+    <comment>Sub line of the SSD endurance summary card under the projected years. {0} = Main_TbwLowerBound text, e.g. "150 TBW lower bound"; {1} = upper rating, e.g. 600; {2} = recent amount written per day, e.g. "20 GB".</comment>
+  </data>
+  <data name="Main_WearProjection" xml:space="preserve">
+    <value>até {0} a {1}/dia</value>
+    <comment>Sub line of the SSD endurance summary card under the projected years ("4.2 yrs / to 600 TBW at 20 GB/day"). {0} = rating, e.g. "600 TBW"; {1} = recent amount written per day, e.g. "20 GB".</comment>
+  </data>
+  <data name="Main_LowerBoundReached" xml:space="preserve">
+    <value>Limite inferior atingido</value>
+    <comment>Big value of the SSD endurance summary card and "TIME TO TBW RATING" tile once lifetime writes passed the lower end of the TBW range (short).</comment>
+  </data>
+  <data name="Main_PastLowerBound" xml:space="preserve">
+    <value>além do {0}; {1}</value>
+    <comment>Sub line of the SSD endurance cards once the lower rating is passed. {0} = Main_TbwLowerBound text, e.g. "150 TBW lower bound"; {1} = Main_UpperTimeNoRecentWrites or Main_UpperTimeNeedsCoverage text.</comment>
+  </data>
+  <data name="Main_WearUsingNoRecentWrites" xml:space="preserve">
+    <value>Usando {0}. Nenhuma gravação registrada recentemente, então não há nada para projetar.</value>
+    <comment>Sub line of the SSD endurance summary card. {0} = rating, e.g. "600 TBW default estimate".</comment>
+  </data>
+  <data name="Main_WearUsingCollecting" xml:space="preserve">
+    <value>Usando {0}. Coletando dados para projetar o tempo até o TBW.</value>
+    <comment>Sub line of the SSD endurance summary card while too little data exists. {0} = rating, e.g. "600 TBW default estimate".</comment>
+  </data>
+  <data name="Main_WearProjectionWithheld" xml:space="preserve">
+    <value>Projeção omitida. {0} Exige {1:0.#}%.</value>
+    <comment>Sub line of the SSD endurance summary card when monitoring coverage is too low. {0} = coverage sentence (Main_RollingCoverage or Main_CoverageSinceCollectionBegan); {1} = required coverage percent, e.g. 80.</comment>
+  </data>
+  <data name="Main_TbwNotSet" xml:space="preserve">
+    <value>TBW não definido</value>
+    <comment>Rating badge on the SSD endurance card when the drive has no TBW rating (short).</comment>
+  </data>
+  <data name="Main_TbwEstimated" xml:space="preserve">
+    <value>{0} estimado</value>
+    <comment>Rating badge on the SSD endurance card for an assumed default rating (short). {0} = rating, e.g. "150 to 600 TBW".</comment>
+  </data>
+  <data name="Main_TbwRated" xml:space="preserve">
+    <value>{0} nominal</value>
+    <comment>Rating badge on the SSD endurance card for a configured rating (short). {0} = rating, e.g. "600 TBW".</comment>
+  </data>
+  <data name="Main_ApproxPercentRange" xml:space="preserve">
+    <value>~{0} a {1}</value>
+    <comment>Big value of the "DRIVE LIFE USED" tile when the rating is a range (short). {0}, {1} = percentages, e.g. "12.5%" and "50%".</comment>
+  </data>
+  <data name="Main_SmartWearEstimatedWithSmart" xml:space="preserve">
+    <value>estimado pelas gravações totais ÷ {0}; o SMART da unidade informa {1}% usado (precisão de porcentagem inteira)</value>
+    <comment>Text under the "DRIVE LIFE USED" bar. {0} = rating, e.g. "600 TBW"; {1} = wear the drive reports, e.g. 3.</comment>
+  </data>
+  <data name="Main_SmartWearEstimatedNoSmart" xml:space="preserve">
+    <value>estimado pelas gravações totais ÷ {0}; esta unidade não informa um atributo de desgaste SMART</value>
+    <comment>Text under the "DRIVE LIFE USED" bar. {0} = rating, e.g. "600 TBW".</comment>
+  </data>
+  <data name="Main_SmartWearRemaining" xml:space="preserve">
+    <value>{0}% de durabilidade restante, pelos dados SMART da unidade (precisão de porcentagem inteira)</value>
+    <comment>Text under the "DRIVE LIFE USED" bar. {0} = remaining endurance percent, e.g. 97.</comment>
+  </data>
+  <data name="Main_SmartWearRemainingWithAssumed" xml:space="preserve">
+    <value>{0}% de durabilidade restante, pelos dados SMART da unidade (precisão de porcentagem inteira); as gravações totais correspondem a {1} de {2}, que não é o valor nominal desta unidade</value>
+    <comment>Text under the "DRIVE LIFE USED" bar. {0} = remaining endurance percent, e.g. 97; {1} = share of the assumed rating, e.g. "12.5%" or "3% to 12.5%"; {2} = assumed rating, e.g. "150 to 600 TBW default estimate".</comment>
+  </data>
+  <data name="Main_PercentRange" xml:space="preserve">
+    <value>{0} a {1}</value>
+    <comment>A range of two percentages used inside endurance texts. {0}, {1} = percentages, e.g. "3%" and "12.5%".</comment>
+  </data>
+  <data name="Main_NotApplicable" xml:space="preserve">
+    <value>N/D</value>
+    <comment>Big value of the "DRIVE LIFE USED" tile when the drive reports no wear data (short; "not available").</comment>
+  </data>
+  <data name="Main_SmartWearNoData" xml:space="preserve">
+    <value>Esta unidade não informa dados de durabilidade SMART (comum em discos USB/RAID/virtuais), ou o coletor não tem privilégios de administrador.</value>
+    <comment>Text under the "DRIVE LIFE USED" bar when the drive reports no wear data.</comment>
+  </data>
+  <data name="Main_LifetimeWrittenTotal" xml:space="preserve">
+    <value>{0} gravados no total</value>
+    <comment>Line under the "DRIVE LIFE USED" bar. {0} = lifetime writes the drive reports, e.g. "45.2 TB".</comment>
+  </data>
+  <data name="Main_LifetimeWrittenTotalRead" xml:space="preserve">
+    <value>{0} gravados no total · {1} lidos</value>
+    <comment>Line under the "DRIVE LIFE USED" bar. {0} = lifetime writes, e.g. "45.2 TB"; {1} = lifetime reads, e.g. "80 TB".</comment>
+  </data>
+  <data name="Main_ProjNoRating" xml:space="preserve">
+    <value>nenhum TBW nominal definido; o desgaste SMART acima é a medição da própria unidade</value>
+    <comment>Text under the "TIME TO TBW RATING" tile (lower case: continues the tile).</comment>
+  </data>
+  <data name="Main_ProjLifetimeExceeds" xml:space="preserve">
+    <value>as gravações totais já excedem {0}; um TBW nominal é um orçamento de gravação, então verifique o desgaste SMART para saber a vida útil restante</value>
+    <comment>Text under the "TIME TO TBW RATING" tile. {0} = rating, e.g. "600 TBW".</comment>
+  </data>
+  <data name="Main_ProjPastLowerBound" xml:space="preserve">
+    <value>além do {0}; atinge {1:0.#} TBW a {2}/dia</value>
+    <comment>Text under the "TIME TO TBW RATING" tile. {0} = Main_TbwLowerBound text, e.g. "150 TBW lower bound"; {1} = upper rating, e.g. 600; {2} = recent amount written per day, e.g. "20 GB".</comment>
+  </data>
+  <data name="Main_ProjReaches" xml:space="preserve">
+    <value>atinge {0} a {1}/dia</value>
+    <comment>Text under the "TIME TO TBW RATING" tile for a rating range. {0} = rating, e.g. "150 to 600 TBW"; {1} = recent amount written per day, e.g. "20 GB".</comment>
+  </data>
+  <data name="Main_ProjReachesAbout" xml:space="preserve">
+    <value>atinge {0} por volta de {1:MMM yyyy}, a {2}/dia</value>
+    <comment>Text under the "TIME TO TBW RATING" tile. {0} = rating, e.g. "600 TBW"; {1} = projected month, formatted by the user's region (keep ":MMM yyyy"); {2} = recent amount written per day, e.g. "20 GB".</comment>
+  </data>
+  <data name="Main_ProjNoRecentWrites" xml:space="preserve">
+    <value>nenhuma gravação registrada recentemente, então não há nada para projetar</value>
+    <comment>Text under the "TIME TO TBW RATING" tile.</comment>
+  </data>
+  <data name="Main_ProjCollecting" xml:space="preserve">
+    <value>coletando dados para projetar o tempo até o TBW</value>
+    <comment>Text under the "TIME TO TBW RATING" tile while too little data exists.</comment>
+  </data>
+  <data name="Main_ProjWithheld" xml:space="preserve">
+    <value>omitido; {0} Exige {1:0.#}%.</value>
+    <comment>Text under the "TIME TO TBW RATING" tile when monitoring coverage is too low. {0} = coverage sentence (Main_RollingCoverage or Main_CoverageSinceCollectionBegan); {1} = required coverage percent, e.g. 80.</comment>
+  </data>
+  <data name="Main_LifetimeFromDrive" xml:space="preserve">
+    <value>Vida útil (informada pela unidade): {0} gravados.</value>
+    <comment>First sentence of the SSD endurance footnote. {0} = lifetime writes the drive reports, e.g. "45.2 TB".</comment>
+  </data>
+  <data name="Main_LifetimeFromDriveRead" xml:space="preserve">
+    <value>Vida útil (informada pela unidade): {0} gravados, {1} lidos.</value>
+    <comment>First sentence of the SSD endurance footnote. {0} = lifetime writes, e.g. "45.2 TB"; {1} = lifetime reads, e.g. "80 TB".</comment>
+  </data>
+  <data name="Main_LifetimeFromDriveOfRating" xml:space="preserve">
+    <value>Vida útil (informada pela unidade): {0} gravados — {1} de {2}.</value>
+    <comment>First sentence of the SSD endurance footnote. {0} = lifetime writes, e.g. "45.2 TB"; {1} = share of the rating, e.g. "7.5%" or "7.5% to 30%"; {2} = rating, e.g. "600 TBW".</comment>
+  </data>
+  <data name="Main_LifetimeFromDriveReadOfRating" xml:space="preserve">
+    <value>Vida útil (informada pela unidade): {0} gravados, {1} lidos — {2} de {3}.</value>
+    <comment>First sentence of the SSD endurance footnote. {0} = lifetime writes, e.g. "45.2 TB"; {1} = lifetime reads, e.g. "80 TB"; {2} = share of the rating, e.g. "7.5%"; {3} = rating, e.g. "600 TBW".</comment>
+  </data>
+  <data name="Main_NoHistoryYet" xml:space="preserve">
+    <value>Nenhum histórico registrado ainda.</value>
+    <comment>SSD endurance footnote when this app has recorded nothing for the drive yet.</comment>
+  </data>
+  <data name="Main_RecordedSince" xml:space="preserve">
+    <value>Registrado por este app desde {0}: {1} gravados. {2} As médias são por tempo monitorado.</value>
+    <comment>SSD endurance footnote. {0} = first sample date with time zone, e.g. "Mar 4 (Pacific Standard Time)"; {1} = amount written since, e.g. "1.2 TB"; {2} = coverage sentences (Main_RollingCoverage and its explanation).</comment>
+  </data>
+  <data name="Main_ChooseValidDateRange" xml:space="preserve">
+    <value>Escolha um intervalo de datas válido.</value>
+    <comment>Range line of the "Total written over time" chart when the custom dates are invalid.</comment>
+  </data>
+  <data name="Main_TrendCaptionNoSamples" xml:space="preserve">
+    <value>Gravações físicas acumuladas registradas por este app; não há amostras neste intervalo.</value>
+    <comment>Caption of the "Total written over time" chart when the range holds no data.</comment>
+  </data>
+  <data name="Main_NoSamples" xml:space="preserve">
+    <value>Sem amostras</value>
+    <comment>Change line of the "Total written over time" chart when the range holds no data (short).</comment>
+  </data>
+  <data name="Main_TrendTitleAllDisks" xml:space="preserve">
+    <value>Total gravado ao longo do tempo · Todos os discos</value>
+    <comment>Title of the "Total written over time" chart when "All disks" is selected.</comment>
+  </data>
+  <data name="Main_TrendCaptionCombinedAnchored" xml:space="preserve">
+    <value>Totais de vida útil combinados das unidades, ancorados no SMART; as variações usam as gravações físicas registradas.</value>
+    <comment>Caption of the "Total written over time" chart for all disks when every drive reports its lifetime total.</comment>
+  </data>
+  <data name="Main_TrendCaptionCombinedPartlyAnchored" xml:space="preserve">
+    <value>Gravações físicas acumuladas combinadas; os totais de vida útil do SMART servem de âncora quando disponíveis.</value>
+    <comment>Caption of the "Total written over time" chart for all disks when some drives do not report a lifetime total.</comment>
+  </data>
+  <data name="Main_TrendCaptionAnchored" xml:space="preserve">
+    <value>Total de vida útil da unidade ancorado no SMART; as variações usam as gravações físicas registradas.</value>
+    <comment>Caption of the "Total written over time" chart for one drive that reports its lifetime total.</comment>
+  </data>
+  <data name="Main_TrendCaptionRecordedOnly" xml:space="preserve">
+    <value>Gravações físicas acumuladas registradas desde o início do monitoramento; o total de vida útil do SMART não está disponível.</value>
+    <comment>Caption of the "Total written over time" chart for one drive that does not report its lifetime total.</comment>
+  </data>
+  <data name="Main_TrendCustomRangeInvalid" xml:space="preserve">
+    <value>O início deve ser igual ou anterior à data final e não pode estar no futuro.</value>
+    <comment>Error under the custom From/Through date pickers of the "Total written over time" chart.</comment>
+  </data>
+  <data name="Main_ConfigureLiveDiskActivity" xml:space="preserve">
+    <value>Configurar atividade de disco ao vivo</value>
+    <comment>Title of the Configure chart dialog opened from the live disk activity chart.</comment>
+  </data>
+  <data name="Main_SeriesTotalWritten" xml:space="preserve">
+    <value>{0} total gravado</value>
+    <comment>Series name in the Configure chart dialog of the "Total written over time" chart. {0} = drive letters or name, e.g. "C:".</comment>
+  </data>
+  <data name="Main_AllDisksTotalWritten" xml:space="preserve">
+    <value>Total gravado de todos os discos</value>
+    <comment>Series name in the Configure chart dialog of the "Total written over time" chart when "All disks" is selected.</comment>
+  </data>
+  <data name="Main_ConfigureTotalWritten" xml:space="preserve">
+    <value>Configurar total gravado</value>
+    <comment>Title of the Configure chart dialog opened from the "Total written over time" chart.</comment>
+  </data>
+  <data name="Main_ConfigureDiskThroughput" xml:space="preserve">
+    <value>Configurar taxa de transferência do disco</value>
+    <comment>Title of the Configure chart dialog opened from the "Disk throughput" chart.</comment>
+  </data>
+  <data name="Main_ChartColorInvalid" xml:space="preserve">
+    <value>Insira uma cor hexadecimal de seis dígitos para {0}.</value>
+    <comment>Error in the Configure chart dialog. {0} = series name, e.g. "C: read".</comment>
+  </data>
+  <data name="Main_DateRange" xml:space="preserve">
+    <value>{0} a {1}</value>
+    <comment>Range line of the "Total written over time" chart. {0}, {1} = start and end date/time, e.g. "Mar 4, 2:00 PM".</comment>
+  </data>
+  <data name="Main_TrendChangePerHour" xml:space="preserve">
+    <value>Aumento: +{0}  |  Média {1}/hora</value>
+    <comment>Change line of the "Total written over time" chart. {0} = increase over the range, e.g. "4.5 GB"; {1} = average increase per hour, e.g. "190 MB".</comment>
+  </data>
+  <data name="Main_TrendChangePerDay" xml:space="preserve">
+    <value>Aumento: +{0}  |  Média {1}/dia</value>
+    <comment>Change line of the "Total written over time" chart. {0} = increase over the range, e.g. "45 GB"; {1} = average increase per day, e.g. "6.4 GB".</comment>
+  </data>
+  <data name="Main_TrendChangePerWeek" xml:space="preserve">
+    <value>Aumento: +{0}  |  Média {1}/semana</value>
+    <comment>Change line of the "Total written over time" chart. {0} = increase over the range, e.g. "1.2 TB"; {1} = average increase per week, e.g. "45 GB".</comment>
+  </data>
+  <data name="Main_FilesWrittenByProcess" xml:space="preserve">
+    <value>Arquivos gravados por {0}</value>
+    <comment>Title of the per-file breakdown opened from a process row. {0} = process name, e.g. "chrome".</comment>
+  </data>
+  <data name="Main_FileTargetsProcessSubtitle" xml:space="preserve">
+    <value>{0}  ·  {1} de solicitações lógicas de gravação</value>
+    <comment>Subtitle of the per-file breakdown of one process. {0} = selected time range, e.g. "Last 24 hours"; {1} = amount the process asked to write, e.g. "1.2 GB".</comment>
+  </data>
+  <data name="Main_FileTargetsAllSubtitle" xml:space="preserve">
+    <value>{0}  ·  {1} de solicitações lógicas de gravação rastreadas</value>
+    <comment>Subtitle of the all-files view. {0} = selected time range, e.g. "Last 24 hours"; {1} = tracked amount, e.g. "1.2 GB".</comment>
+  </data>
+  <data name="Main_AllFileTargetsNote" xml:space="preserve">
+    <value>Esta exibição agrega as solicitações lógicas de gravação em arquivos rastreadas de todos os processos. O disco de cada arquivo é derivado de caminhos normalizados com letra de unidade; caminhos de rede, não montados e agregados que não podem ser atribuídos a um disco são excluídos.</value>
+    <comment>Note box at the top of the all-files view.</comment>
+  </data>
+  <data name="Main_SelectAtLeastOneDisk" xml:space="preserve">
+    <value>Selecione pelo menos um disco para ver a atividade de arquivos rastreada.</value>
+    <comment>Empty-list text of the all-files view when every disk filter is cleared.</comment>
+  </data>
+  <data name="Main_NoFileRecordsForSelectedDisks" xml:space="preserve">
+    <value>Nenhum registro por arquivo correspondeu aos discos selecionados nesta janela. Amplie o intervalo de tempo ou aguarde um minuto por novos dados.</value>
+    <comment>Empty-list text of the all-files view.</comment>
+  </data>
+  <data name="Main_ShowMoreRows" xml:space="preserve">
+    <value>Mostrar mais {0:N0}</value>
+    <comment>Button under the all-files list that loads the next page. {0} = page size, e.g. 100.</comment>
+  </data>
+  <data name="Main_GroupedFromLoadedRows" xml:space="preserve">
+    <value>Agrupado a partir da(s) {0:N0} linha(s) de processo/arquivo carregada(s) nos discos selecionados.</value>
+    <comment>Caption of the file-type breakdown chart in the all-files view. {0} = number of loaded rows, e.g. 200.</comment>
+  </data>
+  <data name="Main_OtherLocation" xml:space="preserve">
+    <value>Outro local</value>
+    <comment>Context label of a file row in the all-files view whose path is on no recorded drive.</comment>
+  </data>
+  <data name="Main_FilesWrittenToSelectedDisks" xml:space="preserve">
+    <value>Arquivos gravados nos discos selecionados</value>
+    <comment>Title of the all-files view when no disk filter is selected.</comment>
+  </data>
+  <data name="Main_FilesWrittenAcrossAllDisks" xml:space="preserve">
+    <value>Arquivos gravados em todos os discos</value>
+    <comment>Title of the all-files view when every disk is selected.</comment>
+  </data>
+  <data name="Main_FilesWrittenToDisk" xml:space="preserve">
+    <value>Arquivos gravados em {0}</value>
+    <comment>Title of the all-files view when one disk is selected. {0} = drive name, e.g. "C:  (Samsung SSD 980)".</comment>
+  </data>
+  <data name="Main_FilesWrittenAcrossDisks" xml:space="preserve">
+    <value>Arquivos gravados em {0} discos</value>
+    <comment>Title of the all-files view when several (but not all) disks are selected. {0} = number of disks, e.g. 2.</comment>
+  </data>
+  <data name="Main_NoPhysicalDisksAvailable" xml:space="preserve">
+    <value>Nenhum disco físico disponível no momento; mostrando todos os caminhos rastreados.</value>
+    <comment>Status line next to the disk filters of the all-files view.</comment>
+  </data>
+  <data name="Main_NoDisksSelected" xml:space="preserve">
+    <value>Nenhum disco selecionado (disponíveis: {0}).</value>
+    <comment>Status line next to the disk filters of the all-files view. {0} = number of disks, e.g. 3.</comment>
+  </data>
+  <data name="Main_AllDisksSelectedCount" xml:space="preserve">
+    <value>Todos os discos selecionados ({0}).</value>
+    <comment>Status line next to the disk filters of the all-files view. {0} = number of disks, e.g. 3.</comment>
+  </data>
+  <data name="Main_SomeDisksSelected" xml:space="preserve">
+    <value>{0} de {1} discos selecionados.</value>
+    <comment>Status line next to the disk filters of the all-files view. {0} = selected disks, e.g. 2; {1} = all disks, e.g. 3.</comment>
+  </data>
+  <data name="Main_ShowingTopRows" xml:space="preserve">
+    <value>Mostrando as {0:N0} primeiras linhas; há mais disponíveis.</value>
+    <comment>Footer sentence of the all-files view. {0} = loaded rows, e.g. 100.</comment>
+  </data>
+  <data name="Main_ShowingAllRows" xml:space="preserve">
+    <value>Mostrando todas as linhas correspondentes ({0:N0}).</value>
+    <comment>Footer sentence of the all-files view. {0} = loaded rows, e.g. 42.</comment>
+  </data>
+  <data name="Main_PerFileHistoryKept" xml:space="preserve">
+    <value>O histórico por arquivo é mantido por {0} dia(s).</value>
+    <comment>Footer sentence of the per-file views. {0} = retention in days, e.g. 7.</comment>
+  </data>
+  <data name="Main_LoadedRowsShare" xml:space="preserve">
+    <value>As linhas carregadas representam {0:P0} das gravações rastreadas nos discos selecionados.</value>
+    <comment>Footer sentence of the all-files view. {0} = share as a fraction formatted as a percentage (keep ":P0"), e.g. "85%".</comment>
+  </data>
+  <data name="Main_NoFileRecordsForProcess" xml:space="preserve">
+    <value>Nenhum registro por arquivo para este processo na janela selecionada. A atribuição por arquivo requer o coletor ETW (o serviço LocalSystem instalado) e só armazena arquivos acima do tamanho mínimo configurado, então gravações breves ou pequenas podem não aparecer. Amplie a janela ou aguarde um minuto por novos dados.</value>
+    <comment>Empty-list text of the per-file breakdown of one process. ETW and LocalSystem are Windows terms (keep as is).</comment>
+  </data>
+  <data name="Main_FileAttributionOff" xml:space="preserve">
+    <value>A atribuição por arquivo está desativada. Habilite "{0}" em Configurações; os novos dados aparecem em até um minuto.</value>
+    <comment>Empty-list text of the per-file breakdown when file tracking is off. {0} = name of the settings check box (Ui_RecordWhichFilesEachProcessWrites), e.g. "Record which files each process writes".</comment>
+  </data>
+  <data name="Main_ListedFilesShare" xml:space="preserve">
+    <value>Os arquivos listados representam {0:P0} das gravações lógicas deste processo.</value>
+    <comment>Footer sentence of the per-file breakdown of one process. {0} = share as a fraction formatted as a percentage (keep ":P0"), e.g. "85%".</comment>
+  </data>
+  <data name="Main_AlertTimeRepeated" xml:space="preserve">
+    <value>{0}  ·  ×{1} desde {2} ({3})</value>
+    <comment>Time line of an Alert center row for an alert raised several times. {0} = latest time, e.g. "Mar 4, 2:15 PM"; {1} = number of occurrences, e.g. 3 ("×3" means three times); {2} = first time, e.g. "1:05 PM"; {3} = Windows time zone id, e.g. "Pacific Standard Time".</comment>
+  </data>
+  <data name="Main_NoAlertsMatchSearch" xml:space="preserve">
+    <value>Nenhum alerta corresponde à sua pesquisa.</value>
+    <comment>Empty-list text of the Alert center while a search filter is typed.</comment>
+  </data>
+  <data name="Main_AlertDismissed" xml:space="preserve">
+    <value>Descartado</value>
+    <comment>Status of an alert in the All alerts history dialog (short).</comment>
+  </data>
+  <data name="Main_AlertNotDismissed" xml:space="preserve">
+    <value>Não descartado</value>
+    <comment>Status of an alert in the All alerts history dialog (short).</comment>
+  </data>
+  <data name="Main_AlertHistorySummaryOne" xml:space="preserve">
+    <value>{0:N0} alerta  ·  {1:N0} descartado(s)</value>
+    <comment>Summary line of the All alerts history dialog when it holds one alert. {0} = 1; {1} = dismissed alerts, e.g. 0.</comment>
+  </data>
+  <data name="Main_AlertHistorySummaryMany" xml:space="preserve">
+    <value>{0:N0} alertas  ·  {1:N0} descartado(s)</value>
+    <comment>Summary line of the All alerts history dialog. {0} = number of alerts, e.g. 12; {1} = dismissed alerts, e.g. 5.</comment>
+  </data>
+  <data name="Main_PhysicalDiskNumber" xml:space="preserve">
+    <value>Disco físico {0}</value>
+    <comment>Name of a drive the database has not recorded, scanned from a controller-error alert; shown in the live SMART scan dialog. {0} = Windows disk number, e.g. 2.</comment>
+  </data>
+  <data name="Main_SmartScanTargetNotAttached" xml:space="preserve">
+    <value>{0}  ·  não conectado</value>
+    <comment>Target line of the live SMART scan dialog for a drive that is not connected. {0} = drive name, e.g. "E:  (WD Elements)".</comment>
+  </data>
+  <data name="Main_SmartTelemetryAvailable" xml:space="preserve">
+    <value>Disponível</value>
+    <comment>Value of the "SMART ACCESS" tile in the live SMART scan dialog (short).</comment>
+  </data>
+  <data name="Main_SmartTelemetryLimited" xml:space="preserve">
+    <value>Limitado</value>
+    <comment>Value of the "SMART ACCESS" tile in the live SMART scan dialog (short).</comment>
+  </data>
+  <data name="Main_ControllerErrorCount" xml:space="preserve">
+    <value>{0:N0} erro(s)</value>
+    <comment>Value of the "CONNECTION" tile in the live SMART scan dialog (short). {0} = controller errors Windows logged, e.g. 4.</comment>
+  </data>
+  <data name="Main_NoAlert" xml:space="preserve">
+    <value>Nenhum alerta</value>
+    <comment>Value of the "CONNECTION" tile in the live SMART scan dialog when no controller-error alert led to the scan (short).</comment>
+  </data>
+  <data name="Main_DiskEvent11Window" xml:space="preserve">
+    <value>Janela do evento 11 de Disk</value>
+    <comment>Sub line of the "CONNECTION" tile in the live SMART scan dialog: the count covers the Windows Disk event 11 alert window.</comment>
+  </data>
+  <data name="Main_NoControllerErrorContext" xml:space="preserve">
+    <value>Sem contexto de erro da controladora</value>
+    <comment>Sub line of the "CONNECTION" tile in the live SMART scan dialog.</comment>
+  </data>
+  <data name="Main_NotExposed" xml:space="preserve">
+    <value>Não exposto</value>
+    <comment>Value in the live SMART scan dialog (temperature or lifetime I/O) when the drive does not report it (short).</comment>
+  </data>
+  <data name="Main_RatedUpToTemperature" xml:space="preserve">
+    <value>suporta até {0}°C</value>
+    <comment>Sub line of the "TEMPERATURE" tile in the live SMART scan dialog. {0} = maximum rated temperature, e.g. 70.</comment>
+  </data>
+  <data name="Main_SmartScanFailedHeadline" xml:space="preserve">
+    <value>Não foi possível concluir a verificação SMART</value>
+    <comment>Headline of the live SMART scan dialog when the scan failed.</comment>
+  </data>
+  <data name="Main_SmartScanFailedFinding" xml:space="preserve">
+    <value>A verificação é somente leitura. Reconecte a unidade ou reabra o painel e tente novamente.</value>
+    <comment>Finding listed in the live SMART scan dialog when the scan failed.</comment>
+  </data>
+  <data name="Main_AmountWritten" xml:space="preserve">
+    <value>{0} gravados</value>
+    <comment>Part of the "Lifetime I/O" value in the live SMART scan dialog. {0} = amount, e.g. "45.2 TB".</comment>
+  </data>
+  <data name="Main_AmountRead" xml:space="preserve">
+    <value>{0} lidos</value>
+    <comment>Part of the "Lifetime I/O" value in the live SMART scan dialog. {0} = amount, e.g. "80 TB".</comment>
+  </data>
+  <data name="Main_TrayDiskAutomatic" xml:space="preserve">
+    <value>Automático (o SSD que contém o Windows)</value>
+    <comment>First entry of the "Drive shown in the tray icon tooltip" drop-down in Settings.</comment>
+  </data>
+  <data name="Main_TrayDiskNotRecorded" xml:space="preserve">
+    <value>ID de disco {0} (não registrado)</value>
+    <comment>Entry of the "Drive shown in the tray icon tooltip" drop-down for a saved drive the database no longer holds. {0} = drive id, e.g. 7.</comment>
+  </data>
+  <data name="Main_TbwSettingFor" xml:space="preserve">
+    <value>Configuração de TBW de {0}</value>
+    <comment>Caption under "Per-drive TBW rating" in Settings. {0} = drive letters or disk label, e.g. "C:" or "Disk 2".</comment>
+  </data>
+  <data name="Main_EnduranceAlertScopeDefault" xml:space="preserve">
+    <value>Padrão para todos os SSDs, a menos que o disco tenha uma substituição.</value>
+    <comment>Caption under "Drive endurance alerts" in Settings when "All disks" is selected.</comment>
+  </data>
+  <data name="Main_EnduranceAlertScopeDisk" xml:space="preserve">
+    <value>{0}. Usa o padrão de todos os discos, a menos que seja substituído aqui.</value>
+    <comment>Caption under "Drive endurance alerts" in Settings. {0} = drive name, e.g. "C:  (Samsung SSD 980)".</comment>
+  </data>
+  <data name="Main_EnduranceAlertDefaultDescription" xml:space="preserve">
+    <value>Padrão: avisar quando o tempo projetado até o limite de durabilidade ficar abaixo de 1 ano, quando a durabilidade restante informada pelo SMART for de 20% ou menos, ou quando as gravações totais atingirem 80% do TBW nominal.</value>
+    <comment>Note under the endurance alert fields in Settings when "All disks" is selected.</comment>
+  </data>
+  <data name="Main_EnduranceAlertOverridden" xml:space="preserve">
+    <value>Este disco usa os valores acima em vez do padrão de todos os discos.</value>
+    <comment>Note under the endurance alert fields in Settings for a drive with a saved override.</comment>
+  </data>
+  <data name="Main_EnduranceAlertInherited" xml:space="preserve">
+    <value>Herdado do padrão de todos os discos. Habilite a substituição para definir limites diferentes para este disco.</value>
+    <comment>Note under the endurance alert fields in Settings for a drive without an override.</comment>
+  </data>
+  <data name="Main_EnduranceAlertWillOverride" xml:space="preserve">
+    <value>Este disco usará os valores acima em vez do padrão de todos os discos depois que você salvar.</value>
+    <comment>Note under the endurance alert fields in Settings after "Override defaults for this disk" is ticked.</comment>
+  </data>
+  <data name="Main_EnduranceAlertWillInherit" xml:space="preserve">
+    <value>Herdado do padrão de todos os discos. Salve para remover a substituição deste disco.</value>
+    <comment>Note under the endurance alert fields in Settings after "Override defaults for this disk" is cleared.</comment>
+  </data>
+  <data name="Main_EnduranceAlertNoCondition" xml:space="preserve">
+    <value>Habilite pelo menos uma condição de alerta de durabilidade.</value>
+    <comment>Validation message in the Settings status line after Save settings.</comment>
+  </data>
+  <data name="Main_EnduranceAlertLifeInvalid" xml:space="preserve">
+    <value>O tempo projetado até o limite de durabilidade deve ser maior que 0.</value>
+    <comment>Validation message in the Settings status line after Save settings.</comment>
+  </data>
+  <data name="Main_EnduranceAlertPercentInvalid" xml:space="preserve">
+    <value>A durabilidade restante deve estar entre 0 e 100%.</value>
+    <comment>Validation message in the Settings status line after Save settings.</comment>
+  </data>
+  <data name="Main_EnduranceAlertTbwInvalid" xml:space="preserve">
+    <value>As gravações totais devem estar entre 1 e 1000% do TBW nominal.</value>
+    <comment>Validation message in the Settings status line after Save settings.</comment>
+  </data>
+  <data name="Main_MinimumTbwTb" xml:space="preserve">
+    <value>TBW mínimo (TB)</value>
+    <comment>Field label for the lower end of a TBW rating range, in Settings and in the Change rated TBW dialog.</comment>
+  </data>
+  <data name="Main_TbwRatingTb" xml:space="preserve">
+    <value>TBW nominal (TB)</value>
+    <comment>Field label for a single TBW rating in Settings.</comment>
+  </data>
+  <data name="Main_TbwLookupSerperOnlyHint" xml:space="preserve">
+    <value>Usa apenas valores explícitos e compatíveis com a capacidade nas evidências do Serper. O Foundry Local não é instalado nem iniciado.</value>
+    <comment>Hint under the evidence analysis choice in Settings when Serper-only parsing is chosen. Serper and Foundry Local are product names.</comment>
+  </data>
+  <data name="Main_TbwMinimumInvalid" xml:space="preserve">
+    <value>Insira um TBW mínimo maior que 0.</value>
+    <comment>Validation message for a TBW rating range (Settings status line and Change rated TBW dialog).</comment>
+  </data>
+  <data name="Main_TbwRatingInvalid" xml:space="preserve">
+    <value>Insira um TBW nominal maior que 0.</value>
+    <comment>Validation message for a single TBW rating (Settings status line and Change rated TBW dialog).</comment>
+  </data>
+  <data name="Main_TbwMaximumInvalid" xml:space="preserve">
+    <value>O TBW máximo deve ser maior que o TBW mínimo.</value>
+    <comment>Validation message for a TBW rating range (Settings status line and Change rated TBW dialog).</comment>
+  </data>
+  <data name="Main_HighCoverageInvalid" xml:space="preserve">
+    <value>A alta cobertura de monitoramento deve estar entre 1 e 100%.</value>
+    <comment>Validation message in the Settings status line after Save settings.</comment>
+  </data>
+  <data name="Main_MaxInstallerSizeInvalid" xml:space="preserve">
+    <value>O tamanho máximo do instalador deve ser maior que 0 MB.</value>
+    <comment>Validation message in the Settings status line after Save settings.</comment>
+  </data>
+  <data name="Main_Saved" xml:space="preserve">
+    <value>Salvo ✓</value>
+    <comment>Status line after Save settings or Save rules succeeded (short).</comment>
+  </data>
+  <data name="Main_SuspendedRow" xml:space="preserve">
+    <value>{0}  ·  suspenso em {1}</value>
+    <comment>Row of the "Currently suspended" list in the auto-suspend rules card. {0} = process name, e.g. "OneDrive"; {1} = time with time zone, e.g. "2:15 PM (Pacific Standard Time)".</comment>
+  </data>
+  <data name="Main_ResumeProcess" xml:space="preserve">
+    <value>Retomar {0}</value>
+    <comment>Screen-reader name of the Resume button of a suspended-process row. {0} = process name, e.g. "OneDrive".</comment>
+  </data>
+  <data name="Main_SourceAutoRule" xml:space="preserve">
+    <value>Regra de suspensão automática</value>
+    <comment>Who suspended the process, on a row of the "Suspended processes" card (short).</comment>
+  </data>
+  <data name="Main_SourceUser" xml:space="preserve">
+    <value>Suspenso por você</value>
+    <comment>Who suspended the process, on a row of the "Suspended processes" card (short).</comment>
+  </data>
+  <data name="Main_SuspendedUntilResumed" xml:space="preserve">
+    <value>Suspenso em {0}. Permanece suspenso até que você o retome.</value>
+    <comment>Detail line of a row of the "Suspended processes" card. {0} = time with time zone, e.g. "2:15 PM (Pacific Standard Time)".</comment>
+  </data>
+  <data name="Main_SuspendedResumingNow" xml:space="preserve">
+    <value>Suspenso em {0}. Intervalo decorrido - retomando agora.</value>
+    <comment>Detail line of a row of the "Suspended processes" card. {0} = time with time zone, e.g. "2:15 PM (Pacific Standard Time)".</comment>
+  </data>
+  <data name="Main_SuspendedResumesAt" xml:space="preserve">
+    <value>Suspenso em {0}. Será retomado automaticamente em {1} (daqui a {2}).</value>
+    <comment>Detail line of a row of the "Suspended processes" card. {0} = suspend time with time zone, e.g. "2:15 PM (Pacific Standard Time)"; {1} = resume time with time zone; {2} = time left, e.g. "25 min" or "1.5 h".</comment>
+  </data>
+  <data name="Main_LessThanAMinute" xml:space="preserve">
+    <value>menos de um minuto</value>
+    <comment>Time left until a suspended process resumes; used as {2} of Main_SuspendedResumesAt.</comment>
+  </data>
+  <data name="Main_MinutesShort" xml:space="preserve">
+    <value>{0} min</value>
+    <comment>Time left until a suspended process resumes, in minutes; used as {2} of Main_SuspendedResumesAt. {0} = minutes, e.g. 25.</comment>
+  </data>
+  <data name="Main_HoursShort" xml:space="preserve">
+    <value>{0:0.#} h</value>
+    <comment>Time left until a suspended process resumes, in hours; used as {2} of Main_SuspendedResumesAt. {0} = hours, e.g. 1.5.</comment>
+  </data>
+  <data name="Main_CouldNotResumeError" xml:space="preserve">
+    <value>Não foi possível retomar '{0}': {1}</value>
+    <comment>Status line in the suspended-process lists after Resume failed. {0} = process name, e.g. "OneDrive"; {1} = error message from Windows.</comment>
+  </data>
+  <data name="Main_ResumedProcesses" xml:space="preserve">
+    <value>{0} processo(s) retomado(s).</value>
+    <comment>Status line of the "Suspended processes" card after Resume all. {0} = number resumed, e.g. 3.</comment>
+  </data>
+  <data name="Main_ResumedProcessesWithFailures" xml:space="preserve">
+    <value>{0} processo(s) retomado(s). Não foi possível retomar: {1}.</value>
+    <comment>Status line of the "Suspended processes" card after Resume all. {0} = number resumed, e.g. 2; {1} = comma-separated process names, e.g. "OneDrive, Teams".</comment>
+  </data>
+  <data name="Main_ResumeIdentityUnavailable" xml:space="preserve">
+    <value>Não foi possível retomar '{0}' com segurança porque a identidade exata do processo não está disponível.</value>
+    <comment>Status line in the suspended-process lists after Resume. {0} = process name, e.g. "OneDrive".</comment>
+  </data>
+  <data name="Main_ResumeAccessDeniedElevation" xml:space="preserve">
+    <value>Não foi possível retomar '{0}' (acesso negado - pode ser necessário executar como administrador).</value>
+    <comment>Status line of the "Suspended processes" card after Resume. {0} = process name, e.g. "OneDrive".</comment>
+  </data>
+  <data name="Main_ResumeAccessDenied" xml:space="preserve">
+    <value>Não foi possível retomar '{0}' (acesso negado).</value>
+    <comment>Status line of the auto-suspend rules card after Resume. {0} = process name, e.g. "OneDrive".</comment>
+  </data>
+  <data name="Main_ResumedProcess" xml:space="preserve">
+    <value>'{0}' retomado.</value>
+    <comment>Status line in the suspended-process lists after Resume. {0} = process name, e.g. "OneDrive".</comment>
+  </data>
+  <data name="Main_ProcessNoLongerRunning" xml:space="preserve">
+    <value>'{0}' não está mais em execução.</value>
+    <comment>Status line of the "Suspended processes" card after Resume. {0} = process name, e.g. "OneDrive".</comment>
+  </data>
+  <data name="Main_PickSeenProcessFirst" xml:space="preserve">
+    <value>Escolha um processo já visto primeiro.</value>
+    <comment>Status line of the auto-suspend rules card after Add with no process chosen.</comment>
+  </data>
+  <data name="Main_SelectExecutableTitle" xml:space="preserve">
+    <value>Selecione um executável para suspender automaticamente</value>
+    <comment>Title of the Windows file-open dialog opened by "Browse for .exe...".</comment>
+  </data>
+  <data name="Main_ExecutableFileFilter" xml:space="preserve">
+    <value>Executáveis (*.exe)|*.exe|Todos os arquivos (*.*)|*.*</value>
+    <comment>File-type filter of the "Browse for .exe..." file dialog. Translate only the two descriptions before each "|"; keep the "|" separators and the patterns *.exe and *.* unchanged.</comment>
+  </data>
+  <data name="Main_RuleAlreadyExists" xml:space="preserve">
+    <value>'{0}' já tem uma regra.</value>
+    <comment>Status line of the auto-suspend rules card. {0} = process name, e.g. "OneDrive".</comment>
+  </data>
+  <data name="Main_RuleAdded" xml:space="preserve">
+    <value>'{0}' adicionado. Clique em Salvar regras.</value>
+    <comment>Status line of the auto-suspend rules card. {0} = process name, e.g. "OneDrive". "Save rules" is the button below (Ui_SaveRules).</comment>
+  </data>
+  <data name="Main_RuleRemoved" xml:space="preserve">
+    <value>Regra removida. Clique em Salvar regras.</value>
+    <comment>Status line of the auto-suspend rules card after a rule was removed. "Save rules" is the button below (Ui_SaveRules).</comment>
+  </data>
+  <data name="Main_HideApiKey" xml:space="preserve">
+    <value>Ocultar chave de API</value>
+    <comment>Tooltip and screen-reader name of the eye button next to the Serper API key while the key is visible (short).</comment>
+  </data>
+  <data name="Main_CouldNotOpenSerper" xml:space="preserve">
+    <value>Não foi possível abrir o Serper: {0}</value>
+    <comment>Error in the guided Serper setup dialog. {0} = error message from Windows.</comment>
+  </data>
+  <data name="Main_PasteSerperApiKey" xml:space="preserve">
+    <value>Cole a chave de API da página API Keys do Serper.</value>
+    <comment>Error in the guided Serper setup dialog when the pasted key is too short.</comment>
+  </data>
+  <data name="Main_CouldNotSaveSerperKey" xml:space="preserve">
+    <value>Não foi possível salvar a chave do Serper: {0}</value>
+    <comment>Error in the guided Serper setup dialog. {0} = error message.</comment>
+  </data>
+  <data name="Main_TbwSavedForDrive" xml:space="preserve">
+    <value>{0} - salvo para esta unidade</value>
+    <comment>"CURRENT RATING" value in the Change rated TBW dialog. {0} = rating, e.g. "600 TBW" or "150 to 600 TBW".</comment>
+  </data>
+  <data name="Main_TbwDefaultEstimateCurrent" xml:space="preserve">
+    <value>{0} - estimativa padrão</value>
+    <comment>"CURRENT RATING" value in the Change rated TBW dialog for an assumed rating. {0} = rating, e.g. "150 to 600 TBW".</comment>
+  </data>
+  <data name="Main_TbwEditRangeHint" xml:space="preserve">
+    <value>Use um intervalo quando fontes confiáveis publicarem valores diferentes. O desgaste e o tempo até o TBW serão mostrados como intervalos.</value>
+    <comment>Hint in the Change rated TBW dialog when "Value range" is chosen.</comment>
+  </data>
+  <data name="Main_TbwEditSingleHint" xml:space="preserve">
+    <value>Use um valor único quando o fabricante publicar um único valor para esta capacidade exata da unidade.</value>
+    <comment>Hint in the Change rated TBW dialog when "Single value" is chosen.</comment>
+  </data>
+  <data name="Main_TbwEditPreviewRange" xml:space="preserve">
+    <value>O painel usará {0:0.#} a {1:0.#} TBW e recalculará imediatamente o desgaste e o tempo até o TBW como intervalos.</value>
+    <comment>"AFTER SAVING" preview in the Change rated TBW dialog. {0} = lower rating, e.g. 150; {1} = upper rating, e.g. 600.</comment>
+  </data>
+  <data name="Main_TbwEditPreviewSingle" xml:space="preserve">
+    <value>O painel usará {0:0.#} TBW e recalculará imediatamente o desgaste e o tempo até o TBW.</value>
+    <comment>"AFTER SAVING" preview in the Change rated TBW dialog. {0} = rating, e.g. 600.</comment>
+  </data>
+  <data name="Main_TbwLookupNotAvailableHeadline" xml:space="preserve">
+    <value>A pesquisa de TBW não está disponível para esta unidade</value>
+    <comment>Headline of the rated TBW lookup dialog for a drive that is not an SSD.</comment>
+  </data>
+  <data name="Main_TbwLookupSsdOnly" xml:space="preserve">
+    <value>A pesquisa do TBW nominal está disponível para SSDs e unidades de memória de classe de armazenamento.</value>
+    <comment>Status text of the rated TBW lookup dialog for a drive that is not an SSD.</comment>
+  </data>
+  <data name="Main_DriveModelUnavailable" xml:space="preserve">
+    <value>Modelo da unidade indisponível</value>
+    <comment>Headline of the rated TBW lookup dialog when the drive reports no model name.</comment>
+  </data>
+  <data name="Main_DriveModelUnavailableDetail" xml:space="preserve">
+    <value>Esta unidade não expõe um nome de modelo utilizável para a pesquisa do TBW nominal.</value>
+    <comment>Status text of the rated TBW lookup dialog when the drive reports no model name.</comment>
+  </data>
+  <data name="Main_TbwPreparingSerper" xml:space="preserve">
+    <value>Preparando a pesquisa de evidências no Serper</value>
+    <comment>Progress headline of the rated TBW lookup dialog (Serper-only mode).</comment>
+  </data>
+  <data name="Main_TbwPreparingLocal" xml:space="preserve">
+    <value>Preparando a verificação local</value>
+    <comment>Progress headline of the rated TBW lookup dialog (local model mode).</comment>
+  </data>
+  <data name="Main_TbwPreparingSerperDetail" xml:space="preserve">
+    <value>Preparando a análise determinística de evidências para “{0}”…</value>
+    <comment>Progress text of the rated TBW lookup dialog. {0} = drive model, e.g. "Samsung SSD 980 PRO 1TB".</comment>
+  </data>
+  <data name="Main_TbwPreparingLocalDetail" xml:space="preserve">
+    <value>Preparando o modelo no dispositivo para pesquisar a durabilidade de “{0}”…</value>
+    <comment>Progress text of the rated TBW lookup dialog. {0} = drive model, e.g. "Samsung SSD 980 PRO 1TB".</comment>
+  </data>
+  <data name="Main_TbwSearchingHeadline" xml:space="preserve">
+    <value>Pesquisando evidências na Web</value>
+    <comment>Progress headline of the rated TBW lookup dialog.</comment>
+  </data>
+  <data name="Main_TbwSearchingDetail" xml:space="preserve">
+    <value>Pesquisando no Serper as especificações de durabilidade de “{0}”…</value>
+    <comment>Progress text of the rated TBW lookup dialog. {0} = drive model, e.g. "Samsung SSD 980 PRO 1TB".</comment>
+  </data>
+  <data name="Main_TbwParsingHeadline" xml:space="preserve">
+    <value>Analisando evidências explícitas de TBW</value>
+    <comment>Progress headline of the rated TBW lookup dialog (Serper-only mode).</comment>
+  </data>
+  <data name="Main_TbwVerifyingHeadline" xml:space="preserve">
+    <value>Verificando com o modelo local</value>
+    <comment>Progress headline of the rated TBW lookup dialog (local model mode).</comment>
+  </data>
+  <data name="Main_TbwParsingDetail" xml:space="preserve">
+    <value>Aceitando apenas valores de TBW compatíveis com a capacidade e presentes explicitamente nos títulos e trechos do Serper…</value>
+    <comment>Progress text of the rated TBW lookup dialog (Serper-only mode).</comment>
+  </data>
+  <data name="Main_TbwVerifyingDetail" xml:space="preserve">
+    <value>Lendo as evidências da pesquisa com o modelo no dispositivo e rejeitando valores sem respaldo…</value>
+    <comment>Progress text of the rated TBW lookup dialog (local model mode).</comment>
+  </data>
+  <data name="Main_FoundryLocalRequired" xml:space="preserve">
+    <value>Foundry Local necessário</value>
+    <comment>Headline of the rated TBW lookup dialog when Foundry Local (product name) is not installed.</comment>
+  </data>
+  <data name="Main_InstallFoundryLocalReason" xml:space="preserve">
+    <value>Instale o Foundry Local para habilitar a verificação no dispositivo.</value>
+    <comment>Status text of the rated TBW lookup dialog when Foundry Local (product name) is not installed.</comment>
+  </data>
+  <data name="Main_InstallFoundryLocal" xml:space="preserve">
+    <value>Instalar o Foundry Local</value>
+    <comment>Action button of the rated TBW lookup dialog (short). Foundry Local is a product name.</comment>
+  </data>
+  <data name="Main_ModelDownloadGpu" xml:space="preserve">
+    <value>Uma GPU foi detectada. Baixe o modelo de IA no dispositivo ({0}) para pesquisar na Web o TBW nominal desta unidade.</value>
+    <comment>Status text of the rated TBW lookup dialog before the local model is downloaded. {0} = model name, e.g. "phi-4-mini".</comment>
+  </data>
+  <data name="Main_ModelDownloadCpu" xml:space="preserve">
+    <value>Baixe o modelo de IA no dispositivo ({0}) para habilitar a pesquisa de TBW na Web (somente CPU — pode ser lento).</value>
+    <comment>Status text of the rated TBW lookup dialog before the local model is downloaded, on a PC without a usable GPU. {0} = model name, e.g. "phi-4-mini".</comment>
+  </data>
+  <data name="Main_OnDeviceModelRequired" xml:space="preserve">
+    <value>Modelo no dispositivo necessário</value>
+    <comment>Headline of the rated TBW lookup dialog before the local model is downloaded.</comment>
+  </data>
+  <data name="Main_DownloadModel" xml:space="preserve">
+    <value>Baixar modelo</value>
+    <comment>Action button of the rated TBW lookup dialog (short).</comment>
+  </data>
+  <data name="Main_LookupUnavailable" xml:space="preserve">
+    <value>Pesquisa indisponível</value>
+    <comment>Headline of the rated TBW lookup dialog when the lookup cannot run.</comment>
+  </data>
+  <data name="Main_WebTbwLookupUnavailable" xml:space="preserve">
+    <value>A pesquisa de TBW na Web não está disponível.</value>
+    <comment>Status text of the rated TBW lookup dialog when the lookup cannot run and no reason is known.</comment>
+  </data>
+  <data name="Main_DeterministicParsing" xml:space="preserve">
+    <value>ANÁLISE DETERMINÍSTICA</value>
+    <comment>Small caps heading of the analysis column in the rated TBW lookup dialog (Serper-only mode). Shown in capitals like "LOCAL VERIFICATION".</comment>
+  </data>
+  <data name="Main_SerperEvidenceOnly" xml:space="preserve">
+    <value>Somente evidências do Serper</value>
+    <comment>Title of the analysis column in the rated TBW lookup dialog (Serper-only mode).</comment>
+  </data>
+  <data name="Main_SerperOnlyAnalysisText" xml:space="preserve">
+    <value>Aceita apenas valores de TBW explícitos e compatíveis com a capacidade; nenhuma IA local é usada.</value>
+    <comment>Text of the analysis column in the rated TBW lookup dialog (Serper-only mode).</comment>
+  </data>
+  <data name="Main_TbwLookupFooter" xml:space="preserve">
+    <value>Nada muda até que você aplique explicitamente um valor único ou um intervalo.</value>
+    <comment>Footer of the rated TBW lookup dialog.</comment>
+  </data>
+  <data name="Main_NoExplicitTbwEvidence" xml:space="preserve">
+    <value>Nenhuma evidência explícita de TBW encontrada</value>
+    <comment>Headline of the rated TBW lookup dialog when Serper-only mode found nothing.</comment>
+  </data>
+  <data name="Main_NoVerifiedTbwRating" xml:space="preserve">
+    <value>Nenhum TBW nominal verificado encontrado</value>
+    <comment>Headline of the rated TBW lookup dialog when the local model verified nothing.</comment>
+  </data>
+  <data name="Main_NoTbwRatingFound" xml:space="preserve">
+    <value>Nenhum TBW nominal foi encontrado na Web para esta unidade.</value>
+    <comment>Status text of the rated TBW lookup dialog when nothing was found.</comment>
+  </data>
+  <data name="Main_EvidenceCandidateFound" xml:space="preserve">
+    <value>Candidato com evidência encontrado</value>
+    <comment>Headline of the rated TBW lookup dialog (Serper-only mode, one value found).</comment>
+  </data>
+  <data name="Main_EvidenceCandidatesFound" xml:space="preserve">
+    <value>Candidatos com evidência encontrados</value>
+    <comment>Headline of the rated TBW lookup dialog (Serper-only mode, several values found).</comment>
+  </data>
+  <data name="Main_VerifiedCandidateFound" xml:space="preserve">
+    <value>Candidato verificado encontrado</value>
+    <comment>Headline of the rated TBW lookup dialog (local model mode, one value found).</comment>
+  </data>
+  <data name="Main_VerifiedCandidatesFound" xml:space="preserve">
+    <value>Candidatos verificados encontrados</value>
+    <comment>Headline of the rated TBW lookup dialog (local model mode, several values found).</comment>
+  </data>
+  <data name="Main_SerperOnlyFoundOne" xml:space="preserve">
+    <value>O modo somente Serper encontrou {0} valor explícito e compatível com a capacidade. Nenhuma verificação por IA local foi usada.</value>
+    <comment>Status text of the rated TBW lookup dialog when one value was found. {0} = 1.</comment>
+  </data>
+  <data name="Main_SerperOnlyFoundMany" xml:space="preserve">
+    <value>O modo somente Serper encontrou {0} valores explícitos e compatíveis com a capacidade. Nenhuma verificação por IA local foi usada.</value>
+    <comment>Status text of the rated TBW lookup dialog. {0} = number of values found, e.g. 3.</comment>
+  </data>
+  <data name="Main_VerifiedOneCandidate" xml:space="preserve">
+    <value>Um candidato de TBW respaldado por fontes passou na validação das evidências. Revise-o antes de aplicar.</value>
+    <comment>Status text of the rated TBW lookup dialog when one value was verified.</comment>
+  </data>
+  <data name="Main_VerifiedManyCandidates" xml:space="preserve">
+    <value>{0} candidatos respaldados por fontes passaram na validação. Uma confiança maior significa que mais fontes independentes concordam.</value>
+    <comment>Status text of the rated TBW lookup dialog. {0} = number of values verified, e.g. 3.</comment>
+  </data>
+  <data name="Main_TbwRangeCandidate" xml:space="preserve">
+    <value>Intervalo de {0:0.#} a {1:0.#} TBW</value>
+    <comment>Title of the range row in the rated TBW lookup results. {0} = lowest value found, e.g. 300; {1} = highest, e.g. 600.</comment>
+  </data>
+  <data name="Main_TbwRangeCandidateDetail" xml:space="preserve">
+    <value>Preserva todos os {0} valores distintos respaldados por fontes em vez de escolher um.</value>
+    <comment>Detail of the range row in the rated TBW lookup results. {0} = number of values found, e.g. 3.</comment>
+  </data>
+  <data name="Main_ApplyRange" xml:space="preserve">
+    <value>Aplicar intervalo</value>
+    <comment>Button on the range row of the rated TBW lookup results (short).</comment>
+  </data>
+  <data name="Main_ApplySingle" xml:space="preserve">
+    <value>Aplicar valor único</value>
+    <comment>Button on a single-value row of the rated TBW lookup results (short).</comment>
+  </data>
+  <data name="Main_CandidateDetailOneSource" xml:space="preserve">
+    <value>~{0}% de concordância entre fontes · {1} fonte: {2}</value>
+    <comment>Detail of a value row in the rated TBW lookup results, backed by one source. {0} = confidence percent, e.g. 60; {1} = 1; {2} = source web site, e.g. "samsung.com".</comment>
+  </data>
+  <data name="Main_CandidateDetailManySources" xml:space="preserve">
+    <value>~{0}% de concordância entre fontes · {1} fontes: {2}</value>
+    <comment>Detail of a value row in the rated TBW lookup results. {0} = confidence percent, e.g. 90; {1} = number of sources, e.g. 4; {2} = comma-separated web sites, e.g. "samsung.com, anandtech.com +1".</comment>
+  </data>
+  <data name="Main_AppliedTbw" xml:space="preserve">
+    <value>{0:0.#} TBW aplicado</value>
+    <comment>Headline of the rated TBW lookup dialog after a value was applied. {0} = rating, e.g. 600.</comment>
+  </data>
+  <data name="Main_AppliedTbwDetail" xml:space="preserve">
+    <value>O valor de durabilidade selecionado agora é usado nas projeções de desgaste e de tempo até o TBW. Você pode alterá-lo a qualquer momento em Configurações.</value>
+    <comment>Status text of the rated TBW lookup dialog after a value was applied.</comment>
+  </data>
+  <data name="Main_AppliedTbwRange" xml:space="preserve">
+    <value>{0:0.#} a {1:0.#} TBW aplicado</value>
+    <comment>Headline of the rated TBW lookup dialog after a range was applied. {0} = lower rating, e.g. 300; {1} = upper rating, e.g. 600.</comment>
+  </data>
+  <data name="Main_AppliedTbwRangeDetail" xml:space="preserve">
+    <value>O intervalo de durabilidade selecionado agora é usado nas projeções de desgaste e de tempo até o TBW. Você pode alterá-lo a qualquer momento em Configurações.</value>
+    <comment>Status text of the rated TBW lookup dialog after a range was applied.</comment>
+  </data>
+  <data name="Main_RawProvider" xml:space="preserve">
+    <value>Provedor: {0}</value>
+    <comment>Caption above the raw search response in the Lookup raw results dialog. {0} = search provider id, e.g. "serper".</comment>
+  </data>
+  <data name="Main_RawProviderNoBody" xml:space="preserve">
+    <value>Provedor: {0} - nenhum corpo de resposta foi retornado.</value>
+    <comment>Caption above the raw search response in the Lookup raw results dialog. {0} = search provider id, e.g. "serper".</comment>
+  </data>
+  <data name="Main_RawNoSearchResponse" xml:space="preserve">
+    <value>Nenhuma resposta bruta da pesquisa foi retornada. A solicitação pode ter falhado antes de o provedor enviar um corpo.</value>
+    <comment>Placeholder text of the Serper response tab in the Lookup raw results dialog.</comment>
+  </data>
+  <data name="Main_RawModel" xml:space="preserve">
+    <value>Modelo: {0} - resposta exata da conclusão</value>
+    <comment>Caption above the raw model response in the Lookup raw results dialog. {0} = model name, e.g. "phi-4-mini", or Main_FoundryLocalModel.</comment>
+  </data>
+  <data name="Main_FoundryLocalModel" xml:space="preserve">
+    <value>Modelo do Foundry Local</value>
+    <comment>Model name used in Main_RawModel when the exact model is unknown. Foundry Local is a product name.</comment>
+  </data>
+  <data name="Main_RawNoModelRequested" xml:space="preserve">
+    <value>Nenhuma resposta de modelo foi solicitada ou retornada para esta pesquisa.</value>
+    <comment>Caption of the Model response tab in the Lookup raw results dialog.</comment>
+  </data>
+  <data name="Main_RawNoModelResponse" xml:space="preserve">
+    <value>Nenhuma resposta bruta do modelo está disponível. As pesquisas somente com Serper não chamam um modelo, e solicitações com falha podem não retornar corpo.</value>
+    <comment>Placeholder text of the Model response tab in the Lookup raw results dialog.</comment>
+  </data>
+  <data name="Main_DownloadingModelPercent" xml:space="preserve">
+    <value>Baixando o modelo no dispositivo… {0}%</value>
+    <comment>Progress text of the rated TBW lookup dialog. {0} = percent done, e.g. 42.</comment>
+  </data>
+  <data name="Main_DownloadingLocalModel" xml:space="preserve">
+    <value>Baixando o modelo local</value>
+    <comment>Progress headline of the rated TBW lookup dialog.</comment>
+  </data>
+  <data name="Main_PreparingVerificationModel" xml:space="preserve">
+    <value>Preparando o modelo de verificação no dispositivo…</value>
+    <comment>Progress text of the rated TBW lookup dialog.</comment>
+  </data>
+  <data name="Main_ModelInstalled" xml:space="preserve">
+    <value>Modelo instalado</value>
+    <comment>Progress headline of the rated TBW lookup dialog.</comment>
+  </data>
+  <data name="Main_StartingTbwSearch" xml:space="preserve">
+    <value>Iniciando a pesquisa do TBW nominal…</value>
+    <comment>Progress text of the rated TBW lookup dialog.</comment>
+  </data>
+  <data name="Main_ModelDownloadFailed" xml:space="preserve">
+    <value>Falha no download do modelo</value>
+    <comment>Headline of the rated TBW lookup dialog; the error message is shown below it.</comment>
+  </data>
+  <data name="Main_InstallingFoundryLocal" xml:space="preserve">
+    <value>Instalando o Foundry Local</value>
+    <comment>Progress headline of the rated TBW lookup dialog. Foundry Local is a product name.</comment>
+  </data>
+  <data name="Main_WingetPreparing" xml:space="preserve">
+    <value>O Gerenciador de Pacotes do Windows está preparando o pacote oficial da Microsoft...</value>
+    <comment>Progress text of the rated TBW lookup dialog. Windows Package Manager is a product name.</comment>
+  </data>
+  <data name="Main_FoundryLocalInstalled" xml:space="preserve">
+    <value>Foundry Local instalado</value>
+    <comment>Progress headline of the rated TBW lookup dialog. Foundry Local is a product name.</comment>
+  </data>
+  <data name="Main_CheckingVerificationModel" xml:space="preserve">
+    <value>Procurando um modelo de verificação no dispositivo...</value>
+    <comment>Progress text of the rated TBW lookup dialog.</comment>
+  </data>
+  <data name="Main_FoundryLocalInstallFailed" xml:space="preserve">
+    <value>Falha na instalação do Foundry Local</value>
+    <comment>Headline of the rated TBW lookup dialog; the error message is shown below it. Foundry Local is a product name.</comment>
+  </data>
+  <data name="Main_TryInstallAgain" xml:space="preserve">
+    <value>Tentar instalar novamente</value>
+    <comment>Action button of the rated TBW lookup dialog after the Foundry Local installation failed (short).</comment>
+  </data>
+  <data name="Main_AllOtherFiles" xml:space="preserve">
+    <value>(todos os outros arquivos)</value>
+    <comment>Name of the aggregate row in the per-file breakdown that combines every file not listed separately. Keep the parentheses or the equivalent so it does not look like a real file name.</comment>
+  </data>
+</root>
