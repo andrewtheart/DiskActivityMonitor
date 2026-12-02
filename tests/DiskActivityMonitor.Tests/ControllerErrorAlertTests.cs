@@ -71,6 +71,28 @@ public sealed class ControllerErrorAlertTests : IDisposable
     }
 
     [Fact]
+    public void EvaluateControllerErrors_WritesTheAlertInTheConfiguredLanguageAndRestoresTheCulture()
+    {
+        var now = new DateTime(2026, 7, 28, 20, 0, 0, DateTimeKind.Utc);
+        var english = Assert.Single(_engine.EvaluateControllerErrors(
+            [MakeDisk()], [MakeErrors(now, 42)],
+            new AppConfig { ControllerErrorWarnCount = 3, ControllerErrorCriticalCount = 10, AlertLanguage = "en" }, now));
+        var culture = System.Globalization.CultureInfo.CurrentUICulture;
+
+        var engine = new AlertEngine(_repo);
+        var chinese = Assert.Single(engine.EvaluateControllerErrors(
+            [MakeDisk(id: "3", volumes: "G:")], [MakeErrors(now, 42, "3")],
+            new AppConfig { ControllerErrorWarnCount = 3, ControllerErrorCriticalCount = 10, AlertLanguage = "zh-Hans" }, now));
+
+        Assert.StartsWith("Repeated controller errors", english.Title);
+        Assert.DoesNotContain("Repeated controller errors", chinese.Title);
+        Assert.Contains("G:", chinese.Title);
+        Assert.Matches(@"\p{IsCJKUnifiedIdeographs}", chinese.Title);
+        Assert.Matches(@"\p{IsCJKUnifiedIdeographs}", chinese.Message);
+        Assert.Equal(culture, System.Globalization.CultureInfo.CurrentUICulture);
+    }
+
+    [Fact]
     public void EvaluateControllerErrors_AtCriticalThreshold_RaisesCritical()
     {
         var now = new DateTime(2026, 7, 28, 20, 0, 0, DateTimeKind.Utc);

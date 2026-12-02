@@ -124,7 +124,7 @@ internal static class CliRunner
 
     /// <summary>Writes "  Label : value", padding the label so the colons of consecutive lines line up.</summary>
     private static void Field(string label, string value)
-        => Console.WriteLine($"  {label.PadRight(17)} : {value}");
+        => Console.WriteLine($"  {TextWidth.PadRight(label, 17)} : {value}");
 
     // ---------------------------------------------------------------- commands
 
@@ -468,7 +468,7 @@ internal static class CliRunner
         {
             var prev = Console.ForegroundColor;
             Console.ForegroundColor = SevColor(al.Severity);
-            Console.Write($"  #{al.Id,-4} {LocalTimeDisplay.FormatUtcWithZone(al.TimestampUtc, "MMM d h:mm tt")}  {SevText(al.Severity),-4} ");
+            Console.Write($"  #{al.Id,-4} {LocalTimeDisplay.FormatUtcWithZone(al.TimestampUtc, "MMM d h:mm tt")}  {TextWidth.PadRight(SevText(al.Severity), 4)} ");
             Console.ForegroundColor = prev;
             Console.WriteLine(al.Acknowledged ? CliText.F("Cli_Alerts_AcknowledgedTitle", al.Title) : al.Title);
             if (full) Out.Dim($"        {al.Message}");
@@ -500,7 +500,7 @@ internal static class CliRunner
         var sub = (a.Positional(0) ?? "list").ToLowerInvariant();
 
         // "  Global : ..." and "  Process: ..." share a 7-character label column.
-        static void SnoozeField(string label, string value) => Console.WriteLine($"  {label.PadRight(7)}: {value}");
+        static void SnoozeField(string label, string value) => Console.WriteLine($"  {TextWidth.PadRight(label, 7)}: {value}");
 
         switch (sub)
         {

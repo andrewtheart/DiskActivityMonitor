@@ -193,6 +193,25 @@ public sealed class LocalizationTests
         Assert.Equal("Français - French", MainWindow.LanguageDisplay(AppLanguages.Find("fr")!));
     }
 
+    [Theory]
+    [InlineData("Disk", 4)]
+    [InlineData("磁盘", 4)]
+    [InlineData("写入：", 6)]
+    [InlineData("e\u0301", 1)]
+    [InlineData("", 0)]
+    [InlineData(null, 0)]
+    public void CliTextWidth_CountsConsoleColumns(string? text, int expected)
+        => Assert.Equal(expected, DiskActivityMonitor.Cli.TextWidth.Of(text));
+
+    [Fact]
+    public void CliTextWidth_PadsWideTextToTheSameColumnAsAsciiText()
+    {
+        Assert.Equal("磁盘  |", DiskActivityMonitor.Cli.TextWidth.PadRight("磁盘", 6) + "|");
+        Assert.Equal("Disk  |", DiskActivityMonitor.Cli.TextWidth.PadRight("Disk", 6) + "|");
+        Assert.Equal("  磁盘", DiskActivityMonitor.Cli.TextWidth.PadLeft("磁盘", 6));
+        Assert.Equal("磁盘磁盘", DiskActivityMonitor.Cli.TextWidth.PadRight("磁盘磁盘", 6));
+    }
+
     internal static Dictionary<string, string> ReadResx(string path)
         => XDocument.Load(path).Root!.Elements("data")
             .ToDictionary(
