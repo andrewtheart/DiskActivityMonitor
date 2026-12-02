@@ -480,6 +480,25 @@ public sealed class InstallerScriptTests
     }
 
     [Fact]
+    public void CustomPrompts_WidenToFitTranslatedButtons()
+    {
+        string script = ReadInstallerScript().Replace("\r\n", "\n");
+
+        // Translated captions can be far wider than English ones, so the button width is measured
+        // before the form's text is laid out, and the form grows to fit the buttons and the text.
+        int running = script.IndexOf("function ShowRunningInstancesPrompt(): Integer;", StringComparison.Ordinal);
+        Assert.True(running >= 0);
+        string prompt = script[running..script.IndexOf("\nend;\n", running, StringComparison.Ordinal)];
+        Assert.True(prompt.IndexOf("CalculateButtonWidth(", StringComparison.Ordinal)
+            < prompt.IndexOf("Title := TNewStaticText.Create", StringComparison.Ordinal));
+        Assert.Contains("PromptForm.ClientWidth := (2 * ContentLeft) + (3 * ButtonWidth) + (2 * ScaleX(8));", prompt);
+        Assert.Contains("ContentWidth := PromptForm.ClientWidth - (2 * ContentLeft);", prompt);
+        Assert.Contains("PromptForm.ClientHeight := Details.Top + Details.Height", prompt);
+
+        Assert.Contains("RetentionForm.ClientWidth := (2 * ContentLeft) + (2 * ButtonWidth) + ScaleX(8);", script);
+    }
+
+    [Fact]
     public void PrepareToInstall_InformsUserAndStopsRunningInstancesBeforeFilePreparation()
     {
         string script = ReadInstallerScript();

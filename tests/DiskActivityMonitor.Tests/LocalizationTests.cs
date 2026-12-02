@@ -213,6 +213,31 @@ public sealed class LocalizationTests
     }
 
     [Fact]
+    public void ProcessIoReaderModes_StoreEnglishAndDisplayInTheReadersLanguage()
+    {
+        var before = CultureInfo.CurrentUICulture;
+        try
+        {
+            CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("fr");
+            string stored = DiskActivityMonitor.Core.Collection.ProcessIoReaderModes.Stored(
+                DiskActivityMonitor.Core.Collection.ProcessIoReaderModes.Win32CountersKey);
+            Assert.Equal(stored, new DiskActivityMonitor.Core.Collection.ProcessIoReader().Description);
+            Assert.StartsWith("Win32 process I/O counters", stored);
+
+            string shown = DiskActivityMonitor.Core.Collection.ProcessIoReaderModes.Display(stored);
+            Assert.NotEqual(stored, shown);
+            Assert.Equal(CoreText.T(DiskActivityMonitor.Core.Collection.ProcessIoReaderModes.Win32CountersKey), shown);
+            Assert.StartsWith("ETW", DiskActivityMonitor.Core.Collection.ProcessIoReaderModes.Stored(
+                DiskActivityMonitor.Core.Collection.ProcessIoReaderModes.EtwKey));
+            Assert.Equal("something older", DiskActivityMonitor.Core.Collection.ProcessIoReaderModes.Display("something older"));
+        }
+        finally
+        {
+            CultureInfo.CurrentUICulture = before;
+        }
+    }
+
+    [Fact]
     public void CliFieldLabels_KeepTheEnglishColumnWidth()
         => Assert.Equal(17, DiskActivityMonitor.Cli.CliRunner.FieldLabelWidth());
 

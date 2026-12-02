@@ -182,7 +182,7 @@ internal static class CliRunner
         var attribution = repo.GetProcessAttribution();
         Field(CliText.T("Cli_Status_ProcessTracking"), attribution is null
             ? CliText.T("Cli_Status_NotRecordedYet")
-            : CliText.F("Cli_Status_ProcessTrackingSince", attribution.Mode, LocalTimeDisplay.FormatUtcWithZone(attribution.SinceUtc, "g")));
+            : CliText.F("Cli_Status_ProcessTrackingSince", ProcessIoReaderModes.Display(attribution.Mode), LocalTimeDisplay.FormatUtcWithZone(attribution.SinceUtc, "g")));
         if (attribution?.Interruption is string interruption)
             Field(CliText.T("Cli_Status_LastInterruption"), interruption);
         return 0;

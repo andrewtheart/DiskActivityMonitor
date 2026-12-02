@@ -577,10 +577,19 @@ var
 begin
   FormWidth := ScaleX(620);
   ContentLeft := ScaleX(24);
-  ContentWidth := FormWidth - (2 * ContentLeft);
   PromptForm := CreateCustomForm(FormWidth, ScaleY(236), True, True);
   try
     PromptForm.Caption := FmtMessage(CustomMessage('Running_Caption'), ['{#AppName}']);
+
+    // Translated captions can be far wider than the English ones; widen the form so the three
+    // equal buttons always fit side by side.
+    ButtonWidth := PromptForm.CalculateButtonWidth([
+      CustomMessage('Running_AutomaticButton'),
+      CustomMessage('Running_ManualButton'),
+      SetupMessage(msgButtonCancel)]);
+    if (2 * ContentLeft) + (3 * ButtonWidth) + (2 * ScaleX(8)) > PromptForm.ClientWidth then
+      PromptForm.ClientWidth := (2 * ContentLeft) + (3 * ButtonWidth) + (2 * ScaleX(8));
+    ContentWidth := PromptForm.ClientWidth - (2 * ContentLeft);
 
     Title := TNewStaticText.Create(PromptForm);
     Title.Parent := PromptForm;
@@ -601,10 +610,9 @@ begin
     Details.Caption := CustomMessage('Running_Details');
     Details.AdjustHeight;
 
-    ButtonWidth := PromptForm.CalculateButtonWidth([
-      CustomMessage('Running_AutomaticButton'),
-      CustomMessage('Running_ManualButton'),
-      SetupMessage(msgButtonCancel)]);
+    // Longer translated text wraps onto more lines; grow the form so it never runs into the buttons.
+    if Details.Top + Details.Height + ScaleY(20) + ScaleY(47) > PromptForm.ClientHeight then
+      PromptForm.ClientHeight := Details.Top + Details.Height + ScaleY(20) + ScaleY(47);
     ButtonTop := PromptForm.ClientHeight - ScaleY(47);
 
     AutomaticButton := TNewButton.Create(PromptForm);
@@ -855,6 +863,9 @@ begin
 
     ButtonWidth := RetentionForm.CalculateButtonWidth([
       CustomMessage('Retention_DeleteButton'), CustomMessage('Retention_KeepButton')]);
+    // Translated captions can be wider than the English ones; widen the form so both buttons fit.
+    if (2 * ContentLeft) + (2 * ButtonWidth) + ScaleX(8) > RetentionForm.ClientWidth then
+      RetentionForm.ClientWidth := (2 * ContentLeft) + (2 * ButtonWidth) + ScaleX(8);
 
     // Native dark mode paints the default/focused button blue. Keep is intentionally primary.
     RetentionKeepButton := TNewButton.Create(RetentionForm);

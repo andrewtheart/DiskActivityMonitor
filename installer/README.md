@@ -49,9 +49,10 @@ wizard texts, then this app's own texts.
 | Russian | `russian` | `compiler:Languages\Russian.isl` | `DiskActivityMonitor.ru.isl` |
 | Indonesian | `indonesian` | `Languages\Indonesian.isl` * | `DiskActivityMonitor.id.isl` |
 
-\* Inno Setup does not ship these languages. Each file is a copy of Inno Setup 6.5's `Default.isl`
-with its own `[LangOptions]` (`LanguageName`, `LanguageID`, `LanguageCodePage`) and still-English
-messages; its first line reads `; Translation pending: copy of Inno Setup 6.5 Default.isl`.
+\* Inno Setup does not ship these languages. Each file is our own translation of Inno Setup 6.5's
+`Default.isl` (every `[Messages]` and `[CustomMessages]` entry) with its own `[LangOptions]`
+(`LanguageName`, `LanguageID`, `LanguageCodePage`). When upgrading Inno Setup, compare them with the
+new `Default.isl` and translate any messages it added.
 
 **App messages.** Every user-visible text of the script (tasks, shortcut names, status lines,
 prompts, buttons, errors and the service description) is a key in the `[CustomMessages]` section
@@ -60,18 +61,17 @@ of `Languages\DiskActivityMonitor.<code>.isl`. Sections reference it as `{cm:Key
 "Uninstall Disk Activity Monitor" reuse Inno's built-in, already translated `UninstallProgram`
 message, and the Cancel button uses `SetupMessage(msgButtonCancel)`.
 `DiskActivityMonitor.en.isl` is the source of truth: a comment above each key says where the text
-appears and what `%1`, `%2` contain. The other nine files are English copies whose first line reads
-`; Translation pending: copy of DiskActivityMonitor.en.isl` until a translator replaces them.
+appears and what `%1`, `%2` contain. The other nine files are its translations.
 
 **Adding or changing text.** Add the key with a translator comment to `DiskActivityMonitor.en.isl`
-and the same key (English text for now) to every other `DiskActivityMonitor.<code>.isl`.
+and the same key, translated, to every other `DiskActivityMonitor.<code>.isl` (the tests fail until every file has it).
 `InstallerScriptTests` checks that every key the script uses is defined, that every language file
 has exactly the English keys with the same `%1`..`%9` placeholders, and that every referenced
 language file exists and is saved as UTF-8 with a BOM.
 
 **Translating.** Replace only the text after `=`; keep key names, every `%1`..`%9`, `%n` line
 breaks, a single `&` in button captions, and the product name. Save as UTF-8 **with BOM** (Inno
-Setup garbles non-ASCII text without it) and delete the "Translation pending" line. Dates in the
+Setup garbles non-ASCII text without it). Dates in the
 existing-database prompt keep their fixed `yyyy-mm-dd h:mm AM/PM` format and sizes keep `.` and
 `KB`/`MB`/`GB`; paths and the `sc create` command stay literal.
 

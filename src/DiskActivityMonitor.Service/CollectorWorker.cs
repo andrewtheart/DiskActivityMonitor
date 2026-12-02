@@ -386,7 +386,7 @@ public sealed class CollectorWorker : BackgroundService
         {
             if (_pendingAttribution is { } status)
             {
-                string mode = InAlertLanguage(cfg, () => _procReader.Description);
+                string mode = _procReader.Description;
                 _repo.SetProcessAttribution(mode, status.SinceUtc, status.Interruption);
                 _pendingAttribution = null;
             }

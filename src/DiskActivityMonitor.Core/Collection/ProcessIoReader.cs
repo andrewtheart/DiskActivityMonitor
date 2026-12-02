@@ -17,7 +17,7 @@ public sealed class ProcessIoReader : IProcessIoReader
 {
     private readonly ServiceHostNameResolver _serviceNames = new();
 
-    public string Description => CoreText.T("Disk_Win32ProcessCountersDescription");
+    public string Description => ProcessIoReaderModes.Stored(ProcessIoReaderModes.Win32CountersKey);
 
     /// <summary>Stops the background Windows-service name map refresh.</summary>
     public void Dispose() => _serviceNames.Dispose();

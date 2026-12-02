@@ -63,7 +63,7 @@
   <Target Name="IncludeGeneratedLocalizedHelp" AfterTargets="ConvertLocalizedHelpMdToHtml" BeforeTargets="BeforeBuild"
           Condition="'$(DesignTimeBuild)' != 'true'">
     <ItemGroup>
-      <_GeneratedLocalizedHelp Include="$(MSBuildThisFileDirectory)help\HELP.*.html" />
+      <_GeneratedLocalizedHelp Include="help\HELP.*.html" />
       <Content Remove="@(_GeneratedLocalizedHelp)" />
       <Content Include="@(_GeneratedLocalizedHelp)" Link="help\%(Filename)%(Extension)"
                CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
@@ -71,6 +71,8 @@
   </Target>
 
   <ItemGroup>
+    <!-- Committed translated help, so a publish that skips the build (no-build) ships it too. -->
+    <Content Include="help\HELP.*.html" Link="help\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <Content Include="..\..\docs\help\HELP.*.md" Link="help\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 
