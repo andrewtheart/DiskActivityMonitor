@@ -1659,10 +1659,11 @@ resumed stays listed.</li>
 resume fails closed and keeps the record instead of selecting a process
 by name.</li>
 <li>If the app suspends a process but cannot save that to its database,
-it resumes the process again and says so in a notification, and an
-auto-suspend rule waits 5 minutes before trying that process again. If
-it cannot resume it either, the notification gives the process ID;
-resume it in Resource Monitor (right-click &gt; Resume Process) or
+it resumes the process again and says so in a notification. An
+auto-suspend rule whose attempt failed this way, or was refused (for
+example access denied), waits 5 minutes before trying that process
+again. If it cannot resume it either, the notification gives the process
+ID; resume it in Resource Monitor (right-click &gt; Resume Process) or
 restart it.</li>
 <li>Suspending system, security, storage, or shell processes can
 destabilize Windows or interrupt data operations.</li>
