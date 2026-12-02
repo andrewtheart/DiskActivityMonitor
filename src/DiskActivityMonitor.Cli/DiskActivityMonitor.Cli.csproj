@@ -7,6 +7,7 @@
     <Nullable>enable</Nullable>
     <RootNamespace>DiskActivityMonitor.Cli</RootNamespace>
     <AssemblyName>dam</AssemblyName>
+    <NeutralLanguage>en</NeutralLanguage>
     <ApplicationIcon>..\..\assets\app.ico</ApplicationIcon>
   </PropertyGroup>
 
@@ -16,6 +17,10 @@
 
   <ItemGroup>
     <InternalsVisibleTo Include="DiskActivityMonitor.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="DiskActivityMonitor.Cli.Localization" />
   </ItemGroup>
 
 </Project>

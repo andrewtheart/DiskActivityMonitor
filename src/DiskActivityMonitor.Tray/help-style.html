@@ -96,9 +96,18 @@
   #TOC a:hover, #TOC a.active { background: rgba(100,167,255,.16); color: #fff; }
   #TOC > ul > li > a { font-weight: 650; }
 
+  /* Right-to-left help (pandoc sets dir="rtl" on <html> for Arabic): mirror the fixed contents rail. */
+  [dir="rtl"] body { padding: 24px calc(var(--toc-width) + 34px) 80px 42px; }
+  [dir="rtl"] #TOC { border-left: 1px solid var(--border); border-right: 0; left: auto; right: 0; }
+  [dir="rtl"] #TOC ul ul { border-left: 0; border-right: 1px solid rgba(255,255,255,.1); margin-left: 0; margin-right: 9px; padding-left: 0; padding-right: 12px; }
+  [dir="rtl"] blockquote { border-left: 0; border-right: 4px solid var(--accent); }
+  [dir="rtl"] th, [dir="rtl"] td { text-align: right; }
+  [dir="rtl"] pre, [dir="rtl"] code { direction: ltr; unicode-bidi: isolate; }
+
   @media (max-width: 800px) {
     :root { --toc-width: 220px; }
     body { padding-left: calc(var(--toc-width) + 22px); padding-right: 22px; }
+    [dir="rtl"] body { padding-left: 22px; padding-right: calc(var(--toc-width) + 22px); }
   }
 </style>
 <script>
@@ -109,7 +118,21 @@
 
       var brand = document.createElement("div");
       brand.id = "toc-brand";
-      brand.innerHTML = '<span class="toc-brand-title">Disk Activity Monitor</span><span class="toc-brand-sub">Help &amp; troubleshooting</span>';
+      var subtitles = {
+        "en": "Help &amp; troubleshooting",
+        "zh-Hans": "帮助与故障排除",
+        "hi": "सहायता और समस्या निवारण",
+        "es": "Ayuda y solución de problemas",
+        "ar": "المساعدة واستكشاف الأخطاء وإصلاحها",
+        "fr": "Aide et dépannage",
+        "bn": "সহায়তা ও সমস্যা সমাধান",
+        "pt": "Ajuda e solução de problemas",
+        "ru": "Справка и устранение неполадок",
+        "id": "Bantuan &amp; pemecahan masalah"
+      };
+      var lang = document.documentElement.getAttribute("lang") || "en";
+      var subtitle = subtitles[lang] || subtitles[lang.split("-")[0]] || subtitles.en;
+      brand.innerHTML = '<span class="toc-brand-title">Disk Activity Monitor</span><span class="toc-brand-sub">' + subtitle + '</span>';
       toc.insertBefore(brand, toc.firstChild);
 
       var links = {};

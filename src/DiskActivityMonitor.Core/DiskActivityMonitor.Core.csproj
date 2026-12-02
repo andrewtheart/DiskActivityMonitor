@@ -6,6 +6,7 @@
     <Nullable>enable</Nullable>
     <RootNamespace>DiskActivityMonitor.Core</RootNamespace>
     <AssemblyName>DiskActivityMonitor.Core</AssemblyName>
+    <NeutralLanguage>en</NeutralLanguage>
   </PropertyGroup>
 
   <ItemGroup>
@@ -18,6 +19,10 @@
 
   <ItemGroup>
     <InternalsVisibleTo Include="DiskActivityMonitor.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="DiskActivityMonitor.Core.Localization" />
   </ItemGroup>
 
 </Project>

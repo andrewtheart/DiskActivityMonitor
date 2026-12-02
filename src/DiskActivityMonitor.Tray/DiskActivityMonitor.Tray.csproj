@@ -10,6 +10,7 @@
     <UseWindowsForms>true</UseWindowsForms>
     <RootNamespace>DiskActivityMonitor.Tray</RootNamespace>
     <AssemblyName>DiskActivityMonitor.Tray</AssemblyName>
+    <NeutralLanguage>en</NeutralLanguage>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>..\..\assets\app.ico</ApplicationIcon>
     <!-- WPF reads DPI awareness from the manifest; silence the WinForms-only DPI analyzer. -->
@@ -39,6 +40,29 @@
     <Resource Include="..\..\assets\app-icon.png" Link="Assets\app-icon.png" />
   </ItemGroup>
 
+  <!-- Translated help: docs\help\HELP.<language>.md compiles to help\HELP.<language>.html the same way
+       (title, language and direction come from each file's YAML front matter). The tray opens the
+       file for its current language and falls back to the English HELP.html. -->
+  <ItemGroup>
+    <LocalizedHelpMarkdown Include="$(MSBuildThisFileDirectory)..\..\docs\help\HELP.*.md" />
+  </ItemGroup>
+
+  <Target Name="ConvertLocalizedHelpMdToHtml"
+          BeforeTargets="BeforeBuild"
+          Condition="'$(DesignTimeBuild)' != 'true' And '@(LocalizedHelpMarkdown)' != ''"
+          Inputs="@(LocalizedHelpMarkdown);$(MSBuildThisFileDirectory)help-style.html"
+          Outputs="@(LocalizedHelpMarkdown->'$(MSBuildThisFileDirectory)help\%(Filename).html')">
+    <MakeDir Directories="$(MSBuildThisFileDirectory)help" />
+    <Exec Command="pandoc &quot;%(LocalizedHelpMarkdown.FullPath)&quot; -s --toc --toc-depth=3 --mathml --include-in-header=&quot;$(MSBuildThisFileDirectory)help-style.html&quot; -o &quot;$(MSBuildThisFileDirectory)help\%(LocalizedHelpMarkdown.Filename).html&quot;"
+          IgnoreExitCode="true"
+          ContinueOnError="WarnAndContinue" />
+  </Target>
+
+  <ItemGroup>
+    <Content Include="help\HELP.*.html" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="..\..\docs\help\HELP.*.md" Link="help\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+
   <ItemGroup>
     <ProjectReference Include="..\DiskActivityMonitor.Core\DiskActivityMonitor.Core.csproj" />
   </ItemGroup>
@@ -52,6 +76,10 @@
        import System.Drawing explicitly, so remove it from the implicit set. -->
   <ItemGroup>
     <Using Remove="System.Drawing" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="DiskActivityMonitor.Tray.Localization" />
   </ItemGroup>
 
 </Project>

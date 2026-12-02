@@ -157,6 +157,13 @@ public sealed class AppConfig
     public int DatabaseSizeAlertCooldownHours { get; set; } = 12;
 
     /// <summary>
+    /// Language code (see <see cref="Localization.AppLanguages"/>) the collector writes alert titles
+    /// and messages in. The tray sets it to the language its user chose; null or unknown means the
+    /// Windows display language of the service account.
+    /// </summary>
+    public string? AlertLanguage { get; set; }
+
+    /// <summary>
     /// Extensions (without a leading dot) whose files are never opened for live tailing, because
     /// their contents are not text. Seeded from Yagu's binary, skip and archive extension defaults.
     /// </summary>

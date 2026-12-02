@@ -326,6 +326,7 @@ public partial class MainWindow : Window
         LoadSuspendRules();
         LoadDisks();
         LoadSettingsFields();
+        InitializeLanguagePicker();
         RefreshAll();
 
         _refreshTimer = new DispatcherTimer();
@@ -621,6 +622,14 @@ public partial class MainWindow : Window
         CheckDatabaseSize();
     }
 
+    /// <summary>
+    /// Re-sets text this window assigns from code and that no periodic refresh rebuilds, after the
+    /// UI language changes. XAML text follows the language through {l:Loc} bindings by itself.
+    /// </summary>
+    private void RefreshLocalizedCodeText()
+    {
+    }
+
     // ----------------------------------------------------------- Compiled help
 
     private async void Help_Click(object sender, RoutedEventArgs e)
@@ -634,13 +643,12 @@ public partial class MainWindow : Window
         HelpFallbackPanel.Visibility = Visibility.Collapsed;
         HelpWebView.Visibility = Visibility.Collapsed;
 
-        string htmlPath = Path.Combine(AppContext.BaseDirectory, "HELP.html");
-        string markdownPath = Path.Combine(AppContext.BaseDirectory, "HELP.md");
+        var (htmlPath, markdownPath) = HelpDocumentPaths(AppContext.BaseDirectory, Loc.Instance.Language);
         try
         {
             if (!File.Exists(htmlPath))
             {
-                ShowHelpFallback("The generated HELP.html file was not found. Rebuild the tray project with pandoc installed.", markdownPath);
+                ShowHelpFallback(Loc.T("Help_HtmlMissing"), markdownPath);
                 return;
             }
 
@@ -660,7 +668,7 @@ public partial class MainWindow : Window
         }
         catch (Exception ex)
         {
-            ShowHelpFallback($"WebView2 could not render compiled help: {ex.Message}", markdownPath);
+            ShowHelpFallback(Loc.F("Help_WebViewFailed", ex.Message), markdownPath);
         }
     }
 
@@ -700,8 +708,8 @@ public partial class MainWindow : Window
         }
         else
         {
-            ShowHelpFallback($"Compiled help navigation failed ({e.WebErrorStatus}).",
-                Path.Combine(AppContext.BaseDirectory, "HELP.md"));
+            ShowHelpFallback(Loc.F("Help_NavigationFailed", e.WebErrorStatus),
+                HelpDocumentPaths(AppContext.BaseDirectory, Loc.Instance.Language).Markdown);
         }
     }
 
@@ -712,7 +720,7 @@ public partial class MainWindow : Window
         HelpFallbackMessage.Text = message;
         HelpFallbackText.Text = File.Exists(markdownPath)
             ? MarkdownToPlainText(File.ReadAllText(markdownPath))
-            : "The fallback HELP.md file was also not found.";
+            : Loc.T("Help_MarkdownMissing");
         HelpFallbackPanel.Visibility = Visibility.Visible;
     }
 

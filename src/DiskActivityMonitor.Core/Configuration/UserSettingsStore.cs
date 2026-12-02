@@ -35,6 +35,12 @@ public sealed class UserSettings
     public HashSet<string> CollapsedPanels { get; set; } = new(StringComparer.OrdinalIgnoreCase);
 
     /// <summary>
+    /// The language the dashboard and CLI use for this user (a code from
+    /// <see cref="Localization.AppLanguages.Supported"/>), or null to follow the Windows display language.
+    /// </summary>
+    public string? Language { get; set; }
+
+    /// <summary>
     /// The disk id whose writes the tray icon's tooltip shows, or null to pick automatically (the SSD
     /// that holds Windows). A chosen drive that is not attached falls back to the automatic choice.
     /// </summary>
@@ -219,6 +225,7 @@ public sealed class UserSettingsStore
             : new HashSet<string>(source.CollapsedPanels, StringComparer.OrdinalIgnoreCase),
         TrayDiskId = string.IsNullOrWhiteSpace(source.TrayDiskId) ? null : source.TrayDiskId.Trim(),
         TrayDiskIdentity = string.IsNullOrWhiteSpace(source.TrayDiskId) ? null : source.TrayDiskIdentity?.Clone(),
+        Language = Localization.AppLanguages.Find(source.Language)?.Code,
         AutoSuspendRules = source.AutoSuspendRules?.Select(rule => new AutoSuspendRule
         {
             ProcessName = rule.ProcessName,
