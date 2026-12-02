@@ -124,11 +124,11 @@ public partial class MainWindow
         }
 
         ResetAppUpdateOverlay();
-        AppUpdateTitle.Text = Loc.T("Updates_CheckingTitle");
-        AppUpdateMessage.Text = Loc.T("Updates_CheckingMessage");
+        SetLocalizedText(AppUpdateTitle, () => Loc.T("Updates_CheckingTitle"));
+        SetLocalizedText(AppUpdateMessage, () => Loc.T("Updates_CheckingMessage"));
         AppUpdateProgress.Visibility = Visibility.Visible;
         AppUpdateProgress.IsIndeterminate = true;
-        AppUpdateLaterButton.Content = Loc.T("Ui_Cancel");
+        SetLocalizedContent(AppUpdateLaterButton, () => Loc.T("Ui_Cancel"));
         AppUpdateOverlay.Visibility = Visibility.Visible;
         AppUpdateOverlay.Focus();
 
@@ -178,15 +178,15 @@ public partial class MainWindow
         ResetAppUpdateOverlay();
         _pendingAppUpdateCheck = check;
         _pendingAppUpdateRelease = release;
-        AppUpdateTitle.Text = Loc.F("Updates_AvailableTitle", release.Version);
-        AppUpdateMessage.Text = Loc.F("Updates_AvailableMessage", check.CurrentVersion, FormatMegabytes(release.Installer.Size));
+        SetLocalizedText(AppUpdateTitle, () => Loc.F("Updates_AvailableTitle", release.Version));
+        SetLocalizedText(AppUpdateMessage, () => Loc.F("Updates_AvailableMessage", check.CurrentVersion, FormatMegabytes(release.Installer.Size)));
         AppUpdateNotes.Markdown = string.IsNullOrWhiteSpace(release.ReleaseNotes)
             ? Loc.T("Updates_NoReleaseNotes")
             : release.ReleaseNotes;
         AppUpdateNotesPanel.Visibility = Visibility.Visible;
         AppUpdateOpenReleaseButton.Visibility = Visibility.Visible;
         AppUpdateSkipButton.Visibility = Visibility.Visible;
-        AppUpdatePrimaryButton.Content = Loc.T("Ui_DownloadUpdate");
+        SetLocalizedContent(AppUpdatePrimaryButton, () => Loc.T("Ui_DownloadUpdate"));
         AppUpdatePrimaryButton.Visibility = Visibility.Visible;
         AppUpdateOverlay.Visibility = Visibility.Visible;
         AppUpdateOverlay.Focus();
@@ -237,7 +237,7 @@ public partial class MainWindow
         AppUpdateProgress.IsIndeterminate = false;
         AppUpdateProgress.Value = 0;
         AppUpdateStatus.Visibility = Visibility.Visible;
-        AppUpdateStatus.Text = Loc.F("Updates_Downloading", release.Installer.Name);
+        SetLocalizedText(AppUpdateStatus, () => Loc.F("Updates_Downloading", release.Installer.Name));
         try
         {
             string updateRoot = Path.Combine(
@@ -248,7 +248,7 @@ public partial class MainWindow
             var progress = new Progress<AppUpdateDownloadProgress>(value =>
             {
                 AppUpdateProgress.Value = AppUpdateProgressPercent(value);
-                AppUpdateStatus.Text = Loc.F("Updates_DownloadProgress", FormatMegabytes(value.ReceivedBytes), FormatMegabytes(value.TotalBytes));
+                SetLocalizedText(AppUpdateStatus, () => Loc.F("Updates_DownloadProgress", FormatMegabytes(value.ReceivedBytes), FormatMegabytes(value.TotalBytes)));
             });
             string path = await AppUpdateDownload(
                 release.Installer,
@@ -264,14 +264,14 @@ public partial class MainWindow
 
             _downloadedUpdateInstaller = path;
             AppUpdateProgress.Value = 100;
-            AppUpdateStatus.Text = Loc.T("Updates_DownloadComplete");
-            AppUpdatePrimaryButton.Content = Loc.T("Updates_InstallAndExit");
+            SetLocalizedText(AppUpdateStatus, () => Loc.T("Updates_DownloadComplete"));
+            SetLocalizedContent(AppUpdatePrimaryButton, () => Loc.T("Updates_InstallAndExit"));
             AppUpdatePrimaryButton.IsEnabled = true;
             AppUpdateOpenFolderButton.Visibility = Visibility.Visible;
         }
         catch (OperationCanceledException)
         {
-            AppUpdateStatus.Text = Loc.T("Updates_DownloadCanceled");
+            SetLocalizedText(AppUpdateStatus, () => Loc.T("Updates_DownloadCanceled"));
             AppUpdateProgress.Visibility = Visibility.Collapsed;
             AppUpdatePrimaryButton.IsEnabled = true;
         }
@@ -300,7 +300,7 @@ public partial class MainWindow
         AppUpdateSkipButton.IsEnabled = false;
         AppUpdateOpenFolderButton.IsEnabled = false;
         AppUpdateStatus.Visibility = Visibility.Visible;
-        AppUpdateStatus.Text = Loc.T("Updates_Reverifying");
+        SetLocalizedText(AppUpdateStatus, () => Loc.T("Updates_Reverifying"));
         try
         {
             await using VerifiedAppUpdateInstaller? verified = await AppUpdateOpenVerifiedInstaller(
@@ -312,8 +312,8 @@ public partial class MainWindow
             {
                 try { File.Delete(path); } catch { }
                 _downloadedUpdateInstaller = null;
-                AppUpdateStatus.Text = Loc.T("Updates_InstallerMismatch");
-                AppUpdatePrimaryButton.Content = Loc.T("Ui_DownloadUpdate");
+                SetLocalizedText(AppUpdateStatus, () => Loc.T("Updates_InstallerMismatch"));
+                SetLocalizedContent(AppUpdatePrimaryButton, () => Loc.T("Ui_DownloadUpdate"));
                 AppUpdateOpenFolderButton.Visibility = Visibility.Collapsed;
                 return;
             }
@@ -323,7 +323,7 @@ public partial class MainWindow
             if (AppUpdateInstallerLauncher(verified.Path))
                 AppUpdateExit();
             else
-                AppUpdateStatus.Text = Loc.T("Updates_InstallerNotStarted");
+                SetLocalizedText(AppUpdateStatus, () => Loc.T("Updates_InstallerNotStarted"));
         }
         catch (OperationCanceledException)
         {
@@ -331,7 +331,7 @@ public partial class MainWindow
         }
         catch (Exception ex)
         {
-            AppUpdateStatus.Text = Loc.F("Updates_InstallerStartFailed", ex.Message);
+            SetLocalizedText(AppUpdateStatus, () => Loc.F("Updates_InstallerStartFailed", ex.Message));
         }
         finally
         {
@@ -349,7 +349,7 @@ public partial class MainWindow
         if (_pendingAppUpdateRelease is { } release)
         {
             _userSettings.Update(settings => settings.LastAppUpdateAlertedVersion = release.Version.ToString());
-            AppUpdateSettingsStatus.Text = Loc.F("Updates_SkippedVersion", release.Version);
+            SetLocalizedText(AppUpdateSettingsStatus, () => Loc.F("Updates_SkippedVersion", release.Version));
             AppUpdateSettingsStatus.Visibility = Visibility.Visible;
         }
         CloseAppUpdateOverlay();
@@ -401,7 +401,7 @@ public partial class MainWindow
     {
         if (SelectedAppUpdateMode() is AppUpdateCheckMode.Prompt or AppUpdateCheckMode.Off)
         {
-            AppUpdateSettingsStatus.Text = Loc.T("Updates_ChooseModeFirst");
+            SetLocalizedText(AppUpdateSettingsStatus, () => Loc.T("Updates_ChooseModeFirst"));
             AppUpdateSettingsStatus.Visibility = Visibility.Visible;
             return;
         }
@@ -439,7 +439,7 @@ public partial class MainWindow
         _downloadedUpdateInstaller = null;
         _pendingAppUpdateCheck = null;
         _pendingAppUpdateRelease = null;
-        AppUpdateTitle.Text = Loc.T("Ui_ApplicationUpdate");
+        SetLocalizedText(AppUpdateTitle, () => Loc.T("Ui_ApplicationUpdate"));
         AppUpdateMessage.Text = "";
         AppUpdateNotes.Markdown = "";
         AppUpdateNotesPanel.Visibility = Visibility.Collapsed;
@@ -452,8 +452,8 @@ public partial class MainWindow
         AppUpdateOpenFolderButton.Visibility = Visibility.Collapsed;
         AppUpdateSkipButton.Visibility = Visibility.Collapsed;
         AppUpdateSkipButton.IsEnabled = true;
-        AppUpdateLaterButton.Content = Loc.T("Ui_Later");
-        AppUpdatePrimaryButton.Content = Loc.T("Ui_DownloadUpdate");
+        SetLocalizedContent(AppUpdateLaterButton, () => Loc.T("Ui_Later"));
+        SetLocalizedContent(AppUpdatePrimaryButton, () => Loc.T("Ui_DownloadUpdate"));
         AppUpdatePrimaryButton.Visibility = Visibility.Collapsed;
         AppUpdatePrimaryButton.IsEnabled = true;
     }

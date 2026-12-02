@@ -316,11 +316,11 @@ public partial class MainWindow
             {
                 UseShellExecute = true,
             });
-            FileTargetsFooter.Text = Loc.F("Files_OpenedFolder", row.FileName);
+            SetLocalizedText(FileTargetsFooter, () => Loc.F("Files_OpenedFolder", row.FileName));
         }
         catch
         {
-            FileTargetsFooter.Text = Loc.F("Files_OpenFolderFailed", row.FileName);
+            SetLocalizedText(FileTargetsFooter, () => Loc.F("Files_OpenFolderFailed", row.FileName));
         }
     }
 
@@ -342,11 +342,11 @@ public partial class MainWindow
         try
         {
             ClipboardWriter(row.Path);
-            FileTargetsFooter.Text = Loc.F("Files_CopiedPath", row.FileName);
+            SetLocalizedText(FileTargetsFooter, () => Loc.F("Files_CopiedPath", row.FileName));
         }
         catch
         {
-            FileTargetsFooter.Text = Loc.T("Files_ClipboardUnavailable");
+            SetLocalizedText(FileTargetsFooter, () => Loc.T("Files_ClipboardUnavailable"));
         }
     }
 
@@ -369,7 +369,7 @@ public partial class MainWindow
 
         FileTailTitle.Text = row.FileName;
         FileTailPath.Text = row.Path;
-        BtnFileTailPause.Content = Loc.T("Ui_Pause");
+        SetLocalizedContent(BtnFileTailPause, () => Loc.T("Ui_Pause"));
         FileTailOutput.Text = "";
 
         var seed = TailInitialReader(
@@ -409,7 +409,7 @@ public partial class MainWindow
         FileTailTitle.Text = row.FileName;
         FileTailPath.Text = row.Path;
         FileTailOutput.Text = "";
-        FileTailStatus.Text = Loc.F("Files_TailBinaryExtension", ExtensionLabel(row.Path));
+        SetLocalizedText(FileTailStatus, () => Loc.F("Files_TailBinaryExtension", ExtensionLabel(row.Path)));
 
         FileTailOverlay.Visibility = Visibility.Visible;
         FileTailOverlay.Focus();
@@ -434,7 +434,7 @@ public partial class MainWindow
         if (batch.Truncated)
         {
             _tailLines.Clear();
-            FileTailStatus.Text = Loc.T("Files_TailRestarted");
+            SetLocalizedText(FileTailStatus, () => Loc.T("Files_TailRestarted"));
         }
 
         _tailOffset = batch.NextOffset;
@@ -496,7 +496,7 @@ public partial class MainWindow
         if (_tailPath is null) return;
 
         _tailPaused = !_tailPaused;
-        BtnFileTailPause.Content = _tailPaused ? Loc.T("Files_TailResume") : Loc.T("Ui_Pause");
+        SetLocalizedContent(BtnFileTailPause, () => _tailPaused ? Loc.T("Files_TailResume") : Loc.T("Ui_Pause"));
         FileTailStatus.Text = _tailPaused
             ? Loc.T("Files_TailPaused")
             : Loc.T("Files_TailLive");
@@ -537,16 +537,16 @@ public partial class MainWindow
         _pendingDeleteConfirmed = false;
 
         FileDeleteIcon.Text = "\uE74D";
-        FileDeleteTitle.Text = Loc.F("Files_DeleteTitle", row.FileName);
-        FileDeleteMessage.Text = Loc.T("Files_DeleteWarning");
+        SetLocalizedText(FileDeleteTitle, () => Loc.F("Files_DeleteTitle", row.FileName));
+        SetLocalizedText(FileDeleteMessage, () => Loc.T("Files_DeleteWarning"));
         FileDeletePath.Text = row.Path;
 
         FileDeleteLockBorder.Visibility = Visibility.Collapsed;
         FileDeleteLockList.ItemsSource = null;
         BtnFileDeleteDiagnose.Visibility = Visibility.Collapsed;
         BtnFileDeleteConfirm.Visibility = Visibility.Visible;
-        BtnFileDeleteConfirm.Content = Loc.T("Ui_DeleteFile");
-        BtnFileDeleteCancel.Content = Loc.T("Ui_Cancel");
+        SetLocalizedContent(BtnFileDeleteConfirm, () => Loc.T("Ui_DeleteFile"));
+        SetLocalizedContent(BtnFileDeleteCancel, () => Loc.T("Ui_Cancel"));
 
         FileDeleteOverlay.Visibility = Visibility.Visible;
         FileDeleteOverlay.Focus();
@@ -559,11 +559,11 @@ public partial class MainWindow
         var outcome = FileDeleter(path);
         _pendingDeleteConfirmed = true;
 
-        FileDeleteTitle.Text = outcome.Removed ? Loc.T("Files_FileDeleted") : Loc.T("Files_FileNotDeleted");
+        SetLocalizedText(FileDeleteTitle, () => outcome.Removed ? Loc.T("Files_FileDeleted") : Loc.T("Files_FileNotDeleted"));
         FileDeleteIcon.Text = outcome.Removed ? "\uE73E" : "\uE7BA";
         FileDeleteMessage.Text = outcome.Message;
         BtnFileDeleteConfirm.Visibility = Visibility.Collapsed;
-        BtnFileDeleteCancel.Content = Loc.T("Ui_Close");
+        SetLocalizedContent(BtnFileDeleteCancel, () => Loc.T("Ui_Close"));
 
         // Only a lock or permission failure has a process worth naming.
         BtnFileDeleteDiagnose.Visibility = outcome.NeedsLockAnalysis ? Visibility.Visible : Visibility.Collapsed;
@@ -587,7 +587,7 @@ public partial class MainWindow
 
         BtnFileDeleteDiagnose.IsEnabled = false;
         FileDeleteLockBorder.Visibility = Visibility.Visible;
-        FileDeleteLockTitle.Text = Loc.T("Files_CheckingLockers");
+        SetLocalizedText(FileDeleteLockTitle, () => Loc.T("Files_CheckingLockers"));
         FileDeleteLockList.ItemsSource = null;
 
         try
@@ -596,7 +596,7 @@ public partial class MainWindow
             if (tool is null)
             {
                 // Handle is missing: hand off to the trace dialog, which offers the download.
-                FileDeleteLockTitle.Text = Loc.T("Files_HandleNotInstalled");
+                SetLocalizedText(FileDeleteLockTitle, () => Loc.T("Files_HandleNotInstalled"));
                 FileDeleteOverlay.Visibility = Visibility.Collapsed;
                 await TraceFileHandlesAsync(path).ConfigureAwait(true);
                 return;
@@ -605,7 +605,7 @@ public partial class MainWindow
             var result = await PathHandleRunner(tool, path).ConfigureAwait(true);
             if (!result.Success)
             {
-                FileDeleteLockTitle.Text = result.Error ?? Loc.T("Files_HandleNoOutput");
+                SetLocalizedText(FileDeleteLockTitle, () => result.Error ?? Loc.T("Files_HandleNoOutput"));
                 return;
             }
 
@@ -756,7 +756,7 @@ public partial class MainWindow
                     : Loc.F("Files_HandleSummaryNotElevated", entries.Count, files));
             }
 
-            HandleTraceFooter.Text = Loc.F("Files_HandleSource", tool);
+            SetLocalizedText(HandleTraceFooter, () => Loc.F("Files_HandleSource", tool));
         }
         finally
         {
@@ -772,7 +772,7 @@ public partial class MainWindow
 
     private void ShowHandleInstallPrompt()
     {
-        HandleInstallText.Text = Loc.F("Files_HandleInstallPrompt", Paths.BaseDirectory, HandleTool.DownloadUrl);
+        SetLocalizedText(HandleInstallText, () => Loc.F("Files_HandleInstallPrompt", Paths.BaseDirectory, HandleTool.DownloadUrl));
         HandleInstallPrompt.Visibility = Visibility.Visible;
     }
 
@@ -808,12 +808,12 @@ public partial class MainWindow
         try
         {
             ClipboardWriter(HandleTraceOutput.Text);
-            HandleTraceFooter.Text = Loc.T("Files_OutputCopied");
+            SetLocalizedText(HandleTraceFooter, () => Loc.T("Files_OutputCopied"));
         }
         catch (System.Runtime.InteropServices.ExternalException)
         {
             // Another process owns the clipboard; nothing useful to do.
-            HandleTraceFooter.Text = Loc.T("Files_ClipboardUnavailable");
+            SetLocalizedText(HandleTraceFooter, () => Loc.T("Files_ClipboardUnavailable"));
         }
     }
 
@@ -865,10 +865,10 @@ public partial class MainWindow
 
     private void ShowDatabaseSizeWarning(DatabaseSize size, double warnGb)
     {
-        DatabaseSizeMessage.Text = FormatDatabaseWarning(size.TotalBytes, warnGb);
-        DatabaseSizeDetail.Text = FormatDatabaseDetail(size);
+        SetLocalizedText(DatabaseSizeMessage, () => FormatDatabaseWarning(size.TotalBytes, warnGb));
+        SetLocalizedText(DatabaseSizeDetail, () => FormatDatabaseDetail(size));
         BtnDatabaseCompact.IsEnabled = true;
-        BtnDatabaseCompact.Content = Loc.T("Ui_CompactNow");
+        SetLocalizedContent(BtnDatabaseCompact, () => Loc.T("Ui_CompactNow"));
 
         DatabaseSizeOverlay.Visibility = Visibility.Visible;
         DatabaseSizeOverlay.Focus();
@@ -916,24 +916,24 @@ public partial class MainWindow
 
         _databaseCompactionRunning = true;
         BtnDatabaseCompact.IsEnabled = false;
-        BtnDatabaseCompact.Content = Loc.T("Files_Compacting");
-        DatabaseSizeDetail.Text = Loc.T("Files_Rebuilding");
+        SetLocalizedContent(BtnDatabaseCompact, () => Loc.T("Files_Compacting"));
+        SetLocalizedText(DatabaseSizeDetail, () => Loc.T("Files_Rebuilding"));
 
         try
         {
             var result = await DatabaseCompactor(_repo).ConfigureAwait(true);
 
-            DatabaseSizeTitle.Text = result.Success ? Loc.T("Files_CompactionComplete") : Loc.T("Files_CompactionFailed");
-            DatabaseSizeMessage.Text = FormatCompactionResult(result);
-            DatabaseSizeDetail.Text = FormatDatabaseDetail(DatabaseMeasurer());
+            SetLocalizedText(DatabaseSizeTitle, () => result.Success ? Loc.T("Files_CompactionComplete") : Loc.T("Files_CompactionFailed"));
+            SetLocalizedText(DatabaseSizeMessage, () => FormatCompactionResult(result));
+            SetLocalizedText(DatabaseSizeDetail, () => FormatDatabaseDetail(DatabaseMeasurer()));
             BtnDatabaseCompact.Visibility = Visibility.Collapsed;
-            BtnDatabaseSizeLater.Content = Loc.T("Ui_Close");
+            SetLocalizedContent(BtnDatabaseSizeLater, () => Loc.T("Ui_Close"));
         }
         finally
         {
             _databaseCompactionRunning = false;
             BtnDatabaseCompact.IsEnabled = true;
-            BtnDatabaseCompact.Content = Loc.T("Ui_CompactNow");
+            SetLocalizedContent(BtnDatabaseCompact, () => Loc.T("Ui_CompactNow"));
         }
     }
 
@@ -952,9 +952,9 @@ public partial class MainWindow
     private void DatabaseSizeClose_Click(object sender, RoutedEventArgs e)
     {
         DatabaseSizeOverlay.Visibility = Visibility.Collapsed;
-        DatabaseSizeTitle.Text = Loc.T("Ui_TheMonitoringDatabaseIsLarge");
+        SetLocalizedText(DatabaseSizeTitle, () => Loc.T("Ui_TheMonitoringDatabaseIsLarge"));
         BtnDatabaseCompact.Visibility = Visibility.Visible;
-        BtnDatabaseSizeLater.Content = Loc.T("Ui_NotNow");
+        SetLocalizedContent(BtnDatabaseSizeLater, () => Loc.T("Ui_NotNow"));
     }
 
     private void DatabaseSizeOverlay_PreviewKeyDown(object sender, System.Windows.Input.KeyEventArgs e)
@@ -970,7 +970,7 @@ public partial class MainWindow
     private void UpdateDatabaseSizeCaption()
     {
         var size = DatabaseMeasurer();
-        TxtDatabaseSizeCurrent.Text = Loc.F("Files_DatabaseCurrentSize", ByteFormat.Humanize(size.TotalBytes));
+        SetLocalizedText(TxtDatabaseSizeCurrent, () => Loc.F("Files_DatabaseCurrentSize", ByteFormat.Humanize(size.TotalBytes)));
     }
 
     /// <summary>
@@ -993,13 +993,13 @@ public partial class MainWindow
     private void DatabaseCompactFromSettings_Click(object sender, RoutedEventArgs e)
     {
         var size = DatabaseMeasurer();
-        DatabaseSizeTitle.Text = Loc.T("Files_CompactDatabaseTitle");
-        DatabaseSizeMessage.Text = Loc.F("Files_CompactDatabaseMessage", ByteFormat.Humanize(size.TotalBytes));
-        DatabaseSizeDetail.Text = FormatDatabaseDetail(size);
+        SetLocalizedText(DatabaseSizeTitle, () => Loc.T("Files_CompactDatabaseTitle"));
+        SetLocalizedText(DatabaseSizeMessage, () => Loc.F("Files_CompactDatabaseMessage", ByteFormat.Humanize(size.TotalBytes)));
+        SetLocalizedText(DatabaseSizeDetail, () => FormatDatabaseDetail(size));
         BtnDatabaseCompact.Visibility = Visibility.Visible;
         BtnDatabaseCompact.IsEnabled = true;
-        BtnDatabaseCompact.Content = Loc.T("Ui_CompactNow");
-        BtnDatabaseSizeLater.Content = Loc.T("Ui_NotNow");
+        SetLocalizedContent(BtnDatabaseCompact, () => Loc.T("Ui_CompactNow"));
+        SetLocalizedContent(BtnDatabaseSizeLater, () => Loc.T("Ui_NotNow"));
 
         DatabaseSizeOverlay.Visibility = Visibility.Visible;
         DatabaseSizeOverlay.Focus();

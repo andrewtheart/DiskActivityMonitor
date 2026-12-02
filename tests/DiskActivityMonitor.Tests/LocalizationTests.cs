@@ -319,4 +319,71 @@ public sealed class LanguageSwitchingTests
             Loc.Instance.Apply(AppLanguages.Default);
         }
     }
+
+    [Fact]
+    public void TextSetFromCode_FollowsALiveLanguageSwitch()
+    {
+        Exception? error = null;
+        var thread = new Thread(() =>
+        {
+            string db = Path.Combine(Path.GetTempPath(), $"dam_loc_live_{Guid.NewGuid():N}.db");
+            string cfg = Path.Combine(Path.GetTempPath(), $"dam_loc_live_{Guid.NewGuid():N}.json");
+            string settingsPath = Path.Combine(Path.GetTempPath(), $"dam_loc_live_user_{Guid.NewGuid():N}.json");
+            MainWindow? window = null;
+            try
+            {
+                EnsureQuietApplication();
+                var repo = new DiskActivityMonitor.Core.Data.MonitorRepository(db);
+                repo.EnsureSchema();
+                using var config = new ConfigStore(cfg);
+                window = new MainWindow(repo, config, new UserSettingsStore(settingsPath));
+                typeof(MainWindow).GetMethod("DatabaseCompactFromSettings_Click", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!
+                    .Invoke(window, [window, new System.Windows.RoutedEventArgs()]);
+                string english = window.DatabaseSizeMessage.Text;
+                Assert.Equal("Compact now", window.BtnDatabaseCompact.Content);
+
+                Loc.Instance.Apply(AppLanguages.Find("fr")!);
+
+                Assert.NotEqual(english, window.DatabaseSizeMessage.Text);
+                Assert.Equal(Loc.T("Ui_CompactNow"), window.BtnDatabaseCompact.Content);
+                Assert.NotEqual("Compact now", window.BtnDatabaseCompact.Content);
+            }
+            catch (Exception ex) { error = ex; }
+            finally
+            {
+                Loc.Instance.Apply(AppLanguages.Default);
+                window?.ForceClose();
+                Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
+                foreach (string path in Directory.GetFiles(Path.GetTempPath(), Path.GetFileName(db) + "*").Concat([cfg, settingsPath]))
+                    try { File.Delete(path); } catch { }
+            }
+        });
+        thread.SetApartmentState(ApartmentState.STA);
+        thread.Start();
+        thread.Join();
+        if (error is not null)
+            throw new Xunit.Sdk.XunitException(error.ToString());
+    }
+
+    /// <summary>
+    /// Creates the WPF application if no test has yet, with its startup made inert: a real startup
+    /// would find the installed tray's single-instance lock and signal that tray to show its dashboard.
+    /// </summary>
+    private static void EnsureQuietApplication()
+    {
+        if (System.Windows.Application.Current is not null)
+            return;
+        var app = new App
+        {
+            WasToastActivated = () => true,
+            GuardAcquirer = (string _, out DiskActivityMonitor.Core.SingleInstanceGuard? guard) =>
+            {
+                guard = null;
+                return false;
+            },
+            ShowWindowSignaler = () => { },
+            ShutdownRequester = () => { },
+        };
+        app.InitializeComponent();
+    }
 }

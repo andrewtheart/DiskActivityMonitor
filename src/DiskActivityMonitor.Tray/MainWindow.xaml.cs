@@ -749,25 +749,32 @@ public partial class MainWindow : Window
     }
 
     // Text set from code that no periodic refresh rebuilds, with how to build it again in another language.
-    private readonly Dictionary<System.Windows.Controls.TextBlock, (Func<string> Build, string Shown)> _localizedCodeText = new();
+    private readonly Dictionary<(DependencyObject Target, DependencyProperty Property), (Func<string> Build, string Shown)> _localizedCodeText = new();
 
     /// <summary>Shows <paramref name="build"/>'s text and builds it again if the UI language changes while it is shown.</summary>
     private void SetLocalizedText(System.Windows.Controls.TextBlock target, Func<string> build)
+        => SetLocalized(target, System.Windows.Controls.TextBlock.TextProperty, build);
+
+    /// <summary>Shows <paramref name="build"/>'s text as a control's content, rebuilt if the UI language changes.</summary>
+    private void SetLocalizedContent(System.Windows.Controls.ContentControl target, Func<string> build)
+        => SetLocalized(target, System.Windows.Controls.ContentControl.ContentProperty, build);
+
+    private void SetLocalized(DependencyObject target, DependencyProperty property, Func<string> build)
     {
         string text = build();
-        _localizedCodeText[target] = (build, text);
-        target.Text = text;
+        _localizedCodeText[(target, property)] = (build, text);
+        target.SetValue(property, text);
     }
 
     private void RefreshLocalizedTexts()
     {
-        foreach (var (target, entry) in _localizedCodeText.ToList())
+        foreach (var (key, entry) in _localizedCodeText.ToList())
         {
             // Text another path has replaced since is no longer this entry's to rebuild.
-            if (target.Text == entry.Shown)
-                SetLocalizedText(target, entry.Build);
+            if (key.Target.GetValue(key.Property) is string shown && shown == entry.Shown)
+                SetLocalized(key.Target, key.Property, entry.Build);
             else
-                _localizedCodeText.Remove(target);
+                _localizedCodeText.Remove(key);
         }
     }
 
