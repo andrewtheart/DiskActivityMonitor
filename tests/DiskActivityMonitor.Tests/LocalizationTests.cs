@@ -347,6 +347,42 @@ public sealed class LanguageSwitchingTests
 
     [Fact]
     public void TextSetFromCode_FollowsALiveLanguageSwitch()
+        => WithWindow(window =>
+        {
+            typeof(MainWindow).GetMethod("DatabaseCompactFromSettings_Click", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!
+                .Invoke(window, [window, new System.Windows.RoutedEventArgs()]);
+            string english = window.DatabaseSizeMessage.Text;
+            Assert.Equal("Compact now", window.BtnDatabaseCompact.Content);
+
+            Loc.Instance.Apply(AppLanguages.Find("fr")!);
+
+            Assert.NotEqual(english, window.DatabaseSizeMessage.Text);
+            Assert.Equal(Loc.T("Ui_CompactNow"), window.BtnDatabaseCompact.Content);
+            Assert.NotEqual("Compact now", window.BtnDatabaseCompact.Content);
+        });
+
+    [Fact]
+    public void SettingsValidationErrors_FollowALiveLanguageSwitch()
+        => WithWindow(window =>
+        {
+            window.ChkEnduranceAlertOverride.IsChecked = true;
+            window.ChkEnduranceLife.IsChecked = true;
+            window.TxtEnduranceLifeValue.Text = "not a number";
+            window.Save_Click(window, new System.Windows.RoutedEventArgs());
+            string english = window.SaveStatus.Text;
+            Assert.False(string.IsNullOrWhiteSpace(english));
+
+            Loc.Instance.Apply(AppLanguages.Find("fr")!);
+
+            Assert.NotEqual(english, window.SaveStatus.Text);
+            MainWindow.TryParseEnduranceAlert(true, "not a number", MainWindow.ParseEnduranceUnit(window.EnduranceLifeUnitSelector.SelectedItem),
+                window.ChkEndurancePercent.IsChecked == true, window.TxtEnduranceRemainingPercent.Text,
+                window.ChkEnduranceTbw.IsChecked == true, window.TxtEnduranceTbwPercent.Text, out _, out string french);
+            Assert.Equal(french, window.SaveStatus.Text);
+        });
+
+    /// <summary>Runs <paramref name="body"/> on an STA thread with a dashboard over temporary data, then restores English.</summary>
+    private static void WithWindow(Action<MainWindow> body)
     {
         Exception? error = null;
         var thread = new Thread(() =>
@@ -362,16 +398,7 @@ public sealed class LanguageSwitchingTests
                 repo.EnsureSchema();
                 using var config = new ConfigStore(cfg);
                 window = new MainWindow(repo, config, new UserSettingsStore(settingsPath));
-                typeof(MainWindow).GetMethod("DatabaseCompactFromSettings_Click", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!
-                    .Invoke(window, [window, new System.Windows.RoutedEventArgs()]);
-                string english = window.DatabaseSizeMessage.Text;
-                Assert.Equal("Compact now", window.BtnDatabaseCompact.Content);
-
-                Loc.Instance.Apply(AppLanguages.Find("fr")!);
-
-                Assert.NotEqual(english, window.DatabaseSizeMessage.Text);
-                Assert.Equal(Loc.T("Ui_CompactNow"), window.BtnDatabaseCompact.Content);
-                Assert.NotEqual("Compact now", window.BtnDatabaseCompact.Content);
+                body(window);
             }
             catch (Exception ex) { error = ex; }
             finally

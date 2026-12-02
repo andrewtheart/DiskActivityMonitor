@@ -2738,6 +2738,13 @@ public partial class MainWindow : Window
 
     private static string? NullIfBlank(string? s) => string.IsNullOrWhiteSpace(s) ? null : s.Trim();
 
+    /// <summary>The current-language error <see cref="TryParseTbwRating"/> gives for this input.</summary>
+    private static string TbwRatingError(string lowerText, string upperText, bool useRange)
+    {
+        TryParseTbwRating(lowerText, upperText, useRange, out _, out _, out string error);
+        return error;
+    }
+
     internal static bool TryParseTbwRating(
         string lowerText,
         string upperText,
@@ -2810,15 +2817,18 @@ public partial class MainWindow : Window
         bool useTbwRange = RadTbwRange.IsChecked == true;
         if (disk is not null)
         {
+            string tbwText = TxtTbw.Text;
+            string tbwUpperText = TxtTbwUpper.Text;
             if (!TryParseTbwRating(
-                    TxtTbw.Text,
-                    TxtTbwUpper.Text,
+                    tbwText,
+                    tbwUpperText,
                     useTbwRange,
                     out double lower,
                     out double? upper,
-                    out string error))
+                    out _))
             {
-                SaveStatus.Text = error;
+                // Built again from the same input if the language changes while the error shows.
+                SetLocalizedText(SaveStatus, () => TbwRatingError(tbwText, tbwUpperText, useTbwRange));
                 return;
             }
             tbwLower = lower;
@@ -2827,19 +2837,31 @@ public partial class MainWindow : Window
 
         EnduranceAlertThreshold? enduranceAlert = null;
         bool writeEnduranceAlert = disk is null || ChkEnduranceAlertOverride.IsChecked == true;
+        bool lifeEnabled = ChkEnduranceLife.IsChecked == true;
+        string lifeText = TxtEnduranceLifeValue.Text;
+        EnduranceAlertTimeUnit lifeUnit = SelectedEnduranceUnit();
+        bool percentEnabled = ChkEndurancePercent.IsChecked == true;
+        string percentText = TxtEnduranceRemainingPercent.Text;
+        bool tbwEnabled = ChkEnduranceTbw.IsChecked == true;
+        string tbwPercentText = TxtEnduranceTbwPercent.Text;
         if (writeEnduranceAlert
             && !TryParseEnduranceAlert(
-                ChkEnduranceLife.IsChecked == true,
-                TxtEnduranceLifeValue.Text,
-                SelectedEnduranceUnit(),
-                ChkEndurancePercent.IsChecked == true,
-                TxtEnduranceRemainingPercent.Text,
-                ChkEnduranceTbw.IsChecked == true,
-                TxtEnduranceTbwPercent.Text,
+                lifeEnabled,
+                lifeText,
+                lifeUnit,
+                percentEnabled,
+                percentText,
+                tbwEnabled,
+                tbwPercentText,
                 out enduranceAlert,
-                out string enduranceError))
+                out _))
         {
-            SaveStatus.Text = enduranceError;
+            SetLocalizedText(SaveStatus, () =>
+            {
+                TryParseEnduranceAlert(lifeEnabled, lifeText, lifeUnit, percentEnabled, percentText,
+                    tbwEnabled, tbwPercentText, out _, out string enduranceError);
+                return enduranceError;
+            });
             return;
         }
 
@@ -3450,15 +3472,17 @@ public partial class MainWindow : Window
             return;
 
         bool useRange = TbwEditRange.IsChecked == true;
+        string lowerText = TbwEditLowerText.Text;
+        string upperText = TbwEditUpperText.Text;
         if (!TryParseTbwRating(
-                TbwEditLowerText.Text,
-                TbwEditUpperText.Text,
+                lowerText,
+                upperText,
                 useRange,
                 out double lower,
                 out double? upper,
-                out string error))
+                out _))
         {
-            TbwEditErrorText.Text = error;
+            SetLocalizedText(TbwEditErrorText, () => TbwRatingError(lowerText, upperText, useRange));
             TbwEditErrorText.Visibility = Visibility.Visible;
             return;
         }
