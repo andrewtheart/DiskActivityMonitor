@@ -155,52 +155,52 @@ public static class FileTargetNormalizer
     /// <summary>Short label shown next to a file target.</summary>
     public static string Label(FileTargetKind kind) => kind switch
     {
-        FileTargetKind.NtfsMetadata => "NTFS metadata",
-        FileTargetKind.PagingFile => "Paging file",
-        FileTargetKind.Hibernation => "Hibernation",
-        FileTargetKind.Registry => "Registry hive",
-        FileTargetKind.EventLog => "Event log",
-        FileTargetKind.WindowsUpdate => "Windows Update",
-        FileTargetKind.SearchIndex => "Search index",
-        FileTargetKind.Defender => "Defender",
-        FileTargetKind.VirtualDisk => "Virtual disk",
-        FileTargetKind.ShadowCopy => "Shadow copy",
-        FileTargetKind.Temporary => "Temporary",
-        FileTargetKind.LogFile => "Log file",
-        FileTargetKind.Database => "Database",
-        FileTargetKind.Network => "Network path",
-        _ => "File",
+        FileTargetKind.NtfsMetadata => CoreText.T("FileTarget_LabelNtfsMetadata"),
+        FileTargetKind.PagingFile => CoreText.T("FileTarget_LabelPagingFile"),
+        FileTargetKind.Hibernation => CoreText.T("FileTarget_LabelHibernation"),
+        FileTargetKind.Registry => CoreText.T("FileTarget_LabelRegistryHive"),
+        FileTargetKind.EventLog => CoreText.T("FileTarget_LabelEventLog"),
+        FileTargetKind.WindowsUpdate => CoreText.T("FileTarget_LabelWindowsUpdate"),
+        FileTargetKind.SearchIndex => CoreText.T("FileTarget_LabelSearchIndex"),
+        FileTargetKind.Defender => CoreText.T("FileTarget_LabelDefender"),
+        FileTargetKind.VirtualDisk => CoreText.T("FileTarget_LabelVirtualDisk"),
+        FileTargetKind.ShadowCopy => CoreText.T("FileTarget_LabelShadowCopy"),
+        FileTargetKind.Temporary => CoreText.T("FileTarget_LabelTemporary"),
+        FileTargetKind.LogFile => CoreText.T("FileTarget_LabelLogFile"),
+        FileTargetKind.Database => CoreText.T("FileTarget_LabelDatabase"),
+        FileTargetKind.Network => CoreText.T("FileTarget_LabelNetworkPath"),
+        _ => CoreText.T("FileTarget_LabelFile"),
     };
 
     /// <summary>One sentence explaining what causes writes to this kind of target.</summary>
     public static string Explain(FileTargetKind kind) => kind switch
     {
         FileTargetKind.NtfsMetadata =>
-            "NTFS bookkeeping written by the filesystem itself - the master file table, transaction log, allocation bitmap and change journal. Heavy traffic here means many files are being created, renamed, extended or deleted.",
+            CoreText.T("FileTarget_ExplainNtfsMetadata"),
         FileTargetKind.PagingFile =>
-            "The memory manager writing pages out of RAM. This grows when the machine is short of memory rather than because an application asked to write a file.",
+            CoreText.T("FileTarget_ExplainPagingFile"),
         FileTargetKind.Hibernation =>
-            "The hibernation image written when the machine hibernates or fast-startup shuts down.",
+            CoreText.T("FileTarget_ExplainHibernation"),
         FileTargetKind.Registry =>
-            "Registry hives flushed to disk. Applications that write settings constantly show up here through the kernel rather than under their own name.",
-        FileTargetKind.EventLog => "Windows event log channels being appended to.",
-        FileTargetKind.WindowsUpdate => "Windows Update payloads and component servicing.",
-        FileTargetKind.SearchIndex => "The Windows Search index being rebuilt or updated.",
-        FileTargetKind.Defender => "Microsoft Defender definition updates and scan bookkeeping.",
+            CoreText.T("FileTarget_ExplainRegistry"),
+        FileTargetKind.EventLog => CoreText.T("FileTarget_ExplainEventLog"),
+        FileTargetKind.WindowsUpdate => CoreText.T("FileTarget_ExplainWindowsUpdate"),
+        FileTargetKind.SearchIndex => CoreText.T("FileTarget_ExplainSearchIndex"),
+        FileTargetKind.Defender => CoreText.T("FileTarget_ExplainDefender"),
         FileTargetKind.VirtualDisk =>
-            "A virtual disk image. Everything written inside the virtual machine, container or WSL distribution lands in this one host file.",
-        FileTargetKind.ShadowCopy => "Volume Shadow Copy / System Restore data, typically written during backups or restore-point creation.",
-        FileTargetKind.Temporary => "Scratch files that are usually deleted again shortly afterwards.",
-        FileTargetKind.LogFile => "Log, trace or crash-dump output.",
-        FileTargetKind.Database => "A database, index or journal file being updated in place.",
-        FileTargetKind.Network => "A network path, so the bytes leave over the network instead of hitting a local disk.",
-        _ => "An ordinary file write.",
+            CoreText.T("FileTarget_ExplainVirtualDisk"),
+        FileTargetKind.ShadowCopy => CoreText.T("FileTarget_ExplainShadowCopy"),
+        FileTargetKind.Temporary => CoreText.T("FileTarget_ExplainTemporary"),
+        FileTargetKind.LogFile => CoreText.T("FileTarget_ExplainLogFile"),
+        FileTargetKind.Database => CoreText.T("FileTarget_ExplainDatabase"),
+        FileTargetKind.Network => CoreText.T("FileTarget_ExplainNetwork"),
+        _ => CoreText.T("FileTarget_ExplainFile"),
     };
 
     /// <summary>Explanation for one listed target, including the aggregate remainder row.</summary>
     public static string ExplainTarget(string? path, FileTargetKind kind)
         => string.Equals(path, OtherFilesPath, StringComparison.Ordinal)
-            ? "Everything else this process wrote, combined. A large share here means the writes are spread thinly over many files rather than concentrated in a few - typical of the kernel flushing cached pages for the whole machine."
+            ? CoreText.T("FileTarget_ExplainOtherFiles")
             : Explain(kind);
 
     /// <summary>
@@ -209,12 +209,9 @@ public static class FileTargetNormalizer
     /// </summary>
     public static string? ExplainProcess(string? processName) => processName switch
     {
-        "System" =>
-            "System is the Windows kernel itself (PID 4), not an application. Its writes are issued by kernel components on behalf of the whole machine: the cache manager flushing pages that other applications dirtied, NTFS metadata and journal updates, the memory manager writing the paging file, and kernel-mode drivers. The files below identify which of those activities is responsible.",
-        "Registry" =>
-            "Registry is the kernel process that owns registry hive memory; its writes are hive flushes performed for whichever applications changed settings.",
-        "MemCompression" =>
-            "Memory Compression is a kernel process that manages compressed memory pages; its file writes relate to paging rather than application data.",
+        "System" => CoreText.T("FileTarget_ProcessSystem"),
+        "Registry" => CoreText.T("FileTarget_ProcessRegistry"),
+        "MemCompression" => CoreText.T("FileTarget_ProcessMemCompression"),
         _ => null,
     };
 

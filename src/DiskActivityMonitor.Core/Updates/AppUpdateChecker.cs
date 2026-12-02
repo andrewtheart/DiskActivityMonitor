@@ -190,7 +190,7 @@ public static class AppUpdateChecker
                 : LatestReleasePage;
             string notes = dto.Body ?? string.Empty;
             if (notes.Length > MaxReleaseNotesChars)
-                notes = notes[..MaxReleaseNotesChars] + "\n\n[Release notes truncated by Disk Activity Monitor.]";
+                notes = notes[..MaxReleaseNotesChars] + "\n\n" + CoreText.T("Update_ReleaseNotesTruncated");
             var release = new AppReleaseInfo(
                 latest,
                 dto.TagName!,

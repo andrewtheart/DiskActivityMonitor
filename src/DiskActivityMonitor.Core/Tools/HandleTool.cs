@@ -108,7 +108,7 @@ public static class HandleTool
         if (!uri.Scheme.Equals(Uri.UriSchemeHttps, StringComparison.OrdinalIgnoreCase)
             || !uri.Host.Equals(DownloadHost, StringComparison.OrdinalIgnoreCase))
         {
-            throw new InvalidOperationException("The Handle download URL is not the official Sysinternals endpoint.");
+            throw new InvalidOperationException(CoreText.T("Handle_DownloadUrlUntrusted"));
         }
 
         using var response = await client.GetAsync(uri, cancellationToken).ConfigureAwait(false);
@@ -120,7 +120,7 @@ public static class HandleTool
             && (!finalUri.Scheme.Equals(Uri.UriSchemeHttps, StringComparison.OrdinalIgnoreCase)
                 || !finalUri.Host.Equals(DownloadHost, StringComparison.OrdinalIgnoreCase)))
         {
-            throw new InvalidOperationException($"The Handle download redirected to an untrusted host: {finalUri.Host}.");
+            throw new InvalidOperationException(CoreText.F("Handle_DownloadRedirectUntrusted", finalUri.Host));
         }
 
         using var archiveStream = new MemoryStream();
@@ -161,7 +161,7 @@ public static class HandleTool
                 return candidate;
         }
 
-        throw new InvalidOperationException("The downloaded archive did not contain a Handle executable.");
+        throw new InvalidOperationException(CoreText.T("Handle_ArchiveMissingExecutable"));
     }
 
     /// <summary>Lists every open handle held by processes matching <paramref name="processName"/>.</summary>
@@ -208,7 +208,7 @@ public static class HandleTool
         {
             using var process = Process.Start(info);
             if (process is null)
-                return new HandleRunResult(false, "", "Handle could not be started.", elevated);
+                return new HandleRunResult(false, "", CoreText.T("Handle_CouldNotStart"), elevated);
 
             var stdoutTask = process.StandardOutput.ReadToEndAsync(cancellationToken);
             var stderrTask = process.StandardError.ReadToEndAsync(cancellationToken);
@@ -223,7 +223,7 @@ public static class HandleTool
             catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
             {
                 TryKill(process);
-                return new HandleRunResult(false, "", "Handle did not finish within 45 seconds.", elevated);
+                return new HandleRunResult(false, "", CoreText.T("Handle_TimedOut"), elevated);
             }
 
             string output = await stdoutTask.ConfigureAwait(false);
@@ -236,7 +236,7 @@ public static class HandleTool
         }
         catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException or IOException)
         {
-            return new HandleRunResult(false, "", $"Handle could not be started: {ex.Message}", elevated);
+            return new HandleRunResult(false, "", CoreText.F("Handle_CouldNotStartReason", ex.Message), elevated);
         }
     }
 

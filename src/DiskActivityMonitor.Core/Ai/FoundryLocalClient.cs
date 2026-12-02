@@ -97,24 +97,19 @@ public sealed partial class FoundryLocalClient
     public static async Task InstallAsync(IProgress<string>? progress, CancellationToken ct)
     {
         string winget = ResolveExecutablePath("winget.exe")
-            ?? throw new InvalidOperationException(
-                "Windows Package Manager (winget) is unavailable. Install App Installer from Microsoft Store, then try again.");
+            ?? throw new InvalidOperationException(CoreText.T("Foundry_WingetUnavailable"));
 
-        progress?.Report("Downloading and installing the official Microsoft package...");
+        progress?.Report(CoreText.T("Foundry_ProgressInstalling"));
         int installExitCode = await RunProcessAsync(CreateInstallStartInfo(winget), null, ct).ConfigureAwait(false);
         if (installExitCode != 0)
-            throw new InvalidOperationException(
-                $"Foundry Local installation failed (winget exit code 0x{unchecked((uint)installExitCode):X8}). " +
-                "Check the internet connection and Windows Package Manager, then try again.");
+            throw new InvalidOperationException(CoreText.F("Foundry_InstallFailed", unchecked((uint)installExitCode)));
 
-        progress?.Report("Verifying the Foundry Local command...");
+        progress?.Report(CoreText.T("Foundry_ProgressVerifying"));
         string foundry = ResolveExecutablePath("foundry.exe")
-            ?? throw new InvalidOperationException(
-                "Foundry Local was installed, but its command is not available. Sign out and back in, then try again.");
+            ?? throw new InvalidOperationException(CoreText.T("Foundry_CommandUnavailable"));
         int verificationExitCode = await RunProcessAsync(foundry, "--version", null, ct).ConfigureAwait(false);
         if (verificationExitCode != 0)
-            throw new InvalidOperationException(
-                $"Foundry Local was installed, but verification failed (exit code 0x{unchecked((uint)verificationExitCode):X8}).");
+            throw new InvalidOperationException(CoreText.F("Foundry_VerificationFailed", unchecked((uint)verificationExitCode)));
     }
 
     internal static ProcessStartInfo CreateInstallStartInfo(string wingetPath)
@@ -249,7 +244,7 @@ public sealed partial class FoundryLocalClient
         CancellationToken ct)
     {
         string trustedEndpoint = ParseLoopbackEndpoint(endpoint)
-            ?? throw new InvalidOperationException("Foundry Local endpoint must use a loopback address.");
+            ?? throw new InvalidOperationException(CoreText.T("Foundry_EndpointNotLoopback"));
         var body = new
         {
             model,

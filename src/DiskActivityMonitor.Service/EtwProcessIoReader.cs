@@ -1,4 +1,5 @@
 using DiskActivityMonitor.Core.Collection;
+using DiskActivityMonitor.Core.Localization;
 using Microsoft.Diagnostics.Tracing.Parsers;
 using Microsoft.Diagnostics.Tracing.Parsers.Kernel;
 using Microsoft.Diagnostics.Tracing.Session;
@@ -40,7 +41,7 @@ public sealed class EtwProcessIoReader : IProcessIoReader
     private volatile bool _trackFileTargets;
     private volatile int _fileTrackingLimit = 20000;
 
-    public string Description => "ETW logical file-I/O requests (per process/service; excludes pipe/device I/O)";
+    public string Description => CoreText.T("Service_EtwDescription");
 
     private EtwProcessIoReader(TraceEventSession session)
         : this(() => session.Source.Process(), session.Dispose, session)
