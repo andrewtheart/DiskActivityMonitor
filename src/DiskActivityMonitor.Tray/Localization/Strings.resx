@@ -1952,4 +1952,1224 @@
     <value>Choose Automatic or Only when I ask, then save settings before checking.</value>
     <comment>Status line under Settings &gt; Updates when 'Check now' is clicked while checks are off. 'Automatic' and 'Only when I ask' are options of the update-check setting; use the same translations as there.</comment>
   </data>
+  <data name="Main_ChooseColorFor" xml:space="preserve">
+    <value>Choose color for {0}</value>
+    <comment>Screen-reader name of the color button on each row of the Configure chart dialog. {0} = chart series name, e.g. "C: read" or "Average".</comment>
+  </data>
+  <data name="Main_ProcessRowAutomationName" xml:space="preserve">
+    <value>{0}, {1} written. Show files</value>
+    <comment>Screen-reader name of a row in the "Top application write requests" list; activating it opens the per-file breakdown. {0} = process name, e.g. "chrome"; {1} = amount written, e.g. "1.2 GB".</comment>
+  </data>
+  <data name="Main_IncludeDiskInFileActivity" xml:space="preserve">
+    <value>Include {0} in file activity</value>
+    <comment>Screen-reader name of a disk filter check box in the file activity view. {0} = drive name, e.g. "C:  (Samsung SSD 980)".</comment>
+  </data>
+  <data name="Main_LiveTailThisFile" xml:space="preserve">
+    <value>Live tail this file</value>
+    <comment>Tooltip of the eye button on a file row in the per-file breakdown; it streams new lines of the file as they are written.</comment>
+  </data>
+  <data name="Main_FileTypeCannotBeTailed" xml:space="preserve">
+    <value>This file type is on the binary extensions list, so it cannot be tailed as text</value>
+    <comment>Tooltip of the disabled eye (live tail) button on a file row whose extension is configured as binary.</comment>
+  </data>
+  <data name="Main_LiveTailFile" xml:space="preserve">
+    <value>Live tail {0}</value>
+    <comment>Screen-reader name of the eye (live tail) button on a file row. {0} = file name, e.g. "app.log".</comment>
+  </data>
+  <data name="Main_CopyFullPathFor" xml:space="preserve">
+    <value>Copy full path for {0}</value>
+    <comment>Screen-reader name of the copy-path button on a file row. {0} = file name, e.g. "app.log".</comment>
+  </data>
+  <data name="Main_OpenContainingFolderFor" xml:space="preserve">
+    <value>Open containing folder for {0}</value>
+    <comment>Screen-reader name of the open-folder button on a file row. {0} = file name, e.g. "app.log".</comment>
+  </data>
+  <data name="Main_FindProcessesHoldingFileOpen" xml:space="preserve">
+    <value>Find processes holding {0} open</value>
+    <comment>Screen-reader name of the handle-trace button on a file row. {0} = file name, e.g. "app.log".</comment>
+  </data>
+  <data name="Main_DeleteFileNamed" xml:space="preserve">
+    <value>Delete {0}</value>
+    <comment>Screen-reader name of the delete button on a file row. {0} = file name, e.g. "app.log".</comment>
+  </data>
+  <data name="Main_RangeLastMinute" xml:space="preserve">
+    <value>Last minute</value>
+    <comment>Item in the time-range drop-down of "Top application write requests" (150 px wide; keep short).</comment>
+  </data>
+  <data name="Main_RangeLast5Minutes" xml:space="preserve">
+    <value>Last 5 minutes</value>
+    <comment>Item in the time-range drop-down of "Top application write requests" (150 px wide; keep short).</comment>
+  </data>
+  <data name="Main_RangeLast15Minutes" xml:space="preserve">
+    <value>Last 15 minutes</value>
+    <comment>Item in the time-range drop-down of "Top application write requests" (150 px wide; keep short).</comment>
+  </data>
+  <data name="Main_RangeLast30Minutes" xml:space="preserve">
+    <value>Last 30 minutes</value>
+    <comment>Item in the time-range drop-down of "Top application write requests" (150 px wide; keep short).</comment>
+  </data>
+  <data name="Main_RangeLastHour" xml:space="preserve">
+    <value>Last hour</value>
+    <comment>Item in the time-range drop-down of "Top application write requests" (150 px wide; keep short).</comment>
+  </data>
+  <data name="Main_RangeLast3Hours" xml:space="preserve">
+    <value>Last 3 hours</value>
+    <comment>Item in the time-range drop-down of "Top application write requests" (150 px wide; keep short).</comment>
+  </data>
+  <data name="Main_RangeLast6Hours" xml:space="preserve">
+    <value>Last 6 hours</value>
+    <comment>Item in the time-range drop-down of "Top application write requests" (150 px wide; keep short).</comment>
+  </data>
+  <data name="Main_RangeLast12Hours" xml:space="preserve">
+    <value>Last 12 hours</value>
+    <comment>Item in the time-range drop-down of "Top application write requests" (150 px wide; keep short).</comment>
+  </data>
+  <data name="Main_RangeLast24Hours" xml:space="preserve">
+    <value>Last 24 hours</value>
+    <comment>Item in the time-range drop-down of "Top application write requests" (150 px wide; keep short). Also starts the subtitle of the per-file breakdown.</comment>
+  </data>
+  <data name="Main_RangePastWeek" xml:space="preserve">
+    <value>Past week</value>
+    <comment>Item in the time-range drop-down of "Top application write requests" (150 px wide; keep short).</comment>
+  </data>
+  <data name="Main_RangePast2Weeks" xml:space="preserve">
+    <value>Past 2 weeks</value>
+    <comment>Item in the time-range drop-down of "Top application write requests" (150 px wide; keep short).</comment>
+  </data>
+  <data name="Main_RangePastMonth" xml:space="preserve">
+    <value>Past month</value>
+    <comment>Item in the time-range drop-down of "Top application write requests" (150 px wide; keep short).</comment>
+  </data>
+  <data name="Main_RangePast6Months" xml:space="preserve">
+    <value>Past 6 months</value>
+    <comment>Item in the time-range drop-down of "Top application write requests" (150 px wide; keep short).</comment>
+  </data>
+  <data name="Main_RangePastYear" xml:space="preserve">
+    <value>Past year</value>
+    <comment>Item in the time-range drop-down of "Top application write requests" (150 px wide; keep short).</comment>
+  </data>
+  <data name="Main_TimesShownInLocalTime" xml:space="preserve">
+    <value>Times shown in local time ({0})</value>
+    <comment>Caption under the "Total written over time" chart title. {0} = Windows time zone id, shown as is, e.g. "Pacific Standard Time".</comment>
+  </data>
+  <data name="Main_PanelWrittenToday" xml:space="preserve">
+    <value>Written today</value>
+    <comment>Title a dashboard card shows while it is collapsed (the "WRITTEN TODAY" summary card); also used in the card's Expand/Collapse button name.</comment>
+  </data>
+  <data name="Main_PanelLast24Hours" xml:space="preserve">
+    <value>Last 24 hours</value>
+    <comment>Title a dashboard card shows while it is collapsed (the "LAST 24 HOURS" summary card); also used in the card's Expand/Collapse button name.</comment>
+  </data>
+  <data name="Main_PanelLast7Days" xml:space="preserve">
+    <value>Last 7 days</value>
+    <comment>Title a dashboard card shows while it is collapsed (the "LAST 7 DAYS" summary card); also used in the card's Expand/Collapse button name.</comment>
+  </data>
+  <data name="Main_PanelSsdEndurance" xml:space="preserve">
+    <value>SSD endurance</value>
+    <comment>Title the SSD endurance cards show while collapsed; also used in the card's Expand/Collapse button name.</comment>
+  </data>
+  <data name="Main_PanelDiskThroughput" xml:space="preserve">
+    <value>Disk throughput</value>
+    <comment>Title the "Disk throughput (MB/s)" card shows while collapsed; also used in the card's Expand/Collapse button name.</comment>
+  </data>
+  <data name="Main_CollapsePanel" xml:space="preserve">
+    <value>Collapse {0}</value>
+    <comment>Tooltip and screen-reader name of the chevron button at the top right of an expanded dashboard card. {0} = card title, e.g. "Alert center".</comment>
+  </data>
+  <data name="Main_ExpandPanel" xml:space="preserve">
+    <value>Expand {0}</value>
+    <comment>Tooltip and screen-reader name of the chevron button of a collapsed dashboard card. {0} = card title, e.g. "Alert center".</comment>
+  </data>
+  <data name="Main_AllDisks" xml:space="preserve">
+    <value>All disks</value>
+    <comment>First entry of the "Disk" drop-down at the top of the dashboard; shows every drive combined.</comment>
+  </data>
+  <data name="Main_NoDisksDetected" xml:space="preserve">
+    <value>No disks detected yet - start the collector service.</value>
+    <comment>Subtitle under the app name in the dashboard header when the database has no drives yet.</comment>
+  </data>
+  <data name="Main_MediaUnknown" xml:space="preserve">
+    <value>unknown media</value>
+    <comment>Media type shown in a drive picker entry when Windows does not report whether the drive is an SSD or HDD (in place of "SSD", "HDD" or "Optane/SCM").</comment>
+  </data>
+  <data name="Main_DiskChoice" xml:space="preserve">
+    <value>{0}  -  {1}</value>
+    <comment>Entry in the dashboard "Disk" drop-down and the tray-tooltip drive picker in Settings. {0} = drive name, e.g. "C:  (Samsung SSD 980)"; {1} = media type, e.g. "SSD".</comment>
+  </data>
+  <data name="Main_DiskChoiceNotConnected" xml:space="preserve">
+    <value>{0}  -  {1}  -  not connected</value>
+    <comment>Entry in the dashboard "Disk" drop-down and the tray-tooltip drive picker for a drive that is recorded but not attached now. {0} = drive name, e.g. "E:  (WD Elements)"; {1} = media type, e.g. "HDD".</comment>
+  </data>
+  <data name="Main_ChartAverage" xml:space="preserve">
+    <value>Average</value>
+    <comment>Bar label in the "Disk throughput" chart and series name in its Configure chart dialog (short).</comment>
+  </data>
+  <data name="Main_ChartMedian" xml:space="preserve">
+    <value>Median</value>
+    <comment>Bar label in the "Disk throughput" chart and series name in its Configure chart dialog (short).</comment>
+  </data>
+  <data name="Main_ChartPeak" xml:space="preserve">
+    <value>Peak</value>
+    <comment>Bar label in the "Disk throughput" chart and series name in its Configure chart dialog (short).</comment>
+  </data>
+  <data name="Main_MonitoringCoverage" xml:space="preserve">
+    <value>Monitoring coverage: {0:0.#}% ({1:N0} of {2:N0} min).</value>
+    <comment>Coverage line under the "Disk throughput" chart. {0} = share of the period the collector was running, e.g. 97.5; {1} = monitored minutes, e.g. 1,404; {2} = minutes in the selected period, e.g. 1,440. Keep the format specifiers.</comment>
+  </data>
+  <data name="Main_NoMonitoredThroughput" xml:space="preserve">
+    <value>No monitored throughput is available yet.</value>
+    <comment>Sentence appended after the monitoring coverage line under the "Disk throughput" chart when nothing has been recorded in the period.</comment>
+  </data>
+  <data name="Main_CalendarAverageWithheld" xml:space="preserve">
+    <value>Average and median are per monitored minute; calendar average is withheld.</value>
+    <comment>Sentence appended after the monitoring coverage line under the "Disk throughput" chart when coverage is too low for a calendar average.</comment>
+  </data>
+  <data name="Main_CalendarAverage" xml:space="preserve">
+    <value>Calendar average: {0} MB/s.</value>
+    <comment>Sentence appended after the monitoring coverage line under the "Disk throughput" chart. {0} = average rate over the whole period, e.g. "12.5".</comment>
+  </data>
+  <data name="Main_RollingCoverage" xml:space="preserve">
+    <value>Rolling {0}-day monitoring coverage: {1:0.#}% ({2:N0} of {3:N0} min).</value>
+    <comment>Coverage sentence in the SSD endurance cards. {0} = window length in days, e.g. 30; {1} = coverage percent, e.g. 97.5; {2} = monitored minutes; {3} = minutes in the window.</comment>
+  </data>
+  <data name="Main_CoverageSinceCollectionBegan" xml:space="preserve">
+    <value>Monitoring coverage since collection began: {0:0.#}% ({1:N0} of {2:N0} min).</value>
+    <comment>Coverage sentence in the SSD endurance cards while less history than the rolling window exists. {0} = coverage percent, e.g. 97.5; {1} = monitored minutes; {2} = minutes since the first sample.</comment>
+  </data>
+  <data name="Main_RollingCoverageExplanation" xml:space="preserve">
+    <value>It changes only as monitored or missing minutes enter or leave the rolling window.</value>
+    <comment>Sentence appended after the rolling monitoring coverage sentence in the SSD endurance footnote.</comment>
+  </data>
+  <data name="Main_SeriesRead" xml:space="preserve">
+    <value>{0} read</value>
+    <comment>Legend entry of the live disk activity chart and series name in its Configure chart dialog. {0} = drive letters or name, e.g. "C:".</comment>
+  </data>
+  <data name="Main_SeriesWrite" xml:space="preserve">
+    <value>{0} write</value>
+    <comment>Legend entry of the live disk activity chart and series name in its Configure chart dialog. {0} = drive letters or name, e.g. "C:".</comment>
+  </data>
+  <data name="Main_LiveDiskCurrentForDisk" xml:space="preserve">
+    <value>{0}  R {1}  W {2} MB/s</value>
+    <comment>Current rate of one drive in the line under the live disk activity chart when several drives are shown. {0} = drive, e.g. "C:"; R = read, W = write (one-letter abbreviations); {1}, {2} = rates, e.g. "1.25".</comment>
+  </data>
+  <data name="Main_LiveDiskCaption" xml:space="preserve">
+    <value>Physical read/write throughput from the last {0:N0} min of granular collector samples</value>
+    <comment>Caption under the "Live disk activity" title. {0} = minutes shown, e.g. 10.</comment>
+  </data>
+  <data name="Main_LiveDiskNotConnected" xml:space="preserve">
+    <value>Not connected - no current throughput.</value>
+    <comment>Line under the live disk activity chart when the selected drive is not attached.</comment>
+  </data>
+  <data name="Main_LiveDiskWaiting" xml:space="preserve">
+    <value>Waiting for the collector's next granular sample.</value>
+    <comment>Line under the live disk activity chart before the first sample arrives.</comment>
+  </data>
+  <data name="Main_LiveDiskNowSingle" xml:space="preserve">
+    <value>Now  Read {0} MB/s   Write {1} MB/s</value>
+    <comment>Current rate line under the live disk activity chart for one drive. {0} = read rate, e.g. "1.25"; {1} = write rate, e.g. "0.4".</comment>
+  </data>
+  <data name="Main_LiveDiskNowMultiple" xml:space="preserve">
+    <value>Now  {0}</value>
+    <comment>Current rate line under the live disk activity chart for several drives. {0} = one entry per drive (see Main_LiveDiskCurrentForDisk) separated by "   |   ".</comment>
+  </data>
+  <data name="Main_ReadAmount" xml:space="preserve">
+    <value>read {0}</value>
+    <comment>Sub line under the amount written on the "Written today" and "Last 24 hours" cards. {0} = amount read, e.g. "3.4 GB".</comment>
+  </data>
+  <data name="Main_AveragePerDay" xml:space="preserve">
+    <value>avg {0}/day</value>
+    <comment>Sub line on the "Last 7 days" card. {0} = average written per day, e.g. "12.3 GB".</comment>
+  </data>
+  <data name="Main_DiskCount" xml:space="preserve">
+    <value>{0:N0} disks</value>
+    <comment>Big value of the SSD endurance summary card when "All disks" is selected. {0} = number of drives, e.g. 3.</comment>
+  </data>
+  <data name="Main_AggregateCombinedRate" xml:space="preserve">
+    <value>combined {0}/day; time to TBW remains drive-specific</value>
+    <comment>Sub line of the SSD endurance summary card when "All disks" is selected. {0} = combined amount written per day, e.g. "25 GB".</comment>
+  </data>
+  <data name="Main_AggregateCombinedActivity" xml:space="preserve">
+    <value>Combined physical activity; time to TBW remains drive-specific.</value>
+    <comment>Sub line of the SSD endurance summary card when "All disks" is selected and nothing was written recently.</comment>
+  </data>
+  <data name="Main_AllDisksSelected" xml:space="preserve">
+    <value>All disks selected</value>
+    <comment>Drive name line of the SSD endurance card when "All disks" is selected.</comment>
+  </data>
+  <data name="Main_PerDiskRatings" xml:space="preserve">
+    <value>Per-disk ratings</value>
+    <comment>Rating badge of the SSD endurance card when "All disks" is selected (TBW ratings are per drive).</comment>
+  </data>
+  <data name="Main_PerDrive" xml:space="preserve">
+    <value>Per drive</value>
+    <comment>Value shown in the "DRIVE LIFE USED" and "TIME TO TBW RATING" tiles when "All disks" is selected (short).</comment>
+  </data>
+  <data name="Main_AggregateSmartWear" xml:space="preserve">
+    <value>SMART wear and TBW cannot be safely combined; select a disk for its endurance percentage.</value>
+    <comment>Text under the "DRIVE LIFE USED" tile when "All disks" is selected.</comment>
+  </data>
+  <data name="Main_AggregateProjectionHint" xml:space="preserve">
+    <value>select a disk for its projected time to TBW</value>
+    <comment>Text under the "TIME TO TBW RATING" tile when "All disks" is selected (lower case: continues the tile).</comment>
+  </data>
+  <data name="Main_AggregateCoverageNote" xml:space="preserve">
+    <value>Combined recent monitoring coverage: {0:0.#}%. Lifetime totals include only disks that expose them; per-drive wear remains available by selecting that disk.</value>
+    <comment>Footnote of the SSD endurance card when "All disks" is selected. {0} = combined coverage percent, e.g. 97.5.</comment>
+  </data>
+  <data name="Main_NoLifetimeTotals" xml:space="preserve">
+    <value>No drives expose lifetime-write totals.</value>
+    <comment>Line under the drive life bar when "All disks" is selected and no drive reports SMART lifetime totals.</comment>
+  </data>
+  <data name="Main_AggregateLifetimeWritten" xml:space="preserve">
+    <value>{0} written across {1:N0} reporting disk(s)</value>
+    <comment>Line under the drive life bar when "All disks" is selected. {0} = total lifetime writes, e.g. "45.2 TB"; {1} = number of drives reporting it, e.g. 2.</comment>
+  </data>
+  <data name="Main_AggregateLifetimeWrittenRead" xml:space="preserve">
+    <value>{0} written across {1:N0} reporting disk(s) · {2} read across {3:N0}</value>
+    <comment>Line under the drive life bar when "All disks" is selected. {0} = total lifetime writes, e.g. "45.2 TB"; {1} = drives reporting writes; {2} = total lifetime reads, e.g. "80 TB"; {3} = drives reporting reads.</comment>
+  </data>
+  <data name="Main_TbwRange" xml:space="preserve">
+    <value>{0:0.#} to {1:0.#} TBW</value>
+    <comment>A drive's TBW endurance rating given as a range; used on its own and inside other endurance sentences. {0} = lower rating, e.g. 150; {1} = upper rating, e.g. 600. TBW = terabytes written (keep as is).</comment>
+  </data>
+  <data name="Main_TbwSingle" xml:space="preserve">
+    <value>{0:0.#} TBW</value>
+    <comment>A drive's TBW endurance rating; used on its own and inside other endurance sentences. {0} = rating, e.g. 600. TBW = terabytes written (keep as is).</comment>
+  </data>
+  <data name="Main_TbwDefaultEstimate" xml:space="preserve">
+    <value>{0} default estimate</value>
+    <comment>Noun phrase used inside endurance sentences for an assumed (not configured) rating, e.g. "to 150 to 600 TBW default estimate at 20 GB/day". {0} = rating, e.g. "600 TBW" or "150 to 600 TBW".</comment>
+  </data>
+  <data name="Main_TbwLowerBound" xml:space="preserve">
+    <value>{0:0.#} TBW lower bound</value>
+    <comment>Noun phrase used inside endurance sentences after "past the". {0} = lower rating, e.g. 150.</comment>
+  </data>
+  <data name="Main_TbwAssumedLowerBound" xml:space="preserve">
+    <value>assumed {0:0.#} TBW lower bound</value>
+    <comment>Noun phrase used inside endurance sentences after "past the" when the rating is the default estimate. {0} = lower rating, e.g. 150.</comment>
+  </data>
+  <data name="Main_RecordedOnlyNote" xml:space="preserve">
+    <value>; writes before monitoring began are unknown, so this may be optimistic</value>
+    <comment>Clause appended to the end of an endurance projection when the drive does not report its lifetime writes. Keep the leading "; " (or the equivalent clause separator).</comment>
+  </data>
+  <data name="Main_UpperTimeNoRecentWrites" xml:space="preserve">
+    <value>no recent writes to project the time to {0:0.#} TBW</value>
+    <comment>Clause used as {1} of Main_PastLowerBound. {0} = upper rating, e.g. 600.</comment>
+  </data>
+  <data name="Main_UpperTimeNeedsCoverage" xml:space="preserve">
+    <value>the time to {0:0.#} TBW needs more monitoring coverage</value>
+    <comment>Clause used as {1} of Main_PastLowerBound. {0} = upper rating, e.g. 600.</comment>
+  </data>
+  <data name="Main_Years" xml:space="preserve">
+    <value>{0} yrs</value>
+    <comment>Projected years until the TBW rating is reached, in the SSD endurance cards (short). {0} = number, e.g. "4.2" or "100+".</comment>
+  </data>
+  <data name="Main_YearsOver100" xml:space="preserve">
+    <value>100+ yrs</value>
+    <comment>Projected years until the TBW rating is reached when both ends of the range exceed 100 years (short).</comment>
+  </data>
+  <data name="Main_YearsRange" xml:space="preserve">
+    <value>{0} to {1} yrs</value>
+    <comment>Projected years until the TBW rating range is reached (short). {0} = years to the lower rating, e.g. "2.1"; {1} = years to the upper rating, e.g. "8.4" or "100+".</comment>
+  </data>
+  <data name="Main_WearNoRating" xml:space="preserve">
+    <value>No TBW rating is set, so there is no time to TBW to project.</value>
+    <comment>Sub line of the SSD endurance summary card when the drive has no TBW rating.</comment>
+  </data>
+  <data name="Main_Reached" xml:space="preserve">
+    <value>Reached</value>
+    <comment>Big value of the SSD endurance summary card and "TIME TO TBW RATING" tile once lifetime writes passed the TBW rating (short).</comment>
+  </data>
+  <data name="Main_WearLifetimeExceeds" xml:space="preserve">
+    <value>lifetime writes already exceed {0}</value>
+    <comment>Sub line of the SSD endurance summary card. {0} = rating, e.g. "600 TBW" or "600 TBW default estimate".</comment>
+  </data>
+  <data name="Main_WearPastLowerBoundProjection" xml:space="preserve">
+    <value>past the {0}; to {1:0.#} TBW at {2}/day</value>
+    <comment>Sub line of the SSD endurance summary card under the projected years. {0} = Main_TbwLowerBound text, e.g. "150 TBW lower bound"; {1} = upper rating, e.g. 600; {2} = recent amount written per day, e.g. "20 GB".</comment>
+  </data>
+  <data name="Main_WearProjection" xml:space="preserve">
+    <value>to {0} at {1}/day</value>
+    <comment>Sub line of the SSD endurance summary card under the projected years ("4.2 yrs / to 600 TBW at 20 GB/day"). {0} = rating, e.g. "600 TBW"; {1} = recent amount written per day, e.g. "20 GB".</comment>
+  </data>
+  <data name="Main_LowerBoundReached" xml:space="preserve">
+    <value>Lower bound reached</value>
+    <comment>Big value of the SSD endurance summary card and "TIME TO TBW RATING" tile once lifetime writes passed the lower end of the TBW range (short).</comment>
+  </data>
+  <data name="Main_PastLowerBound" xml:space="preserve">
+    <value>past the {0}; {1}</value>
+    <comment>Sub line of the SSD endurance cards once the lower rating is passed. {0} = Main_TbwLowerBound text, e.g. "150 TBW lower bound"; {1} = Main_UpperTimeNoRecentWrites or Main_UpperTimeNeedsCoverage text.</comment>
+  </data>
+  <data name="Main_WearUsingNoRecentWrites" xml:space="preserve">
+    <value>Using {0}. No writes recorded recently, so there is nothing to project.</value>
+    <comment>Sub line of the SSD endurance summary card. {0} = rating, e.g. "600 TBW default estimate".</comment>
+  </data>
+  <data name="Main_WearUsingCollecting" xml:space="preserve">
+    <value>Using {0}. Collecting data to project the time to TBW.</value>
+    <comment>Sub line of the SSD endurance summary card while too little data exists. {0} = rating, e.g. "600 TBW default estimate".</comment>
+  </data>
+  <data name="Main_WearProjectionWithheld" xml:space="preserve">
+    <value>Projection withheld. {0} Requires {1:0.#}%.</value>
+    <comment>Sub line of the SSD endurance summary card when monitoring coverage is too low. {0} = coverage sentence (Main_RollingCoverage or Main_CoverageSinceCollectionBegan); {1} = required coverage percent, e.g. 80.</comment>
+  </data>
+  <data name="Main_TbwNotSet" xml:space="preserve">
+    <value>TBW not set</value>
+    <comment>Rating badge on the SSD endurance card when the drive has no TBW rating (short).</comment>
+  </data>
+  <data name="Main_TbwEstimated" xml:space="preserve">
+    <value>{0} estimated</value>
+    <comment>Rating badge on the SSD endurance card for an assumed default rating (short). {0} = rating, e.g. "150 to 600 TBW".</comment>
+  </data>
+  <data name="Main_TbwRated" xml:space="preserve">
+    <value>{0} rated</value>
+    <comment>Rating badge on the SSD endurance card for a configured rating (short). {0} = rating, e.g. "600 TBW".</comment>
+  </data>
+  <data name="Main_ApproxPercentRange" xml:space="preserve">
+    <value>~{0} to {1}</value>
+    <comment>Big value of the "DRIVE LIFE USED" tile when the rating is a range (short). {0}, {1} = percentages, e.g. "12.5%" and "50%".</comment>
+  </data>
+  <data name="Main_SmartWearEstimatedWithSmart" xml:space="preserve">
+    <value>estimated from lifetime writes ÷ {0}; drive SMART reports {1}% used (whole-percent precision)</value>
+    <comment>Text under the "DRIVE LIFE USED" bar. {0} = rating, e.g. "600 TBW"; {1} = wear the drive reports, e.g. 3.</comment>
+  </data>
+  <data name="Main_SmartWearEstimatedNoSmart" xml:space="preserve">
+    <value>estimated from lifetime writes ÷ {0}; this drive reports no SMART wear attribute</value>
+    <comment>Text under the "DRIVE LIFE USED" bar. {0} = rating, e.g. "600 TBW".</comment>
+  </data>
+  <data name="Main_SmartWearRemaining" xml:space="preserve">
+    <value>{0}% endurance remaining, from the drive's SMART data (whole-percent precision)</value>
+    <comment>Text under the "DRIVE LIFE USED" bar. {0} = remaining endurance percent, e.g. 97.</comment>
+  </data>
+  <data name="Main_SmartWearRemainingWithAssumed" xml:space="preserve">
+    <value>{0}% endurance remaining, from the drive's SMART data (whole-percent precision); lifetime writes are {1} of the {2}, which is not this drive's rating</value>
+    <comment>Text under the "DRIVE LIFE USED" bar. {0} = remaining endurance percent, e.g. 97; {1} = share of the assumed rating, e.g. "12.5%" or "3% to 12.5%"; {2} = assumed rating, e.g. "150 to 600 TBW default estimate".</comment>
+  </data>
+  <data name="Main_PercentRange" xml:space="preserve">
+    <value>{0} to {1}</value>
+    <comment>A range of two percentages used inside endurance texts. {0}, {1} = percentages, e.g. "3%" and "12.5%".</comment>
+  </data>
+  <data name="Main_NotApplicable" xml:space="preserve">
+    <value>N/A</value>
+    <comment>Big value of the "DRIVE LIFE USED" tile when the drive reports no wear data (short; "not available").</comment>
+  </data>
+  <data name="Main_SmartWearNoData" xml:space="preserve">
+    <value>This drive reports no SMART endurance data (common on USB/RAID/virtual disks), or the collector isn't elevated.</value>
+    <comment>Text under the "DRIVE LIFE USED" bar when the drive reports no wear data.</comment>
+  </data>
+  <data name="Main_LifetimeWrittenTotal" xml:space="preserve">
+    <value>{0} written total</value>
+    <comment>Line under the "DRIVE LIFE USED" bar. {0} = lifetime writes the drive reports, e.g. "45.2 TB".</comment>
+  </data>
+  <data name="Main_LifetimeWrittenTotalRead" xml:space="preserve">
+    <value>{0} written total · {1} read</value>
+    <comment>Line under the "DRIVE LIFE USED" bar. {0} = lifetime writes, e.g. "45.2 TB"; {1} = lifetime reads, e.g. "80 TB".</comment>
+  </data>
+  <data name="Main_ProjNoRating" xml:space="preserve">
+    <value>no TBW rating is set; SMART wear above is the drive's own measurement</value>
+    <comment>Text under the "TIME TO TBW RATING" tile (lower case: continues the tile).</comment>
+  </data>
+  <data name="Main_ProjLifetimeExceeds" xml:space="preserve">
+    <value>lifetime writes already exceed {0}; a TBW rating is a write budget, so check SMART wear for remaining life</value>
+    <comment>Text under the "TIME TO TBW RATING" tile. {0} = rating, e.g. "600 TBW".</comment>
+  </data>
+  <data name="Main_ProjPastLowerBound" xml:space="preserve">
+    <value>past the {0}; reaches {1:0.#} TBW at {2}/day</value>
+    <comment>Text under the "TIME TO TBW RATING" tile. {0} = Main_TbwLowerBound text, e.g. "150 TBW lower bound"; {1} = upper rating, e.g. 600; {2} = recent amount written per day, e.g. "20 GB".</comment>
+  </data>
+  <data name="Main_ProjReaches" xml:space="preserve">
+    <value>reaches {0} at {1}/day</value>
+    <comment>Text under the "TIME TO TBW RATING" tile for a rating range. {0} = rating, e.g. "150 to 600 TBW"; {1} = recent amount written per day, e.g. "20 GB".</comment>
+  </data>
+  <data name="Main_ProjReachesAbout" xml:space="preserve">
+    <value>reaches {0} about {1:MMM yyyy}, at {2}/day</value>
+    <comment>Text under the "TIME TO TBW RATING" tile. {0} = rating, e.g. "600 TBW"; {1} = projected month, formatted by the user's region (keep ":MMM yyyy"); {2} = recent amount written per day, e.g. "20 GB".</comment>
+  </data>
+  <data name="Main_ProjNoRecentWrites" xml:space="preserve">
+    <value>no writes recorded recently, so there is nothing to project</value>
+    <comment>Text under the "TIME TO TBW RATING" tile.</comment>
+  </data>
+  <data name="Main_ProjCollecting" xml:space="preserve">
+    <value>collecting data to project the time to TBW</value>
+    <comment>Text under the "TIME TO TBW RATING" tile while too little data exists.</comment>
+  </data>
+  <data name="Main_ProjWithheld" xml:space="preserve">
+    <value>withheld; {0} Requires {1:0.#}%.</value>
+    <comment>Text under the "TIME TO TBW RATING" tile when monitoring coverage is too low. {0} = coverage sentence (Main_RollingCoverage or Main_CoverageSinceCollectionBegan); {1} = required coverage percent, e.g. 80.</comment>
+  </data>
+  <data name="Main_LifetimeFromDrive" xml:space="preserve">
+    <value>Lifetime (from the drive): {0} written.</value>
+    <comment>First sentence of the SSD endurance footnote. {0} = lifetime writes the drive reports, e.g. "45.2 TB".</comment>
+  </data>
+  <data name="Main_LifetimeFromDriveRead" xml:space="preserve">
+    <value>Lifetime (from the drive): {0} written, {1} read.</value>
+    <comment>First sentence of the SSD endurance footnote. {0} = lifetime writes, e.g. "45.2 TB"; {1} = lifetime reads, e.g. "80 TB".</comment>
+  </data>
+  <data name="Main_LifetimeFromDriveOfRating" xml:space="preserve">
+    <value>Lifetime (from the drive): {0} written — {1} of {2}.</value>
+    <comment>First sentence of the SSD endurance footnote. {0} = lifetime writes, e.g. "45.2 TB"; {1} = share of the rating, e.g. "7.5%" or "7.5% to 30%"; {2} = rating, e.g. "600 TBW".</comment>
+  </data>
+  <data name="Main_LifetimeFromDriveReadOfRating" xml:space="preserve">
+    <value>Lifetime (from the drive): {0} written, {1} read — {2} of {3}.</value>
+    <comment>First sentence of the SSD endurance footnote. {0} = lifetime writes, e.g. "45.2 TB"; {1} = lifetime reads, e.g. "80 TB"; {2} = share of the rating, e.g. "7.5%"; {3} = rating, e.g. "600 TBW".</comment>
+  </data>
+  <data name="Main_NoHistoryYet" xml:space="preserve">
+    <value>No history recorded yet.</value>
+    <comment>SSD endurance footnote when this app has recorded nothing for the drive yet.</comment>
+  </data>
+  <data name="Main_RecordedSince" xml:space="preserve">
+    <value>Recorded by this app since {0}: {1} written. {2} Averages are per monitored time.</value>
+    <comment>SSD endurance footnote. {0} = first sample date with time zone, e.g. "Mar 4 (Pacific Standard Time)"; {1} = amount written since, e.g. "1.2 TB"; {2} = coverage sentences (Main_RollingCoverage and its explanation).</comment>
+  </data>
+  <data name="Main_ChooseValidDateRange" xml:space="preserve">
+    <value>Choose a valid date range.</value>
+    <comment>Range line of the "Total written over time" chart when the custom dates are invalid.</comment>
+  </data>
+  <data name="Main_TrendCaptionNoSamples" xml:space="preserve">
+    <value>Cumulative physical writes recorded by this app; no samples exist in this range.</value>
+    <comment>Caption of the "Total written over time" chart when the range holds no data.</comment>
+  </data>
+  <data name="Main_NoSamples" xml:space="preserve">
+    <value>No samples</value>
+    <comment>Change line of the "Total written over time" chart when the range holds no data (short).</comment>
+  </data>
+  <data name="Main_TrendTitleAllDisks" xml:space="preserve">
+    <value>Total written over time · All disks</value>
+    <comment>Title of the "Total written over time" chart when "All disks" is selected.</comment>
+  </data>
+  <data name="Main_TrendCaptionCombinedAnchored" xml:space="preserve">
+    <value>Combined drive lifetime totals anchored to SMART; changes use recorded physical writes.</value>
+    <comment>Caption of the "Total written over time" chart for all disks when every drive reports its lifetime total.</comment>
+  </data>
+  <data name="Main_TrendCaptionCombinedPartlyAnchored" xml:space="preserve">
+    <value>Combined cumulative physical writes; SMART lifetime anchors are used where available.</value>
+    <comment>Caption of the "Total written over time" chart for all disks when some drives do not report a lifetime total.</comment>
+  </data>
+  <data name="Main_TrendCaptionAnchored" xml:space="preserve">
+    <value>Drive lifetime total anchored to SMART; changes use recorded physical writes.</value>
+    <comment>Caption of the "Total written over time" chart for one drive that reports its lifetime total.</comment>
+  </data>
+  <data name="Main_TrendCaptionRecordedOnly" xml:space="preserve">
+    <value>Cumulative physical writes recorded since monitoring began; lifetime SMART total is unavailable.</value>
+    <comment>Caption of the "Total written over time" chart for one drive that does not report its lifetime total.</comment>
+  </data>
+  <data name="Main_TrendCustomRangeInvalid" xml:space="preserve">
+    <value>Start must be on or before the end date and cannot be in the future.</value>
+    <comment>Error under the custom From/Through date pickers of the "Total written over time" chart.</comment>
+  </data>
+  <data name="Main_ConfigureLiveDiskActivity" xml:space="preserve">
+    <value>Configure live disk activity</value>
+    <comment>Title of the Configure chart dialog opened from the live disk activity chart.</comment>
+  </data>
+  <data name="Main_SeriesTotalWritten" xml:space="preserve">
+    <value>{0} total written</value>
+    <comment>Series name in the Configure chart dialog of the "Total written over time" chart. {0} = drive letters or name, e.g. "C:".</comment>
+  </data>
+  <data name="Main_AllDisksTotalWritten" xml:space="preserve">
+    <value>All disks total written</value>
+    <comment>Series name in the Configure chart dialog of the "Total written over time" chart when "All disks" is selected.</comment>
+  </data>
+  <data name="Main_ConfigureTotalWritten" xml:space="preserve">
+    <value>Configure total written</value>
+    <comment>Title of the Configure chart dialog opened from the "Total written over time" chart.</comment>
+  </data>
+  <data name="Main_ConfigureDiskThroughput" xml:space="preserve">
+    <value>Configure disk throughput</value>
+    <comment>Title of the Configure chart dialog opened from the "Disk throughput" chart.</comment>
+  </data>
+  <data name="Main_ChartColorInvalid" xml:space="preserve">
+    <value>Enter a six-digit hex color for {0}.</value>
+    <comment>Error in the Configure chart dialog. {0} = series name, e.g. "C: read".</comment>
+  </data>
+  <data name="Main_DateRange" xml:space="preserve">
+    <value>{0} to {1}</value>
+    <comment>Range line of the "Total written over time" chart. {0}, {1} = start and end date/time, e.g. "Mar 4, 2:00 PM".</comment>
+  </data>
+  <data name="Main_TrendChangePerHour" xml:space="preserve">
+    <value>Increase: +{0}  |  Avg {1}/hour</value>
+    <comment>Change line of the "Total written over time" chart. {0} = increase over the range, e.g. "4.5 GB"; {1} = average increase per hour, e.g. "190 MB".</comment>
+  </data>
+  <data name="Main_TrendChangePerDay" xml:space="preserve">
+    <value>Increase: +{0}  |  Avg {1}/day</value>
+    <comment>Change line of the "Total written over time" chart. {0} = increase over the range, e.g. "45 GB"; {1} = average increase per day, e.g. "6.4 GB".</comment>
+  </data>
+  <data name="Main_TrendChangePerWeek" xml:space="preserve">
+    <value>Increase: +{0}  |  Avg {1}/week</value>
+    <comment>Change line of the "Total written over time" chart. {0} = increase over the range, e.g. "1.2 TB"; {1} = average increase per week, e.g. "45 GB".</comment>
+  </data>
+  <data name="Main_FilesWrittenByProcess" xml:space="preserve">
+    <value>Files written by {0}</value>
+    <comment>Title of the per-file breakdown opened from a process row. {0} = process name, e.g. "chrome".</comment>
+  </data>
+  <data name="Main_FileTargetsProcessSubtitle" xml:space="preserve">
+    <value>{0}  ·  {1} of logical write requests</value>
+    <comment>Subtitle of the per-file breakdown of one process. {0} = selected time range, e.g. "Last 24 hours"; {1} = amount the process asked to write, e.g. "1.2 GB".</comment>
+  </data>
+  <data name="Main_FileTargetsAllSubtitle" xml:space="preserve">
+    <value>{0}  ·  {1} of tracked logical write requests</value>
+    <comment>Subtitle of the all-files view. {0} = selected time range, e.g. "Last 24 hours"; {1} = tracked amount, e.g. "1.2 GB".</comment>
+  </data>
+  <data name="Main_AllFileTargetsNote" xml:space="preserve">
+    <value>This view aggregates tracked logical file-write requests across processes. Disk membership is derived from normalized drive-letter paths; network, unmounted, and aggregate paths that cannot be assigned to a disk are excluded.</value>
+    <comment>Note box at the top of the all-files view.</comment>
+  </data>
+  <data name="Main_SelectAtLeastOneDisk" xml:space="preserve">
+    <value>Select at least one disk to see its tracked file activity.</value>
+    <comment>Empty-list text of the all-files view when every disk filter is cleared.</comment>
+  </data>
+  <data name="Main_NoFileRecordsForSelectedDisks" xml:space="preserve">
+    <value>No per-file records matched the selected disks in this window. Widen the time range or wait a minute for new data.</value>
+    <comment>Empty-list text of the all-files view.</comment>
+  </data>
+  <data name="Main_ShowMoreRows" xml:space="preserve">
+    <value>Show {0:N0} more</value>
+    <comment>Button under the all-files list that loads the next page. {0} = page size, e.g. 100.</comment>
+  </data>
+  <data name="Main_GroupedFromLoadedRows" xml:space="preserve">
+    <value>Grouped from the {0:N0} loaded process/file row(s) on the selected disks.</value>
+    <comment>Caption of the file-type breakdown chart in the all-files view. {0} = number of loaded rows, e.g. 200.</comment>
+  </data>
+  <data name="Main_OtherLocation" xml:space="preserve">
+    <value>Other location</value>
+    <comment>Context label of a file row in the all-files view whose path is on no recorded drive.</comment>
+  </data>
+  <data name="Main_FilesWrittenToSelectedDisks" xml:space="preserve">
+    <value>Files written to selected disks</value>
+    <comment>Title of the all-files view when no disk filter is selected.</comment>
+  </data>
+  <data name="Main_FilesWrittenAcrossAllDisks" xml:space="preserve">
+    <value>Files written across all disks</value>
+    <comment>Title of the all-files view when every disk is selected.</comment>
+  </data>
+  <data name="Main_FilesWrittenToDisk" xml:space="preserve">
+    <value>Files written to {0}</value>
+    <comment>Title of the all-files view when one disk is selected. {0} = drive name, e.g. "C:  (Samsung SSD 980)".</comment>
+  </data>
+  <data name="Main_FilesWrittenAcrossDisks" xml:space="preserve">
+    <value>Files written across {0} disks</value>
+    <comment>Title of the all-files view when several (but not all) disks are selected. {0} = number of disks, e.g. 2.</comment>
+  </data>
+  <data name="Main_NoPhysicalDisksAvailable" xml:space="preserve">
+    <value>No physical disks are currently available; showing every tracked path.</value>
+    <comment>Status line next to the disk filters of the all-files view.</comment>
+  </data>
+  <data name="Main_NoDisksSelected" xml:space="preserve">
+    <value>No disks selected ({0} available).</value>
+    <comment>Status line next to the disk filters of the all-files view. {0} = number of disks, e.g. 3.</comment>
+  </data>
+  <data name="Main_AllDisksSelectedCount" xml:space="preserve">
+    <value>All {0} disk(s) selected.</value>
+    <comment>Status line next to the disk filters of the all-files view. {0} = number of disks, e.g. 3.</comment>
+  </data>
+  <data name="Main_SomeDisksSelected" xml:space="preserve">
+    <value>{0} of {1} disks selected.</value>
+    <comment>Status line next to the disk filters of the all-files view. {0} = selected disks, e.g. 2; {1} = all disks, e.g. 3.</comment>
+  </data>
+  <data name="Main_ShowingTopRows" xml:space="preserve">
+    <value>Showing the top {0:N0} rows; more are available.</value>
+    <comment>Footer sentence of the all-files view. {0} = loaded rows, e.g. 100.</comment>
+  </data>
+  <data name="Main_ShowingAllRows" xml:space="preserve">
+    <value>Showing all {0:N0} matching row(s).</value>
+    <comment>Footer sentence of the all-files view. {0} = loaded rows, e.g. 42.</comment>
+  </data>
+  <data name="Main_PerFileHistoryKept" xml:space="preserve">
+    <value>Per-file history is kept for {0} day(s).</value>
+    <comment>Footer sentence of the per-file views. {0} = retention in days, e.g. 7.</comment>
+  </data>
+  <data name="Main_LoadedRowsShare" xml:space="preserve">
+    <value>Loaded rows account for {0:P0} of tracked writes on the selected disks.</value>
+    <comment>Footer sentence of the all-files view. {0} = share as a fraction formatted as a percentage (keep ":P0"), e.g. "85%".</comment>
+  </data>
+  <data name="Main_NoFileRecordsForProcess" xml:space="preserve">
+    <value>No per-file records for this process in the selected window. Per-file attribution needs the ETW collector (the installed LocalSystem service) and only stores files above the configured size floor, so brief or tiny writes may not appear. Widen the window or wait a minute for new data.</value>
+    <comment>Empty-list text of the per-file breakdown of one process. ETW and LocalSystem are Windows terms (keep as is).</comment>
+  </data>
+  <data name="Main_FileAttributionOff" xml:space="preserve">
+    <value>Per-file attribution is turned off. Enable "{0}" in Settings; new data appears within a minute.</value>
+    <comment>Empty-list text of the per-file breakdown when file tracking is off. {0} = name of the settings check box (Ui_RecordWhichFilesEachProcessWrites), e.g. "Record which files each process writes".</comment>
+  </data>
+  <data name="Main_ListedFilesShare" xml:space="preserve">
+    <value>Listed files account for {0:P0} of this process's logical writes.</value>
+    <comment>Footer sentence of the per-file breakdown of one process. {0} = share as a fraction formatted as a percentage (keep ":P0"), e.g. "85%".</comment>
+  </data>
+  <data name="Main_AlertTimeRepeated" xml:space="preserve">
+    <value>{0}  ·  ×{1} since {2} ({3})</value>
+    <comment>Time line of an Alert center row for an alert raised several times. {0} = latest time, e.g. "Mar 4, 2:15 PM"; {1} = number of occurrences, e.g. 3 ("×3" means three times); {2} = first time, e.g. "1:05 PM"; {3} = Windows time zone id, e.g. "Pacific Standard Time".</comment>
+  </data>
+  <data name="Main_NoAlertsMatchSearch" xml:space="preserve">
+    <value>No alerts match your search.</value>
+    <comment>Empty-list text of the Alert center while a search filter is typed.</comment>
+  </data>
+  <data name="Main_AlertDismissed" xml:space="preserve">
+    <value>Dismissed</value>
+    <comment>Status of an alert in the All alerts history dialog (short).</comment>
+  </data>
+  <data name="Main_AlertNotDismissed" xml:space="preserve">
+    <value>Not dismissed</value>
+    <comment>Status of an alert in the All alerts history dialog (short).</comment>
+  </data>
+  <data name="Main_AlertHistorySummaryOne" xml:space="preserve">
+    <value>{0:N0} alert  ·  {1:N0} dismissed</value>
+    <comment>Summary line of the All alerts history dialog when it holds one alert. {0} = 1; {1} = dismissed alerts, e.g. 0.</comment>
+  </data>
+  <data name="Main_AlertHistorySummaryMany" xml:space="preserve">
+    <value>{0:N0} alerts  ·  {1:N0} dismissed</value>
+    <comment>Summary line of the All alerts history dialog. {0} = number of alerts, e.g. 12; {1} = dismissed alerts, e.g. 5.</comment>
+  </data>
+  <data name="Main_PhysicalDiskNumber" xml:space="preserve">
+    <value>Physical disk {0}</value>
+    <comment>Name of a drive the database has not recorded, scanned from a controller-error alert; shown in the live SMART scan dialog. {0} = Windows disk number, e.g. 2.</comment>
+  </data>
+  <data name="Main_SmartScanTargetNotAttached" xml:space="preserve">
+    <value>{0}  ·  not attached</value>
+    <comment>Target line of the live SMART scan dialog for a drive that is not connected. {0} = drive name, e.g. "E:  (WD Elements)".</comment>
+  </data>
+  <data name="Main_SmartTelemetryAvailable" xml:space="preserve">
+    <value>Available</value>
+    <comment>Value of the "SMART ACCESS" tile in the live SMART scan dialog (short).</comment>
+  </data>
+  <data name="Main_SmartTelemetryLimited" xml:space="preserve">
+    <value>Limited</value>
+    <comment>Value of the "SMART ACCESS" tile in the live SMART scan dialog (short).</comment>
+  </data>
+  <data name="Main_ControllerErrorCount" xml:space="preserve">
+    <value>{0:N0} errors</value>
+    <comment>Value of the "CONNECTION" tile in the live SMART scan dialog (short). {0} = controller errors Windows logged, e.g. 4.</comment>
+  </data>
+  <data name="Main_NoAlert" xml:space="preserve">
+    <value>No alert</value>
+    <comment>Value of the "CONNECTION" tile in the live SMART scan dialog when no controller-error alert led to the scan (short).</comment>
+  </data>
+  <data name="Main_DiskEvent11Window" xml:space="preserve">
+    <value>Disk event 11 window</value>
+    <comment>Sub line of the "CONNECTION" tile in the live SMART scan dialog: the count covers the Windows Disk event 11 alert window.</comment>
+  </data>
+  <data name="Main_NoControllerErrorContext" xml:space="preserve">
+    <value>No controller-error context</value>
+    <comment>Sub line of the "CONNECTION" tile in the live SMART scan dialog.</comment>
+  </data>
+  <data name="Main_NotExposed" xml:space="preserve">
+    <value>Not exposed</value>
+    <comment>Value in the live SMART scan dialog (temperature or lifetime I/O) when the drive does not report it (short).</comment>
+  </data>
+  <data name="Main_RatedUpToTemperature" xml:space="preserve">
+    <value>rated up to {0}°C</value>
+    <comment>Sub line of the "TEMPERATURE" tile in the live SMART scan dialog. {0} = maximum rated temperature, e.g. 70.</comment>
+  </data>
+  <data name="Main_SmartScanFailedHeadline" xml:space="preserve">
+    <value>SMART scan could not complete</value>
+    <comment>Headline of the live SMART scan dialog when the scan failed.</comment>
+  </data>
+  <data name="Main_SmartScanFailedFinding" xml:space="preserve">
+    <value>The scan is read-only. Reconnect the drive or reopen the dashboard, then try again.</value>
+    <comment>Finding listed in the live SMART scan dialog when the scan failed.</comment>
+  </data>
+  <data name="Main_AmountWritten" xml:space="preserve">
+    <value>{0} written</value>
+    <comment>Part of the "Lifetime I/O" value in the live SMART scan dialog. {0} = amount, e.g. "45.2 TB".</comment>
+  </data>
+  <data name="Main_AmountRead" xml:space="preserve">
+    <value>{0} read</value>
+    <comment>Part of the "Lifetime I/O" value in the live SMART scan dialog. {0} = amount, e.g. "80 TB".</comment>
+  </data>
+  <data name="Main_TrayDiskAutomatic" xml:space="preserve">
+    <value>Automatic (the SSD that holds Windows)</value>
+    <comment>First entry of the "Drive shown in the tray icon tooltip" drop-down in Settings.</comment>
+  </data>
+  <data name="Main_TrayDiskNotRecorded" xml:space="preserve">
+    <value>Disk ID {0} (not recorded)</value>
+    <comment>Entry of the "Drive shown in the tray icon tooltip" drop-down for a saved drive the database no longer holds. {0} = drive id, e.g. 7.</comment>
+  </data>
+  <data name="Main_TbwSettingFor" xml:space="preserve">
+    <value>TBW setting for {0}</value>
+    <comment>Caption under "Per-drive TBW rating" in Settings. {0} = drive letters or disk label, e.g. "C:" or "Disk 2".</comment>
+  </data>
+  <data name="Main_EnduranceAlertScopeDefault" xml:space="preserve">
+    <value>Default for every SSD unless that disk has an override.</value>
+    <comment>Caption under "Drive endurance alerts" in Settings when "All disks" is selected.</comment>
+  </data>
+  <data name="Main_EnduranceAlertScopeDisk" xml:space="preserve">
+    <value>{0}. Uses the all-disks default unless overridden here.</value>
+    <comment>Caption under "Drive endurance alerts" in Settings. {0} = drive name, e.g. "C:  (Samsung SSD 980)".</comment>
+  </data>
+  <data name="Main_EnduranceAlertDefaultDescription" xml:space="preserve">
+    <value>Default: warn when the projected time to the endurance limit falls below 1 year, at or below 20% SMART-reported endurance remaining, or when lifetime writes reach 80% of the TBW rating.</value>
+    <comment>Note under the endurance alert fields in Settings when "All disks" is selected.</comment>
+  </data>
+  <data name="Main_EnduranceAlertOverridden" xml:space="preserve">
+    <value>This disk uses the values above instead of the all-disks default.</value>
+    <comment>Note under the endurance alert fields in Settings for a drive with a saved override.</comment>
+  </data>
+  <data name="Main_EnduranceAlertInherited" xml:space="preserve">
+    <value>Inherited from the all-disks default. Enable the override to set different thresholds for this disk.</value>
+    <comment>Note under the endurance alert fields in Settings for a drive without an override.</comment>
+  </data>
+  <data name="Main_EnduranceAlertWillOverride" xml:space="preserve">
+    <value>This disk will use the values above instead of the all-disks default after you save.</value>
+    <comment>Note under the endurance alert fields in Settings after "Override defaults for this disk" is ticked.</comment>
+  </data>
+  <data name="Main_EnduranceAlertWillInherit" xml:space="preserve">
+    <value>Inherited from the all-disks default. Save to remove this disk's override.</value>
+    <comment>Note under the endurance alert fields in Settings after "Override defaults for this disk" is cleared.</comment>
+  </data>
+  <data name="Main_EnduranceAlertNoCondition" xml:space="preserve">
+    <value>Enable at least one endurance alert condition.</value>
+    <comment>Validation message in the Settings status line after Save settings.</comment>
+  </data>
+  <data name="Main_EnduranceAlertLifeInvalid" xml:space="preserve">
+    <value>Projected time to the endurance limit must be greater than 0.</value>
+    <comment>Validation message in the Settings status line after Save settings.</comment>
+  </data>
+  <data name="Main_EnduranceAlertPercentInvalid" xml:space="preserve">
+    <value>Endurance remaining must be between 0 and 100%.</value>
+    <comment>Validation message in the Settings status line after Save settings.</comment>
+  </data>
+  <data name="Main_EnduranceAlertTbwInvalid" xml:space="preserve">
+    <value>Lifetime writes must be between 1 and 1000% of the TBW rating.</value>
+    <comment>Validation message in the Settings status line after Save settings.</comment>
+  </data>
+  <data name="Main_MinimumTbwTb" xml:space="preserve">
+    <value>Minimum TBW (TB)</value>
+    <comment>Field label for the lower end of a TBW rating range, in Settings and in the Change rated TBW dialog.</comment>
+  </data>
+  <data name="Main_TbwRatingTb" xml:space="preserve">
+    <value>TBW rating (TB)</value>
+    <comment>Field label for a single TBW rating in Settings.</comment>
+  </data>
+  <data name="Main_TbwLookupSerperOnlyHint" xml:space="preserve">
+    <value>Uses only explicit, capacity-matched values in Serper evidence. Foundry Local is not installed or started.</value>
+    <comment>Hint under the evidence analysis choice in Settings when Serper-only parsing is chosen. Serper and Foundry Local are product names.</comment>
+  </data>
+  <data name="Main_TbwMinimumInvalid" xml:space="preserve">
+    <value>Enter a minimum TBW greater than 0.</value>
+    <comment>Validation message for a TBW rating range (Settings status line and Change rated TBW dialog).</comment>
+  </data>
+  <data name="Main_TbwRatingInvalid" xml:space="preserve">
+    <value>Enter a TBW rating greater than 0.</value>
+    <comment>Validation message for a single TBW rating (Settings status line and Change rated TBW dialog).</comment>
+  </data>
+  <data name="Main_TbwMaximumInvalid" xml:space="preserve">
+    <value>Maximum TBW must be greater than minimum TBW.</value>
+    <comment>Validation message for a TBW rating range (Settings status line and Change rated TBW dialog).</comment>
+  </data>
+  <data name="Main_HighCoverageInvalid" xml:space="preserve">
+    <value>High monitoring coverage must be between 1 and 100%.</value>
+    <comment>Validation message in the Settings status line after Save settings.</comment>
+  </data>
+  <data name="Main_MaxInstallerSizeInvalid" xml:space="preserve">
+    <value>Maximum installer size must be greater than 0 MB.</value>
+    <comment>Validation message in the Settings status line after Save settings.</comment>
+  </data>
+  <data name="Main_Saved" xml:space="preserve">
+    <value>Saved ✓</value>
+    <comment>Status line after Save settings or Save rules succeeded (short).</comment>
+  </data>
+  <data name="Main_SuspendedRow" xml:space="preserve">
+    <value>{0}  ·  suspended {1}</value>
+    <comment>Row of the "Currently suspended" list in the auto-suspend rules card. {0} = process name, e.g. "OneDrive"; {1} = time with time zone, e.g. "2:15 PM (Pacific Standard Time)".</comment>
+  </data>
+  <data name="Main_ResumeProcess" xml:space="preserve">
+    <value>Resume {0}</value>
+    <comment>Screen-reader name of the Resume button of a suspended-process row. {0} = process name, e.g. "OneDrive".</comment>
+  </data>
+  <data name="Main_SourceAutoRule" xml:space="preserve">
+    <value>Auto-suspend rule</value>
+    <comment>Who suspended the process, on a row of the "Suspended processes" card (short).</comment>
+  </data>
+  <data name="Main_SourceUser" xml:space="preserve">
+    <value>Suspended by you</value>
+    <comment>Who suspended the process, on a row of the "Suspended processes" card (short).</comment>
+  </data>
+  <data name="Main_SuspendedUntilResumed" xml:space="preserve">
+    <value>Suspended {0}. Stays suspended until you resume it.</value>
+    <comment>Detail line of a row of the "Suspended processes" card. {0} = time with time zone, e.g. "2:15 PM (Pacific Standard Time)".</comment>
+  </data>
+  <data name="Main_SuspendedResumingNow" xml:space="preserve">
+    <value>Suspended {0}. Interval elapsed - resuming now.</value>
+    <comment>Detail line of a row of the "Suspended processes" card. {0} = time with time zone, e.g. "2:15 PM (Pacific Standard Time)".</comment>
+  </data>
+  <data name="Main_SuspendedResumesAt" xml:space="preserve">
+    <value>Suspended {0}. Resumes automatically at {1} (in {2}).</value>
+    <comment>Detail line of a row of the "Suspended processes" card. {0} = suspend time with time zone, e.g. "2:15 PM (Pacific Standard Time)"; {1} = resume time with time zone; {2} = time left, e.g. "25 min" or "1.5 h".</comment>
+  </data>
+  <data name="Main_LessThanAMinute" xml:space="preserve">
+    <value>less than a minute</value>
+    <comment>Time left until a suspended process resumes; used as {2} of Main_SuspendedResumesAt.</comment>
+  </data>
+  <data name="Main_MinutesShort" xml:space="preserve">
+    <value>{0} min</value>
+    <comment>Time left until a suspended process resumes, in minutes; used as {2} of Main_SuspendedResumesAt. {0} = minutes, e.g. 25.</comment>
+  </data>
+  <data name="Main_HoursShort" xml:space="preserve">
+    <value>{0:0.#} h</value>
+    <comment>Time left until a suspended process resumes, in hours; used as {2} of Main_SuspendedResumesAt. {0} = hours, e.g. 1.5.</comment>
+  </data>
+  <data name="Main_CouldNotResumeError" xml:space="preserve">
+    <value>Could not resume '{0}': {1}</value>
+    <comment>Status line in the suspended-process lists after Resume failed. {0} = process name, e.g. "OneDrive"; {1} = error message from Windows.</comment>
+  </data>
+  <data name="Main_ResumedProcesses" xml:space="preserve">
+    <value>Resumed {0} process(es).</value>
+    <comment>Status line of the "Suspended processes" card after Resume all. {0} = number resumed, e.g. 3.</comment>
+  </data>
+  <data name="Main_ResumedProcessesWithFailures" xml:space="preserve">
+    <value>Resumed {0} process(es). Could not resume: {1}.</value>
+    <comment>Status line of the "Suspended processes" card after Resume all. {0} = number resumed, e.g. 2; {1} = comma-separated process names, e.g. "OneDrive, Teams".</comment>
+  </data>
+  <data name="Main_ResumeIdentityUnavailable" xml:space="preserve">
+    <value>Could not safely resume '{0}' because its exact process identity is unavailable.</value>
+    <comment>Status line in the suspended-process lists after Resume. {0} = process name, e.g. "OneDrive".</comment>
+  </data>
+  <data name="Main_ResumeAccessDeniedElevation" xml:space="preserve">
+    <value>Could not resume '{0}' (access denied - it may require elevation).</value>
+    <comment>Status line of the "Suspended processes" card after Resume. {0} = process name, e.g. "OneDrive".</comment>
+  </data>
+  <data name="Main_ResumeAccessDenied" xml:space="preserve">
+    <value>Could not resume '{0}' (access denied).</value>
+    <comment>Status line of the auto-suspend rules card after Resume. {0} = process name, e.g. "OneDrive".</comment>
+  </data>
+  <data name="Main_ResumedProcess" xml:space="preserve">
+    <value>Resumed '{0}'.</value>
+    <comment>Status line in the suspended-process lists after Resume. {0} = process name, e.g. "OneDrive".</comment>
+  </data>
+  <data name="Main_ProcessNoLongerRunning" xml:space="preserve">
+    <value>'{0}' is no longer running.</value>
+    <comment>Status line of the "Suspended processes" card after Resume. {0} = process name, e.g. "OneDrive".</comment>
+  </data>
+  <data name="Main_PickSeenProcessFirst" xml:space="preserve">
+    <value>Pick a seen process first.</value>
+    <comment>Status line of the auto-suspend rules card after Add with no process chosen.</comment>
+  </data>
+  <data name="Main_SelectExecutableTitle" xml:space="preserve">
+    <value>Select an executable to auto-suspend</value>
+    <comment>Title of the Windows file-open dialog opened by "Browse for .exe...".</comment>
+  </data>
+  <data name="Main_ExecutableFileFilter" xml:space="preserve">
+    <value>Executables (*.exe)|*.exe|All files (*.*)|*.*</value>
+    <comment>File-type filter of the "Browse for .exe..." file dialog. Translate only the two descriptions before each "|"; keep the "|" separators and the patterns *.exe and *.* unchanged.</comment>
+  </data>
+  <data name="Main_RuleAlreadyExists" xml:space="preserve">
+    <value>'{0}' already has a rule.</value>
+    <comment>Status line of the auto-suspend rules card. {0} = process name, e.g. "OneDrive".</comment>
+  </data>
+  <data name="Main_RuleAdded" xml:space="preserve">
+    <value>Added '{0}'. Click Save rules.</value>
+    <comment>Status line of the auto-suspend rules card. {0} = process name, e.g. "OneDrive". "Save rules" is the button below (Ui_SaveRules).</comment>
+  </data>
+  <data name="Main_RuleRemoved" xml:space="preserve">
+    <value>Removed. Click Save rules.</value>
+    <comment>Status line of the auto-suspend rules card after a rule was removed. "Save rules" is the button below (Ui_SaveRules).</comment>
+  </data>
+  <data name="Main_HideApiKey" xml:space="preserve">
+    <value>Hide API key</value>
+    <comment>Tooltip and screen-reader name of the eye button next to the Serper API key while the key is visible (short).</comment>
+  </data>
+  <data name="Main_CouldNotOpenSerper" xml:space="preserve">
+    <value>Could not open Serper: {0}</value>
+    <comment>Error in the guided Serper setup dialog. {0} = error message from Windows.</comment>
+  </data>
+  <data name="Main_PasteSerperApiKey" xml:space="preserve">
+    <value>Paste the API key from Serper's API Keys page.</value>
+    <comment>Error in the guided Serper setup dialog when the pasted key is too short.</comment>
+  </data>
+  <data name="Main_CouldNotSaveSerperKey" xml:space="preserve">
+    <value>Could not save the Serper key: {0}</value>
+    <comment>Error in the guided Serper setup dialog. {0} = error message.</comment>
+  </data>
+  <data name="Main_TbwSavedForDrive" xml:space="preserve">
+    <value>{0} - saved for this drive</value>
+    <comment>"CURRENT RATING" value in the Change rated TBW dialog. {0} = rating, e.g. "600 TBW" or "150 to 600 TBW".</comment>
+  </data>
+  <data name="Main_TbwDefaultEstimateCurrent" xml:space="preserve">
+    <value>{0} - default estimate</value>
+    <comment>"CURRENT RATING" value in the Change rated TBW dialog for an assumed rating. {0} = rating, e.g. "150 to 600 TBW".</comment>
+  </data>
+  <data name="Main_TbwEditRangeHint" xml:space="preserve">
+    <value>Use a range when credible sources publish different ratings. Wear and time to TBW will be shown as ranges.</value>
+    <comment>Hint in the Change rated TBW dialog when "Value range" is chosen.</comment>
+  </data>
+  <data name="Main_TbwEditSingleHint" xml:space="preserve">
+    <value>Use a single value when the manufacturer publishes one rating for this exact drive capacity.</value>
+    <comment>Hint in the Change rated TBW dialog when "Single value" is chosen.</comment>
+  </data>
+  <data name="Main_TbwEditPreviewRange" xml:space="preserve">
+    <value>The dashboard will use {0:0.#} to {1:0.#} TBW and immediately recalculate wear and time to TBW as ranges.</value>
+    <comment>"AFTER SAVING" preview in the Change rated TBW dialog. {0} = lower rating, e.g. 150; {1} = upper rating, e.g. 600.</comment>
+  </data>
+  <data name="Main_TbwEditPreviewSingle" xml:space="preserve">
+    <value>The dashboard will use {0:0.#} TBW and immediately recalculate wear and time to TBW.</value>
+    <comment>"AFTER SAVING" preview in the Change rated TBW dialog. {0} = rating, e.g. 600.</comment>
+  </data>
+  <data name="Main_TbwLookupNotAvailableHeadline" xml:space="preserve">
+    <value>TBW lookup is not available for this drive</value>
+    <comment>Headline of the rated TBW lookup dialog for a drive that is not an SSD.</comment>
+  </data>
+  <data name="Main_TbwLookupSsdOnly" xml:space="preserve">
+    <value>Rated TBW lookup is available for SSDs and storage-class memory drives.</value>
+    <comment>Status text of the rated TBW lookup dialog for a drive that is not an SSD.</comment>
+  </data>
+  <data name="Main_DriveModelUnavailable" xml:space="preserve">
+    <value>Drive model unavailable</value>
+    <comment>Headline of the rated TBW lookup dialog when the drive reports no model name.</comment>
+  </data>
+  <data name="Main_DriveModelUnavailableDetail" xml:space="preserve">
+    <value>This drive does not expose a usable model name for a rated TBW lookup.</value>
+    <comment>Status text of the rated TBW lookup dialog when the drive reports no model name.</comment>
+  </data>
+  <data name="Main_TbwPreparingSerper" xml:space="preserve">
+    <value>Preparing Serper evidence search</value>
+    <comment>Progress headline of the rated TBW lookup dialog (Serper-only mode).</comment>
+  </data>
+  <data name="Main_TbwPreparingLocal" xml:space="preserve">
+    <value>Preparing local verification</value>
+    <comment>Progress headline of the rated TBW lookup dialog (local model mode).</comment>
+  </data>
+  <data name="Main_TbwPreparingSerperDetail" xml:space="preserve">
+    <value>Preparing deterministic evidence parsing for “{0}”…</value>
+    <comment>Progress text of the rated TBW lookup dialog. {0} = drive model, e.g. "Samsung SSD 980 PRO 1TB".</comment>
+  </data>
+  <data name="Main_TbwPreparingLocalDetail" xml:space="preserve">
+    <value>Preparing the on-device model to look up “{0}” endurance…</value>
+    <comment>Progress text of the rated TBW lookup dialog. {0} = drive model, e.g. "Samsung SSD 980 PRO 1TB".</comment>
+  </data>
+  <data name="Main_TbwSearchingHeadline" xml:space="preserve">
+    <value>Searching web evidence</value>
+    <comment>Progress headline of the rated TBW lookup dialog.</comment>
+  </data>
+  <data name="Main_TbwSearchingDetail" xml:space="preserve">
+    <value>Searching Serper for “{0}” endurance specifications…</value>
+    <comment>Progress text of the rated TBW lookup dialog. {0} = drive model, e.g. "Samsung SSD 980 PRO 1TB".</comment>
+  </data>
+  <data name="Main_TbwParsingHeadline" xml:space="preserve">
+    <value>Parsing explicit TBW evidence</value>
+    <comment>Progress headline of the rated TBW lookup dialog (Serper-only mode).</comment>
+  </data>
+  <data name="Main_TbwVerifyingHeadline" xml:space="preserve">
+    <value>Verifying with the local model</value>
+    <comment>Progress headline of the rated TBW lookup dialog (local model mode).</comment>
+  </data>
+  <data name="Main_TbwParsingDetail" xml:space="preserve">
+    <value>Accepting only capacity-matched TBW values explicitly present in Serper titles and snippets…</value>
+    <comment>Progress text of the rated TBW lookup dialog (Serper-only mode).</comment>
+  </data>
+  <data name="Main_TbwVerifyingDetail" xml:space="preserve">
+    <value>Reading the search evidence with the on-device model and rejecting unsupported values…</value>
+    <comment>Progress text of the rated TBW lookup dialog (local model mode).</comment>
+  </data>
+  <data name="Main_FoundryLocalRequired" xml:space="preserve">
+    <value>Foundry Local required</value>
+    <comment>Headline of the rated TBW lookup dialog when Foundry Local (product name) is not installed.</comment>
+  </data>
+  <data name="Main_InstallFoundryLocalReason" xml:space="preserve">
+    <value>Install Foundry Local to enable on-device verification.</value>
+    <comment>Status text of the rated TBW lookup dialog when Foundry Local (product name) is not installed.</comment>
+  </data>
+  <data name="Main_InstallFoundryLocal" xml:space="preserve">
+    <value>Install Foundry Local</value>
+    <comment>Action button of the rated TBW lookup dialog (short). Foundry Local is a product name.</comment>
+  </data>
+  <data name="Main_ModelDownloadGpu" xml:space="preserve">
+    <value>A GPU was detected. Download the on-device AI model ({0}) to search the web for this drive's TBW rating.</value>
+    <comment>Status text of the rated TBW lookup dialog before the local model is downloaded. {0} = model name, e.g. "phi-4-mini".</comment>
+  </data>
+  <data name="Main_ModelDownloadCpu" xml:space="preserve">
+    <value>Download the on-device AI model ({0}) to enable the web TBW lookup (CPU-only — may be slow).</value>
+    <comment>Status text of the rated TBW lookup dialog before the local model is downloaded, on a PC without a usable GPU. {0} = model name, e.g. "phi-4-mini".</comment>
+  </data>
+  <data name="Main_OnDeviceModelRequired" xml:space="preserve">
+    <value>On-device model required</value>
+    <comment>Headline of the rated TBW lookup dialog before the local model is downloaded.</comment>
+  </data>
+  <data name="Main_DownloadModel" xml:space="preserve">
+    <value>Download model</value>
+    <comment>Action button of the rated TBW lookup dialog (short).</comment>
+  </data>
+  <data name="Main_LookupUnavailable" xml:space="preserve">
+    <value>Lookup unavailable</value>
+    <comment>Headline of the rated TBW lookup dialog when the lookup cannot run.</comment>
+  </data>
+  <data name="Main_WebTbwLookupUnavailable" xml:space="preserve">
+    <value>Web TBW lookup is unavailable.</value>
+    <comment>Status text of the rated TBW lookup dialog when the lookup cannot run and no reason is known.</comment>
+  </data>
+  <data name="Main_DeterministicParsing" xml:space="preserve">
+    <value>DETERMINISTIC PARSING</value>
+    <comment>Small caps heading of the analysis column in the rated TBW lookup dialog (Serper-only mode). Shown in capitals like "LOCAL VERIFICATION".</comment>
+  </data>
+  <data name="Main_SerperEvidenceOnly" xml:space="preserve">
+    <value>Serper evidence only</value>
+    <comment>Title of the analysis column in the rated TBW lookup dialog (Serper-only mode).</comment>
+  </data>
+  <data name="Main_SerperOnlyAnalysisText" xml:space="preserve">
+    <value>Accepts only explicit, capacity-matched TBW values; no local AI is used.</value>
+    <comment>Text of the analysis column in the rated TBW lookup dialog (Serper-only mode).</comment>
+  </data>
+  <data name="Main_TbwLookupFooter" xml:space="preserve">
+    <value>Nothing changes until you explicitly apply a single value or range.</value>
+    <comment>Footer of the rated TBW lookup dialog.</comment>
+  </data>
+  <data name="Main_NoExplicitTbwEvidence" xml:space="preserve">
+    <value>No explicit TBW evidence found</value>
+    <comment>Headline of the rated TBW lookup dialog when Serper-only mode found nothing.</comment>
+  </data>
+  <data name="Main_NoVerifiedTbwRating" xml:space="preserve">
+    <value>No verified TBW rating found</value>
+    <comment>Headline of the rated TBW lookup dialog when the local model verified nothing.</comment>
+  </data>
+  <data name="Main_NoTbwRatingFound" xml:space="preserve">
+    <value>No TBW rating was found on the web for this drive.</value>
+    <comment>Status text of the rated TBW lookup dialog when nothing was found.</comment>
+  </data>
+  <data name="Main_EvidenceCandidateFound" xml:space="preserve">
+    <value>Evidence candidate found</value>
+    <comment>Headline of the rated TBW lookup dialog (Serper-only mode, one value found).</comment>
+  </data>
+  <data name="Main_EvidenceCandidatesFound" xml:space="preserve">
+    <value>Evidence candidates found</value>
+    <comment>Headline of the rated TBW lookup dialog (Serper-only mode, several values found).</comment>
+  </data>
+  <data name="Main_VerifiedCandidateFound" xml:space="preserve">
+    <value>Verified candidate found</value>
+    <comment>Headline of the rated TBW lookup dialog (local model mode, one value found).</comment>
+  </data>
+  <data name="Main_VerifiedCandidatesFound" xml:space="preserve">
+    <value>Verified candidates found</value>
+    <comment>Headline of the rated TBW lookup dialog (local model mode, several values found).</comment>
+  </data>
+  <data name="Main_SerperOnlyFoundOne" xml:space="preserve">
+    <value>Serper-only mode found {0} explicit, capacity-matched value. No local AI verification was used.</value>
+    <comment>Status text of the rated TBW lookup dialog when one value was found. {0} = 1.</comment>
+  </data>
+  <data name="Main_SerperOnlyFoundMany" xml:space="preserve">
+    <value>Serper-only mode found {0} explicit, capacity-matched values. No local AI verification was used.</value>
+    <comment>Status text of the rated TBW lookup dialog. {0} = number of values found, e.g. 3.</comment>
+  </data>
+  <data name="Main_VerifiedOneCandidate" xml:space="preserve">
+    <value>One source-backed TBW candidate passed evidence validation. Review it before applying.</value>
+    <comment>Status text of the rated TBW lookup dialog when one value was verified.</comment>
+  </data>
+  <data name="Main_VerifiedManyCandidates" xml:space="preserve">
+    <value>{0} source-backed candidates passed validation. Higher confidence means more independent sources agree.</value>
+    <comment>Status text of the rated TBW lookup dialog. {0} = number of values verified, e.g. 3.</comment>
+  </data>
+  <data name="Main_TbwRangeCandidate" xml:space="preserve">
+    <value>{0:0.#} to {1:0.#} TBW range</value>
+    <comment>Title of the range row in the rated TBW lookup results. {0} = lowest value found, e.g. 300; {1} = highest, e.g. 600.</comment>
+  </data>
+  <data name="Main_TbwRangeCandidateDetail" xml:space="preserve">
+    <value>Preserves all {0} distinct source-backed values instead of choosing one.</value>
+    <comment>Detail of the range row in the rated TBW lookup results. {0} = number of values found, e.g. 3.</comment>
+  </data>
+  <data name="Main_ApplyRange" xml:space="preserve">
+    <value>Apply range</value>
+    <comment>Button on the range row of the rated TBW lookup results (short).</comment>
+  </data>
+  <data name="Main_ApplySingle" xml:space="preserve">
+    <value>Apply single</value>
+    <comment>Button on a single-value row of the rated TBW lookup results (short).</comment>
+  </data>
+  <data name="Main_CandidateDetailOneSource" xml:space="preserve">
+    <value>~{0}% source agreement · {1} source: {2}</value>
+    <comment>Detail of a value row in the rated TBW lookup results, backed by one source. {0} = confidence percent, e.g. 60; {1} = 1; {2} = source web site, e.g. "samsung.com".</comment>
+  </data>
+  <data name="Main_CandidateDetailManySources" xml:space="preserve">
+    <value>~{0}% source agreement · {1} sources: {2}</value>
+    <comment>Detail of a value row in the rated TBW lookup results. {0} = confidence percent, e.g. 90; {1} = number of sources, e.g. 4; {2} = comma-separated web sites, e.g. "samsung.com, anandtech.com +1".</comment>
+  </data>
+  <data name="Main_AppliedTbw" xml:space="preserve">
+    <value>Applied {0:0.#} TBW</value>
+    <comment>Headline of the rated TBW lookup dialog after a value was applied. {0} = rating, e.g. 600.</comment>
+  </data>
+  <data name="Main_AppliedTbwDetail" xml:space="preserve">
+    <value>The selected endurance rating is now used for wear and time-to-TBW projections. You can change it anytime in Settings.</value>
+    <comment>Status text of the rated TBW lookup dialog after a value was applied.</comment>
+  </data>
+  <data name="Main_AppliedTbwRange" xml:space="preserve">
+    <value>Applied {0:0.#} to {1:0.#} TBW</value>
+    <comment>Headline of the rated TBW lookup dialog after a range was applied. {0} = lower rating, e.g. 300; {1} = upper rating, e.g. 600.</comment>
+  </data>
+  <data name="Main_AppliedTbwRangeDetail" xml:space="preserve">
+    <value>The selected endurance range is now used for wear and time-to-TBW projections. You can change it anytime in Settings.</value>
+    <comment>Status text of the rated TBW lookup dialog after a range was applied.</comment>
+  </data>
+  <data name="Main_RawProvider" xml:space="preserve">
+    <value>Provider: {0}</value>
+    <comment>Caption above the raw search response in the Lookup raw results dialog. {0} = search provider id, e.g. "serper".</comment>
+  </data>
+  <data name="Main_RawProviderNoBody" xml:space="preserve">
+    <value>Provider: {0} - no response body was returned.</value>
+    <comment>Caption above the raw search response in the Lookup raw results dialog. {0} = search provider id, e.g. "serper".</comment>
+  </data>
+  <data name="Main_RawNoSearchResponse" xml:space="preserve">
+    <value>No raw search response was returned. The request may have failed before the provider sent a body.</value>
+    <comment>Placeholder text of the Serper response tab in the Lookup raw results dialog.</comment>
+  </data>
+  <data name="Main_RawModel" xml:space="preserve">
+    <value>Model: {0} - exact completion response</value>
+    <comment>Caption above the raw model response in the Lookup raw results dialog. {0} = model name, e.g. "phi-4-mini", or Main_FoundryLocalModel.</comment>
+  </data>
+  <data name="Main_FoundryLocalModel" xml:space="preserve">
+    <value>Foundry Local model</value>
+    <comment>Model name used in Main_RawModel when the exact model is unknown. Foundry Local is a product name.</comment>
+  </data>
+  <data name="Main_RawNoModelRequested" xml:space="preserve">
+    <value>No model response was requested or returned for this lookup.</value>
+    <comment>Caption of the Model response tab in the Lookup raw results dialog.</comment>
+  </data>
+  <data name="Main_RawNoModelResponse" xml:space="preserve">
+    <value>No raw model response is available. Serper-only lookups do not call a model, and failed requests may return no body.</value>
+    <comment>Placeholder text of the Model response tab in the Lookup raw results dialog.</comment>
+  </data>
+  <data name="Main_DownloadingModelPercent" xml:space="preserve">
+    <value>Downloading on-device model… {0}%</value>
+    <comment>Progress text of the rated TBW lookup dialog. {0} = percent done, e.g. 42.</comment>
+  </data>
+  <data name="Main_DownloadingLocalModel" xml:space="preserve">
+    <value>Downloading the local model</value>
+    <comment>Progress headline of the rated TBW lookup dialog.</comment>
+  </data>
+  <data name="Main_PreparingVerificationModel" xml:space="preserve">
+    <value>Preparing the on-device verification model…</value>
+    <comment>Progress text of the rated TBW lookup dialog.</comment>
+  </data>
+  <data name="Main_ModelInstalled" xml:space="preserve">
+    <value>Model installed</value>
+    <comment>Progress headline of the rated TBW lookup dialog.</comment>
+  </data>
+  <data name="Main_StartingTbwSearch" xml:space="preserve">
+    <value>Starting the rated TBW search…</value>
+    <comment>Progress text of the rated TBW lookup dialog.</comment>
+  </data>
+  <data name="Main_ModelDownloadFailed" xml:space="preserve">
+    <value>Model download failed</value>
+    <comment>Headline of the rated TBW lookup dialog; the error message is shown below it.</comment>
+  </data>
+  <data name="Main_InstallingFoundryLocal" xml:space="preserve">
+    <value>Installing Foundry Local</value>
+    <comment>Progress headline of the rated TBW lookup dialog. Foundry Local is a product name.</comment>
+  </data>
+  <data name="Main_WingetPreparing" xml:space="preserve">
+    <value>Windows Package Manager is preparing the official Microsoft package...</value>
+    <comment>Progress text of the rated TBW lookup dialog. Windows Package Manager is a product name.</comment>
+  </data>
+  <data name="Main_FoundryLocalInstalled" xml:space="preserve">
+    <value>Foundry Local installed</value>
+    <comment>Progress headline of the rated TBW lookup dialog. Foundry Local is a product name.</comment>
+  </data>
+  <data name="Main_CheckingVerificationModel" xml:space="preserve">
+    <value>Checking for an on-device verification model...</value>
+    <comment>Progress text of the rated TBW lookup dialog.</comment>
+  </data>
+  <data name="Main_FoundryLocalInstallFailed" xml:space="preserve">
+    <value>Foundry Local installation failed</value>
+    <comment>Headline of the rated TBW lookup dialog; the error message is shown below it. Foundry Local is a product name.</comment>
+  </data>
+  <data name="Main_TryInstallAgain" xml:space="preserve">
+    <value>Try install again</value>
+    <comment>Action button of the rated TBW lookup dialog after the Foundry Local installation failed (short).</comment>
+  </data>
+  <data name="Main_AllOtherFiles" xml:space="preserve">
+    <value>(all other files)</value>
+    <comment>Name of the aggregate row in the per-file breakdown that combines every file not listed separately. Keep the parentheses or the equivalent so it does not look like a real file name.</comment>
+  </data>
 </root>

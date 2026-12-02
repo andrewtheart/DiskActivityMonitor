@@ -2679,7 +2679,7 @@
                                                         </Button>
                                                     </StackPanel>
                                                 </Grid>
-                                                <TextBlock Text="{Binding Path}" ToolTip="{Binding Path}"
+                                                <TextBlock Text="{Binding DisplayPath}" ToolTip="{Binding DisplayPath}" FlowDirection="LeftToRight"
                                                            Style="{StaticResource Caption}" TextTrimming="CharacterEllipsis"
                                                            Margin="0,3,0,0" />
                                                 <Grid Margin="0,6,0,0">
@@ -2884,7 +2884,7 @@
                         <StackPanel Grid.Column="1" Margin="13,0,0,0" VerticalAlignment="Center">
                             <TextBlock x:Name="FileTailTitle" FontSize="19" FontWeight="SemiBold"
                                        TextTrimming="CharacterEllipsis" />
-                            <TextBlock x:Name="FileTailPath" Style="{StaticResource Caption}"
+                            <TextBlock x:Name="FileTailPath" FlowDirection="LeftToRight" Style="{StaticResource Caption}"
                                        TextTrimming="CharacterEllipsis" Margin="0,3,0,0" />
                         </StackPanel>
                         <Button Grid.Column="2" Style="{StaticResource DismissButton}" Width="30" Height="30"
@@ -2952,7 +2952,7 @@
                     </Grid>
 
                     <Border Background="#15181B" CornerRadius="8" Padding="12">
-                        <TextBlock x:Name="FileDeletePath" TextWrapping="Wrap" FontSize="11.5"
+                        <TextBlock x:Name="FileDeletePath" FlowDirection="LeftToRight" TextWrapping="Wrap" FontSize="11.5"
                                    FontFamily="Cascadia Mono, Consolas, Courier New"
                                    Foreground="{StaticResource TextSecondary}" />
                     </Border>
