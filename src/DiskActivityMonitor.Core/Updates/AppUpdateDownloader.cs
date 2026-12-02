@@ -47,7 +47,7 @@ public static class AppUpdateDownloader
                 cancellationToken).ConfigureAwait(false);
             long? contentLength = response.Content.Headers.ContentLength;
             if (contentLength is > 0 && (contentLength != asset.Size || contentLength > maximumBytes))
-                throw new InvalidDataException("The installer download size does not match trusted release metadata.");
+                throw new InvalidDataException(CoreText.T("Update_DownloadSizeMismatch"));
 
             Directory.CreateDirectory(destinationRoot);
             downloadDirectory = Path.Combine(destinationRoot, $"update-{Guid.NewGuid():N}");
@@ -75,7 +75,7 @@ public static class AppUpdateDownloader
                         break;
                     received += read;
                     if (received > asset.Size || received > maximumBytes)
-                        throw new InvalidDataException("The installer download exceeded trusted release metadata.");
+                        throw new InvalidDataException(CoreText.T("Update_DownloadTooLarge"));
                     hash.AppendData(buffer, 0, read);
                     await target.WriteAsync(buffer.AsMemory(0, read), cancellationToken).ConfigureAwait(false);
                     progress?.Report(new AppUpdateDownloadProgress(received, asset.Size));
@@ -87,7 +87,7 @@ public static class AppUpdateDownloader
             if (received != asset.Size
                 || !string.Equals(actualHash, asset.Sha256, StringComparison.OrdinalIgnoreCase))
             {
-                throw new InvalidDataException("The installer failed SHA-256 integrity verification.");
+                throw new InvalidDataException(CoreText.T("Update_HashMismatch"));
             }
 
             File.Move(partialDestination, destination);
@@ -132,7 +132,7 @@ public static class AppUpdateDownloader
             && string.Equals(fileName, asset.Name, StringComparison.OrdinalIgnoreCase)
             && asset.Name.EndsWith(".exe", StringComparison.OrdinalIgnoreCase);
         if (!valid)
-            throw new InvalidDataException("The release does not contain a trusted installer asset.");
+            throw new InvalidDataException(CoreText.T("Update_UntrustedAsset"));
     }
 
     private static async Task<HttpResponseMessage> OpenDownloadAsync(
@@ -155,10 +155,10 @@ public static class AppUpdateDownloader
             {
                 response.Dispose();
                 if (redirects == MaxRedirects)
-                    throw new InvalidDataException("Too many redirects while downloading the installer.");
+                    throw new InvalidDataException(CoreText.T("Update_TooManyRedirects"));
                 Uri next = location.IsAbsoluteUri ? location : new Uri(current, location);
                 if (next.Scheme != Uri.UriSchemeHttps || !string.IsNullOrEmpty(next.UserInfo))
-                    throw new InvalidDataException("Refusing an insecure installer download redirect.");
+                    throw new InvalidDataException(CoreText.T("Update_InsecureRedirect"));
                 current = next;
                 continue;
             }
@@ -166,11 +166,11 @@ public static class AppUpdateDownloader
             if (response.StatusCode != HttpStatusCode.OK)
             {
                 response.Dispose();
-                throw new HttpRequestException($"GitHub returned HTTP {(int)response.StatusCode}.");
+                throw new HttpRequestException(CoreText.F("Update_HttpError", (int)response.StatusCode));
             }
             return response;
         }
 
-        throw new InvalidDataException("Too many redirects while downloading the installer.");
+        throw new InvalidDataException(CoreText.T("Update_TooManyRedirects"));
     }
 }

@@ -8,7 +8,7 @@ public static class LocalTimeDisplay
         => (timeZone ?? TimeZoneInfo.Local).Id;
 
     public static string ZoneLabel(TimeZoneInfo? timeZone = null)
-        => $"Times shown in local time ({ZoneId(timeZone)})";
+        => CoreText.F("Time_ZoneLabel", ZoneId(timeZone));
 
     public static string FormatUtc(
         DateTime timestampUtc,

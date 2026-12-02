@@ -124,11 +124,11 @@ public static class FileTailReader
     /// <summary>Turns a read failure into a message that explains what the user can do.</summary>
     internal static string Describe(Exception ex) => ex switch
     {
-        FileNotFoundException or DirectoryNotFoundException => "The file no longer exists.",
-        UnauthorizedAccessException => "Access denied. Reading this file requires additional permissions.",
+        FileNotFoundException or DirectoryNotFoundException => CoreText.T("FileOps_FileNoLongerExists"),
+        UnauthorizedAccessException => CoreText.T("FileOps_ReadAccessDenied"),
         IOException io when (io.HResult & 0xFFFF) is 32 or 33 =>
-            "The file is locked by another process with exclusive access, so it cannot be read.",
-        IOException io => $"The file could not be read: {io.Message}",
-        _ => $"The file could not be read: {ex.Message}",
+            CoreText.T("FileOps_ReadLocked"),
+        IOException io => CoreText.F("FileOps_ReadFailed", io.Message),
+        _ => CoreText.F("FileOps_ReadFailed", ex.Message),
     };
 }

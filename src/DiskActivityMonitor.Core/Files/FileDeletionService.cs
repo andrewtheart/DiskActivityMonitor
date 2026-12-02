@@ -50,12 +50,12 @@ public static class FileDeletionService
     public static FileDeleteOutcome Delete(string path)
     {
         if (string.IsNullOrWhiteSpace(path))
-            return new FileDeleteOutcome(FileDeleteStatus.Failed, "No file path was supplied.");
+            return new FileDeleteOutcome(FileDeleteStatus.Failed, CoreText.T("FileOps_NoPathSupplied"));
 
         try
         {
             if (!File.Exists(path))
-                return new FileDeleteOutcome(FileDeleteStatus.NotFound, "The file no longer exists.");
+                return new FileDeleteOutcome(FileDeleteStatus.NotFound, CoreText.T("FileOps_FileNoLongerExists"));
 
             // A read-only file throws UnauthorizedAccessException that is indistinguishable from a
             // genuine permission failure, so detect the attribute before attempting the delete.
@@ -64,11 +64,11 @@ public static class FileDeletionService
             {
                 return new FileDeleteOutcome(
                     FileDeleteStatus.ReadOnly,
-                    "The file is marked read-only. Clear the read-only attribute and try again.");
+                    CoreText.T("FileOps_DeleteReadOnly"));
             }
 
             File.Delete(path);
-            return new FileDeleteOutcome(FileDeleteStatus.Deleted, "File deleted.");
+            return new FileDeleteOutcome(FileDeleteStatus.Deleted, CoreText.T("FileOps_FileDeleted"));
         }
         catch (Exception ex)
         {
@@ -80,16 +80,16 @@ public static class FileDeletionService
     internal static FileDeleteOutcome Classify(Exception ex) => ex switch
     {
         FileNotFoundException or DirectoryNotFoundException =>
-            new FileDeleteOutcome(FileDeleteStatus.NotFound, "The file no longer exists."),
+            new FileDeleteOutcome(FileDeleteStatus.NotFound, CoreText.T("FileOps_FileNoLongerExists")),
 
         UnauthorizedAccessException =>
             new FileDeleteOutcome(
                 FileDeleteStatus.AccessDenied,
-                "Access denied. The file may be protected, owned by another account, or require administrator rights."),
+                CoreText.T("FileOps_DeleteAccessDenied")),
 
         IOException io => ClassifyIo(io),
 
-        _ => new FileDeleteOutcome(FileDeleteStatus.Failed, $"The file could not be deleted: {ex.Message}"),
+        _ => new FileDeleteOutcome(FileDeleteStatus.Failed, CoreText.F("FileOps_DeleteFailed", ex.Message)),
     };
 
     private static FileDeleteOutcome ClassifyIo(IOException io) => ErrorCodeOf(io) switch
@@ -97,17 +97,17 @@ public static class FileDeletionService
         ErrorSharingViolation or ErrorLockViolation =>
             new FileDeleteOutcome(
                 FileDeleteStatus.Locked,
-                "The file is in use by another process."),
+                CoreText.T("FileOps_DeleteInUse")),
 
         ErrorAccessDenied =>
             new FileDeleteOutcome(
                 FileDeleteStatus.AccessDenied,
-                "Access denied. The file may be protected, owned by another account, or require administrator rights."),
+                CoreText.T("FileOps_DeleteAccessDenied")),
 
         ErrorFileNotFound or ErrorPathNotFound =>
-            new FileDeleteOutcome(FileDeleteStatus.NotFound, "The file no longer exists."),
+            new FileDeleteOutcome(FileDeleteStatus.NotFound, CoreText.T("FileOps_FileNoLongerExists")),
 
-        _ => new FileDeleteOutcome(FileDeleteStatus.Failed, $"The file could not be deleted: {io.Message}"),
+        _ => new FileDeleteOutcome(FileDeleteStatus.Failed, CoreText.F("FileOps_DeleteFailed", io.Message)),
     };
 
     /// <summary>Extracts the Win32 error code embedded in an <see cref="IOException"/> HRESULT.</summary>

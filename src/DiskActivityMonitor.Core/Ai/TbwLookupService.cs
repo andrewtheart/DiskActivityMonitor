@@ -62,11 +62,11 @@ public sealed class TbwLookupService
     public async Task<TbwReadiness> GetReadinessAsync(CancellationToken ct)
     {
         if (!_settings.EnableTbwWebLookup)
-            return new TbwReadiness(false, "Web TBW lookup is disabled in settings.", false, null, false);
+            return new TbwReadiness(false, CoreText.T("Tbw_LookupDisabled"), false, null, false);
 
         var provider = SearchProvider;
         if (!provider.IsConfigured)
-            return new TbwReadiness(false, $"{provider.Name} is not configured. Add a search API key in Settings.", false, null, false);
+            return new TbwReadiness(false, CoreText.F("Tbw_ProviderNotConfigured", provider.Name), false, null, false);
 
         if (_settings.TbwLookupMethod == Configuration.TbwLookupMethod.SerperOnly)
             return new TbwReadiness(true, null, false, null, false);
@@ -74,7 +74,7 @@ public sealed class TbwLookupService
         if (!FoundryLocalClient.CliAvailable)
             return new TbwReadiness(
                 false,
-                "Foundry Local is not installed. Install the official Microsoft package through Windows Package Manager; Windows may request approval.",
+                CoreText.T("Tbw_FoundryNotInstalled"),
                 false,
                 null,
                 false,
@@ -82,7 +82,7 @@ public sealed class TbwLookupService
 
         _endpoint = await _foundry.EnsureEndpointAsync(ct).ConfigureAwait(false);
         if (_endpoint is null)
-            return new TbwReadiness(false, "The Foundry Local service could not be started.", false, null, false);
+            return new TbwReadiness(false, CoreText.T("Tbw_FoundryServiceNotStarted"), false, null, false);
 
         _caps = _detector.Detect();
         var cached = await _foundry.ListCachedModelIdsAsync(ct).ConfigureAwait(false);
@@ -91,7 +91,7 @@ public sealed class TbwLookupService
         if (_resolvedModel is null)
         {
             var target = FoundryLocalClient.SelectDownloadTarget(_caps);
-            return new TbwReadiness(false, "No compatible on-device model is installed yet.", true, target, _caps.CanUseGpu);
+            return new TbwReadiness(false, CoreText.T("Tbw_NoModelInstalled"), true, target, _caps.CanUseGpu);
         }
 
         _log?.Invoke($"TBW lookup ready: endpoint={_endpoint}, model={_resolvedModel}, gpu={_caps.CanUseGpu}");
@@ -116,7 +116,7 @@ public sealed class TbwLookupService
     {
         driveModel = (driveModel ?? "").Trim();
         if (driveModel.Length == 0)
-            return new TbwLookupResult("", Array.Empty<TbwCandidate>(), DateTime.UtcNow, "No drive model available.", _settings.TbwLookupMethod);
+            return new TbwLookupResult("", Array.Empty<TbwCandidate>(), DateTime.UtcNow, CoreText.T("Tbw_NoDriveModel"), _settings.TbwLookupMethod);
 
         if (!force && TbwLookupCache.TryGet(driveModel, out var cachedResult)
             && cachedResult?.LookupMethod == _settings.TbwLookupMethod)
@@ -146,13 +146,13 @@ public sealed class TbwLookupService
                 return Finish(
                     driveModel,
                     Array.Empty<TbwCandidate>(),
-                    "No web results found for this drive.",
+                    CoreText.T("Tbw_NoWebResults"),
                     CreateDiagnostics(providerUsed, searchResponseJson, modelResponseJson));
 
             IReadOnlyList<TbwClaim> claims;
             if (_settings.TbwLookupMethod == Configuration.TbwLookupMethod.SerperOnly)
             {
-                progress?.Report(new TbwLookupProgress(TbwLookupStage.Analyzing, "Deterministic evidence parser"));
+                progress?.Report(new TbwLookupProgress(TbwLookupStage.Analyzing, CoreText.T("Tbw_DeterministicParser")));
                 claims = ExtractExplicitClaims(driveModel, hits);
             }
             else
@@ -170,8 +170,8 @@ public sealed class TbwLookupService
             var candidates = Aggregate(claims);
             var note = candidates.Count == 0
                 ? _settings.TbwLookupMethod == Configuration.TbwLookupMethod.SerperOnly
-                    ? "No explicit, capacity-matched TBW rating was present in the Serper evidence."
-                    : "No TBW rating could be extracted from the search results."
+                    ? CoreText.T("Tbw_NoExplicitSerperRating")
+                    : CoreText.T("Tbw_NoRatingExtracted")
                 : null;
             return Finish(
                 driveModel,
@@ -189,7 +189,7 @@ public sealed class TbwLookupService
                 driveModel,
                 Array.Empty<TbwCandidate>(),
                 DateTime.UtcNow,
-                $"Lookup failed: {ex.Message}",
+                CoreText.F("Tbw_LookupFailed", ex.Message),
                 _settings.TbwLookupMethod,
                 CreateDiagnostics(providerUsed, searchResponseJson, modelResponseJson));
         }
@@ -214,7 +214,7 @@ public sealed class TbwLookupService
         if (string.IsNullOrWhiteSpace(searchResponseJson) && string.IsNullOrWhiteSpace(modelResponseJson))
             return null;
         return new TbwLookupDiagnostics(
-            provider?.Name ?? "Search provider",
+            provider?.Name ?? CoreText.T("Tbw_SearchProviderFallback"),
             searchResponseJson,
             modelResponseJson is null ? null : _resolvedModel,
             modelResponseJson);
