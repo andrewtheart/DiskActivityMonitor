@@ -1,0 +1,647 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Cli_AnotherCommandRunning" xml:space="preserve">
+    <value>Disk Activity Monitor-এর আরেকটি CLI কমান্ড ইতিমধ্যে চলছে।</value>
+    <comment>Error printed when a second dam command starts</comment>
+  </data>
+  <data name="Cli_Error" xml:space="preserve">
+    <value>ত্রুটি: {0}</value>
+    <comment>CLI error line (red) printed when a command fails. {0} = the error message, for example "No disk with id '7'. Run 'dam disks'."</comment>
+  </data>
+  <data name="Cli_UnknownCommand" xml:space="preserve">
+    <value>অজানা কমান্ড: {0}</value>
+    <comment>CLI error when the first argument is not a dam command. {0} = the word the user typed, for example "stauts".</comment>
+  </data>
+  <data name="Cli_RunHelpForUsage" xml:space="preserve">
+    <value>ব্যবহারবিধির জন্য 'dam help' চালান।</value>
+    <comment>CLI hint printed after an unknown command. Keep 'dam help' untranslated: it is the command to type.</comment>
+  </data>
+  <data name="Cli_NoDiskWithId" xml:space="preserve">
+    <value>'{0}' আইডির কোনো ডিস্ক নেই। 'dam disks' চালান।</value>
+    <comment>CLI error when --disk names a disk that is not known. {0} = the disk id the user typed, for example "7". Keep 'dam disks' untranslated: it is the command to type.</comment>
+  </data>
+  <data name="Cli_Usage" xml:space="preserve">
+    <value>ব্যবহার: {0}</value>
+    <comment>CLI usage line (dam help and errors for missing arguments). {0} = command syntax, never translated, for example "dam process &lt;name&gt;".</comment>
+  </data>
+  <data name="Cli_UsageWithExamples" xml:space="preserve">
+    <value>ব্যবহার: {0}  (যেমন {1})</value>
+    <comment>CLI usage error for snooze commands that take a duration. {0} = command syntax, never translated, for example "dam snooze all &lt;duration&gt;"; {1} = example durations in the syntax the user types, never translated: "30m, 1h, 1d, 1w".</comment>
+  </data>
+  <data name="Cli_UseSubcommands" xml:space="preserve">
+    <value>ব্যবহার করুন: {0}</value>
+    <comment>CLI hint after an unknown 'dam snooze' subcommand. {0} = the valid subcommands, never translated: "list | process &lt;name&gt; &lt;dur&gt; | all &lt;dur&gt; | clear &lt;name&gt;|--global|--all".</comment>
+  </data>
+  <data name="Cli_Media_Unknown" xml:space="preserve">
+    <value>অজানা</value>
+    <comment>'dam disks' table, Media column: the drive type could not be determined (the other values are SSD, HDD and Optane, which are not translated). Keep short.</comment>
+  </data>
+  <data name="Cli_Severity_Critical" xml:space="preserve">
+    <value>গুরুতর</value>
+    <comment>'dam alerts' list: severity tag of a critical alert, shown in a 4-character column. Use the shortest common abbreviation.</comment>
+  </data>
+  <data name="Cli_Severity_Warning" xml:space="preserve">
+    <value>সতর্ক</value>
+    <comment>'dam alerts' list: severity tag of a warning alert, shown in a 4-character column. Use the shortest common abbreviation.</comment>
+  </data>
+  <data name="Cli_Severity_Info" xml:space="preserve">
+    <value>তথ্য</value>
+    <comment>'dam alerts' list: severity tag of an informational alert, shown in a 4-character column. Use the shortest common abbreviation.</comment>
+  </data>
+  <data name="Cli_Duration_UnknownTime" xml:space="preserve">
+    <value>অজানা সময়</value>
+    <comment>'dam endurance': used as {0} in "~{0} at the monitored rate" when the time until the drive reaches its TBW rating cannot be computed.</comment>
+  </data>
+  <data name="Cli_Duration_Years" xml:space="preserve">
+    <value>{0:0.0} বছর</value>
+    <comment>'dam endurance': time left until the drive reaches its TBW rating, used inside the Projected to TBW sentences. {0} = number of years with one decimal, always 1.0 or more, for example "3.5".</comment>
+  </data>
+  <data name="Cli_Duration_OneMonth" xml:space="preserve">
+    <value>1 মাস</value>
+    <comment>'dam endurance': time left until the drive reaches its TBW rating, exactly one month. Used inside the Projected to TBW sentences.</comment>
+  </data>
+  <data name="Cli_Duration_Months" xml:space="preserve">
+    <value>{0} মাস</value>
+    <comment>'dam endurance': time left until the drive reaches its TBW rating. {0} = whole number of months from 2 to 12. Used inside the Projected to TBW sentences.</comment>
+  </data>
+  <data name="Cli_Status_Header" xml:space="preserve">
+    <value>Disk Activity Monitor — অবস্থা</value>
+    <comment>'dam status' heading. "Disk Activity Monitor" is the product name; do not translate it.</comment>
+  </data>
+  <data name="Cli_Status_CollectorService" xml:space="preserve">
+    <value>কালেক্টর সার্ভিস</value>
+    <comment>'dam status' row label: whether the Windows service that records disk activity is running. Row labels are padded so their colons line up; 17 characters or fewer keeps the alignment.</comment>
+  </data>
+  <data name="Cli_Status_Running" xml:space="preserve">
+    <value>চলছে</value>
+    <comment>'dam status' value of the Collector service and Tray app rows: the program is running.</comment>
+  </data>
+  <data name="Cli_Status_ServiceNotRunning" xml:space="preserve">
+    <value>চলছে না!</value>
+    <comment>'dam status' value of the Collector service row when the service is stopped. The capitals stress that this is a problem; use the language's usual emphasis.</comment>
+  </data>
+  <data name="Cli_Status_TrayAppNotRunning" xml:space="preserve">
+    <value>চলছে না</value>
+    <comment>'dam status' value of the Tray app row when the dashboard app is not running (not a problem).</comment>
+  </data>
+  <data name="Cli_Status_TrayApp" xml:space="preserve">
+    <value>ট্রে অ্যাপ</value>
+    <comment>'dam status' row label: the dashboard app in the Windows notification area. 17 characters or fewer keeps the colons aligned.</comment>
+  </data>
+  <data name="Cli_Status_DataDirectory" xml:space="preserve">
+    <value>ডেটা ফোল্ডার</value>
+    <comment>'dam status' row label; the value is a folder path. 17 characters or fewer keeps the colons aligned.</comment>
+  </data>
+  <data name="Cli_Status_Database" xml:space="preserve">
+    <value>ডেটাবেস</value>
+    <comment>'dam status' row label; the value is the database size and last update time. 17 characters or fewer keeps the colons aligned.</comment>
+  </data>
+  <data name="Cli_Status_DatabaseSize" xml:space="preserve">
+    <value>{0:0.0} MB, আপডেট: {1}</value>
+    <comment>'dam status' Database row value. {0} = database size in megabytes, for example "12.3"; {1} = date and time it was last written, for example "12/1/2026 6:12 PM (Central Standard Time)".</comment>
+  </data>
+  <data name="Cli_Status_DatabaseNone" xml:space="preserve">
+    <value>(এখনও নেই)</value>
+    <comment>'dam status' Database row value when no database file exists yet.</comment>
+  </data>
+  <data name="Cli_Status_MonitoringSince" xml:space="preserve">
+    <value>পর্যবেক্ষণ শুরু</value>
+    <comment>'dam status' row label; the value is the date and time of the oldest recorded sample. 17 characters or fewer keeps the colons aligned.</comment>
+  </data>
+  <data name="Cli_Status_NoSamplesYet" xml:space="preserve">
+    <value>(এখনও কোনো নমুনা নেই)</value>
+    <comment>'dam status' Monitoring since row value when nothing has been recorded yet.</comment>
+  </data>
+  <data name="Cli_Status_Disks" xml:space="preserve">
+    <value>ডিস্ক</value>
+    <comment>'dam status' row label; the value is the number of drives. 17 characters or fewer keeps the colons aligned.</comment>
+  </data>
+  <data name="Cli_Status_DisksCount" xml:space="preserve">
+    <value>{0} ({1} SSD)</value>
+    <comment>'dam status' Disks row value. {0} = number of connected drives; {1} = how many of them are SSDs. Example: "3 (2 SSD)".</comment>
+  </data>
+  <data name="Cli_Status_DisksCountWithNotConnected" xml:space="preserve">
+    <value>{0} ({1} SSD), এছাড়া {2}টি সংযুক্ত নেই</value>
+    <comment>'dam status' Disks row value when drives seen before are unplugged now. {0} = connected drives; {1} = connected SSDs; {2} = drives not connected now. Example: "3 (2 SSD), plus 1 not connected".</comment>
+  </data>
+  <data name="Cli_Status_UnackedAlerts" xml:space="preserve">
+    <value>বাকি অ্যালার্ট</value>
+    <comment>'dam status' row label: number of alerts the user has not acknowledged yet. 17 characters or fewer keeps the colons aligned.</comment>
+  </data>
+  <data name="Cli_Status_Snoozes" xml:space="preserve">
+    <value>স্নুজ</value>
+    <comment>'dam status' row label: alert snoozes in effect (alerts muted for a while). 17 characters or fewer keeps the colons aligned.</comment>
+  </data>
+  <data name="Cli_Status_SnoozesNoGlobal" xml:space="preserve">
+    <value>গ্লোবাল নেই, প্রসেস: {0}টি</value>
+    <comment>'dam status' Snoozes row value when alerts are not muted globally. {0} = number of processes whose alerts are snoozed, for example "2".</comment>
+  </data>
+  <data name="Cli_Status_SnoozesGlobal" xml:space="preserve">
+    <value>গ্লোবাল — {0} পর্যন্ত, প্রসেস: {1}টি</value>
+    <comment>'dam status' Snoozes row value while all alerts are muted; the capitals are emphasis. {0} = date and time the global snooze ends, for example "12/15/2026 6:12 PM (Central Standard Time)"; {1} = number of processes whose alerts are snoozed.</comment>
+  </data>
+  <data name="Cli_Status_ProcessTracking" xml:space="preserve">
+    <value>প্রসেস ট্র্যাকিং</value>
+    <comment>'dam status' row label: the method used to attribute disk writes to processes. 17 characters or fewer keeps the colons aligned.</comment>
+  </data>
+  <data name="Cli_Status_NotRecordedYet" xml:space="preserve">
+    <value>(এখনও রেকর্ড হয়নি)</value>
+    <comment>'dam status' Process tracking row value before the collector service has reported its tracking method.</comment>
+  </data>
+  <data name="Cli_Status_ProcessTrackingSince" xml:space="preserve">
+    <value>{0}, শুরু: {1}</value>
+    <comment>'dam status' Process tracking row value. {0} = tracking method as recorded by the collector service, not translated, for example "ETW" or "Win32 counters"; {1} = date and time it started.</comment>
+  </data>
+  <data name="Cli_Status_LastInterruption" xml:space="preserve">
+    <value>সর্বশেষ বিঘ্ন</value>
+    <comment>'dam status' row label; the value is a technical message from the collector service saying why process tracking was interrupted. 17 characters or fewer keeps the colons aligned.</comment>
+  </data>
+  <data name="Cli_Disks_NoneYet" xml:space="preserve">
+    <value>এখনও কোনো ডিস্ক রেকর্ড হয়নি — কালেক্টর সার্ভিস চালু করুন।</value>
+    <comment>'dam disks' message when the database holds no drives yet.</comment>
+  </data>
+  <data name="Cli_Disks_NotConnected" xml:space="preserve">
+    <value>{0} (সংযুক্ত নেই)</value>
+    <comment>'dam disks' table, Disk column, for a drive seen before but not attached now. {0} = drive letters or drive name, for example "D:" or "Samsung SSD 980".</comment>
+  </data>
+  <data name="Cli_Column_Id" xml:space="preserve">
+    <value>ID</value>
+    <comment>CLI table column header ('dam disks'): disk identifier. Narrow column; keep short.</comment>
+  </data>
+  <data name="Cli_Column_Disk" xml:space="preserve">
+    <value>ডিস্ক</value>
+    <comment>CLI table column header ('dam disks'): drive letters or drive name.</comment>
+  </data>
+  <data name="Cli_Column_Media" xml:space="preserve">
+    <value>মিডিয়া</value>
+    <comment>CLI table column header ('dam disks'): drive type (SSD, HDD, Optane).</comment>
+  </data>
+  <data name="Cli_Column_Size" xml:space="preserve">
+    <value>আকার</value>
+    <comment>CLI table column header ('dam disks'): drive capacity.</comment>
+  </data>
+  <data name="Cli_Column_Wear" xml:space="preserve">
+    <value>ক্ষয়</value>
+    <comment>CLI table column header ('dam disks'): SMART wear, the percentage of the SSD's rated life already used.</comment>
+  </data>
+  <data name="Cli_NoDisksYet" xml:space="preserve">
+    <value>এখনও কোনো ডিস্ক রেকর্ড হয়নি।</value>
+    <comment>'dam summary' and 'dam trends' message when the database holds no drives yet.</comment>
+  </data>
+  <data name="Cli_Summary_Today" xml:space="preserve">
+    <value>আজ</value>
+    <comment>'dam summary' table row label: totals since local midnight. Keep short.</comment>
+  </data>
+  <data name="Cli_Summary_Last24h" xml:space="preserve">
+    <value>গত 24ঘ</value>
+    <comment>'dam summary' table row label: totals for the last 24 hours. Keep short.</comment>
+  </data>
+  <data name="Cli_Summary_Last7d" xml:space="preserve">
+    <value>গত 7দি</value>
+    <comment>'dam summary' table row label: totals for the last 7 days. Keep short.</comment>
+  </data>
+  <data name="Cli_Column_Window" xml:space="preserve">
+    <value>সময়সীমা</value>
+    <comment>CLI table column header ('dam summary', 'dam process'): the time window each row covers.</comment>
+  </data>
+  <data name="Cli_Column_Written" xml:space="preserve">
+    <value>লেখা</value>
+    <comment>CLI table column header ('dam summary', 'dam watch'): amount of data written.</comment>
+  </data>
+  <data name="Cli_Column_Read" xml:space="preserve">
+    <value>পড়া</value>
+    <comment>CLI table column header ('dam summary'): amount of data read (past participle).</comment>
+  </data>
+  <data name="Cli_Top_Header" xml:space="preserve">
+    <value>লজিক্যাল ফাইল-লেখার অনুরোধ অনুযায়ী শীর্ষ {0}টি প্রসেস — গত {1} মিনিট</value>
+    <comment>'dam top' heading. {0} = number of processes listed, for example "10"; {1} = window length in minutes, for example "60".</comment>
+  </data>
+  <data name="Cli_LogicalIoNote" xml:space="preserve">
+    <value>অ্যাপ্লিকেশনের অনুরোধ করা ফাইল I/O; ফিজিক্যাল ডিস্ক লেখা ও SSD ক্ষয় এর চেয়ে কম হতে পারে।</value>
+    <comment>Note under the 'dam top' and 'dam process' headings: the figures are what programs asked to read and write, not what reached the disk.</comment>
+  </data>
+  <data name="Cli_Top_NoActivity" xml:space="preserve">
+    <value>এই সময়সীমায় কোনো প্রসেস কার্যকলাপ রেকর্ড হয়নি।</value>
+    <comment>'dam top' message when no process read or wrote anything in the chosen time window.</comment>
+  </data>
+  <data name="Cli_Column_ProcessOrService" xml:space="preserve">
+    <value>প্রসেস / সার্ভিস</value>
+    <comment>CLI table column header ('dam top'): process or Windows service name.</comment>
+  </data>
+  <data name="Cli_Column_LogicalWrites" xml:space="preserve">
+    <value>লজিক্যাল লেখা</value>
+    <comment>CLI table column header ('dam top', 'dam files', 'dam process'): data the program asked to write, before Windows caching.</comment>
+  </data>
+  <data name="Cli_Column_LogicalReads" xml:space="preserve">
+    <value>লজিক্যাল পড়া</value>
+    <comment>CLI table column header ('dam top', 'dam files'): data the program asked to read, before Windows caching.</comment>
+  </data>
+  <data name="Cli_Files_Header" xml:space="preserve">
+    <value>'{0}'-এর লেখা ফাইল - গত {1} মিনিট</value>
+    <comment>'dam files' heading. {0} = process name, for example "System"; {1} = window length in minutes, for example "60".</comment>
+  </data>
+  <data name="Cli_Files_NoRecords" xml:space="preserve">
+    <value>এই সময়সীমায় কোনো প্রতি-ফাইল রেকর্ড নেই। প্রতি-ফাইল হিসাবের জন্য ETW কালেক্টর (ইনস্টল করা সার্ভিস) এবং config.json-এ trackFileTargets সক্ষম থাকা প্রয়োজন।</value>
+    <comment>'dam files' message when nothing was recorded per file. Keep "ETW" (a Windows technology), "trackFileTargets" (a setting name) and "config.json" (a file name) untranslated.</comment>
+  </data>
+  <data name="Cli_Column_File" xml:space="preserve">
+    <value>ফাইল</value>
+    <comment>CLI table column header ('dam files'): file path.</comment>
+  </data>
+  <data name="Cli_Column_Kind" xml:space="preserve">
+    <value>ধরন</value>
+    <comment>CLI table column header ('dam files'): kind of file, for example "Paging file" or "NTFS metadata".</comment>
+  </data>
+  <data name="Cli_Files_Coverage" xml:space="preserve">
+    <value>তালিকাভুক্ত সারিগুলো এই প্রসেসের লজিক্যাল লেখার {0:P0}।</value>
+    <comment>'dam files' note under the table. {0} = percentage including the percent sign, for example "56%".</comment>
+  </data>
+  <data name="Cli_Process_Header" xml:space="preserve">
+    <value>'{0}' — সময়সীমা অনুযায়ী লজিক্যাল ফাইল-লেখার অনুরোধ</value>
+    <comment>'dam process' heading. {0} = process name, for example "chrome". The table below lists the 1m, 5m, 15m, 30m, 1h and 24h windows.</comment>
+  </data>
+  <data name="Cli_Trends_HeaderPerHour" xml:space="preserve">
+    <value>{0} — প্রতি ঘণ্টায় লেখা (গত {1} ঘণ্টা)</value>
+    <comment>'dam trends' heading for the hourly chart. {0} = drive name, for example "C:  (Samsung SSD 980)"; {1} = number of hours shown, for example "24".</comment>
+  </data>
+  <data name="Cli_Trends_HeaderPerDay" xml:space="preserve">
+    <value>{0} — প্রতি দিনে লেখা (গত {1} দিন)</value>
+    <comment>'dam trends' heading for the daily chart. {0} = drive name, for example "C:  (Samsung SSD 980)"; {1} = number of days shown, for example "30".</comment>
+  </data>
+  <data name="Cli_Trends_HeaderPerWeek" xml:space="preserve">
+    <value>{0} — প্রতি সপ্তাহে লেখা (গত {1} সপ্তাহ)</value>
+    <comment>'dam trends' heading for the weekly chart. {0} = drive name, for example "C:  (Samsung SSD 980)"; {1} = number of weeks shown, for example "12".</comment>
+  </data>
+  <data name="Cli_Endurance_NoSsdYet" xml:space="preserve">
+    <value>এখনও কোনো SSD রেকর্ড হয়নি।</value>
+    <comment>'dam endurance' message when no SSD is known.</comment>
+  </data>
+  <data name="Cli_Endurance_Header" xml:space="preserve">
+    <value>{0} — SSD সহনক্ষমতা</value>
+    <comment>'dam endurance' heading for one drive. {0} = drive name, for example "C:  (Samsung SSD 980)".</comment>
+  </data>
+  <data name="Cli_Endurance_NotAnSsd" xml:space="preserve">
+    <value>এটি SSD নয়; সহনক্ষমতা ট্র্যাকিং প্রযোজ্য নয়।</value>
+    <comment>'dam endurance' message for a hard disk or a drive of unknown type.</comment>
+  </data>
+  <data name="Cli_Endurance_TbwRange" xml:space="preserve">
+    <value>{0:0.#} থেকে {1:0.#} TBW</value>
+    <comment>'dam endurance' TBW row value when the rating is a range. TBW (terabytes written, the drive's rated write endurance) stays untranslated. {0} = lower bound, {1} = upper bound, for example "600 to 1200 TBW".</comment>
+  </data>
+  <data name="Cli_Endurance_TbwEstimate" xml:space="preserve">
+    <value>TBW অনুমান</value>
+    <comment>'dam endurance' row label when the TBW rating is assumed from the drive size, not set by the user. Row labels are padded so their colons line up; 17 characters or fewer keeps the alignment.</comment>
+  </data>
+  <data name="Cli_Endurance_TbwRating" xml:space="preserve">
+    <value>TBW রেটিং</value>
+    <comment>'dam endurance' row label when the user set the drive's TBW rating. 17 characters or fewer keeps the colons aligned.</comment>
+  </data>
+  <data name="Cli_Endurance_NotSet" xml:space="preserve">
+    <value>সেট করা নেই</value>
+    <comment>'dam endurance' TBW row value when no TBW rating is configured.</comment>
+  </data>
+  <data name="Cli_Endurance_WearUsed" xml:space="preserve">
+    <value>{0}% ব্যবহৃত</value>
+    <comment>'dam endurance' SMART wear row value. {0} = percentage of the drive's rated life used, as reported by the drive, for example "5".</comment>
+  </data>
+  <data name="Cli_Endurance_WearNotReported" xml:space="preserve">
+    <value>এই ড্রাইভ জানায় না (অথবা কালেক্টর প্রশাসক অধিকারসহ চলছে না)</value>
+    <comment>'dam endurance' SMART wear row value when the drive reports no wear figure. "Collector not elevated" means the collector service is not running with administrator rights.</comment>
+  </data>
+  <data name="Cli_Endurance_SmartWear" xml:space="preserve">
+    <value>SMART ক্ষয়</value>
+    <comment>'dam endurance' row label. SMART (the drive self-monitoring standard) stays untranslated. 17 characters or fewer keeps the colons aligned.</comment>
+  </data>
+  <data name="Cli_Endurance_PercentRange" xml:space="preserve">
+    <value>{0:0.###}% থেকে {1:0.###}%</value>
+    <comment>'dam endurance': share of the TBW rating used when the rating is a range. {0} = share of the upper bound, {1} = share of the lower bound, for example "1.667% to 3.333%".</comment>
+  </data>
+  <data name="Cli_Endurance_LifetimeWritten" xml:space="preserve">
+    <value>{0} লেখা</value>
+    <comment>'dam endurance' Lifetime (drive) row value. {0} = total data the drive reports it has written in its life, for example "20 TB".</comment>
+  </data>
+  <data name="Cli_Endurance_LifetimeWrittenAndRead" xml:space="preserve">
+    <value>{0} লেখা, {1} পড়া</value>
+    <comment>'dam endurance' Lifetime (drive) row value. {0} = total data written, {1} = total data read, both as reported by the drive, for example "20 TB" and "30 TB".</comment>
+  </data>
+  <data name="Cli_Endurance_ShareOfAssumedTbw" xml:space="preserve">
+    <value>(অনুমিত TBW-এর {0})</value>
+    <comment>'dam endurance': added after the lifetime written amount. {0} = percentage or percentage range, for example "1.667% to 3.333%". "Assumed" because the TBW rating is an estimate.</comment>
+  </data>
+  <data name="Cli_Endurance_ShareOfTbw" xml:space="preserve">
+    <value>(TBW-এর {0})</value>
+    <comment>'dam endurance': added after the lifetime written amount when the user set the TBW rating. {0} = percentage or percentage range, for example "1.667% to 3.333%".</comment>
+  </data>
+  <data name="Cli_Endurance_LifetimeDrive" xml:space="preserve">
+    <value>আজীবন (ড্রাইভ)</value>
+    <comment>'dam endurance' row label: totals the drive itself reports over its whole life. 17 characters or fewer keeps the colons aligned.</comment>
+  </data>
+  <data name="Cli_Endurance_NotAvailable" xml:space="preserve">
+    <value>প্রযোজ্য নয়</value>
+    <comment>'dam endurance': shown instead of a start date when nothing has been recorded for the drive. Keep short.</comment>
+  </data>
+  <data name="Cli_Endurance_WrittenTracked" xml:space="preserve">
+    <value>লেখা (ট্র্যাক করা)</value>
+    <comment>'dam endurance' row label: data written since this app started monitoring the drive. 17 characters or fewer keeps the colons aligned.</comment>
+  </data>
+  <data name="Cli_Endurance_TrackedSince" xml:space="preserve">
+    <value>{0}  ({1} থেকে)</value>
+    <comment>'dam endurance' Written (tracked) row value when no TBW rating is set. {0} = data written, for example "367.67 GB"; {1} = date monitoring started, for example "11/22/2026 (Central Standard Time)", or "n/a".</comment>
+  </data>
+  <data name="Cli_Endurance_TrackedShareOfAssumedTbwSince" xml:space="preserve">
+    <value>{0}  ({2} থেকে অনুমিত TBW-এর {1})</value>
+    <comment>'dam endurance' Written (tracked) row value with an assumed TBW rating. {0} = data written, for example "367.67 GB"; {1} = percentage or range of the rating, for example "0.031% to 0.061%"; {2} = date monitoring started.</comment>
+  </data>
+  <data name="Cli_Endurance_TrackedShareOfTbwSince" xml:space="preserve">
+    <value>{0}  ({2} থেকে TBW-এর {1})</value>
+    <comment>'dam endurance' Written (tracked) row value with a user-set TBW rating. {0} = data written, for example "367.67 GB"; {1} = percentage or range of the rating, for example "0.031%"; {2} = date monitoring started.</comment>
+  </data>
+  <data name="Cli_Endurance_LowerReachedNoRecentWrites" xml:space="preserve">
+    <value>নিম্নসীমায় ইতিমধ্যে পৌঁছেছে; ঊর্ধ্বসীমা অনুমানের জন্য সাম্প্রতিক কোনো লেখা নেই</value>
+    <comment>'dam endurance' Projected to TBW value: the drive has passed the low end of its TBW range, and with no recent writes there is no estimate for the high end.</comment>
+  </data>
+  <data name="Cli_Endurance_NoRecentWrites" xml:space="preserve">
+    <value>অনুমানের জন্য সাম্প্রতিক কোনো লেখা নেই</value>
+    <comment>'dam endurance' Projected to TBW value when there were no recent writes to base an estimate on.</comment>
+  </data>
+  <data name="Cli_Endurance_LowerReachedUpperIn" xml:space="preserve">
+    <value>নিম্নসীমায় ইতিমধ্যে পৌঁছেছে; পর্যবেক্ষিত হারে ঊর্ধ্বসীমা ~{0} পরে</value>
+    <comment>'dam endurance' Projected to TBW value. {0} = estimated time until the high end of the TBW range, for example "7 months" or "2.5 years". "~" means approximately.</comment>
+  </data>
+  <data name="Cli_Endurance_ProjectedRange" xml:space="preserve">
+    <value>পর্যবেক্ষিত হারে ~{0} থেকে {1}</value>
+    <comment>'dam endurance' Projected to TBW value for a TBW range. {0} and {1} = shortest and longest estimated time, for example "16.2 years" and "32.6 years". "~" means approximately.</comment>
+  </data>
+  <data name="Cli_Endurance_Projected" xml:space="preserve">
+    <value>পর্যবেক্ষিত হারে ~{0}</value>
+    <comment>'dam endurance' Projected to TBW value. {0} = estimated time until the drive reaches its TBW rating, for example "3 months". "~" means approximately.</comment>
+  </data>
+  <data name="Cli_Endurance_MonitoredAverage" xml:space="preserve">
+    <value>পর্যবেক্ষিত গড়</value>
+    <comment>'dam endurance' row label: average data written per day while the app was monitoring. 17 characters or fewer keeps the colons aligned.</comment>
+  </data>
+  <data name="Cli_Endurance_PerDay" xml:space="preserve">
+    <value>{0}/দিন</value>
+    <comment>'dam endurance' rate per day in the average rows. {0} = amount of data, for example "94.18 GB".</comment>
+  </data>
+  <data name="Cli_Endurance_Coverage" xml:space="preserve">
+    <value>কভারেজ ({0}দি) : {1:0.#}% ({2:N0}/{3:N0} মিনিট)</value>
+    <comment>'dam endurance' line: how much of the recent window the collector was running. {0} = window length in days ("d" = days), for example "7"; {1} = coverage percentage, for example "43.2"; {2} = minutes monitored; {3} = minutes in the window, for example "4,352/10,080 min".</comment>
+  </data>
+  <data name="Cli_Endurance_CalendarAverage" xml:space="preserve">
+    <value>ক্যালেন্ডার গড়</value>
+    <comment>'dam endurance' row label: average data written per calendar day. 17 characters or fewer keeps the colons aligned.</comment>
+  </data>
+  <data name="Cli_Endurance_ProjectedToTbw" xml:space="preserve">
+    <value>TBW পর্যন্ত আনুমানিক</value>
+    <comment>'dam endurance' row label: estimated time until the drive reaches its TBW rating. 17 characters or fewer keeps the colons aligned.</comment>
+  </data>
+  <data name="Cli_Endurance_ProjectionMayBeOptimistic" xml:space="preserve">
+    <value>{0} (পর্যবেক্ষণ শুরুর আগের লেখা বাদে; আশাবাদী হতে পারে)</value>
+    <comment>'dam endurance' Projected to TBW value when the drive does not report its lifetime writes. {0} = the projection, for example "~3 months at the monitored rate".</comment>
+  </data>
+  <data name="Cli_Endurance_ProjectionWithheld" xml:space="preserve">
+    <value>{0:0.#}%-এর কম কভারেজে দেখানো হয় না</value>
+    <comment>'dam endurance' Projected to TBW value when the collector ran too little of the recent window for a reliable estimate. {0} = required coverage percentage, for example "90".</comment>
+  </data>
+  <data name="Cli_Endurance_NoTbwRating" xml:space="preserve">
+    <value>কোনো TBW রেটিং সেট করা নেই</value>
+    <comment>'dam endurance' Projected to TBW value when no TBW rating is configured.</comment>
+  </data>
+  <data name="Cli_Endurance_AlreadyReached" xml:space="preserve">
+    <value>ইতিমধ্যে পৌঁছেছে</value>
+    <comment>'dam endurance' Projected to TBW value: the drive has already written its rated TBW.</comment>
+  </data>
+  <data name="Cli_Endurance_LowerReachedUpperWithheld" xml:space="preserve">
+    <value>নিম্নসীমায় ইতিমধ্যে পৌঁছেছে; পর্যবেক্ষণ কভারেজ যথেষ্ট না হওয়া পর্যন্ত ঊর্ধ্বসীমার সময় দেখানো হবে না</value>
+    <comment>'dam endurance' Projected to TBW value: the drive has passed the low end of its TBW range, and the collector ran too little of the recent window to estimate the high end.</comment>
+  </data>
+  <data name="Cli_Alerts_HeaderRecent" xml:space="preserve">
+    <value>সাম্প্রতিক অ্যালার্ট (শেষ {0}টি)</value>
+    <comment>'dam alerts --all' heading. {0} = maximum number of alerts listed, for example "15".</comment>
+  </data>
+  <data name="Cli_Alerts_HeaderUnacknowledged" xml:space="preserve">
+    <value>স্বীকার না করা অ্যালার্ট (শেষ {0}টি)</value>
+    <comment>'dam alerts' heading. {0} = maximum number of alerts listed, for example "15".</comment>
+  </data>
+  <data name="Cli_Alerts_None" xml:space="preserve">
+    <value>কোনো অ্যালার্ট নেই।</value>
+    <comment>'dam alerts' message when there are no alerts to list.</comment>
+  </data>
+  <data name="Cli_Alerts_AcknowledgedTitle" xml:space="preserve">
+    <value>[স্বীকৃত] {0}</value>
+    <comment>'dam alerts' line for an alert the user already acknowledged. {0} = alert title. "[ack]" is a short marker meaning "acknowledged"; keep it short.</comment>
+  </data>
+  <data name="Cli_Alerts_FullHint" xml:space="preserve">
+    <value>(প্রতিটি সময়সীমার বিবরণসহ বার্তা দেখতে --full ব্যবহার করুন)</value>
+    <comment>'dam alerts' hint under the list. Keep "--full" untranslated (option name).</comment>
+  </data>
+  <data name="Cli_Ack_AcknowledgedAll" xml:space="preserve">
+    <value>সব অ্যালার্ট স্বীকার করা হয়েছে।</value>
+    <comment>'dam ack --all' confirmation.</comment>
+  </data>
+  <data name="Cli_Ack_Acknowledged" xml:space="preserve">
+    <value>{0}টি অ্যালার্ট স্বীকার করা হয়েছে: {1}</value>
+    <comment>'dam ack' confirmation. {0} = number of alerts; {1} = comma-separated alert numbers, for example "3, 7".</comment>
+  </data>
+  <data name="Cli_Snooze_Header" xml:space="preserve">
+    <value>সক্রিয় স্নুজ</value>
+    <comment>'dam snooze list' heading. A snooze mutes alerts for a while.</comment>
+  </data>
+  <data name="Cli_Snooze_Global" xml:space="preserve">
+    <value>গ্লোবাল</value>
+    <comment>'dam snooze list' row label: the snooze that mutes every alert. Labels are padded to 7 characters so the colons line up; keep short.</comment>
+  </data>
+  <data name="Cli_Snooze_Process" xml:space="preserve">
+    <value>প্রসেস</value>
+    <comment>'dam snooze list' row label: a snooze for one process. Labels are padded to 7 characters so the colons line up; keep short.</comment>
+  </data>
+  <data name="Cli_Snooze_None" xml:space="preserve">
+    <value>নেই</value>
+    <comment>'dam snooze list' row value when there is no snooze of that kind.</comment>
+  </data>
+  <data name="Cli_Snooze_AllAlertsUntil" xml:space="preserve">
+    <value>সব অ্যালার্ট, {0} পর্যন্ত</value>
+    <comment>'dam snooze list' Global row value. {0} = date and time the snooze ends, for example "12/15/2026 6:12 PM (Central Standard Time)".</comment>
+  </data>
+  <data name="Cli_Snooze_ProcessUntil" xml:space="preserve">
+    <value>{0,-24} {1} পর্যন্ত</value>
+    <comment>'dam snooze list' Process row value. {0} = process name, padded to 24 characters (keep ",-24"); {1} = date and time the snooze ends.</comment>
+  </data>
+  <data name="Cli_Snooze_SnoozedProcess" xml:space="preserve">
+    <value>'{0}' {1}-এর জন্য স্নুজ করা হয়েছে ({2} পর্যন্ত)।</value>
+    <comment>'dam snooze process' confirmation. {0} = process name; {1} = duration in the syntax the user types, not translated, for example "1.5h" or "2w"; {2} = date and time the snooze ends.</comment>
+  </data>
+  <data name="Cli_Snooze_SnoozedAll" xml:space="preserve">
+    <value>সব অ্যালার্ট {0}-এর জন্য স্নুজ করা হয়েছে ({1} পর্যন্ত)।</value>
+    <comment>'dam snooze all' confirmation; the capitals are emphasis. {0} = duration in the syntax the user types, not translated, for example "1h" or "2w"; {1} = date and time the snooze ends.</comment>
+  </data>
+  <data name="Cli_Snooze_ClearedGlobal" xml:space="preserve">
+    <value>গ্লোবাল স্নুজ মুছে ফেলা হয়েছে।</value>
+    <comment>'dam snooze clear --global' confirmation.</comment>
+  </data>
+  <data name="Cli_Snooze_ClearedAll" xml:space="preserve">
+    <value>সব স্নুজ মুছে ফেলা হয়েছে।</value>
+    <comment>'dam snooze clear --all' confirmation.</comment>
+  </data>
+  <data name="Cli_Snooze_ClearedProcess" xml:space="preserve">
+    <value>'{0}'-এর স্নুজ মুছে ফেলা হয়েছে।</value>
+    <comment>'dam snooze clear' confirmation. {0} = process name, for example "chrome".</comment>
+  </data>
+  <data name="Cli_Snooze_UnknownSubcommand" xml:space="preserve">
+    <value>অজানা snooze সাবকমান্ড: {0}</value>
+    <comment>CLI error for 'dam snooze' followed by an unknown word. {0} = the word typed.</comment>
+  </data>
+  <data name="Cli_Config_UnknownKey" xml:space="preserve">
+    <value>অজানা কনফিগ কী: {0}</value>
+    <comment>'dam config get' error. {0} = setting name typed by the user, not translated.</comment>
+  </data>
+  <data name="Cli_Config_UnknownSettableKey" xml:space="preserve">
+    <value>অজানা বা পরিবর্তন-অযোগ্য কনফিগ কী: {0}। কীগুলোর তালিকা দেখতে 'dam config get' চালান।</value>
+    <comment>'dam config set' error. {0} = setting name typed by the user. Keep 'dam config get' untranslated: it is the command to type.</comment>
+  </data>
+  <data name="Cli_Config_CannotConvert" xml:space="preserve">
+    <value>{2}-এর জন্য '{0}'-কে {1}-এ রূপান্তর করা যায় না।</value>
+    <comment>'dam config set' error. {0} = value typed by the user; {1} = .NET type name, not translated, for example "Double", "Int32" or "Boolean"; {2} = setting name, for example "HighCoveragePercent".</comment>
+  </data>
+  <data name="Cli_Config_Saved" xml:space="preserve">
+    <value>{0} = {1} সেট করা হয়েছে  (সংরক্ষিত; সার্ভিস স্বয়ংক্রিয়ভাবে আবার লোড করে)।</value>
+    <comment>'dam config set' confirmation; "Set" means the setting was changed. {0} = setting name, for example "HighCoveragePercent"; {1} = new value, for example "90".</comment>
+  </data>
+  <data name="Cli_Config_UnknownSubcommand" xml:space="preserve">
+    <value>অজানা config সাবকমান্ড: {0}। 'get' বা 'set' ব্যবহার করুন।</value>
+    <comment>CLI error for 'dam config' followed by an unknown word. {0} = the word typed. Keep 'get' and 'set' untranslated: they are the subcommands to type.</comment>
+  </data>
+  <data name="Cli_Watch_Header" xml:space="preserve">
+    <value>Disk Activity Monitor — লাইভ  ({0}, প্রতি {1} সেকেন্ডে, প্রস্থান করতে Ctrl+C)</value>
+    <comment>'dam watch' heading on the live, auto-refreshing screen. "Disk Activity Monitor" is the product name. {0} = current time, for example "6:12:17 PM (Central Standard Time)"; {1} = refresh interval in seconds ("s" = seconds). Keep "Ctrl+C" (the key combination).</comment>
+  </data>
+  <data name="Cli_Watch_WrittenTodayLastHour" xml:space="preserve">
+    <value>আজ লেখা: {0}   গত এক ঘণ্টা: {1}</value>
+    <comment>'dam watch' line under the drive name. {0} = data written since midnight, for example "35.06 GB"; {1} = data written in the last hour, for example "5 GB".</comment>
+  </data>
+  <data name="Cli_Column_TopProcess1h" xml:space="preserve">
+    <value>শীর্ষ প্রসেস (1ঘ)</value>
+    <comment>CLI table column header ('dam watch'): processes that wrote the most in the last hour ("1h" = 1 hour).</comment>
+  </data>
+  <data name="Cli_Watch_UnacknowledgedAlerts" xml:space="preserve">
+    <value>{0}টি অ্যালার্ট স্বীকার করা হয়নি — 'dam alerts' চালান</value>
+    <comment>'dam watch' warning under the table. {0} = number of alerts not yet acknowledged. Keep 'dam alerts' untranslated: it is the command to type.</comment>
+  </data>
+  <data name="Cli_Help_SectionStatus" xml:space="preserve">
+    <value>অবস্থা ও ডেটা</value>
+    <comment>'dam help' section heading for the status and statistics commands.</comment>
+  </data>
+  <data name="Cli_Help_Status" xml:space="preserve">
+    <value>সার্ভিস/ডেটাবেসের অবস্থা, ডিস্ক, অ্যালার্ট, স্নুজ, প্রসেস ট্র্যাকিং মোড</value>
+    <comment>'dam help' description of the status command. DB = database.</comment>
+  </data>
+  <data name="Cli_Help_Disks" xml:space="preserve">
+    <value>পর্যবেক্ষিত ডিস্কের তালিকা (মিডিয়া, আকার, SMART ক্ষয়)</value>
+    <comment>'dam help' description of the disks command. SMART stays untranslated.</comment>
+  </data>
+  <data name="Cli_Help_Summary" xml:space="preserve">
+    <value>লেখা: আজ / গত 24 ঘণ্টা / গত 7 দিন</value>
+    <comment>'dam help' description of the summary command: data written today, in the last 24 hours and in the last 7 days.</comment>
+  </data>
+  <data name="Cli_Help_Top" xml:space="preserve">
+    <value>একটি সময়সীমায় লেখা অনুযায়ী শীর্ষ প্রসেস (ডিফল্ট 60m, 10)</value>
+    <comment>'dam help' description of the top command. "60m, 10" are the default values of --minutes (60 minutes) and --count; keep them.</comment>
+  </data>
+  <data name="Cli_Help_Process" xml:space="preserve">
+    <value>1m/5m/15m/30m/1h/24h সময়সীমায় একটি প্রসেসের লেখা</value>
+    <comment>'dam help' description of the process command. Keep the window labels 1m/5m/15m/30m/1h/24h untranslated (m = minutes, h = hours); the command prints them as is.</comment>
+  </data>
+  <data name="Cli_Help_Files" xml:space="preserve">
+    <value>একটি প্রসেস যেসব ফাইলে লিখেছে ("System" ব্যাখ্যা করে)</value>
+    <comment>'dam help' description of the files command. "System" is the name of the Windows kernel process; keep it untranslated.</comment>
+  </data>
+  <data name="Cli_Help_Trends" xml:space="preserve">
+    <value>বারসহ লেখার প্রবণতা</value>
+    <comment>'dam help' description of the trends command, which draws a text bar chart of data written per hour, day or week.</comment>
+  </data>
+  <data name="Cli_Help_Endurance" xml:space="preserve">
+    <value>SSD TBW ব্যবহার, SMART ক্ষয়, আনুমানিক সময়</value>
+    <comment>'dam help' description of the endurance command: how much of the SSD's rated TBW (terabytes written) is used, SMART wear, and when the rating will be reached. Keep SSD, TBW and SMART.</comment>
+  </data>
+  <data name="Cli_Help_Watch" xml:space="preserve">
+    <value>স্বয়ংক্রিয়ভাবে রিফ্রেশ হওয়া লাইভ ড্যাশবোর্ড (প্রস্থান করতে Ctrl+C)</value>
+    <comment>'dam help' description of the watch command. Keep "Ctrl+C" (the key combination).</comment>
+  </data>
+  <data name="Cli_Help_SectionAlerts" xml:space="preserve">
+    <value>অ্যালার্ট</value>
+    <comment>'dam help' section heading for the alert commands.</comment>
+  </data>
+  <data name="Cli_Help_Alerts" xml:space="preserve">
+    <value>অ্যালার্টের তালিকা (ডিফল্টে স্বীকার না করাগুলো)</value>
+    <comment>'dam help' description of the alerts command. "Unacked" = not yet acknowledged.</comment>
+  </data>
+  <data name="Cli_Help_Ack" xml:space="preserve">
+    <value>আইডি দিয়ে অ্যালার্ট স্বীকার করুন</value>
+    <comment>'dam help' description of 'dam ack &lt;id&gt;': mark the alerts with these numbers as seen.</comment>
+  </data>
+  <data name="Cli_Help_AckAll" xml:space="preserve">
+    <value>সব অ্যালার্ট স্বীকার করুন</value>
+    <comment>'dam help' description of 'dam ack --all'.</comment>
+  </data>
+  <data name="Cli_Help_SectionSnooze" xml:space="preserve">
+    <value>স্নুজ</value>
+    <comment>'dam help' section heading for the snooze commands (mute alerts for a while).</comment>
+  </data>
+  <data name="Cli_Help_SnoozeList" xml:space="preserve">
+    <value>সক্রিয় স্নুজ দেখান</value>
+    <comment>'dam help' description of 'dam snooze list'.</comment>
+  </data>
+  <data name="Cli_Help_SnoozeProcess" xml:space="preserve">
+    <value>একটি প্রসেস স্নুজ করুন (dur: 30m, 1h, 1d, 1w)</value>
+    <comment>'dam help' description of 'dam snooze process &lt;name&gt; &lt;dur&gt;'. "dur" refers to the &lt;dur&gt; argument; keep "dur" and the example durations untranslated (they are typed as is: m = minutes, h = hours, d = days, w = weeks).</comment>
+  </data>
+  <data name="Cli_Help_SnoozeAll" xml:space="preserve">
+    <value>একটি নির্দিষ্ট সময়ের জন্য সব অ্যালার্ট স্নুজ করুন</value>
+    <comment>'dam help' description of 'dam snooze all &lt;dur&gt;'; the capitals are emphasis.</comment>
+  </data>
+  <data name="Cli_Help_SnoozeClear" xml:space="preserve">
+    <value>একটি প্রসেসের স্নুজ মুছুন</value>
+    <comment>'dam help' description of 'dam snooze clear &lt;name&gt;'.</comment>
+  </data>
+  <data name="Cli_Help_SnoozeClearGlobal" xml:space="preserve">
+    <value>গ্লোবাল স্নুজ মুছুন</value>
+    <comment>'dam help' description of 'dam snooze clear --global'.</comment>
+  </data>
+  <data name="Cli_Help_SnoozeClearAll" xml:space="preserve">
+    <value>সব স্নুজ মুছুন</value>
+    <comment>'dam help' description of 'dam snooze clear --all'.</comment>
+  </data>
+  <data name="Cli_Help_SectionConfig" xml:space="preserve">
+    <value>কনফিগ</value>
+    <comment>'dam help' section heading for the configuration commands.</comment>
+  </data>
+  <data name="Cli_Help_ConfigGet" xml:space="preserve">
+    <value>সব কনফিগ, বা একটি কী দেখান</value>
+    <comment>'dam help' description of 'dam config get [key]'. "Key" = setting name.</comment>
+  </data>
+  <data name="Cli_Help_ConfigSet" xml:space="preserve">
+    <value>একটি থ্রেশহোল্ড/সেটিং পরিবর্তন করুন (সার্ভিস সরাসরি আবার লোড করে)</value>
+    <comment>'dam help' description of 'dam config set &lt;key&gt; &lt;value&gt;'. The collector service picks up the change without restarting.</comment>
+  </data>
+  <data name="Cli_Help_Version" xml:space="preserve">
+    <value>সংস্করণ দেখান</value>
+    <comment>'dam help' description of the version command.</comment>
+  </data>
+  <data name="Cli_Help_Help" xml:space="preserve">
+    <value>এই সহায়তা দেখান</value>
+    <comment>'dam help' description of the help command.</comment>
+  </data>
+</root>
