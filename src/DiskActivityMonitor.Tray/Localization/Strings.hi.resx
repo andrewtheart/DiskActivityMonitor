@@ -1,0 +1,3175 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Ui_Close" xml:space="preserve">
+    <value>बंद करें</value>
+    <comment>Button.ToolTip</comment>
+  </data>
+  <data name="Ui_DiskActivityMonitorIcon" xml:space="preserve">
+    <value>Disk Activity Monitor आइकन</value>
+    <comment>Image.AutomationProperties.Name (HeaderAppIcon)</comment>
+  </data>
+  <data name="Ui_TrackingSSDWriteVolumeToProtectDrive" xml:space="preserve">
+    <value>ड्राइव सहनशक्ति की सुरक्षा के लिए SSD लेखन मात्रा की ट्रैकिंग</value>
+    <comment>TextBlock.Text (SubtitleText)</comment>
+  </data>
+  <data name="Ui_Disk" xml:space="preserve">
+    <value>डिस्क</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_Refresh" xml:space="preserve">
+    <value>रीफ़्रेश करें</value>
+    <comment>Button.Content</comment>
+  </data>
+  <data name="Ui_HelpAndTroubleshooting" xml:space="preserve">
+    <value>सहायता और समस्या निवारण</value>
+    <comment>Button.ToolTip (HelpButton)</comment>
+  </data>
+  <data name="Ui_Settings" xml:space="preserve">
+    <value>सेटिंग्स</value>
+    <comment>Button.ToolTip (GearButton)</comment>
+  </data>
+  <data name="Ui_ThresholdsAutoSuspendRulesAndPerDrive" xml:space="preserve">
+    <value>थ्रेशोल्ड, स्वतः-निलंबन नियम और प्रति-ड्राइव सहनशक्ति।</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_Dashboard" xml:space="preserve">
+    <value>←  डैशबोर्ड</value>
+    <comment>Button.Content</comment>
+  </data>
+  <data name="Ui_BackToDashboard" xml:space="preserve">
+    <value>डैशबोर्ड पर वापस जाएँ</value>
+    <comment>Button.ToolTip</comment>
+  </data>
+  <data name="Ui_WRITTENTODAY" xml:space="preserve">
+    <value>आज लिखा गया</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_Read" xml:space="preserve">
+    <value>- पढ़ा गया</value>
+    <comment>TextBlock.Text (TodayReadSub)</comment>
+  </data>
+  <data name="Ui_LAST24HOURS" xml:space="preserve">
+    <value>पिछले 24 घंटे</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_LAST7DAYS" xml:space="preserve">
+    <value>पिछले 7 दिन</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_AvgDay" xml:space="preserve">
+    <value>औसत -/दिन</value>
+    <comment>TextBlock.Text (Week7AvgSub)</comment>
+  </data>
+  <data name="Ui_SSDENDURANCE" xml:space="preserve">
+    <value>SSD सहनशक्ति</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_ProjectedTimeToTheTBWRatingAt" xml:space="preserve">
+    <value>वर्तमान लेखन दर पर TBW रेटिंग तक पहुँचने का अनुमानित समय।</value>
+    <comment>TextBlock.Text (WearSub)</comment>
+  </data>
+  <data name="Ui_ClickToChangeThisDriveSTBW" xml:space="preserve">
+    <value>इस ड्राइव की TBW रेटिंग बदलने के लिए क्लिक करें; खोज विकल्पों के लिए राइट-क्लिक करें</value>
+    <comment>Button.ToolTip (EnduranceRatedBadge)</comment>
+  </data>
+  <data name="Ui_ChangeRatedTBW" xml:space="preserve">
+    <value>रेटेड TBW बदलें</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_EnterOneValueOrARange" xml:space="preserve">
+    <value>एक मान या श्रेणी दर्ज करें</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_LookUpRatedTBW" xml:space="preserve">
+    <value>रेटेड TBW खोजें</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_SearchTheWebWithTheLocalModel" xml:space="preserve">
+    <value>स्थानीय मॉडल के साथ वेब पर खोजें</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_N150To600TBWEstimated" xml:space="preserve">
+    <value>150 से 600 TBW अनुमानित</value>
+    <comment>TextBlock.Text (EnduranceRatedText)</comment>
+  </data>
+  <data name="Ui_DRIVELIFEUSED" xml:space="preserve">
+    <value>उपयोग किया गया ड्राइव जीवनकाल</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_FromTheDriveSSMARTData" xml:space="preserve">
+    <value>ड्राइव के SMART डेटा से</value>
+    <comment>TextBlock.Text (SmartWearText)</comment>
+  </data>
+  <data name="Ui_TIMETOTBWRATING" xml:space="preserve">
+    <value>TBW रेटिंग तक का समय</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_AtTheCurrentWriteRate" xml:space="preserve">
+    <value>वर्तमान लेखन दर पर</value>
+    <comment>TextBlock.Text (EnduranceProjSub)</comment>
+  </data>
+  <data name="Ui_AvgWhileMonitored" xml:space="preserve">
+    <value>निगरानी के दौरान औसत</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_PerHour" xml:space="preserve">
+    <value>प्रति घंटा</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_PerDay" xml:space="preserve">
+    <value>प्रति दिन</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_PerWeek" xml:space="preserve">
+    <value>प्रति सप्ताह</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_LiveDiskActivity" xml:space="preserve">
+    <value>लाइव डिस्क गतिविधि</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_PhysicalReadWriteThroughputFromGranularCollector" xml:space="preserve">
+    <value>कलेक्टर के सूक्ष्म नमूनों से भौतिक पठन/लेखन थ्रूपुट</value>
+    <comment>TextBlock.Text (LiveDiskCaption)</comment>
+  </data>
+  <data name="Ui_ConfigureChart" xml:space="preserve">
+    <value>चार्ट कॉन्फ़िगर करें</value>
+    <comment>MenuItem.Header</comment>
+  </data>
+  <data name="Ui_TotalWrittenOverTime" xml:space="preserve">
+    <value>समय के साथ कुल लिखा गया</value>
+    <comment>TextBlock.Text (TrendTitle)</comment>
+  </data>
+  <data name="Ui_CumulativePhysicalWritesRecordedByThisApp" xml:space="preserve">
+    <value>इस ऐप द्वारा रिकॉर्ड किया गया संचयी भौतिक लेखन</value>
+    <comment>TextBlock.Text (TrendCaption)</comment>
+  </data>
+  <data name="Ui_N1h" xml:space="preserve">
+    <value>1 घं</value>
+    <comment>ToggleButton.Content (Btn1h)</comment>
+  </data>
+  <data name="Ui_N24h" xml:space="preserve">
+    <value>24 घं</value>
+    <comment>ToggleButton.Content (Btn24h)</comment>
+  </data>
+  <data name="Ui_N7d" xml:space="preserve">
+    <value>7 दिन</value>
+    <comment>ToggleButton.Content (Btn7d)</comment>
+  </data>
+  <data name="Ui_N30d" xml:space="preserve">
+    <value>30 दिन</value>
+    <comment>ToggleButton.Content (Btn30d)</comment>
+  </data>
+  <data name="Ui_Custom" xml:space="preserve">
+    <value>कस्टम</value>
+    <comment>ToggleButton.Content (BtnCustom)</comment>
+  </data>
+  <data name="Ui_From" xml:space="preserve">
+    <value>आरंभ तिथि</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_Through" xml:space="preserve">
+    <value>अंतिम तिथि</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_Apply" xml:space="preserve">
+    <value>लागू करें</value>
+    <comment>Button.Content (TrendApplyCustomButton)</comment>
+  </data>
+  <data name="Ui_DiskThroughputMBS" xml:space="preserve">
+    <value>डिस्क थ्रूपुट (MB/s)</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_AverageMedianAndBusiestMinuteIO" xml:space="preserve">
+    <value>चयनित अवधि में औसत, माध्यिका और सबसे व्यस्त मिनट की I/O दर</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_AVERAGE" xml:space="preserve">
+    <value>औसत</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_MEDIAN" xml:space="preserve">
+    <value>माध्यिका</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_PEAK" xml:space="preserve">
+    <value>शिखर</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_MBSBusiestMinute" xml:space="preserve">
+    <value>MB/s · सबसे व्यस्त मिनट</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_TopApplicationWriteRequests" xml:space="preserve">
+    <value>सर्वाधिक लेखन अनुरोध वाले ऐप्लिकेशन</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_AllFiles" xml:space="preserve">
+    <value>सभी फ़ाइलें</value>
+    <comment>Button.Content (ShowAllFilesButton)</comment>
+  </data>
+  <data name="Ui_BrowseFilesWrittenAcrossOneOrMore" xml:space="preserve">
+    <value>एक या अधिक डिस्क पर लिखी गई फ़ाइलें ब्राउज़ करें</value>
+    <comment>Button.ToolTip (ShowAllFilesButton)</comment>
+  </data>
+  <data name="Ui_BrowseFileActivityAcrossDisks" xml:space="preserve">
+    <value>सभी डिस्क पर फ़ाइल गतिविधि ब्राउज़ करें</value>
+    <comment>Button.AutomationProperties.Name (ShowAllFilesButton)</comment>
+  </data>
+  <data name="Ui_LogicalFileWriteBytesRequestedByEach" xml:space="preserve">
+    <value>प्रत्येक प्रोसेस द्वारा अनुरोधित तार्किक फ़ाइल-लेखन बाइट - ज़िम्मेदार प्रोसेस खोजने में उपयोगी, लेकिन ये भौतिक डिस्क लेखन या SSD घिसाव नहीं हैं। ज्ञात होने पर svchost अपनी होस्ट की गई सेवा दिखाता है। किसी प्रोसेस ने कौन-सी फ़ाइलें लिखीं, यह देखने के लिए जानकारी आइकन पर क्लिक करें।</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_ShowFilesWrittenByThisProcess" xml:space="preserve">
+    <value>इस प्रोसेस द्वारा लिखी गई फ़ाइलें दिखाएँ</value>
+    <comment>Button.ToolTip (ProcessInfoButton)</comment>
+  </data>
+  <data name="Ui_NoSignificantProcessWritesRecordedYet" xml:space="preserve">
+    <value>अभी तक कोई उल्लेखनीय प्रोसेस लेखन रिकॉर्ड नहीं हुआ है।</value>
+    <comment>TextBlock.Text (ProcessEmpty)</comment>
+  </data>
+  <data name="Ui_AlertCenter" xml:space="preserve">
+    <value>अलर्ट केंद्र</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_FilterAlertsByKeyword" xml:space="preserve">
+    <value>कीवर्ड से अलर्ट फ़िल्टर करें</value>
+    <comment>TextBox.ToolTip (AlertSearchBox)</comment>
+  </data>
+  <data name="Ui_ClearAlertSearch" xml:space="preserve">
+    <value>अलर्ट खोज साफ़ करें</value>
+    <comment>Button.ToolTip (AlertSearchClearButton)</comment>
+  </data>
+  <data name="Ui_LastHour" xml:space="preserve">
+    <value>पिछला घंटा</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_AllAlerts" xml:space="preserve">
+    <value>सभी अलर्ट</value>
+    <comment>Button.Content (ShowAllAlertsButton)</comment>
+  </data>
+  <data name="Ui_AllAlertsIncludingDismissed" xml:space="preserve">
+    <value>ख़ारिज किए गए अलर्ट सहित सभी अलर्ट</value>
+    <comment>Button.AutomationProperties.Name (ShowAllAlertsButton)</comment>
+  </data>
+  <data name="Ui_RunLiveSMARTScan" xml:space="preserve">
+    <value>लाइव SMART स्कैन चलाएँ</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_ReadOnlyDriveHealthCheck" xml:space="preserve">
+    <value>केवल-पठन ड्राइव स्वास्थ्य जाँच</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_DismissFromAlertCenter" xml:space="preserve">
+    <value>अलर्ट केंद्र से ख़ारिज करें</value>
+    <comment>MenuItem.Header</comment>
+  </data>
+  <data name="Ui_Snooze" xml:space="preserve">
+    <value>स्नूज़ करें</value>
+    <comment>Button.Content</comment>
+  </data>
+  <data name="Ui_TemporarilySuppressThisDiskSEnduranceWarning" xml:space="preserve">
+    <value>इस डिस्क की सहनशक्ति चेतावनी को अस्थायी रूप से दबाएँ</value>
+    <comment>Button.ToolTip</comment>
+  </data>
+  <data name="Ui_SnoozeEnduranceWarning" xml:space="preserve">
+    <value>सहनशक्ति चेतावनी स्नूज़ करें</value>
+    <comment>Button.AutomationProperties.Name</comment>
+  </data>
+  <data name="Ui_DismissAlert" xml:space="preserve">
+    <value>अलर्ट ख़ारिज करें</value>
+    <comment>Button.AutomationProperties.Name (AlertDismissButton)</comment>
+  </data>
+  <data name="Ui_RightClickForLiveSMARTScan" xml:space="preserve">
+    <value>लाइव SMART स्कैन के लिए राइट-क्लिक करें</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_NoVisibleAlertsInTheLastHour" xml:space="preserve">
+    <value>पिछले घंटे में कोई दृश्यमान अलर्ट नहीं है। ख़ारिज किए गए अलर्ट "सभी अलर्ट" में उपलब्ध रहते हैं।</value>
+    <comment>TextBlock.Text (AlertEmpty)</comment>
+  </data>
+  <data name="Ui_SuspendedProcesses" xml:space="preserve">
+    <value>निलंबित प्रोसेस</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_ResumeAll" xml:space="preserve">
+    <value>सभी फिर से शुरू करें</value>
+    <comment>Button.Content (ResumeAllSuspendedButton)</comment>
+  </data>
+  <data name="Ui_ResumeEveryProcessSuspendedByDiskActivity" xml:space="preserve">
+    <value>Disk Activity Monitor द्वारा निलंबित हर प्रोसेस फिर से शुरू करें</value>
+    <comment>Button.ToolTip (ResumeAllSuspendedButton)</comment>
+  </data>
+  <data name="Ui_ResumeAllSuspendedProcesses" xml:space="preserve">
+    <value>सभी निलंबित प्रोसेस फिर से शुरू करें</value>
+    <comment>Button.AutomationProperties.Name (ResumeAllSuspendedButton)</comment>
+  </data>
+  <data name="Ui_ProcessesDiskActivityMonitorSuspendedByAn" xml:space="preserve">
+    <value>Disk Activity Monitor द्वारा निलंबित प्रोसेस - किसी स्वतः-निलंबन नियम द्वारा या आपके द्वारा किसी अलर्ट से। प्रत्येक प्रोसेस फिर से शुरू किए जाने तक यहाँ सूचीबद्ध रहता है; समयबद्ध निलंबन अंतराल समाप्त होने पर अपने-आप फिर से शुरू हो जाते हैं।</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_Resume" xml:space="preserve">
+    <value>फिर से शुरू करें</value>
+    <comment>Button.Content</comment>
+  </data>
+  <data name="Ui_NoProcessesAreSuspendedByDiskActivity" xml:space="preserve">
+    <value>Disk Activity Monitor द्वारा कोई प्रोसेस निलंबित नहीं है।</value>
+    <comment>TextBlock.Text (SuspendedProcessEmpty)</comment>
+  </data>
+  <data name="Ui_AutoSuspendRules" xml:space="preserve">
+    <value>स्वतः-निलंबन नियम</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_SuspendAProcessWhenItWritesMore" xml:space="preserve">
+    <value>जब कोई प्रोसेस रोलिंग घंटे में अपनी सीमा से अधिक लिखे, तो उसे निलंबित करें। नए नियम पहले पुष्टि माँगते हैं; बिना पूछे निलंबित करने के लिए "स्वतः" चुनें।</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_AddASeenProcess" xml:space="preserve">
+    <value>पहले देखा गया प्रोसेस जोड़ें</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_Add" xml:space="preserve">
+    <value>जोड़ें</value>
+    <comment>Button.Content</comment>
+  </data>
+  <data name="Ui_OrPickAnExecutableOnDisk" xml:space="preserve">
+    <value>या डिस्क पर कोई एक्ज़िक्यूटेबल फ़ाइल चुनें</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_BrowseForExe" xml:space="preserve">
+    <value>.exe के लिए ब्राउज़ करें...</value>
+    <comment>Button.Content</comment>
+  </data>
+  <data name="Ui_SuspendForMinutes0UntilResumed" xml:space="preserve">
+    <value>निलंबन अवधि (मिनट, 0 = फिर से शुरू किए जाने तक)</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_DefaultSuspensionMinutes" xml:space="preserve">
+    <value>डिफ़ॉल्ट निलंबन मिनट</value>
+    <comment>TextBox.AutomationProperties.Name (TxtSuspendMinutes)</comment>
+  </data>
+  <data name="Ui_IntervalPreSelectedOnSuspendNotificationsThe" xml:space="preserve">
+    <value>निलंबन नोटिफ़िकेशन पर पहले से चुना गया अंतराल। अंतराल बीतने पर ऐप प्रोसेस को स्वचालित रूप से फिर से शुरू कर देता है।</value>
+    <comment>TextBox.ToolTip (TxtSuspendMinutes)</comment>
+  </data>
+  <data name="Ui_Limit" xml:space="preserve">
+    <value>सीमा</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_AutoSkipPrompt" xml:space="preserve">
+    <value>स्वतः (बिना पूछे)</value>
+    <comment>CheckBox.Content</comment>
+  </data>
+  <data name="Ui_Enabled" xml:space="preserve">
+    <value>सक्षम</value>
+    <comment>CheckBox.Content</comment>
+  </data>
+  <data name="Ui_RemoveThisRule" xml:space="preserve">
+    <value>यह नियम निकालें</value>
+    <comment>Button.ToolTip</comment>
+  </data>
+  <data name="Ui_NoAutoSuspendRulesYet" xml:space="preserve">
+    <value>अभी तक कोई स्वतः-निलंबन नियम नहीं है।</value>
+    <comment>TextBlock.Text (SuspendRuleEmpty)</comment>
+  </data>
+  <data name="Ui_CurrentlySuspended" xml:space="preserve">
+    <value>वर्तमान में निलंबित</value>
+    <comment>TextBlock.Text (SuspendedHeader)</comment>
+  </data>
+  <data name="Ui_SaveRules" xml:space="preserve">
+    <value>नियम सहेजें</value>
+    <comment>Button.Content</comment>
+  </data>
+  <data name="Ui_SettingsThresholds" xml:space="preserve">
+    <value>सेटिंग्स और थ्रेशोल्ड</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_SizesUseDecimalUnitsLikeDriveCapacities" xml:space="preserve">
+    <value>आकार दशमलव इकाइयों में हैं, जैसे ड्राइव क्षमता और TBW रेटिंग (1 GB = 1,000,000,000 बाइट); लाइव टेल सीमाएँ KiB (1,024 बाइट) में हैं। कंट्रोलर त्रुटि थ्रेशोल्ड Windows इवेंट की गिनती हैं।</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_WriteActivityAlerts" xml:space="preserve">
+    <value>लेखन गतिविधि अलर्ट</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_PhysicalDriveAndProcessThresholdsSetA" xml:space="preserve">
+    <value>भौतिक ड्राइव और प्रोसेस थ्रेशोल्ड। किसी लेखन-मात्रा नियम को अक्षम करने के लिए उसका थ्रेशोल्ड 0 पर सेट करें।</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_SSDWarningRollingHour" xml:space="preserve">
+    <value>SSD चेतावनी · रोलिंग घंटा</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_SSDWarningRollingDay" xml:space="preserve">
+    <value>SSD चेतावनी · रोलिंग दिन</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_SSDCriticalRollingDay" xml:space="preserve">
+    <value>SSD गंभीर · रोलिंग दिन</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_OneProcessRollingHour" xml:space="preserve">
+    <value>एक प्रोसेस · रोलिंग घंटा</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_AllProcessesRollingHour" xml:space="preserve">
+    <value>सभी प्रोसेस · रोलिंग घंटा</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_RepeatAlertAfter" xml:space="preserve">
+    <value>अलर्ट दोहराने का अंतराल</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_Min" xml:space="preserve">
+    <value>मि</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_ShowWindowsDesktopNotifications" xml:space="preserve">
+    <value>Windows डेस्कटॉप नोटिफ़िकेशन दिखाएँ</value>
+    <comment>CheckBox.Content (ChkNotify)</comment>
+  </data>
+  <data name="Ui_DriveShownInTheTrayIconTooltip" xml:space="preserve">
+    <value>ट्रे आइकन टूलटिप में दिखाई जाने वाली ड्राइव</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_AutomaticShowsTheSSDThatHoldsWindows" xml:space="preserve">
+    <value>"स्वचालित" वह SSD दिखाता है जिस पर Windows है। चुनी गई ड्राइव कनेक्ट न होने पर "स्वचालित" का उपयोग होता है।</value>
+    <comment>ComboBox.ToolTip (TrayDiskSelector)</comment>
+  </data>
+  <data name="Ui_DriveEnduranceAlerts" xml:space="preserve">
+    <value>ड्राइव सहनशक्ति अलर्ट</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_OverrideDefaultsForThisDisk" xml:space="preserve">
+    <value>इस डिस्क के लिए डिफ़ॉल्ट ओवरराइड करें</value>
+    <comment>CheckBox.Content (ChkEnduranceAlertOverride)</comment>
+  </data>
+  <data name="Ui_ProjectedTimeToTheEnduranceLimitFalls" xml:space="preserve">
+    <value>सहनशक्ति सीमा तक का अनुमानित समय इससे कम हो जाए</value>
+    <comment>CheckBox.Content (ChkEnduranceLife)</comment>
+  </data>
+  <data name="Ui_Days" xml:space="preserve">
+    <value>दिन</value>
+    <comment>ComboBoxItem.Content</comment>
+  </data>
+  <data name="Ui_Months" xml:space="preserve">
+    <value>महीने</value>
+    <comment>ComboBoxItem.Content</comment>
+  </data>
+  <data name="Ui_Years" xml:space="preserve">
+    <value>वर्ष</value>
+    <comment>ComboBoxItem.Content</comment>
+  </data>
+  <data name="Ui_SMARTReportedEnduranceRemainingFallsBelow" xml:space="preserve">
+    <value>SMART द्वारा बताई गई शेष सहनशक्ति इससे कम हो जाए</value>
+    <comment>CheckBox.Content (ChkEndurancePercent)</comment>
+  </data>
+  <data name="Ui_Remaining" xml:space="preserve">
+    <value>% शेष</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_LifetimeWritesReach" xml:space="preserve">
+    <value>जीवनकाल लेखन इस स्तर तक पहुँच जाए</value>
+    <comment>CheckBox.Content (ChkEnduranceTbw)</comment>
+  </data>
+  <data name="Ui_N1To1000OfTheTBWRating" xml:space="preserve">
+    <value>TBW रेटिंग की निचली सीमा का 1 से 1000%।</value>
+    <comment>TextBox.ToolTip (TxtEnduranceTbwPercent)</comment>
+  </data>
+  <data name="Ui_OfTheTBWRating" xml:space="preserve">
+    <value>% (TBW रेटिंग का)</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_SMARTWearIsTheDriveSOwn" xml:space="preserve">
+    <value>SMART घिसाव ड्राइव का अपना माप है और जब भी ड्राइव इसे रिपोर्ट करती है, इसका उपयोग किया जाता है। जीवनकाल लेखन जाँच इस ड्राइव की कॉन्फ़िगर की गई TBW रेटिंग का उपयोग करती है, और मानी गई डिफ़ॉल्ट श्रेणी का उपयोग केवल तब करती है जब ड्राइव कोई SMART घिसाव रिपोर्ट नहीं करती। अनुमानों के लिए सहनशक्ति सीमा कॉन्फ़िगर की गई रेटिंग है; अन्यथा 100% SMART घिसाव, जब उस तक का अनुमान लगाया जा सके (जीवनकाल लेखन काउंटर के साथ 0% से अधिक घिसाव, या पहले से 100% घिसाव); अन्यथा मानी गई डिफ़ॉल्ट श्रेणी।</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_CollectionAndControllerHealth" xml:space="preserve">
+    <value>संग्रह और कंट्रोलर स्वास्थ्य</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_CounterSampleInterval" xml:space="preserve">
+    <value>काउंटर नमूना अंतराल</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_Sec" xml:space="preserve">
+    <value>से</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_DashboardRefresh" xml:space="preserve">
+    <value>डैशबोर्ड रीफ़्रेश</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_LiveGraphHistory" xml:space="preserve">
+    <value>लाइव ग्राफ़ इतिहास</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_HighCoverageRequirement" xml:space="preserve">
+    <value>उच्च कवरेज आवश्यकता</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_CalendarRateAndEnduranceProjectionsRequireThis" xml:space="preserve">
+    <value>कैलेंडर-दर और सहनशक्ति अनुमानों के लिए इतना निगरानी कवरेज आवश्यक है।</value>
+    <comment>TextBox.ToolTip (TxtHighCoveragePercent)</comment>
+  </data>
+  <data name="Ui_EnduranceCoverageWindow1365" xml:space="preserve">
+    <value>सहनशक्ति कवरेज अवधि (1-365)</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_RollingHistoryWindowUsedToValidateEndurance" xml:space="preserve">
+    <value>सहनशक्ति अनुमानों को सत्यापित करने के लिए उपयोग की जाने वाली रोलिंग इतिहास अवधि।</value>
+    <comment>TextBox.ToolTip (TxtEnduranceCoverageWindowDays)</comment>
+  </data>
+  <data name="Ui_ControllerEventWindow" xml:space="preserve">
+    <value>कंट्रोलर इवेंट अवधि</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_ControllerWarningCritical" xml:space="preserve">
+    <value>कंट्रोलर चेतावनी / गंभीर</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_MonitorWindowsDiskEvent11ControllerErrors" xml:space="preserve">
+    <value>Windows Disk इवेंट 11 कंट्रोलर त्रुटियों की निगरानी करें</value>
+    <comment>CheckBox.Content (ChkControllerErrors)</comment>
+  </data>
+  <data name="Ui_PerDriveTBWRating" xml:space="preserve">
+    <value>प्रति-ड्राइव TBW रेटिंग</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_SingleRating" xml:space="preserve">
+    <value>एकल रेटिंग</value>
+    <comment>RadioButton.Content (RadTbwSingle)</comment>
+  </data>
+  <data name="Ui_RatingRange" xml:space="preserve">
+    <value>रेटिंग श्रेणी</value>
+    <comment>RadioButton.Content (RadTbwRange)</comment>
+  </data>
+  <data name="Ui_TBWRating" xml:space="preserve">
+    <value>TBW रेटिंग</value>
+    <comment>TextBlock.Text (TbwLowerLabel)</comment>
+  </data>
+  <data name="Ui_MaximumTBW" xml:space="preserve">
+    <value>अधिकतम TBW</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_RecordWhichFilesEachProcessWrites" xml:space="preserve">
+    <value>रिकॉर्ड करें कि प्रत्येक प्रोसेस कौन-सी फ़ाइलें लिखता है</value>
+    <comment>CheckBox.Content (ChkTrackFileTargets)</comment>
+  </data>
+  <data name="Ui_LetsYouClickAProcessInThe" xml:space="preserve">
+    <value>डैशबोर्ड में किसी प्रोसेस पर क्लिक करके उसके लेखन के पीछे की अलग-अलग फ़ाइलें देखने देता है - कर्नेल "System" प्रोसेस को समझने का यही एकमात्र तरीका है, जो पूरी मशीन की ओर से लिखता है। इसके लिए ETW कलेक्टर (इंस्टॉल की गई सेवा) आवश्यक है।</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_FilesKeptPerProcessMinute" xml:space="preserve">
+    <value>प्रति प्रोसेस / मिनट रखी गई फ़ाइलें</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_MinimumPerFileKBMin" xml:space="preserve">
+    <value>प्रति फ़ाइल न्यूनतम (KB/मि)</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_FileHistoryDays" xml:space="preserve">
+    <value>फ़ाइल इतिहास (दिन)</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_FilesTrackedInMemory" xml:space="preserve">
+    <value>मेमोरी में ट्रैक की गई फ़ाइलें</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_RowsLoadedPerPage251000" xml:space="preserve">
+    <value>प्रति पृष्ठ लोड की जाने वाली पंक्तियाँ (25-1000)</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_DatabaseSize" xml:space="preserve">
+    <value>डेटाबेस आकार</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_DiskActivityMonitorWarnsYouWhenIts" xml:space="preserve">
+    <value>जब Disk Activity Monitor का अपना डेटाबेस इस आकार से बड़ा हो जाता है, तो यह आपको चेतावनी देता है और उसे कॉम्पैक्ट करने की पेशकश करता है। कॉम्पैक्शन फ़ाइल को फिर से बनाता है और डेटा खोए बिना समाप्त इतिहास से खाली हुई जगह वापस करता है। जब विंडो न्यूनतम की गई हो या ट्रे में हो, तो चेतावनी Windows नोटिफ़िकेशन के रूप में आती है।</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_WarnAboveGB" xml:space="preserve">
+    <value>इससे ऊपर चेतावनी दें (GB)</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_SetTo0ToDisableTheDatabase" xml:space="preserve">
+    <value>डेटाबेस आकार चेतावनी को पूरी तरह अक्षम करने के लिए 0 पर सेट करें।</value>
+    <comment>TextBox.ToolTip (TxtDatabaseSizeWarnGb)</comment>
+  </data>
+  <data name="Ui_RepeatWarningAfterHours" xml:space="preserve">
+    <value>चेतावनी दोहराने का अंतराल (घंटे)</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_CompactDatabaseNow" xml:space="preserve">
+    <value>डेटाबेस अभी कॉम्पैक्ट करें</value>
+    <comment>Button.Content</comment>
+  </data>
+  <data name="Ui_CompactTheMonitoringDatabaseNow" xml:space="preserve">
+    <value>निगरानी डेटाबेस अभी कॉम्पैक्ट करें</value>
+    <comment>Button.AutomationProperties.Name</comment>
+  </data>
+  <data name="Ui_LiveFileTail" xml:space="preserve">
+    <value>लाइव फ़ाइल टेल</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_TheEyeIconInAPerFile" xml:space="preserve">
+    <value>प्रति-फ़ाइल विवरण में आँख वाला आइकन किसी फ़ाइल की नई पंक्तियों को लिखे जाते ही स्ट्रीम करता है। जिन फ़ाइलों का एक्सटेंशन नीचे दिया गया है, उन्हें बाइनरी माना जाता है और कभी भी टेक्स्ट के रूप में नहीं खोला जाता। प्रविष्टियों को अर्धविराम से अलग करें।</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_BinaryFileExtensionsExcludedFromLiveTail" xml:space="preserve">
+    <value>लाइव टेल से बाहर रखे गए बाइनरी फ़ाइल एक्सटेंशन</value>
+    <comment>TextBox.AutomationProperties.Name (TxtBinaryExtensions)</comment>
+  </data>
+  <data name="Ui_LinesShownOnOpen" xml:space="preserve">
+    <value>खोलने पर दिखाई जाने वाली पंक्तियाँ</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_MaximumLinesBuffered" xml:space="preserve">
+    <value>बफ़र की जाने वाली अधिकतम पंक्तियाँ</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_MaximumDecodedPerPollKiB" xml:space="preserve">
+    <value>प्रति पोल अधिकतम डिकोड (KiB)</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_BoundsMemoryAndUIWorkPerRead" xml:space="preserve">
+    <value>प्रति पठन मेमोरी और UI कार्य को सीमित करता है। कुल फ़ाइल आकार सीमित करने की आवश्यकता नहीं है क्योंकि टेलिंग सीधे फ़ाइल के अंत पर जाती है।</value>
+    <comment>TextBox.ToolTip (TxtTailMaxReadKb)</comment>
+  </data>
+  <data name="Ui_MaximumDisplayedTextKiB" xml:space="preserve">
+    <value>अधिकतम प्रदर्शित टेक्स्ट (KiB)</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_BoundsRetainedDecodedTextEvenWhenA" xml:space="preserve">
+    <value>फ़ाइल में अत्यधिक लंबी मिनिफ़ाइड पंक्तियाँ होने पर भी रखे गए डिकोड टेक्स्ट को सीमित करता है।</value>
+    <comment>TextBox.ToolTip (TxtTailMaxBufferKb)</comment>
+  </data>
+  <data name="Ui_RestoreDefaultExtensions" xml:space="preserve">
+    <value>डिफ़ॉल्ट एक्सटेंशन पुनर्स्थापित करें</value>
+    <comment>Button.Content</comment>
+  </data>
+  <data name="Ui_RestoreTheDefaultBinaryExtensionList" xml:space="preserve">
+    <value>डिफ़ॉल्ट बाइनरी एक्सटेंशन सूची पुनर्स्थापित करें</value>
+    <comment>Button.AutomationProperties.Name</comment>
+  </data>
+  <data name="Ui_SearchTheWebForEachSSDS" xml:space="preserve">
+    <value>स्टार्टअप पर प्रत्येक SSD का रेटेड TBW वेब पर खोजें</value>
+    <comment>CheckBox.Content (ChkTbwLookup)</comment>
+  </data>
+  <data name="Ui_EvidenceAnalysis" xml:space="preserve">
+    <value>साक्ष्य विश्लेषण</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_FoundryLocalVerification" xml:space="preserve">
+    <value>Foundry Local सत्यापन</value>
+    <comment>RadioButton.Content (RadTbwLookupFoundry)</comment>
+  </data>
+  <data name="Ui_SerperOnlyEvidenceParsing" xml:space="preserve">
+    <value>केवल Serper साक्ष्य पार्सिंग</value>
+    <comment>RadioButton.Content (RadTbwLookupSerperOnly)</comment>
+  </data>
+  <data name="Ui_FoundryVerifiesSearchEvidenceWithAnOn" xml:space="preserve">
+    <value>संभावित मान दिखाए जाने से पहले Foundry ऑन-डिवाइस मॉडल से खोज साक्ष्य सत्यापित करता है।</value>
+    <comment>TextBlock.Text (TbwLookupMethodHint)</comment>
+  </data>
+  <data name="Ui_GuidedSerperSetup" xml:space="preserve">
+    <value>निर्देशित Serper सेटअप...</value>
+    <comment>Button.Content</comment>
+  </data>
+  <data name="Ui_SearchBackend" xml:space="preserve">
+    <value>खोज बैकएंड</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_GoogleAPIKey" xml:space="preserve">
+    <value>Google API कुंजी</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_GoogleEngineIdCx" xml:space="preserve">
+    <value>Google इंजन ID (cx)</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_SerperDevAPIKey" xml:space="preserve">
+    <value>Serper.dev API कुंजी</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_KeysAreStoredPerUserNotIn" xml:space="preserve">
+    <value>कुंजियाँ प्रति-उपयोगकर्ता संग्रहीत की जाती हैं, साझा कॉन्फ़िगरेशन में नहीं। Google Custom Search JSON API अब केवल मौजूदा ग्राहकों को स्वीकार करता है; नए सेटअप में serper.dev की Serper कुंजी का उपयोग करें।</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_Updates" xml:space="preserve">
+    <value>अपडेट</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_ChecksTheOfficialGitHubReleaseAndAccepts" xml:space="preserve">
+    <value>आधिकारिक GitHub रिलीज़ की जाँच करता है और केवल इस Windows आर्किटेक्चर का वही इंस्टॉलर स्वीकार करता है जिसका आकार और SHA-256 मेटाडेटा मेल खाते हों।</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_CheckForUpdates" xml:space="preserve">
+    <value>अपडेट की जाँच करें</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_AskMeOnStartup" xml:space="preserve">
+    <value>स्टार्टअप पर मुझसे पूछें</value>
+    <comment>ComboBoxItem.Content</comment>
+  </data>
+  <data name="Ui_Automatic" xml:space="preserve">
+    <value>स्वचालित</value>
+    <comment>ComboBoxItem.Content</comment>
+  </data>
+  <data name="Ui_OnlyWhenIAsk" xml:space="preserve">
+    <value>केवल जब मैं कहूँ</value>
+    <comment>ComboBoxItem.Content</comment>
+  </data>
+  <data name="Ui_Off" xml:space="preserve">
+    <value>बंद</value>
+    <comment>ComboBoxItem.Content</comment>
+  </data>
+  <data name="Ui_MaximumInstallerSizeMB" xml:space="preserve">
+    <value>अधिकतम इंस्टॉलर आकार (MB)</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_MaximumUpdateInstallerSizeInMegabytes" xml:space="preserve">
+    <value>मेगाबाइट में अधिकतम अपडेट इंस्टॉलर आकार</value>
+    <comment>TextBox.AutomationProperties.Name (TxtMaxInstallerSizeMb)</comment>
+  </data>
+  <data name="Ui_CheckNow" xml:space="preserve">
+    <value>अभी जाँचें</value>
+    <comment>Button.Content</comment>
+  </data>
+  <data name="Ui_SaveSettings" xml:space="preserve">
+    <value>सेटिंग्स सहेजें</value>
+    <comment>Button.Content</comment>
+  </data>
+  <data name="Ui_ChooseAColorForEachVisibleMetric" xml:space="preserve">
+    <value>प्रत्येक दृश्यमान मीट्रिक के लिए एक रंग चुनें।</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_CloseChartConfiguration" xml:space="preserve">
+    <value>चार्ट कॉन्फ़िगरेशन बंद करें</value>
+    <comment>Button.AutomationProperties.Name</comment>
+  </data>
+  <data name="Ui_ChooseColor" xml:space="preserve">
+    <value>रंग चुनें</value>
+    <comment>Button.ToolTip</comment>
+  </data>
+  <data name="Ui_ResetDefaults" xml:space="preserve">
+    <value>डिफ़ॉल्ट पर रीसेट करें</value>
+    <comment>Button.Content</comment>
+  </data>
+  <data name="Ui_Cancel" xml:space="preserve">
+    <value>रद्द करें</value>
+    <comment>Button.Content</comment>
+  </data>
+  <data name="Ui_Save" xml:space="preserve">
+    <value>सहेजें</value>
+    <comment>Button.Content</comment>
+  </data>
+  <data name="Ui_DiskActivityMonitorHelp" xml:space="preserve">
+    <value>Disk Activity Monitor सहायता</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_UsageSettingsDiagnosticsCLIAndTroubleshooting" xml:space="preserve">
+    <value>उपयोग, सेटिंग्स, निदान, CLI और समस्या निवारण</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_CloseHelpEsc" xml:space="preserve">
+    <value>सहायता बंद करें (Esc)</value>
+    <comment>Button.ToolTip</comment>
+  </data>
+  <data name="Ui_CloseHelp" xml:space="preserve">
+    <value>सहायता बंद करें</value>
+    <comment>Button.AutomationProperties.Name</comment>
+  </data>
+  <data name="Ui_LoadingCompiledHelp" xml:space="preserve">
+    <value>संकलित सहायता लोड हो रही है...</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_HelpCouldNotBeRendered" xml:space="preserve">
+    <value>सहायता प्रदर्शित नहीं की जा सकी</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_PressEscToCloseExternalLinksOpen" xml:space="preserve">
+    <value>बंद करने के लिए Esc दबाएँ। बाहरी लिंक आपके डिफ़ॉल्ट ब्राउज़र में खुलते हैं।</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_CompleteHistoryIncludingAlertsDismissedFromThe" xml:space="preserve">
+    <value>पूरा इतिहास, मुख्य अलर्ट केंद्र से ख़ारिज किए गए अलर्ट सहित</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_CloseAllAlerts" xml:space="preserve">
+    <value>सभी अलर्ट विंडो बंद करें</value>
+    <comment>Button.AutomationProperties.Name</comment>
+  </data>
+  <data name="Ui_DismissedAlertsRemainStoredAndCanBe" xml:space="preserve">
+    <value>ख़ारिज किए गए अलर्ट संग्रहीत रहते हैं और उन्हें यहाँ पुनर्स्थापित किया जा सकता है।</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_Dismiss" xml:space="preserve">
+    <value>ख़ारिज करें</value>
+    <comment>Button.Content</comment>
+  </data>
+  <data name="Ui_Restore" xml:space="preserve">
+    <value>पुनर्स्थापित करें</value>
+    <comment>Button.Content</comment>
+  </data>
+  <data name="Ui_NoAlertsHaveBeenRecordedYet" xml:space="preserve">
+    <value>अभी तक कोई अलर्ट रिकॉर्ड नहीं किया गया है।</value>
+    <comment>TextBlock.Text (AlertHistoryEmpty)</comment>
+  </data>
+  <data name="Ui_DismissalHidesAnOccurrenceAFutureAlert" xml:space="preserve">
+    <value>ख़ारिज करने से केवल यह घटना छिपती है; उसी स्थिति के लिए भविष्य में अलर्ट फिर भी दिखाई दे सकता है।</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_CURRENTRATING" xml:space="preserve">
+    <value>वर्तमान रेटिंग</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_HowShouldThisDriveSManufacturerEndurance" xml:space="preserve">
+    <value>इस ड्राइव की निर्माता द्वारा बताई गई सहनशक्ति को कैसे दर्शाया जाए?</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_SingleValue" xml:space="preserve">
+    <value>एकल मान</value>
+    <comment>RadioButton.Content (TbwEditSingle)</comment>
+  </data>
+  <data name="Ui_ValueRange" xml:space="preserve">
+    <value>मान श्रेणी</value>
+    <comment>RadioButton.Content (TbwEditRange)</comment>
+  </data>
+  <data name="Ui_RatedTBWTB" xml:space="preserve">
+    <value>रेटेड TBW (TB)</value>
+    <comment>TextBlock.Text (TbwEditLowerLabel)</comment>
+  </data>
+  <data name="Ui_MaximumTBWTB" xml:space="preserve">
+    <value>अधिकतम TBW (TB)</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_AFTERSAVING" xml:space="preserve">
+    <value>सहेजने के बाद</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_ThisChangesOnlyTheSelectedDrive" xml:space="preserve">
+    <value>इससे केवल चयनित ड्राइव बदलती है।</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_SaveRating" xml:space="preserve">
+    <value>रेटिंग सहेजें</value>
+    <comment>Button.Content (TbwEditSaveButton)</comment>
+  </data>
+  <data name="Ui_OnlineRatedTBWLookup" xml:space="preserve">
+    <value>ऑनलाइन रेटेड TBW खोज</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_OptionalSetup" xml:space="preserve">
+    <value>वैकल्पिक सेटअप</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_NotNow" xml:space="preserve">
+    <value>अभी नहीं</value>
+    <comment>Button.ToolTip</comment>
+  </data>
+  <data name="Ui_WouldYouLikeToConfigureOnlineTBW" xml:space="preserve">
+    <value>क्या आप ऑनलाइन TBW खोज कॉन्फ़िगर करना चाहते हैं?</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_DiskActivityMonitorCanSearchForYour" xml:space="preserve">
+    <value>Disk Activity Monitor आपके SSD मॉडल की प्रकाशित सहनशक्ति रेटिंग खोज सकता है, फिर स्थानीय ऑन-डिवाइस मॉडल से साक्ष्य सत्यापित कर सकता है।</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_ONLINESEARCH" xml:space="preserve">
+    <value>ऑनलाइन खोज</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_OnlyTheDriveModelAndSearchTerms" xml:space="preserve">
+    <value>Serper को केवल ड्राइव मॉडल और खोज शब्द भेजे जाते हैं।</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_LOCALANALYSIS" xml:space="preserve">
+    <value>स्थानीय विश्लेषण</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_SearchEvidenceIsAnalyzedOnThisComputer" xml:space="preserve">
+    <value>खोज साक्ष्य का विश्लेषण इसी कंप्यूटर पर किया जाता है; साक्ष्य से असमर्थित मान अस्वीकार कर दिए जाते हैं।</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_SerperOffersFreeStarterCreditsAndDoes" xml:space="preserve">
+    <value>Serper निःशुल्क स्टार्टर क्रेडिट देता है और साइन अप के लिए क्रेडिट कार्ड की आवश्यकता नहीं होती। API कुंजी DPAPI का उपयोग करके आपके Windows खाते के लिए एन्क्रिप्ट की जाएगी।</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_ConnectSerper" xml:space="preserve">
+    <value>Serper कनेक्ट करें</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_CreateAFreeSerperAccountOpenAPI" xml:space="preserve">
+    <value>निःशुल्क Serper खाता बनाएँ, API कुंजियाँ खोलें और डिफ़ॉल्ट कुंजी कॉपी करें। फिर उसे नीचे पेस्ट करें।</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_CreateOrSignInToSerper" xml:space="preserve">
+    <value>Serper खाता बनाएँ या साइन इन करें</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_NoCreditCardIsRequiredForThe" xml:space="preserve">
+    <value>निःशुल्क स्टार्टर खाते के लिए क्रेडिट कार्ड की आवश्यकता नहीं है।</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_OpenSerperSignup" xml:space="preserve">
+    <value>Serper साइन अप खोलें</value>
+    <comment>Button.Content</comment>
+  </data>
+  <data name="Ui_PasteYourAPIKey" xml:space="preserve">
+    <value>अपनी API कुंजी पेस्ट करें</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_SerperAPIKey" xml:space="preserve">
+    <value>Serper API कुंजी</value>
+    <comment>PasswordBox.AutomationProperties.Name (TbwSetupSerperKey)</comment>
+  </data>
+  <data name="Ui_VisibleSerperAPIKey" xml:space="preserve">
+    <value>दृश्यमान Serper API कुंजी</value>
+    <comment>TextBox.AutomationProperties.Name (TbwSetupSerperKeyReveal)</comment>
+  </data>
+  <data name="Ui_ShowAPIKey" xml:space="preserve">
+    <value>API कुंजी दिखाएँ</value>
+    <comment>ToggleButton.AutomationProperties.Name (TbwSetupSerperKeyRevealButton)</comment>
+  </data>
+  <data name="Ui_DonTShowThisAgain" xml:space="preserve">
+    <value>इसे फिर से न दिखाएँ</value>
+    <comment>CheckBox.Content (TbwSetupDontShowAgain)</comment>
+  </data>
+  <data name="Ui_Configure" xml:space="preserve">
+    <value>कॉन्फ़िगर करें</value>
+    <comment>Button.Content</comment>
+  </data>
+  <data name="Ui_Back" xml:space="preserve">
+    <value>वापस</value>
+    <comment>Button.Content</comment>
+  </data>
+  <data name="Ui_SaveEnable" xml:space="preserve">
+    <value>सहेजें और सक्षम करें</value>
+    <comment>Button.Content</comment>
+  </data>
+  <data name="Ui_RatedTBWLookup" xml:space="preserve">
+    <value>रेटेड TBW खोज</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_PreparingLookup" xml:space="preserve">
+    <value>खोज की तैयारी हो रही है</value>
+    <comment>TextBlock.Text (TbwLookupHeadline)</comment>
+  </data>
+  <data name="Ui_WEBEVIDENCE" xml:space="preserve">
+    <value>वेब साक्ष्य</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_SerperSearch" xml:space="preserve">
+    <value>Serper खोज</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_FindsExactModelSpecificationsAndEnduranceReferences" xml:space="preserve">
+    <value>सटीक मॉडल के विनिर्देश और सहनशक्ति संदर्भ खोजता है।</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_LOCALVERIFICATION" xml:space="preserve">
+    <value>स्थानीय सत्यापन</value>
+    <comment>TextBlock.Text (TbwLookupAnalysisHeading)</comment>
+  </data>
+  <data name="Ui_OnDeviceModel" xml:space="preserve">
+    <value>ऑन-डिवाइस मॉडल</value>
+    <comment>TextBlock.Text (TbwLookupAnalysisTitle)</comment>
+  </data>
+  <data name="Ui_ExtractsCandidatesUnsupportedValuesAreRejected" xml:space="preserve">
+    <value>संभावित मान निकालता है; साक्ष्य से असमर्थित मान अस्वीकार कर दिए जाते हैं।</value>
+    <comment>TextBlock.Text (TbwLookupAnalysisText)</comment>
+  </data>
+  <data name="Ui_NothingChangesUntilYouExplicitlyApplyA" xml:space="preserve">
+    <value>जब तक आप स्पष्ट रूप से कोई संभावित मान लागू नहीं करते, तब तक कुछ नहीं बदलता।</value>
+    <comment>TextBlock.Text (TbwLookupFooterText)</comment>
+  </data>
+  <data name="Ui_RawResults" xml:space="preserve">
+    <value>रॉ परिणाम</value>
+    <comment>Button.Content (TbwLookupRawResultsButton)</comment>
+  </data>
+  <data name="Ui_SearchAgain" xml:space="preserve">
+    <value>फिर से खोजें</value>
+    <comment>Button.Content (TbwLookupAgainButton)</comment>
+  </data>
+  <data name="Ui_LookupRawResults" xml:space="preserve">
+    <value>खोज के रॉ परिणाम</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_ExactProviderResponseBodiesFormattedForInspection" xml:space="preserve">
+    <value>प्रदाता की प्रतिक्रियाओं का सटीक मुख्य भाग, जाँच के लिए फ़ॉर्मेट किया गया</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_CloseRawResults" xml:space="preserve">
+    <value>रॉ परिणाम बंद करें</value>
+    <comment>Button.ToolTip</comment>
+  </data>
+  <data name="Ui_SerperResponse" xml:space="preserve">
+    <value>Serper प्रतिक्रिया</value>
+    <comment>TabItem.Header (TbwRawSearchTab)</comment>
+  </data>
+  <data name="Ui_ModelResponse" xml:space="preserve">
+    <value>मॉडल प्रतिक्रिया</value>
+    <comment>TabItem.Header (TbwRawModelTab)</comment>
+  </data>
+  <data name="Ui_APIKeysAreNeverIncludedModelReasoning" xml:space="preserve">
+    <value>API कुंजियाँ कभी शामिल नहीं की जातीं। मॉडल का तर्क केवल तभी दिखाई देता है जब स्थानीय API ने उसे लौटाया हो; छिपे हुए तर्क का पुनर्निर्माण नहीं किया जाता।</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_LiveSMARTScan" xml:space="preserve">
+    <value>लाइव SMART स्कैन</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_ReadingDriveHealthTelemetry" xml:space="preserve">
+    <value>ड्राइव स्वास्थ्य टेलीमेट्री पढ़ी जा रही है</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_PreparingScan" xml:space="preserve">
+    <value>स्कैन की तैयारी हो रही है...</value>
+    <comment>TextBlock.Text (SmartScanProgressText)</comment>
+  </data>
+  <data name="Ui_ThisIsAReadOnlyScanIt" xml:space="preserve">
+    <value>यह केवल-पठन स्कैन है। हार्डवेयर द्वारा उपलब्ध कराए जाने पर यह Windows स्वास्थ्य, स्टोरेज विश्वसनीयता काउंटर और सीधे NVMe SMART टेलीमेट्री की क्वेरी करता है।</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_WINDOWSHEALTH" xml:space="preserve">
+    <value>Windows स्वास्थ्य</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_SMARTACCESS" xml:space="preserve">
+    <value>SMART एक्सेस</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_CONNECTION" xml:space="preserve">
+    <value>कनेक्शन</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_TEMPERATURE" xml:space="preserve">
+    <value>तापमान</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_Model" xml:space="preserve">
+    <value>मॉडल</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_Firmware" xml:space="preserve">
+    <value>फ़र्मवेयर</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_Serial" xml:space="preserve">
+    <value>सीरियल नंबर</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_DevicePath" xml:space="preserve">
+    <value>डिवाइस पथ</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_LifetimeIO" xml:space="preserve">
+    <value>जीवनकाल I/O</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_Scanned" xml:space="preserve">
+    <value>स्कैन किया गया</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_SCANFINDINGS" xml:space="preserve">
+    <value>स्कैन के निष्कर्ष</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_ReadOnlyDiagnosticNoDestructiveTestOr" xml:space="preserve">
+    <value>केवल-पठन निदान। ड्राइव को कोई विनाशकारी परीक्षण या लेखन कमांड नहीं भेजा जाता।</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_ScanAgain" xml:space="preserve">
+    <value>फिर से स्कैन करें</value>
+    <comment>Button.Content (SmartScanAgainButton)</comment>
+  </data>
+  <data name="Ui_ApplicationUpdates" xml:space="preserve">
+    <value>ऐप अपडेट</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_ChooseWhenDiskActivityMonitorMayContact" xml:space="preserve">
+    <value>चुनें कि Disk Activity Monitor कब GitHub से संपर्क कर सकता है।</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_DecideLater" xml:space="preserve">
+    <value>बाद में तय करें</value>
+    <comment>Button.ToolTip</comment>
+  </data>
+  <data name="Ui_DecideAboutUpdateChecksLater" xml:space="preserve">
+    <value>अपडेट जाँच के बारे में बाद में तय करें</value>
+    <comment>Button.AutomationProperties.Name</comment>
+  </data>
+  <data name="Ui_UpdateChecksReadThePublicLatestRelease" xml:space="preserve">
+    <value>अपडेट जाँच आधिकारिक Disk Activity Monitor GitHub रिपॉज़िटरी से नवीनतम रिलीज़ का सार्वजनिक मेटाडेटा पढ़ती है। जब तक आप कोई विकल्प नहीं चुनते, तब तक कोई रिलीज़ जानकारी नहीं माँगी जाती।</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_DownloadsAreNeverInstalledSilentlyTheApp" xml:space="preserve">
+    <value>डाउनलोड कभी भी चुपचाप इंस्टॉल नहीं किए जाते। ऐप केवल आपके आर्किटेक्चर वाला इंस्टॉलर चुनता है, GitHub पर दिया गया आकार और SHA-256 डाइजेस्ट सत्यापित करता है, फिर इंस्टॉलर लॉन्च करने से पहले दोबारा पूछता है।</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_ApplicationUpdate" xml:space="preserve">
+    <value>ऐप अपडेट</value>
+    <comment>TextBlock.Text (AppUpdateTitle)</comment>
+  </data>
+  <data name="Ui_OfficialGitHubRelease" xml:space="preserve">
+    <value>आधिकारिक GitHub रिलीज़</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_CloseApplicationUpdate" xml:space="preserve">
+    <value>ऐप अपडेट बंद करें</value>
+    <comment>Button.AutomationProperties.Name</comment>
+  </data>
+  <data name="Ui_ReleaseNotes" xml:space="preserve">
+    <value>रिलीज़ नोट्स</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_DiskActivityMonitorVerifiesTheInstallerAgain" xml:space="preserve">
+    <value>Disk Activity Monitor लॉन्च से ठीक पहले इंस्टॉलर को फिर से सत्यापित करता है। इंस्टॉलेशन के लिए फिर भी आपकी Windows स्वीकृति आवश्यक है।</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_OpenRelease" xml:space="preserve">
+    <value>रिलीज़ खोलें</value>
+    <comment>Button.Content (AppUpdateOpenReleaseButton)</comment>
+  </data>
+  <data name="Ui_OpenFolder" xml:space="preserve">
+    <value>फ़ोल्डर खोलें</value>
+    <comment>Button.Content (AppUpdateOpenFolderButton)</comment>
+  </data>
+  <data name="Ui_SkipThisVersion" xml:space="preserve">
+    <value>यह संस्करण छोड़ें</value>
+    <comment>Button.Content (AppUpdateSkipButton)</comment>
+  </data>
+  <data name="Ui_Later" xml:space="preserve">
+    <value>बाद में</value>
+    <comment>Button.Content (AppUpdateLaterButton)</comment>
+  </data>
+  <data name="Ui_DownloadUpdate" xml:space="preserve">
+    <value>अपडेट डाउनलोड करें</value>
+    <comment>Button.Content (AppUpdatePrimaryButton)</comment>
+  </data>
+  <data name="Ui_Analytics" xml:space="preserve">
+    <value>विश्लेषण</value>
+    <comment>ToggleButton.Content (BtnFileTargetsAnalytics)</comment>
+  </data>
+  <data name="Ui_ShowOrHideTheAnalyticsCharts" xml:space="preserve">
+    <value>विश्लेषण चार्ट दिखाएँ या छिपाएँ</value>
+    <comment>ToggleButton.ToolTip (BtnFileTargetsAnalytics)</comment>
+  </data>
+  <data name="Ui_ToggleAnalyticsCharts" xml:space="preserve">
+    <value>विश्लेषण चार्ट टॉगल करें</value>
+    <comment>ToggleButton.AutomationProperties.Name (BtnFileTargetsAnalytics)</comment>
+  </data>
+  <data name="Ui_CloseFileBreakdown" xml:space="preserve">
+    <value>फ़ाइल विवरण बंद करें</value>
+    <comment>Button.AutomationProperties.Name</comment>
+  </data>
+  <data name="Ui_Disks" xml:space="preserve">
+    <value>डिस्क</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_ChooseOneOrMoreDisksEveryDisk" xml:space="preserve">
+    <value>एक या अधिक डिस्क चुनें; यह दृश्य खुलने पर हर डिस्क शामिल होती है।</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_SelectAll" xml:space="preserve">
+    <value>सभी चुनें</value>
+    <comment>Button.Content (FileTargetsSelectAllDisksButton)</comment>
+  </data>
+  <data name="Ui_SelectAllDisksInFileActivity" xml:space="preserve">
+    <value>फ़ाइल गतिविधि में सभी डिस्क चुनें</value>
+    <comment>Button.AutomationProperties.Name (FileTargetsSelectAllDisksButton)</comment>
+  </data>
+  <data name="Ui_ShareOfWritesByProcess" xml:space="preserve">
+    <value>प्रोसेस के अनुसार लेखन का हिस्सा</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_WriteVolumeOverTime" xml:space="preserve">
+    <value>समय के साथ लेखन की मात्रा</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_BytesWrittenByFileType" xml:space="preserve">
+    <value>फ़ाइल प्रकार के अनुसार लिखे गए बाइट</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_NoPerFileRecordsInThisWindow" xml:space="preserve">
+    <value>इस समयावधि में कोई प्रति-फ़ाइल रिकॉर्ड नहीं है, इसलिए फ़ाइल प्रकारों का सारांश नहीं बनाया जा सकता।</value>
+    <comment>TextBlock.Text (FileTargetsTypesEmpty)</comment>
+  </data>
+  <data name="Ui_CopyFullPath" xml:space="preserve">
+    <value>पूरा पथ कॉपी करें</value>
+    <comment>MenuItem.Header</comment>
+  </data>
+  <data name="Ui_OpenContainingFolder" xml:space="preserve">
+    <value>संबंधित फ़ोल्डर खोलें</value>
+    <comment>Button.ToolTip</comment>
+  </data>
+  <data name="Ui_FindWhichProcessesHaveThisFileOpen" xml:space="preserve">
+    <value>पता करें कि किन प्रोसेस ने यह फ़ाइल खोल रखी है</value>
+    <comment>Button.ToolTip</comment>
+  </data>
+  <data name="Ui_DeleteThisFile" xml:space="preserve">
+    <value>यह फ़ाइल हटाएँ</value>
+    <comment>Button.ToolTip</comment>
+  </data>
+  <data name="Ui_ShowMore" xml:space="preserve">
+    <value>और दिखाएँ</value>
+    <comment>Button.Content (BtnFileTargetsShowMore)</comment>
+  </data>
+  <data name="Ui_ShowMoreFileActivityRows" xml:space="preserve">
+    <value>फ़ाइल गतिविधि की और पंक्तियाँ दिखाएँ</value>
+    <comment>Button.AutomationProperties.Name (BtnFileTargetsShowMore)</comment>
+  </data>
+  <data name="Ui_TraceOpenHandles" xml:space="preserve">
+    <value>खुले हैंडल ट्रेस करें</value>
+    <comment>Button.Content (BtnTraceProcess)</comment>
+  </data>
+  <data name="Ui_ListEveryFileAndObjectThisProcess" xml:space="preserve">
+    <value>इस प्रोसेस द्वारा अभी खोली गई हर फ़ाइल और ऑब्जेक्ट की सूची दिखाएँ (Sysinternals Handle)</value>
+    <comment>Button.ToolTip (BtnTraceProcess)</comment>
+  </data>
+  <data name="Ui_TraceOpenHandlesForThisProcess" xml:space="preserve">
+    <value>इस प्रोसेस के खुले हैंडल ट्रेस करें</value>
+    <comment>Button.AutomationProperties.Name (BtnTraceProcess)</comment>
+  </data>
+  <data name="Ui_CloseHandleTrace" xml:space="preserve">
+    <value>हैंडल ट्रेस बंद करें</value>
+    <comment>Button.AutomationProperties.Name</comment>
+  </data>
+  <data name="Ui_SysinternalsHandleIsRequired" xml:space="preserve">
+    <value>Sysinternals Handle आवश्यक है</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_DownloadHandle" xml:space="preserve">
+    <value>Handle डाउनलोड करें</value>
+    <comment>Button.Content (BtnHandleDownload)</comment>
+  </data>
+  <data name="Ui_DownloadSysinternalsHandle" xml:space="preserve">
+    <value>Sysinternals Handle डाउनलोड करें</value>
+    <comment>Button.AutomationProperties.Name (BtnHandleDownload)</comment>
+  </data>
+  <data name="Ui_CopyOutput" xml:space="preserve">
+    <value>आउटपुट कॉपी करें</value>
+    <comment>Button.Content (BtnHandleCopy)</comment>
+  </data>
+  <data name="Ui_CopyHandleOutputToClipboard" xml:space="preserve">
+    <value>हैंडल आउटपुट क्लिपबोर्ड पर कॉपी करें</value>
+    <comment>Button.AutomationProperties.Name (BtnHandleCopy)</comment>
+  </data>
+  <data name="Ui_CloseLiveTail" xml:space="preserve">
+    <value>लाइव टेल बंद करें</value>
+    <comment>Button.AutomationProperties.Name</comment>
+  </data>
+  <data name="Ui_Follow" xml:space="preserve">
+    <value>फ़ॉलो करें</value>
+    <comment>CheckBox.Content (ChkFileTailFollow)</comment>
+  </data>
+  <data name="Ui_KeepScrollingToTheNewestLine" xml:space="preserve">
+    <value>सबसे नई पंक्ति तक स्क्रॉल करते रहें</value>
+    <comment>CheckBox.ToolTip (ChkFileTailFollow)</comment>
+  </data>
+  <data name="Ui_Pause" xml:space="preserve">
+    <value>रोकें</value>
+    <comment>Button.Content (BtnFileTailPause)</comment>
+  </data>
+  <data name="Ui_PauseOrResumeTheLiveTail" xml:space="preserve">
+    <value>लाइव टेल रोकें या फिर से शुरू करें</value>
+    <comment>Button.AutomationProperties.Name (BtnFileTailPause)</comment>
+  </data>
+  <data name="Ui_FindWhatIsLockingIt" xml:space="preserve">
+    <value>पता करें कि इसे क्या लॉक कर रहा है</value>
+    <comment>Button.Content (BtnFileDeleteDiagnose)</comment>
+  </data>
+  <data name="Ui_FindWhichProcessIsLockingThisFile" xml:space="preserve">
+    <value>पता करें कि कौन-सा प्रोसेस इस फ़ाइल को लॉक कर रहा है</value>
+    <comment>Button.AutomationProperties.Name (BtnFileDeleteDiagnose)</comment>
+  </data>
+  <data name="Ui_DeleteFile" xml:space="preserve">
+    <value>फ़ाइल हटाएँ</value>
+    <comment>Button.Content (BtnFileDeleteConfirm)</comment>
+  </data>
+  <data name="Ui_ConfirmDeletingThisFile" xml:space="preserve">
+    <value>इस फ़ाइल को हटाने की पुष्टि करें</value>
+    <comment>Button.AutomationProperties.Name (BtnFileDeleteConfirm)</comment>
+  </data>
+  <data name="Ui_TheMonitoringDatabaseIsLarge" xml:space="preserve">
+    <value>निगरानी डेटाबेस बड़ा हो गया है</value>
+    <comment>TextBlock.Text (DatabaseSizeTitle)</comment>
+  </data>
+  <data name="Ui_ChangeThreshold" xml:space="preserve">
+    <value>थ्रेशोल्ड बदलें</value>
+    <comment>Button.Content (BtnDatabaseSizeSettings)</comment>
+  </data>
+  <data name="Ui_CompactNow" xml:space="preserve">
+    <value>अभी कॉम्पैक्ट करें</value>
+    <comment>Button.Content (BtnDatabaseCompact)</comment>
+  </data>
+  <data name="Language_Title" xml:space="preserve">
+    <value>भाषा</value>
+    <comment>Settings section title and accessible name of the language picker</comment>
+  </data>
+  <data name="Language_Description" xml:space="preserve">
+    <value>आपके Windows खाते के लिए इस डैशबोर्ड, इसके नोटिफ़िकेशन और dam कमांड लाइन द्वारा उपयोग की जाने वाली भाषा। इसे चुनते ही भाषा बदल जाती है। बैकग्राउंड सेवा अब से जो अलर्ट लिखेगी, उनमें भी यही भाषा उपयोग होगी; पहले से रिकॉर्ड किए गए अलर्ट अपनी मूल भाषा में रहते हैं।</value>
+    <comment>Settings section description under Language</comment>
+  </data>
+  <data name="Language_FollowWindows" xml:space="preserve">
+    <value>Windows प्रदर्शन भाषा ({0})</value>
+    <comment>First entry in the language picker. {0} = the supported language that matches the Windows display language, e.g. 'Français - French'</comment>
+  </data>
+  <data name="Help_HtmlMissing" xml:space="preserve">
+    <value>जनरेट की गई HELP.html फ़ाइल नहीं मिली। pandoc इंस्टॉल करके ट्रे प्रोजेक्ट को फिर से बिल्ड करें।</value>
+    <comment>Help fallback message</comment>
+  </data>
+  <data name="Help_WebViewFailed" xml:space="preserve">
+    <value>WebView2 संकलित सहायता रेंडर नहीं कर सका: {0}</value>
+    <comment>Help fallback message. {0} = error message</comment>
+  </data>
+  <data name="Help_NavigationFailed" xml:space="preserve">
+    <value>संकलित सहायता का नेविगेशन विफल रहा ({0})।</value>
+    <comment>Help fallback message. {0} = WebView2 error status name</comment>
+  </data>
+  <data name="Help_MarkdownMissing" xml:space="preserve">
+    <value>वैकल्पिक HELP.md फ़ाइल भी नहीं मिली।</value>
+    <comment>Help fallback body</comment>
+  </data>
+  <data name="App_WarningBoxTitle" xml:space="preserve">
+    <value>Disk Activity Monitor - {0}</value>
+    <comment>Message box caption. {0} = the warning title</comment>
+  </data>
+  <data name="Chart_NoDataYet" xml:space="preserve">
+    <value>अभी कोई डेटा नहीं - कलेक्टर को कुछ मिनट का इतिहास चाहिए।</value>
+    <comment>Text drawn in the middle of an empty bar chart (write volume per hour/day/week, write timeline) before any data has been collected.</comment>
+  </data>
+  <data name="Chart_NoWriteActivity" xml:space="preserve">
+    <value>इस समयावधि में कोई लेखन गतिविधि नहीं हुई।</value>
+    <comment>Text drawn in the middle of the empty 'Share of writes by process' donut chart when the selected time window has no writes.</comment>
+  </data>
+  <data name="Chart_NoWriteHistory" xml:space="preserve">
+    <value>इस अवधि में अभी तक कोई लेखन इतिहास नहीं है।</value>
+    <comment>Text drawn in the middle of the empty 'Total written over time' chart.</comment>
+  </data>
+  <data name="Chart_Read" xml:space="preserve">
+    <value>पठन</value>
+    <comment>Name of the read-throughput line in the live disk activity chart; first line of its hover tooltip. Keep short.</comment>
+  </data>
+  <data name="Chart_Write" xml:space="preserve">
+    <value>लेखन</value>
+    <comment>Name of the write-throughput line in the live disk activity chart; first line of its hover tooltip. Keep short.</comment>
+  </data>
+  <data name="Chart_WaitingForSamples" xml:space="preserve">
+    <value>कलेक्टर के सूक्ष्म नमूनों की प्रतीक्षा की जा रही है...</value>
+    <comment>Text drawn in the middle of the empty live disk activity chart until the collector delivers its first samples.</comment>
+  </data>
+  <data name="Chart_ValueWritten" xml:space="preserve">
+    <value>{0} लिखा गया</value>
+    <comment>Second line of the hover tooltip on a point of the 'Total written over time' chart. {0} = total amount written up to that time, e.g. '1.2 TB'.</comment>
+  </data>
+  <data name="Files_OtherProcesses" xml:space="preserve">
+    <value>अन्य प्रोसेस</value>
+    <comment>Legend label of the donut-chart wedge that groups every process outside the top ranks (file breakdown analytics). Keep short.</comment>
+  </data>
+  <data name="Files_TrackedShareEmpty" xml:space="preserve">
+    <value>इस समयावधि में चयनित डिस्क पर कोई ट्रैक किया गया फ़ाइल लेखन रिकॉर्ड नहीं हुआ।</value>
+    <comment>Caption under the 'Share of writes by process' donut chart in the All files view when nothing was recorded.</comment>
+  </data>
+  <data name="Files_TrackedShare" xml:space="preserve">
+    <value>चयनित डिस्क पर ट्रैक किए गए {0} लेखन में प्रोसेस का हिस्सा।</value>
+    <comment>Caption under the 'Share of writes by process' donut chart in the All files view. {0} = total tracked bytes written, e.g. '3.4 GB'.</comment>
+  </data>
+  <data name="Files_TrackedTimelineEmpty" xml:space="preserve">
+    <value>इस समयावधि में चयनित डिस्क पर ट्रैक की गई फ़ाइलों का कोई प्रति-मिनट नमूना नहीं है।</value>
+    <comment>Caption under the 'Write volume over time' bar chart in the All files view when nothing was recorded.</comment>
+  </data>
+  <data name="Files_TimelineGrouped" xml:space="preserve">
+    <value>रिकॉर्ड किए गए मिनट: {0:N0}, समूहित अंतराल: {1}; ऊँचे बार लेखन में अचानक उछाल दर्शाते हैं।</value>
+    <comment>Caption under the 'Write volume over time' bar chart in the file breakdown. {0} = number of minutes that have samples, e.g. '1,240'; {1} = number of bars, e.g. '48'.</comment>
+  </data>
+  <data name="Files_TypesGroupedFromPairs" xml:space="preserve">
+    <value>चयनित डिस्क पर ट्रैक किए गए प्रोसेस/फ़ाइल जोड़ों से समूहित (जोड़े: {0:N0})।</value>
+    <comment>Caption under 'Bytes written by file type' in the All files view. {0} = number of process/file pairs, e.g. '200'.</comment>
+  </data>
+  <data name="Files_ProcessShareEmpty" xml:space="preserve">
+    <value>इस समयावधि में किसी भी प्रोसेस के लिए कोई लेखन गतिविधि रिकॉर्ड नहीं हुई।</value>
+    <comment>Caption under the 'Share of writes by process' donut chart in a process's file breakdown when nothing was recorded.</comment>
+  </data>
+  <data name="Files_ProcessShare" xml:space="preserve">
+    <value>इस समयावधि में रिकॉर्ड किए गए सभी लेखन में {0} का हिस्सा {1:P0} है।</value>
+    <comment>Caption under the 'Share of writes by process' donut chart. {0} = process name, e.g. 'chrome'; {1} = its share as a percentage, e.g. '42%'.</comment>
+  </data>
+  <data name="Files_ProcessTimelineEmpty" xml:space="preserve">
+    <value>चयनित समयावधि में इस प्रोसेस के कोई प्रति-मिनट नमूने नहीं हैं।</value>
+    <comment>Caption under the 'Write volume over time' bar chart in a process's file breakdown when the process has no samples.</comment>
+  </data>
+  <data name="Files_TypesGroupedFromFiles" xml:space="preserve">
+    <value>{1} की सबसे व्यस्त ट्रैक की गई फ़ाइलों से समूहित (फ़ाइलें: {0:N0})।</value>
+    <comment>Caption under 'Bytes written by file type' in a process's file breakdown. {0} = number of files, e.g. '200'; {1} = process name, e.g. 'chrome'.</comment>
+  </data>
+  <data name="Files_OtherTypes" xml:space="preserve">
+    <value>अन्य</value>
+    <comment>Row label in 'Bytes written by file type' that groups all remaining file extensions. Keep short.</comment>
+  </data>
+  <data name="Files_NoExtension" xml:space="preserve">
+    <value>(कोई एक्सटेंशन नहीं)</value>
+    <comment>Row label in 'Bytes written by file type' for files whose name has no extension; also quoted in the live-tail message about binary files. Keep short.</comment>
+  </data>
+  <data name="Files_OpenedFolder" xml:space="preserve">
+    <value>{0} का संबंधित फ़ोल्डर खोला गया।</value>
+    <comment>Status line at the bottom of the file breakdown. {0} = file name, e.g. 'app.log'.</comment>
+  </data>
+  <data name="Files_OpenFolderFailed" xml:space="preserve">
+    <value>{0} का संबंधित फ़ोल्डर नहीं खोला जा सका।</value>
+    <comment>Status line at the bottom of the file breakdown. {0} = file name, e.g. 'app.log'.</comment>
+  </data>
+  <data name="Files_CopiedPath" xml:space="preserve">
+    <value>{0} का पूरा पथ क्लिपबोर्ड पर कॉपी किया गया।</value>
+    <comment>Status line at the bottom of the file breakdown. {0} = file name, e.g. 'app.log'.</comment>
+  </data>
+  <data name="Files_ClipboardUnavailable" xml:space="preserve">
+    <value>क्लिपबोर्ड अभी उपलब्ध नहीं है।</value>
+    <comment>Status line when copying to the clipboard fails (file breakdown and handle trace dialog).</comment>
+  </data>
+  <data name="Files_TailEmptyFile" xml:space="preserve">
+    <value>फ़ाइल अभी ख़ाली है; नई पंक्तियाँ लिखे जाते ही यहाँ दिखाई देंगी।</value>
+    <comment>Status line in the live file tail viewer.</comment>
+  </data>
+  <data name="Files_TailShowingNewest" xml:space="preserve">
+    <value>फ़ाइल का सीमित नवीनतम अंतिम भाग दिखाया जा रहा है (पंक्तियाँ: {0:N0}); पहले की सामग्री छोड़ दी गई। नए आउटपुट पर नज़र रखी जा रही है।</value>
+    <comment>Status line in the live file tail viewer. {0} = number of lines shown, e.g. '1,000'.</comment>
+  </data>
+  <data name="Files_TailShowingLast" xml:space="preserve">
+    <value>अंतिम पंक्तियाँ दिखाई जा रही हैं: {0:N0}। नए आउटपुट पर नज़र रखी जा रही है।</value>
+    <comment>Status line in the live file tail viewer. {0} = number of lines shown, e.g. '200'.</comment>
+  </data>
+  <data name="Files_TailBinaryExtension" xml:space="preserve">
+    <value>"{0}" बाइनरी एक्सटेंशन सूची में है, इसलिए इस फ़ाइल को टेक्स्ट के रूप में टेल नहीं किया जाता। यदि इसे टेक्स्ट माना जाना चाहिए, तो सेटिंग्स में सूची बदलें।</value>
+    <comment>Status line in the live file tail viewer for a file treated as binary. {0} = file extension, e.g. '.db', or the text of Files_NoExtension.</comment>
+  </data>
+  <data name="Files_TailRestarted" xml:space="preserve">
+    <value>फ़ाइल को छोटा किया गया या बदल दिया गया; दृश्य शुरुआत से फिर से शुरू हुआ।</value>
+    <comment>Status line in the live file tail viewer.</comment>
+  </data>
+  <data name="Files_TailLiveClipped" xml:space="preserve">
+    <value>लाइव। बड़े उछाल या प्रदर्शन सीमा के कारण पुराना टेक्स्ट काट दिया गया; बफ़र की गई पंक्तियाँ: {0:N0}।</value>
+    <comment>Status line in the live file tail viewer. {0} = number of lines kept, e.g. '5,000'.</comment>
+  </data>
+  <data name="Files_TailLiveBuffered" xml:space="preserve">
+    <value>लाइव। बफ़र की गई पंक्तियाँ: {0:N0}।</value>
+    <comment>Status line in the live file tail viewer. {0} = number of lines kept, e.g. '120'.</comment>
+  </data>
+  <data name="Files_TailResume" xml:space="preserve">
+    <value>फिर से शुरू करें</value>
+    <comment>Button in the live file tail viewer that shows new lines again after Pause. Keep short.</comment>
+  </data>
+  <data name="Files_TailPaused" xml:space="preserve">
+    <value>रोका गया। नया आउटपुट अभी भी लिखा जा रहा है, लेकिन दिखाया नहीं जा रहा।</value>
+    <comment>Status line in the live file tail viewer while it is paused.</comment>
+  </data>
+  <data name="Files_TailLive" xml:space="preserve">
+    <value>लाइव।</value>
+    <comment>Status line in the live file tail viewer after it is resumed. Keep short.</comment>
+  </data>
+  <data name="Files_DeleteTitle" xml:space="preserve">
+    <value>{0} हटाएँ?</value>
+    <comment>Title of the delete-file confirmation dialog. {0} = file name, e.g. 'cache.bin'.</comment>
+  </data>
+  <data name="Files_DeleteWarning" xml:space="preserve">
+    <value>इससे फ़ाइल डिस्क से स्थायी रूप से हट जाती है। इसे रीसायकल बिन में नहीं भेजा जाता और यहाँ से पूर्ववत नहीं किया जा सकता।</value>
+    <comment>Message in the delete-file confirmation dialog. 'Recycle Bin' is the Windows feature; use its name in your language.</comment>
+  </data>
+  <data name="Files_FileDeleted" xml:space="preserve">
+    <value>फ़ाइल हटाई गई</value>
+    <comment>Title of the delete-file dialog after the file was removed.</comment>
+  </data>
+  <data name="Files_FileNotDeleted" xml:space="preserve">
+    <value>फ़ाइल नहीं हटाई गई</value>
+    <comment>Title of the delete-file dialog when deleting failed.</comment>
+  </data>
+  <data name="Files_CheckingLockers" xml:space="preserve">
+    <value>जाँच की जा रही है कि किन प्रोसेस ने यह फ़ाइल खोल रखी है...</value>
+    <comment>Progress line in the delete-file dialog while the Sysinternals Handle tool runs.</comment>
+  </data>
+  <data name="Files_HandleNotInstalled" xml:space="preserve">
+    <value>Sysinternals Handle इंस्टॉल नहीं है।</value>
+    <comment>Line in the delete-file dialog. 'Sysinternals Handle' is a product name; do not translate it.</comment>
+  </data>
+  <data name="Files_HandleNoOutput" xml:space="preserve">
+    <value>Handle ने कोई आउटपुट नहीं लौटाया।</value>
+    <comment>Status line when the Sysinternals Handle tool produced no output. 'Handle' is the tool's name; do not translate it.</comment>
+  </data>
+  <data name="Files_LockersOne" xml:space="preserve">
+    <value>1 प्रोसेस ने अभी यह फ़ाइल खोल रखी है:</value>
+    <comment>Heading above the list of processes holding a file open, when there is exactly one.</comment>
+  </data>
+  <data name="Files_LockersMany" xml:space="preserve">
+    <value>{0} प्रोसेस ने अभी यह फ़ाइल खोल रखी है:</value>
+    <comment>Heading above the list of processes holding a file open. {0} = number of processes (2 or more), e.g. '3'.</comment>
+  </data>
+  <data name="Files_NoLockersElevated" xml:space="preserve">
+    <value>किसी भी प्रोसेस के पास अभी इस फ़ाइल का खुला हैंडल नहीं है, इसलिए विफलता का कारण लॉक नहीं था। यह संभवतः अनुमति या एट्रिब्यूट की समस्या है।</value>
+    <comment>Result of a file lock check when the app runs as administrator.</comment>
+  </data>
+  <data name="Files_NoLockersNotElevated" xml:space="preserve">
+    <value>कोई खुला हैंडल नहीं मिला, लेकिन यह ऐप व्यवस्थापक के रूप में नहीं चल रहा है, इसलिए अन्य खातों के हैंडल दिखाई नहीं देते। पूरा उत्तर पाने के लिए Disk Activity Monitor को व्यवस्थापक के रूप में चलाएँ।</value>
+    <comment>Result of a file lock check when the app does not run as administrator.</comment>
+  </data>
+  <data name="Files_Pid" xml:space="preserve">
+    <value>PID {0}</value>
+    <comment>Column in the list of processes holding a file open. {0} = Windows process ID, e.g. '4812'. Keep short.</comment>
+  </data>
+  <data name="Files_HandlesForProcess" xml:space="preserve">
+    <value>{0} के खुले हैंडल</value>
+    <comment>Title of the handle trace dialog for a process. {0} = process name, e.g. 'chrome'.</comment>
+  </data>
+  <data name="Files_HandlesForProcessSubtitle" xml:space="preserve">
+    <value>इस प्रोसेस द्वारा अभी खोली गई हर फ़ाइल, कुंजी और ऑब्जेक्ट।</value>
+    <comment>Subtitle of the handle trace dialog for a process.</comment>
+  </data>
+  <data name="Files_WhoHasFileOpen" xml:space="preserve">
+    <value>{0} को किसने खोल रखा है?</value>
+    <comment>Title of the handle trace dialog for one file. {0} = file name, e.g. 'app.log'.</comment>
+  </data>
+  <data name="Files_RunningHandle" xml:space="preserve">
+    <value>Handle चल रहा है...</value>
+    <comment>Status line while the Sysinternals Handle tool runs. 'Handle' is the tool's name; do not translate it.</comment>
+  </data>
+  <data name="Files_HandleEmptyOutput" xml:space="preserve">
+    <value>Handle ने इस लक्ष्य के लिए कोई आउटपुट नहीं लौटाया।</value>
+    <comment>Shown in the output box of the handle trace dialog. 'Handle' is the tool's name; do not translate it.</comment>
+  </data>
+  <data name="Files_HandleSummary" xml:space="preserve">
+    <value>खुले हैंडल: {0:N0}, जिनमें फ़ाइलें: {1:N0}।</value>
+    <comment>Status line of the handle trace dialog for a process. {0} = number of open handles, e.g. '1,532'; {1} = how many of them are files, e.g. '87'.</comment>
+  </data>
+  <data name="Files_HandleSummaryNotElevated" xml:space="preserve">
+    <value>खुले हैंडल: {0:N0}, जिनमें फ़ाइलें: {1:N0}। अन्य खातों के हैंडल शामिल करने के लिए व्यवस्थापक के रूप में चलाएँ।</value>
+    <comment>Same as Files_HandleSummary, shown when the app does not run as administrator. {0} = number of open handles; {1} = how many of them are files.</comment>
+  </data>
+  <data name="Files_HandleSource" xml:space="preserve">
+    <value>स्रोत: {0}</value>
+    <comment>Footer of the handle trace dialog. {0} = full path of the Handle executable, e.g. 'C:\ProgramData\DiskActivityMonitor\handle64.exe'.</comment>
+  </data>
+  <data name="Files_HandleInstallPrompt" xml:space="preserve">
+    <value>Handle एक निःशुल्क Microsoft Sysinternals यूटिलिटी है जो खुले फ़ाइल हैंडल की सूची दिखाती है। यह PATH पर या {0} में नहीं मिली। इसे डाउनलोड करने पर {1} प्राप्त किया जाता है और एक्ज़िक्यूटेबल फ़ाइल निगरानी डेटाबेस के पास सहेजी जाती है। सिस्टम-व्यापी कुछ भी इंस्टॉल नहीं किया जाता।</value>
+    <comment>Explanation in the handle trace dialog before the tool is downloaded. {0} = data folder, e.g. 'C:\ProgramData\DiskActivityMonitor'; {1} = download URL. Keep 'Handle', 'Microsoft Sysinternals' and 'PATH' as they are.</comment>
+  </data>
+  <data name="Files_DownloadingHandle" xml:space="preserve">
+    <value>Sysinternals से Handle डाउनलोड किया जा रहा है...</value>
+    <comment>Status line while the Sysinternals Handle tool downloads. 'Handle' and 'Sysinternals' are names.</comment>
+  </data>
+  <data name="Files_HandleDownloadFailed" xml:space="preserve">
+    <value>Handle डाउनलोड नहीं किया जा सका: {0}</value>
+    <comment>Status line in the handle trace dialog. {0} = error message from the system (may be in English).</comment>
+  </data>
+  <data name="Files_OutputCopied" xml:space="preserve">
+    <value>आउटपुट क्लिपबोर्ड पर कॉपी किया गया।</value>
+    <comment>Footer of the handle trace dialog after 'Copy output'.</comment>
+  </data>
+  <data name="Files_DatabaseWarning" xml:space="preserve">
+    <value>निगरानी डेटाबेस का आकार {0} है, जो आपके {1:0.##} GB थ्रेशोल्ड से अधिक है। कॉम्पैक्ट करने से फ़ाइल फिर से बनाई जाती है और समाप्त इतिहास से ख़ाली हुई जगह वापस मिल जाती है।</value>
+    <comment>Message of the database-size dialog and body of its Windows notification. {0} = database size, e.g. '12.4 GB'; {1} = the configured threshold in GB, e.g. '10'.</comment>
+  </data>
+  <data name="Files_DatabaseDetail" xml:space="preserve">
+    <value>डेटाबेस {0}  ·  राइट-अहेड लॉग {1}  ·  इंडेक्स {2}। बड़ी फ़ाइल पर कॉम्पैक्शन में कुछ समय लग सकता है और यह कलेक्टर को थोड़ी देर के लिए रोकता है; कोई इतिहास नहीं खोता।</value>
+    <comment>Detail line in the database-size dialog. {0}, {1}, {2} = sizes of the database file, its write-ahead log and its shared-memory index, e.g. '9.1 GB'.</comment>
+  </data>
+  <data name="Files_DatabaseToastTitle" xml:space="preserve">
+    <value>Disk Activity Monitor डेटाबेस बड़ा हो गया है</value>
+    <comment>Title of the Windows notification about the size of the monitoring database.</comment>
+  </data>
+  <data name="Files_Compacting" xml:space="preserve">
+    <value>कॉम्पैक्ट हो रहा है...</value>
+    <comment>Button text while the database is being compacted. Keep short.</comment>
+  </data>
+  <data name="Files_Rebuilding" xml:space="preserve">
+    <value>डेटाबेस फिर से बनाया जा रहा है। बड़ी फ़ाइल पर इसमें कई मिनट लग सकते हैं।</value>
+    <comment>Detail line in the database-size dialog during compaction.</comment>
+  </data>
+  <data name="Files_CompactionComplete" xml:space="preserve">
+    <value>कॉम्पैक्शन पूरा हुआ</value>
+    <comment>Title of the database-size dialog after a successful compaction.</comment>
+  </data>
+  <data name="Files_CompactionFailed" xml:space="preserve">
+    <value>कॉम्पैक्शन विफल रहा</value>
+    <comment>Title of the database-size dialog after a failed compaction.</comment>
+  </data>
+  <data name="Files_CompactionReclaimed" xml:space="preserve">
+    <value>{0} जगह वापस मिली। डेटाबेस का आकार अब {1} है।</value>
+    <comment>Message after a successful compaction. {0} = space freed, e.g. '2.1 GB'; {1} = new database size, e.g. '7.9 GB'.</comment>
+  </data>
+  <data name="Files_CompactionError" xml:space="preserve">
+    <value>डेटाबेस कॉम्पैक्ट नहीं किया जा सका: {0}</value>
+    <comment>Message after a failed compaction. {0} = error message (may be in English).</comment>
+  </data>
+  <data name="Files_DatabaseCurrentSize" xml:space="preserve">
+    <value>अभी डिस्क पर {0} है।</value>
+    <comment>Caption beside the database-size threshold in Settings. {0} = current database size, e.g. '1.3 GB'.</comment>
+  </data>
+  <data name="Files_CompactDatabaseTitle" xml:space="preserve">
+    <value>निगरानी डेटाबेस कॉम्पैक्ट करें</value>
+    <comment>Title of the database dialog opened with 'Compact database now' in Settings.</comment>
+  </data>
+  <data name="Files_CompactDatabaseMessage" xml:space="preserve">
+    <value>डेटाबेस का आकार {0} है। कॉम्पैक्ट करने से फ़ाइल फिर से बनाई जाती है और समाप्त इतिहास से ख़ाली हुई जगह वापस मिल जाती है।</value>
+    <comment>Message of the database dialog opened from Settings. {0} = database size, e.g. '1.3 GB'.</comment>
+  </data>
+  <data name="Suspend_Duration5Minutes" xml:space="preserve">
+    <value>5 मिनट</value>
+    <comment>Item in the 'Snooze for' and 'Suspend for' selection boxes of notifications and in the dashboard's snooze menu. Keep short.</comment>
+  </data>
+  <data name="Suspend_Duration15Minutes" xml:space="preserve">
+    <value>15 मिनट</value>
+    <comment>Item in the 'Suspend for' selection box of notifications. Keep short.</comment>
+  </data>
+  <data name="Suspend_Duration30Minutes" xml:space="preserve">
+    <value>30 मिनट</value>
+    <comment>Item in the 'Snooze for' and 'Suspend for' selection boxes of notifications and in the dashboard's snooze menu. Keep short.</comment>
+  </data>
+  <data name="Suspend_Duration1Hour" xml:space="preserve">
+    <value>1 घंटा</value>
+    <comment>Item in the 'Snooze for' and 'Suspend for' selection boxes of notifications and in the dashboard's snooze menu. Keep short.</comment>
+  </data>
+  <data name="Suspend_Duration1Day" xml:space="preserve">
+    <value>1 दिन</value>
+    <comment>Item in the 'Snooze for' selection box of notifications and in the dashboard's snooze menu. Keep short.</comment>
+  </data>
+  <data name="Suspend_Duration1Week" xml:space="preserve">
+    <value>1 सप्ताह</value>
+    <comment>Item in the 'Snooze for' selection box of notifications and in the dashboard's snooze menu. Keep short.</comment>
+  </data>
+  <data name="Suspend_UntilIResumeIt" xml:space="preserve">
+    <value>जब तक मैं फिर से शुरू न करूँ</value>
+    <comment>Last item in the 'Suspend for' selection box of notifications: the process stays suspended until the user resumes it. Keep short.</comment>
+  </data>
+  <data name="Suspend_GateTimeout" xml:space="preserve">
+    <value>किसी अन्य निलंबन या फिर से शुरू करने की प्रक्रिया पूरी होने की प्रतीक्षा में समय समाप्त हो गया।</value>
+    <comment>Error shown in the dashboard after 'Could not resume ...:' when another suspend or resume kept the process list locked too long.</comment>
+  </data>
+  <data name="Toast_SnoozeFor" xml:space="preserve">
+    <value>स्नूज़ अवधि</value>
+    <comment>Title of the duration selection box in an alert notification. Keep short.</comment>
+  </data>
+  <data name="Toast_SuspendFor" xml:space="preserve">
+    <value>निलंबन अवधि</value>
+    <comment>Title of the duration selection box in a notification that offers to suspend a process. Keep short.</comment>
+  </data>
+  <data name="Toast_SuspendProcess" xml:space="preserve">
+    <value>{0} निलंबित करें</value>
+    <comment>Notification button that suspends the process. {0} = process name, e.g. 'HandBrake'. Keep short.</comment>
+  </data>
+  <data name="Toast_SnoozeProcess" xml:space="preserve">
+    <value>{0} स्नूज़ करें</value>
+    <comment>Notification button that silences alerts for one process. {0} = process name, e.g. 'HandBrake'. Keep short.</comment>
+  </data>
+  <data name="Toast_SnoozeThisDisk" xml:space="preserve">
+    <value>यह डिस्क स्नूज़ करें</value>
+    <comment>Notification button on a drive endurance warning that silences it for the chosen time. Keep short.</comment>
+  </data>
+  <data name="Toast_SnoozeAllAlerts" xml:space="preserve">
+    <value>सभी अलर्ट स्नूज़ करें</value>
+    <comment>Notification button that silences every alert for the chosen time. Keep short.</comment>
+  </data>
+  <data name="Toast_Dismiss" xml:space="preserve">
+    <value>ख़ारिज करें</value>
+    <comment>Notification button that dismisses the alert or warning. Keep short.</comment>
+  </data>
+  <data name="Toast_SuspendNow" xml:space="preserve">
+    <value>अभी निलंबित करें</value>
+    <comment>Notification button that confirms suspending a process for an auto-suspend rule. Keep short.</comment>
+  </data>
+  <data name="Toast_Ignore" xml:space="preserve">
+    <value>अनदेखा करें</value>
+    <comment>Notification button that declines suspending a process. Keep short.</comment>
+  </data>
+  <data name="Toast_Resume" xml:space="preserve">
+    <value>फिर से शुरू करें</value>
+    <comment>Notification button that resumes a suspended process. Keep short.</comment>
+  </data>
+  <data name="Toast_HighWritesTitle" xml:space="preserve">
+    <value>उच्च तार्किक लेखन: {0}</value>
+    <comment>Notification title when one process writes more than its hourly limit. {0} = process name, e.g. 'HandBrake'.</comment>
+  </data>
+  <data name="Toast_HighCombinedWritesTitle" xml:space="preserve">
+    <value>उच्च संयुक्त तार्किक लेखन</value>
+    <comment>Notification title when all processes together write more than their hourly limit.</comment>
+  </data>
+  <data name="Toast_WriteWindows" xml:space="preserve">
+    <value>5 मि: {0}, 15 मि: {1}, 30 मि: {2}, 24 घं: {3}</value>
+    <comment>Start of several notification texts: amount written in the last 5 minutes, 15 minutes, 30 minutes and 24 hours. {0}-{3} = sizes, e.g. '1.2 GB'. Keep it compact; m = minutes, h = hours.</comment>
+  </data>
+  <data name="Toast_HourLimitBody" xml:space="preserve">
+    <value>{0}। 1 घंटे की सीमा: {1}।</value>
+    <comment>Notification text for an hourly write alert. {0} = the recent-writes summary (Toast_WriteWindows); {1} = hourly limit, e.g. '5 GB'. 1h = one hour.</comment>
+  </data>
+  <data name="Toast_DayLimitBody" xml:space="preserve">
+    <value>{0}। 24 घंटे की सीमा: {1}।</value>
+    <comment>Notification text for a daily drive-write warning. {0} = the recent-writes summary (Toast_WriteWindows); {1} = daily limit, e.g. '100 GB'. 24h = 24 hours.</comment>
+  </data>
+  <data name="Toast_DayCriticalLimitBody" xml:space="preserve">
+    <value>{0}। 24 घंटे की गंभीर सीमा: {1}।</value>
+    <comment>Notification text when a drive passes its critical daily write limit. {0} = the recent-writes summary (Toast_WriteWindows); {1} = critical daily limit, e.g. '250 GB'.</comment>
+  </data>
+  <data name="Toast_SsdWearBody" xml:space="preserve">
+    <value>उपयोग की गई SMART सहनशक्ति: {0:0.#}% (चेतावनी {1:0.#}%)। डेटा का बैकअप लें और ड्राइव बदलने की योजना बनाएँ।</value>
+    <comment>Notification text for an SSD wear alert. {0} = percentage of rated endurance used, e.g. '92'; {1} = warning threshold percentage, e.g. '85'. SMART is a technology name.</comment>
+  </data>
+  <data name="Toast_ProjectedLifeBody" xml:space="preserve">
+    <value>अनुमानित जीवनकाल: हाल की लेखन दर पर ~{0}।</value>
+    <comment>Notification text for a drive endurance projection. {0} = remaining time, e.g. '3.2 years' or '6 months' (Toast_Years, Toast_Months, Toast_OneMonth). ~ means approximately.</comment>
+  </data>
+  <data name="Toast_ProjectedLifeUnknownBody" xml:space="preserve">
+    <value>अनुमानित जीवनकाल: हाल की लेखन दर पर ~अज्ञात समय।</value>
+    <comment>Notification text for a drive endurance projection when the remaining time cannot be estimated.</comment>
+  </data>
+  <data name="Toast_UnknownTime" xml:space="preserve">
+    <value>अज्ञात समय</value>
+    <comment>Remaining drive life when it cannot be estimated, as a phrase inside a sentence.</comment>
+  </data>
+  <data name="Toast_Years" xml:space="preserve">
+    <value>{0:0.0} वर्ष</value>
+    <comment>Remaining drive life in a notification. {0} = number of years, 1 or more, e.g. '3.2'.</comment>
+  </data>
+  <data name="Toast_OneMonth" xml:space="preserve">
+    <value>1 महीना</value>
+    <comment>Remaining drive life of one month in a notification.</comment>
+  </data>
+  <data name="Toast_Months" xml:space="preserve">
+    <value>{0} महीने</value>
+    <comment>Remaining drive life in a notification. {0} = number of months, 2 to 12.</comment>
+  </data>
+  <data name="Toast_ControllerErrorBody" xml:space="preserve">
+    <value>Windows ने {0:0} Disk इवेंट 11 त्रुटि लॉग की। डेटा का बैकअप लें; केबल, पोर्ट, पावर, एनक्लोज़र या कंट्रोलर जाँचें।</value>
+    <comment>Notification text when Windows logged one storage controller error. {0} = 1. 'Disk event 11' names the Windows event (source Disk, ID 11).</comment>
+  </data>
+  <data name="Toast_ControllerErrorsBody" xml:space="preserve">
+    <value>Windows ने {0:0} Disk इवेंट 11 त्रुटियाँ लॉग कीं। डेटा का बैकअप लें; केबल, पोर्ट, पावर, एनक्लोज़र या कंट्रोलर जाँचें।</value>
+    <comment>Notification text when Windows logged several storage controller errors. {0} = number of errors, e.g. '3'. 'Disk event 11' names the Windows event (source Disk, ID 11).</comment>
+  </data>
+  <data name="Toast_SuspendConfirmBody" xml:space="preserve">
+    <value>{0}। 1 घंटे की सीमा: {1:0.#} GB। निलंबित करें?</value>
+    <comment>Notification text asking whether to suspend a process. {0} = the recent-writes summary (Toast_WriteWindows); {1} = hourly limit in GB, e.g. '5'.</comment>
+  </data>
+  <data name="Toast_SuspendedTitle" xml:space="preserve">
+    <value>{0} निलंबित</value>
+    <comment>Notification title after an auto-suspend rule suspended a process. {0} = process name, e.g. 'HandBrake'.</comment>
+  </data>
+  <data name="Toast_AutoSuspendedTimedBody" xml:space="preserve">
+    <value>{0}। 1 घंटे की सीमा: {1:0.#} GB। {2} मि में फिर से शुरू होगा।</value>
+    <comment>Notification text after an auto-suspend. {0} = the recent-writes summary (Toast_WriteWindows); {1} = hourly limit in GB, e.g. '5'; {2} = minutes until the process resumes automatically, e.g. '30'.</comment>
+  </data>
+  <data name="Toast_AutoSuspendedManualBody" xml:space="preserve">
+    <value>{0}। 1 घंटे की सीमा: {1:0.#} GB। मैन्युअल रूप से फिर से शुरू करें।</value>
+    <comment>Notification text after an auto-suspend that lasts until the user resumes the process. {0} = the recent-writes summary (Toast_WriteWindows); {1} = hourly limit in GB, e.g. '5'.</comment>
+  </data>
+  <data name="Toast_CouldNotSuspendTitle" xml:space="preserve">
+    <value>{0} को निलंबित नहीं किया जा सका</value>
+    <comment>Notification title when Windows refused to suspend a process. {0} = process name, e.g. 'HandBrake'.</comment>
+  </data>
+  <data name="Toast_AccessDeniedBody" xml:space="preserve">
+    <value>लेखन सीमा पार हो गई; पहुँच अस्वीकृत। व्यवस्थापक अधिकार आवश्यक हो सकते हैं।</value>
+    <comment>Notification text when Windows refused to suspend a process. Elevation = running as administrator.</comment>
+  </data>
+  <data name="Toast_NotSuspendedTitle" xml:space="preserve">
+    <value>{0} निलंबित नहीं</value>
+    <comment>Notification title when a process could not be suspended or was released again. {0} = process name, e.g. 'HandBrake'.</comment>
+  </data>
+  <data name="Toast_ProcessExitedBody" xml:space="preserve">
+    <value>लेखन सीमा पार हो गई, लेकिन प्रोसेस पहले ही बंद हो चुका था।</value>
+    <comment>Notification text when a process exited before it could be suspended.</comment>
+  </data>
+  <data name="Toast_StillSuspendedTitle" xml:space="preserve">
+    <value>{0} अभी भी निलंबित</value>
+    <comment>Notification title when some instances of a process could not be resumed after the suspension interval. {0} = process name, e.g. 'HandBrake'.</comment>
+  </data>
+  <data name="Toast_ResumePartialBody" xml:space="preserve">
+    <value>निलंबन समाप्त हुआ। फिर से शुरू किए गए इंस्टेंस: {0}; फिर से शुरू नहीं हो सके और सूची में बने हुए: {1}; DAM हर 5 मिनट में फिर से प्रयास करता है।</value>
+    <comment>Notification text. {0} = number of process instances resumed, e.g. '2'; {1} = number still suspended, e.g. '1'. DAM = Disk Activity Monitor.</comment>
+  </data>
+  <data name="Toast_ResumeFailedBody" xml:space="preserve">
+    <value>निलंबन समाप्त हुआ। फिर से शुरू नहीं हो सके और सूची में बने हुए इंस्टेंस: {0}; DAM हर 5 मिनट में फिर से प्रयास करता है।</value>
+    <comment>Notification text. {0} = number of process instances still suspended, e.g. '1'. DAM = Disk Activity Monitor.</comment>
+  </data>
+  <data name="Toast_ResumedTitle" xml:space="preserve">
+    <value>{0} फिर से शुरू किया गया</value>
+    <comment>Notification title when a suspension interval ended and the process runs again. {0} = process name, e.g. 'HandBrake'.</comment>
+  </data>
+  <data name="Toast_ResumedBody" xml:space="preserve">
+    <value>निलंबन समाप्त हुआ; प्रोसेस अपने-आप फिर से शुरू किया गया।</value>
+    <comment>Notification text when a suspension interval ended.</comment>
+  </data>
+  <data name="Toast_NoLongerSuspendedTitle" xml:space="preserve">
+    <value>{0} अब निलंबित नहीं</value>
+    <comment>Notification title when a suspension interval ended but the process had already exited or been resumed. {0} = process name, e.g. 'HandBrake'.</comment>
+  </data>
+  <data name="Toast_NoLongerSuspendedBody" xml:space="preserve">
+    <value>निलंबन समाप्त हुआ; प्रोसेस बंद हो गया था या पहले ही फिर से शुरू किया जा चुका था।</value>
+    <comment>Notification text when a suspension interval ended.</comment>
+  </data>
+  <data name="Toast_NotRecordedReleasedBody" xml:space="preserve">
+    <value>DAM निलंबन को अपने डेटाबेस में सहेज नहीं सका, इसलिए उसने प्रोसेस को फिर से शुरू कर दिया।</value>
+    <comment>Notification text (title Toast_NotSuspendedTitle). DAM = Disk Activity Monitor.</comment>
+  </data>
+  <data name="Toast_StillSuspendedRecordedTitle" xml:space="preserve">
+    <value>{0} अभी भी निलंबित है</value>
+    <comment>Notification title when a suspension could not be saved at first and the process stays suspended. {0} = process name, e.g. 'HandBrake'.</comment>
+  </data>
+  <data name="Toast_NotRecordedListedBody" xml:space="preserve">
+    <value>DAM शुरू में निलंबन को न तो सहेज सका और न ही पूर्ववत कर सका। PID {0} अब निलंबित के रूप में सूचीबद्ध है; इसे डैशबोर्ड से फिर से शुरू करें।</value>
+    <comment>Notification text. {0} = comma-separated Windows process IDs, e.g. '4812, 5120'. DAM = Disk Activity Monitor.</comment>
+  </data>
+  <data name="Toast_SuspendedWithoutRecordTitle" xml:space="preserve">
+    <value>{0} बिना रिकॉर्ड के निलंबित है</value>
+    <comment>Notification title when a process stays suspended but the app could not record it. {0} = process name, e.g. 'HandBrake'.</comment>
+  </data>
+  <data name="Toast_NotRecordedStrandedBody" xml:space="preserve">
+    <value>DAM निलंबन को न तो सहेज सका और न ही पूर्ववत कर सका, इसलिए वह PID {0} को फिर से शुरू नहीं कर सकता। इसे संसाधन मॉनिटर में फिर से शुरू करें (राइट-क्लिक &gt; प्रक्रिया फिर से शुरू करें) या इसे पुनः प्रारंभ करें।</value>
+    <comment>Notification text. {0} = comma-separated Windows process IDs, e.g. '4812, 5120'. DAM = Disk Activity Monitor. 'Resource Monitor' and 'Resume Process' are the names Windows shows; use the names of the Windows version in your language.</comment>
+  </data>
+  <data name="Tray_OpenDashboard" xml:space="preserve">
+    <value>डैशबोर्ड खोलें</value>
+    <comment>Command in the tray icon's right-click menu.</comment>
+  </data>
+  <data name="Tray_OpenDataFolder" xml:space="preserve">
+    <value>डेटा फ़ोल्डर खोलें</value>
+    <comment>Command in the tray icon's right-click menu that opens the folder holding the database and logs.</comment>
+  </data>
+  <data name="Tray_Exit" xml:space="preserve">
+    <value>बाहर निकलें</value>
+    <comment>Command in the tray icon's right-click menu that closes the app.</comment>
+  </data>
+  <data name="Tray_TooltipWrittenToday" xml:space="preserve">
+    <value>{0} आज: {1} लिखा गया</value>
+    <comment>Second line of the tray icon tooltip, under 'Disk Activity Monitor'. {0} = drive letter(s) or drive name, e.g. 'C:'; {1} = amount written today, e.g. '12.4 GB'. Windows cuts the whole tooltip at 63 characters, so keep it short.</comment>
+  </data>
+  <data name="Updates_ChecksDisabledTitle" xml:space="preserve">
+    <value>अपडेट जाँच अक्षम है</value>
+    <comment>Title of the application update dialog.</comment>
+  </data>
+  <data name="Updates_ChecksDisabledMessage" xml:space="preserve">
+    <value>सेटिंग्स &gt; अपडेट में "स्वचालित" या "केवल मेरे पूछने पर" चुनें, सेटिंग्स सहेजें और फिर से प्रयास करें।</value>
+    <comment>Message in the application update dialog. 'Automatic' and 'Only when I ask' are options of the update-check setting and 'Settings &gt; Updates' is its section; use the same translations as there.</comment>
+  </data>
+  <data name="Updates_CheckingTitle" xml:space="preserve">
+    <value>अपडेट की जाँच की जा रही है</value>
+    <comment>Title of the application update dialog while it checks GitHub.</comment>
+  </data>
+  <data name="Updates_CheckingMessage" xml:space="preserve">
+    <value>GitHub से आधिकारिक Disk Activity Monitor रिलीज़ पढ़ी जा रही है...</value>
+    <comment>Message in the application update dialog while it checks GitHub.</comment>
+  </data>
+  <data name="Updates_CheckFailedTitle" xml:space="preserve">
+    <value>अपडेट जाँच पूरी नहीं हुई</value>
+    <comment>Title of the application update dialog.</comment>
+  </data>
+  <data name="Updates_CheckFailedMessage" xml:space="preserve">
+    <value>Disk Activity Monitor आधिकारिक GitHub रिलीज़ जानकारी नहीं पढ़ सका। अपना कनेक्शन जाँचें और फिर से प्रयास करें।</value>
+    <comment>Message in the application update dialog.</comment>
+  </data>
+  <data name="Updates_UpToDateTitle" xml:space="preserve">
+    <value>Disk Activity Monitor अद्यतित है</value>
+    <comment>Title of the application update dialog.</comment>
+  </data>
+  <data name="Updates_UpToDateMessage" xml:space="preserve">
+    <value>आप संस्करण {0} चला रहे हैं, जो नवीनतम आधिकारिक रिलीज़ है।</value>
+    <comment>Message in the application update dialog. {0} = installed version, e.g. '1.4.2'.</comment>
+  </data>
+  <data name="Updates_UnverifiedTitle" xml:space="preserve">
+    <value>अपडेट इंस्टॉलर सत्यापित नहीं किया जा सका</value>
+    <comment>Title of the application update dialog.</comment>
+  </data>
+  <data name="Updates_UnverifiedMessage" xml:space="preserve">
+    <value>संस्करण {0} उपलब्ध है, लेकिन GitHub ने मान्य SHA-256 मेटाडेटा वाला, आपके आर्किटेक्चर से मेल खाने वाला ठीक एक इंस्टॉलर नहीं दिया। कुछ भी डाउनलोड नहीं किया गया।</value>
+    <comment>Message in the application update dialog. {0} = newest version, e.g. '1.5.0'. SHA-256 is a technical name.</comment>
+  </data>
+  <data name="Updates_AvailableTitle" xml:space="preserve">
+    <value>Disk Activity Monitor {0} उपलब्ध है</value>
+    <comment>Title of the application update dialog. {0} = new version, e.g. '1.5.0'.</comment>
+  </data>
+  <data name="Updates_AvailableMessage" xml:space="preserve">
+    <value>आप {0} चला रहे हैं। आपके आर्किटेक्चर से मेल खाने वाला इंस्टॉलर {1} MB का है और उसके साथ GitHub SHA-256 डाइजेस्ट है।</value>
+    <comment>Message in the application update dialog. {0} = installed version, e.g. '1.4.2'; {1} = installer size in MB, e.g. '42.5'.</comment>
+  </data>
+  <data name="Updates_NoReleaseNotes" xml:space="preserve">
+    <value>कोई रिलीज़ नोट्स नहीं दिए गए।</value>
+    <comment>Shown in the release notes box of the application update dialog when the release has none.</comment>
+  </data>
+  <data name="Updates_Downloading" xml:space="preserve">
+    <value>{0} डाउनलोड किया जा रहा है...</value>
+    <comment>Status line in the application update dialog. {0} = installer file name, e.g. 'DiskActivityMonitor-1.5.0-x64.msi'.</comment>
+  </data>
+  <data name="Updates_DownloadProgress" xml:space="preserve">
+    <value>{1} MB में से {0} डाउनलोड हुआ</value>
+    <comment>Progress line in the application update dialog. {0} = megabytes downloaded, e.g. '12.5'; {1} = total megabytes, e.g. '42.5'.</comment>
+  </data>
+  <data name="Updates_DownloadVerificationFailed" xml:space="preserve">
+    <value>डाउनलोड किया गया इंस्टॉलर अंतिम आकार या SHA-256 सत्यापन में विफल रहा और उसे हटा दिया गया।</value>
+    <comment>Status line in the application update dialog.</comment>
+  </data>
+  <data name="Updates_DownloadComplete" xml:space="preserve">
+    <value>डाउनलोड पूरा हुआ। GitHub आकार और SHA-256 सत्यापन सफल रहा।</value>
+    <comment>Status line in the application update dialog.</comment>
+  </data>
+  <data name="Updates_InstallAndExit" xml:space="preserve">
+    <value>इंस्टॉल करें और बाहर निकलें</value>
+    <comment>Main button of the application update dialog once the installer is downloaded. Keep short.</comment>
+  </data>
+  <data name="Updates_DownloadCanceled" xml:space="preserve">
+    <value>डाउनलोड रद्द किया गया।</value>
+    <comment>Status line in the application update dialog.</comment>
+  </data>
+  <data name="Updates_Reverifying" xml:space="preserve">
+    <value>लॉन्च से पहले इंस्टॉलर को फिर से सत्यापित किया जा रहा है...</value>
+    <comment>Status line in the application update dialog.</comment>
+  </data>
+  <data name="Updates_InstallerMismatch" xml:space="preserve">
+    <value>इंस्टॉलर अब GitHub के आकार और SHA-256 मेटाडेटा से मेल नहीं खाता। इसे हटा दिया गया और लॉन्च नहीं किया गया।</value>
+    <comment>Status line in the application update dialog.</comment>
+  </data>
+  <data name="Updates_InstallerNotStarted" xml:space="preserve">
+    <value>अपडेट इंस्टॉलर शुरू नहीं हुआ। Disk Activity Monitor खुला रहेगा।</value>
+    <comment>Status line in the application update dialog.</comment>
+  </data>
+  <data name="Updates_InstallerStartFailed" xml:space="preserve">
+    <value>अपडेट इंस्टॉलर शुरू नहीं हुआ: {0}</value>
+    <comment>Status line in the application update dialog. {0} = error message from the system (may be in English).</comment>
+  </data>
+  <data name="Updates_SkippedVersion" xml:space="preserve">
+    <value>संस्करण {0} छोड़ा गया।</value>
+    <comment>Status line under Settings &gt; Updates after 'Skip this version'. {0} = skipped version, e.g. '1.5.0'.</comment>
+  </data>
+  <data name="Updates_ChooseModeFirst" xml:space="preserve">
+    <value>"स्वचालित" या "केवल मेरे पूछने पर" चुनें, फिर जाँच करने से पहले सेटिंग्स सहेजें।</value>
+    <comment>Status line under Settings &gt; Updates when 'Check now' is clicked while checks are off. 'Automatic' and 'Only when I ask' are options of the update-check setting; use the same translations as there.</comment>
+  </data>
+  <data name="Main_ChooseColorFor" xml:space="preserve">
+    <value>{0} के लिए रंग चुनें</value>
+    <comment>Screen-reader name of the color button on each row of the Configure chart dialog. {0} = chart series name, e.g. "C: read" or "Average".</comment>
+  </data>
+  <data name="Main_ProcessRowAutomationName" xml:space="preserve">
+    <value>{0}, {1} लिखा गया। फ़ाइलें दिखाएँ</value>
+    <comment>Screen-reader name of a row in the "Top application write requests" list; activating it opens the per-file breakdown. {0} = process name, e.g. "chrome"; {1} = amount written, e.g. "1.2 GB".</comment>
+  </data>
+  <data name="Main_IncludeDiskInFileActivity" xml:space="preserve">
+    <value>{0} को फ़ाइल गतिविधि में शामिल करें</value>
+    <comment>Screen-reader name of a disk filter check box in the file activity view. {0} = drive name, e.g. "C:  (Samsung SSD 980)".</comment>
+  </data>
+  <data name="Main_LiveTailThisFile" xml:space="preserve">
+    <value>इस फ़ाइल को लाइव टेल करें</value>
+    <comment>Tooltip of the eye button on a file row in the per-file breakdown; it streams new lines of the file as they are written.</comment>
+  </data>
+  <data name="Main_FileTypeCannotBeTailed" xml:space="preserve">
+    <value>यह फ़ाइल प्रकार बाइनरी एक्सटेंशन सूची में है, इसलिए इसे टेक्स्ट के रूप में टेल नहीं किया जा सकता</value>
+    <comment>Tooltip of the disabled eye (live tail) button on a file row whose extension is configured as binary.</comment>
+  </data>
+  <data name="Main_LiveTailFile" xml:space="preserve">
+    <value>{0} को लाइव टेल करें</value>
+    <comment>Screen-reader name of the eye (live tail) button on a file row. {0} = file name, e.g. "app.log".</comment>
+  </data>
+  <data name="Main_CopyFullPathFor" xml:space="preserve">
+    <value>{0} का पूरा पथ कॉपी करें</value>
+    <comment>Screen-reader name of the copy-path button on a file row. {0} = file name, e.g. "app.log".</comment>
+  </data>
+  <data name="Main_OpenContainingFolderFor" xml:space="preserve">
+    <value>{0} का संबंधित फ़ोल्डर खोलें</value>
+    <comment>Screen-reader name of the open-folder button on a file row. {0} = file name, e.g. "app.log".</comment>
+  </data>
+  <data name="Main_FindProcessesHoldingFileOpen" xml:space="preserve">
+    <value>{0} को खोलकर रखने वाले प्रोसेस खोजें</value>
+    <comment>Screen-reader name of the handle-trace button on a file row. {0} = file name, e.g. "app.log".</comment>
+  </data>
+  <data name="Main_DeleteFileNamed" xml:space="preserve">
+    <value>{0} हटाएँ</value>
+    <comment>Screen-reader name of the delete button on a file row. {0} = file name, e.g. "app.log".</comment>
+  </data>
+  <data name="Main_RangeLastMinute" xml:space="preserve">
+    <value>पिछला मिनट</value>
+    <comment>Item in the time-range drop-down of "Top application write requests" (150 px wide; keep short).</comment>
+  </data>
+  <data name="Main_RangeLast5Minutes" xml:space="preserve">
+    <value>पिछले 5 मिनट</value>
+    <comment>Item in the time-range drop-down of "Top application write requests" (150 px wide; keep short).</comment>
+  </data>
+  <data name="Main_RangeLast15Minutes" xml:space="preserve">
+    <value>पिछले 15 मिनट</value>
+    <comment>Item in the time-range drop-down of "Top application write requests" (150 px wide; keep short).</comment>
+  </data>
+  <data name="Main_RangeLast30Minutes" xml:space="preserve">
+    <value>पिछले 30 मिनट</value>
+    <comment>Item in the time-range drop-down of "Top application write requests" (150 px wide; keep short).</comment>
+  </data>
+  <data name="Main_RangeLastHour" xml:space="preserve">
+    <value>पिछला घंटा</value>
+    <comment>Item in the time-range drop-down of "Top application write requests" (150 px wide; keep short).</comment>
+  </data>
+  <data name="Main_RangeLast3Hours" xml:space="preserve">
+    <value>पिछले 3 घंटे</value>
+    <comment>Item in the time-range drop-down of "Top application write requests" (150 px wide; keep short).</comment>
+  </data>
+  <data name="Main_RangeLast6Hours" xml:space="preserve">
+    <value>पिछले 6 घंटे</value>
+    <comment>Item in the time-range drop-down of "Top application write requests" (150 px wide; keep short).</comment>
+  </data>
+  <data name="Main_RangeLast12Hours" xml:space="preserve">
+    <value>पिछले 12 घंटे</value>
+    <comment>Item in the time-range drop-down of "Top application write requests" (150 px wide; keep short).</comment>
+  </data>
+  <data name="Main_RangeLast24Hours" xml:space="preserve">
+    <value>पिछले 24 घंटे</value>
+    <comment>Item in the time-range drop-down of "Top application write requests" (150 px wide; keep short). Also starts the subtitle of the per-file breakdown.</comment>
+  </data>
+  <data name="Main_RangePastWeek" xml:space="preserve">
+    <value>पिछला सप्ताह</value>
+    <comment>Item in the time-range drop-down of "Top application write requests" (150 px wide; keep short).</comment>
+  </data>
+  <data name="Main_RangePast2Weeks" xml:space="preserve">
+    <value>पिछले 2 सप्ताह</value>
+    <comment>Item in the time-range drop-down of "Top application write requests" (150 px wide; keep short).</comment>
+  </data>
+  <data name="Main_RangePastMonth" xml:space="preserve">
+    <value>पिछला महीना</value>
+    <comment>Item in the time-range drop-down of "Top application write requests" (150 px wide; keep short).</comment>
+  </data>
+  <data name="Main_RangePast6Months" xml:space="preserve">
+    <value>पिछले 6 महीने</value>
+    <comment>Item in the time-range drop-down of "Top application write requests" (150 px wide; keep short).</comment>
+  </data>
+  <data name="Main_RangePastYear" xml:space="preserve">
+    <value>पिछला वर्ष</value>
+    <comment>Item in the time-range drop-down of "Top application write requests" (150 px wide; keep short).</comment>
+  </data>
+  <data name="Main_TimesShownInLocalTime" xml:space="preserve">
+    <value>समय स्थानीय समय ({0}) में दिखाए गए हैं</value>
+    <comment>Caption under the "Total written over time" chart title. {0} = Windows time zone id, shown as is, e.g. "Pacific Standard Time".</comment>
+  </data>
+  <data name="Main_PanelWrittenToday" xml:space="preserve">
+    <value>आज लिखा गया</value>
+    <comment>Title a dashboard card shows while it is collapsed (the "WRITTEN TODAY" summary card); also used in the card's Expand/Collapse button name.</comment>
+  </data>
+  <data name="Main_PanelLast24Hours" xml:space="preserve">
+    <value>पिछले 24 घंटे</value>
+    <comment>Title a dashboard card shows while it is collapsed (the "LAST 24 HOURS" summary card); also used in the card's Expand/Collapse button name.</comment>
+  </data>
+  <data name="Main_PanelLast7Days" xml:space="preserve">
+    <value>पिछले 7 दिन</value>
+    <comment>Title a dashboard card shows while it is collapsed (the "LAST 7 DAYS" summary card); also used in the card's Expand/Collapse button name.</comment>
+  </data>
+  <data name="Main_PanelSsdEndurance" xml:space="preserve">
+    <value>SSD सहनशक्ति</value>
+    <comment>Title the SSD endurance cards show while collapsed; also used in the card's Expand/Collapse button name.</comment>
+  </data>
+  <data name="Main_PanelDiskThroughput" xml:space="preserve">
+    <value>डिस्क थ्रूपुट</value>
+    <comment>Title the "Disk throughput (MB/s)" card shows while collapsed; also used in the card's Expand/Collapse button name.</comment>
+  </data>
+  <data name="Main_CollapsePanel" xml:space="preserve">
+    <value>{0} संक्षिप्त करें</value>
+    <comment>Tooltip and screen-reader name of the chevron button at the top right of an expanded dashboard card. {0} = card title, e.g. "Alert center".</comment>
+  </data>
+  <data name="Main_ExpandPanel" xml:space="preserve">
+    <value>{0} विस्तृत करें</value>
+    <comment>Tooltip and screen-reader name of the chevron button of a collapsed dashboard card. {0} = card title, e.g. "Alert center".</comment>
+  </data>
+  <data name="Main_AllDisks" xml:space="preserve">
+    <value>सभी डिस्क</value>
+    <comment>First entry of the "Disk" drop-down at the top of the dashboard; shows every drive combined.</comment>
+  </data>
+  <data name="Main_NoDisksDetected" xml:space="preserve">
+    <value>अभी तक कोई डिस्क नहीं मिली - कलेक्टर सेवा शुरू करें।</value>
+    <comment>Subtitle under the app name in the dashboard header when the database has no drives yet.</comment>
+  </data>
+  <data name="Main_MediaUnknown" xml:space="preserve">
+    <value>अज्ञात मीडिया</value>
+    <comment>Media type shown in a drive picker entry when Windows does not report whether the drive is an SSD or HDD (in place of "SSD", "HDD" or "Optane/SCM").</comment>
+  </data>
+  <data name="Main_DiskChoice" xml:space="preserve">
+    <value>{0}  -  {1}</value>
+    <comment>Entry in the dashboard "Disk" drop-down and the tray-tooltip drive picker in Settings. {0} = drive name, e.g. "C:  (Samsung SSD 980)"; {1} = media type, e.g. "SSD".</comment>
+  </data>
+  <data name="Main_DiskChoiceNotConnected" xml:space="preserve">
+    <value>{0}  -  {1}  -  कनेक्ट नहीं है</value>
+    <comment>Entry in the dashboard "Disk" drop-down and the tray-tooltip drive picker for a drive that is recorded but not attached now. {0} = drive name, e.g. "E:  (WD Elements)"; {1} = media type, e.g. "HDD".</comment>
+  </data>
+  <data name="Main_ChartAverage" xml:space="preserve">
+    <value>औसत</value>
+    <comment>Bar label in the "Disk throughput" chart and series name in its Configure chart dialog (short).</comment>
+  </data>
+  <data name="Main_ChartMedian" xml:space="preserve">
+    <value>माध्यिका</value>
+    <comment>Bar label in the "Disk throughput" chart and series name in its Configure chart dialog (short).</comment>
+  </data>
+  <data name="Main_ChartPeak" xml:space="preserve">
+    <value>शिखर</value>
+    <comment>Bar label in the "Disk throughput" chart and series name in its Configure chart dialog (short).</comment>
+  </data>
+  <data name="Main_MonitoringCoverage" xml:space="preserve">
+    <value>निगरानी कवरेज: {0:0.#}% ({2:N0} में से {1:N0} मि)।</value>
+    <comment>Coverage line under the "Disk throughput" chart. {0} = share of the period the collector was running, e.g. 97.5; {1} = monitored minutes, e.g. 1,404; {2} = minutes in the selected period, e.g. 1,440. Keep the format specifiers.</comment>
+  </data>
+  <data name="Main_NoMonitoredThroughput" xml:space="preserve">
+    <value>अभी तक कोई मॉनिटर किया गया थ्रूपुट उपलब्ध नहीं है।</value>
+    <comment>Sentence appended after the monitoring coverage line under the "Disk throughput" chart when nothing has been recorded in the period.</comment>
+  </data>
+  <data name="Main_CalendarAverageWithheld" xml:space="preserve">
+    <value>औसत और माध्यिका प्रति मॉनिटर किए गए मिनट के आधार पर हैं; कैलेंडर औसत नहीं दिखाया गया है।</value>
+    <comment>Sentence appended after the monitoring coverage line under the "Disk throughput" chart when coverage is too low for a calendar average.</comment>
+  </data>
+  <data name="Main_CalendarAverage" xml:space="preserve">
+    <value>कैलेंडर औसत: {0} MB/s।</value>
+    <comment>Sentence appended after the monitoring coverage line under the "Disk throughput" chart. {0} = average rate over the whole period, e.g. "12.5".</comment>
+  </data>
+  <data name="Main_RollingCoverage" xml:space="preserve">
+    <value>रोलिंग {0} दिन का निगरानी कवरेज: {1:0.#}% ({3:N0} में से {2:N0} मिनट)।</value>
+    <comment>Coverage sentence in the SSD endurance cards. {0} = window length in days, e.g. 30; {1} = coverage percent, e.g. 97.5; {2} = monitored minutes; {3} = minutes in the window.</comment>
+  </data>
+  <data name="Main_CoverageSinceCollectionBegan" xml:space="preserve">
+    <value>संग्रह शुरू होने के बाद से निगरानी कवरेज: {0:0.#}% ({2:N0} में से {1:N0} मिनट)।</value>
+    <comment>Coverage sentence in the SSD endurance cards while less history than the rolling window exists. {0} = coverage percent, e.g. 97.5; {1} = monitored minutes; {2} = minutes since the first sample.</comment>
+  </data>
+  <data name="Main_RollingCoverageExplanation" xml:space="preserve">
+    <value>यह केवल तब बदलता है जब निगरानी किए गए या छूटे हुए मिनट रोलिंग अवधि में आते हैं या उससे बाहर जाते हैं।</value>
+    <comment>Sentence appended after the rolling monitoring coverage sentence in the SSD endurance footnote.</comment>
+  </data>
+  <data name="Main_SeriesRead" xml:space="preserve">
+    <value>{0} पठन</value>
+    <comment>Legend entry of the live disk activity chart and series name in its Configure chart dialog. {0} = drive letters or name, e.g. "C:".</comment>
+  </data>
+  <data name="Main_SeriesWrite" xml:space="preserve">
+    <value>{0} लेखन</value>
+    <comment>Legend entry of the live disk activity chart and series name in its Configure chart dialog. {0} = drive letters or name, e.g. "C:".</comment>
+  </data>
+  <data name="Main_LiveDiskCurrentForDisk" xml:space="preserve">
+    <value>{0}  पठन {1}  लेखन {2} MB/s</value>
+    <comment>Current rate of one drive in the line under the live disk activity chart when several drives are shown. {0} = drive, e.g. "C:"; R = read, W = write (one-letter abbreviations); {1}, {2} = rates, e.g. "1.25".</comment>
+  </data>
+  <data name="Main_LiveDiskCaption" xml:space="preserve">
+    <value>कलेक्टर के सूक्ष्म नमूनों के पिछले {0:N0} मिनट का भौतिक पठन/लेखन थ्रूपुट</value>
+    <comment>Caption under the "Live disk activity" title. {0} = minutes shown, e.g. 10.</comment>
+  </data>
+  <data name="Main_LiveDiskNotConnected" xml:space="preserve">
+    <value>कनेक्ट नहीं है - कोई वर्तमान थ्रूपुट नहीं।</value>
+    <comment>Line under the live disk activity chart when the selected drive is not attached.</comment>
+  </data>
+  <data name="Main_LiveDiskWaiting" xml:space="preserve">
+    <value>कलेक्टर के अगले सूक्ष्म नमूने की प्रतीक्षा की जा रही है।</value>
+    <comment>Line under the live disk activity chart before the first sample arrives.</comment>
+  </data>
+  <data name="Main_LiveDiskNowSingle" xml:space="preserve">
+    <value>अभी  पठन {0} MB/s   लेखन {1} MB/s</value>
+    <comment>Current rate line under the live disk activity chart for one drive. {0} = read rate, e.g. "1.25"; {1} = write rate, e.g. "0.4".</comment>
+  </data>
+  <data name="Main_LiveDiskNowMultiple" xml:space="preserve">
+    <value>अभी  {0}</value>
+    <comment>Current rate line under the live disk activity chart for several drives. {0} = one entry per drive (see Main_LiveDiskCurrentForDisk) separated by "   |   ".</comment>
+  </data>
+  <data name="Main_ReadAmount" xml:space="preserve">
+    <value>{0} पढ़ा गया</value>
+    <comment>Sub line under the amount written on the "Written today" and "Last 24 hours" cards. {0} = amount read, e.g. "3.4 GB".</comment>
+  </data>
+  <data name="Main_AveragePerDay" xml:space="preserve">
+    <value>औसत {0}/दिन</value>
+    <comment>Sub line on the "Last 7 days" card. {0} = average written per day, e.g. "12.3 GB".</comment>
+  </data>
+  <data name="Main_DiskCount" xml:space="preserve">
+    <value>{0:N0} डिस्क</value>
+    <comment>Big value of the SSD endurance summary card when "All disks" is selected. {0} = number of drives, e.g. 3.</comment>
+  </data>
+  <data name="Main_AggregateCombinedRate" xml:space="preserve">
+    <value>संयुक्त {0}/दिन; TBW तक का समय ड्राइव-विशिष्ट रहता है</value>
+    <comment>Sub line of the SSD endurance summary card when "All disks" is selected. {0} = combined amount written per day, e.g. "25 GB".</comment>
+  </data>
+  <data name="Main_AggregateCombinedActivity" xml:space="preserve">
+    <value>संयुक्त भौतिक गतिविधि; TBW तक का समय ड्राइव-विशिष्ट रहता है।</value>
+    <comment>Sub line of the SSD endurance summary card when "All disks" is selected and nothing was written recently.</comment>
+  </data>
+  <data name="Main_AllDisksSelected" xml:space="preserve">
+    <value>सभी डिस्क चयनित</value>
+    <comment>Drive name line of the SSD endurance card when "All disks" is selected.</comment>
+  </data>
+  <data name="Main_PerDiskRatings" xml:space="preserve">
+    <value>प्रति-डिस्क रेटिंग</value>
+    <comment>Rating badge of the SSD endurance card when "All disks" is selected (TBW ratings are per drive).</comment>
+  </data>
+  <data name="Main_PerDrive" xml:space="preserve">
+    <value>प्रति ड्राइव</value>
+    <comment>Value shown in the "DRIVE LIFE USED" and "TIME TO TBW RATING" tiles when "All disks" is selected (short).</comment>
+  </data>
+  <data name="Main_AggregateSmartWear" xml:space="preserve">
+    <value>SMART घिसाव और TBW को सुरक्षित रूप से संयोजित नहीं किया जा सकता; सहनशक्ति प्रतिशत देखने के लिए कोई डिस्क चुनें।</value>
+    <comment>Text under the "DRIVE LIFE USED" tile when "All disks" is selected.</comment>
+  </data>
+  <data name="Main_AggregateProjectionHint" xml:space="preserve">
+    <value>TBW तक का अनुमानित समय देखने के लिए कोई डिस्क चुनें</value>
+    <comment>Text under the "TIME TO TBW RATING" tile when "All disks" is selected (lower case: continues the tile).</comment>
+  </data>
+  <data name="Main_AggregateCoverageNote" xml:space="preserve">
+    <value>संयुक्त हालिया निगरानी कवरेज: {0:0.#}%। जीवनकाल योग में केवल वे डिस्क शामिल हैं जो इन्हें रिपोर्ट करती हैं; किसी ड्राइव का घिसाव उस डिस्क को चुनकर अब भी देखा जा सकता है।</value>
+    <comment>Footnote of the SSD endurance card when "All disks" is selected. {0} = combined coverage percent, e.g. 97.5.</comment>
+  </data>
+  <data name="Main_NoLifetimeTotals" xml:space="preserve">
+    <value>कोई भी ड्राइव जीवनकाल लेखन योग रिपोर्ट नहीं करती।</value>
+    <comment>Line under the drive life bar when "All disks" is selected and no drive reports SMART lifetime totals.</comment>
+  </data>
+  <data name="Main_AggregateLifetimeWritten" xml:space="preserve">
+    <value>रिपोर्ट करने वाली {1:N0} डिस्क पर {0} लिखा गया</value>
+    <comment>Line under the drive life bar when "All disks" is selected. {0} = total lifetime writes, e.g. "45.2 TB"; {1} = number of drives reporting it, e.g. 2.</comment>
+  </data>
+  <data name="Main_AggregateLifetimeWrittenRead" xml:space="preserve">
+    <value>रिपोर्ट करने वाली {1:N0} डिस्क पर {0} लिखा गया · {3:N0} पर {2} पढ़ा गया</value>
+    <comment>Line under the drive life bar when "All disks" is selected. {0} = total lifetime writes, e.g. "45.2 TB"; {1} = drives reporting writes; {2} = total lifetime reads, e.g. "80 TB"; {3} = drives reporting reads.</comment>
+  </data>
+  <data name="Main_TbwRange" xml:space="preserve">
+    <value>{0:0.#} से {1:0.#} TBW</value>
+    <comment>A drive's TBW endurance rating given as a range; used on its own and inside other endurance sentences. {0} = lower rating, e.g. 150; {1} = upper rating, e.g. 600. TBW = terabytes written (keep as is).</comment>
+  </data>
+  <data name="Main_TbwSingle" xml:space="preserve">
+    <value>{0:0.#} TBW</value>
+    <comment>A drive's TBW endurance rating; used on its own and inside other endurance sentences. {0} = rating, e.g. 600. TBW = terabytes written (keep as is).</comment>
+  </data>
+  <data name="Main_TbwDefaultEstimate" xml:space="preserve">
+    <value>{0} (डिफ़ॉल्ट अनुमान)</value>
+    <comment>Noun phrase used inside endurance sentences for an assumed (not configured) rating, e.g. "to 150 to 600 TBW default estimate at 20 GB/day". {0} = rating, e.g. "600 TBW" or "150 to 600 TBW".</comment>
+  </data>
+  <data name="Main_TbwLowerBound" xml:space="preserve">
+    <value>{0:0.#} TBW की निचली सीमा</value>
+    <comment>Noun phrase used inside endurance sentences after "past the". {0} = lower rating, e.g. 150.</comment>
+  </data>
+  <data name="Main_TbwAssumedLowerBound" xml:space="preserve">
+    <value>{0:0.#} TBW की मानी गई निचली सीमा</value>
+    <comment>Noun phrase used inside endurance sentences after "past the" when the rating is the default estimate. {0} = lower rating, e.g. 150.</comment>
+  </data>
+  <data name="Main_RecordedOnlyNote" xml:space="preserve">
+    <value>; निगरानी शुरू होने से पहले के लेखन अज्ञात हैं, इसलिए यह आशावादी हो सकता है</value>
+    <comment>Clause appended to the end of an endurance projection when the drive does not report its lifetime writes. Keep the leading "; " (or the equivalent clause separator).</comment>
+  </data>
+  <data name="Main_UpperTimeNoRecentWrites" xml:space="preserve">
+    <value>{0:0.#} TBW तक के समय का अनुमान लगाने के लिए हाल में कोई लेखन नहीं हुआ</value>
+    <comment>Clause used as {1} of Main_PastLowerBound. {0} = upper rating, e.g. 600.</comment>
+  </data>
+  <data name="Main_UpperTimeNeedsCoverage" xml:space="preserve">
+    <value>{0:0.#} TBW तक के समय के लिए अधिक निगरानी कवरेज चाहिए</value>
+    <comment>Clause used as {1} of Main_PastLowerBound. {0} = upper rating, e.g. 600.</comment>
+  </data>
+  <data name="Main_Years" xml:space="preserve">
+    <value>{0} वर्ष</value>
+    <comment>Projected years until the TBW rating is reached, in the SSD endurance cards (short). {0} = number, e.g. "4.2" or "100+".</comment>
+  </data>
+  <data name="Main_YearsOver100" xml:space="preserve">
+    <value>100+ वर्ष</value>
+    <comment>Projected years until the TBW rating is reached when both ends of the range exceed 100 years (short).</comment>
+  </data>
+  <data name="Main_YearsRange" xml:space="preserve">
+    <value>{0} से {1} वर्ष</value>
+    <comment>Projected years until the TBW rating range is reached (short). {0} = years to the lower rating, e.g. "2.1"; {1} = years to the upper rating, e.g. "8.4" or "100+".</comment>
+  </data>
+  <data name="Main_WearNoRating" xml:space="preserve">
+    <value>कोई TBW रेटिंग सेट नहीं है, इसलिए TBW तक के समय का अनुमान नहीं लगाया जा सकता।</value>
+    <comment>Sub line of the SSD endurance summary card when the drive has no TBW rating.</comment>
+  </data>
+  <data name="Main_Reached" xml:space="preserve">
+    <value>पहुँच गया</value>
+    <comment>Big value of the SSD endurance summary card and "TIME TO TBW RATING" tile once lifetime writes passed the TBW rating (short).</comment>
+  </data>
+  <data name="Main_WearLifetimeExceeds" xml:space="preserve">
+    <value>जीवनकाल लेखन पहले ही {0} से अधिक है</value>
+    <comment>Sub line of the SSD endurance summary card. {0} = rating, e.g. "600 TBW" or "600 TBW default estimate".</comment>
+  </data>
+  <data name="Main_WearPastLowerBoundProjection" xml:space="preserve">
+    <value>{0} पार हो चुकी है; {2}/दिन की दर से {1:0.#} TBW तक</value>
+    <comment>Sub line of the SSD endurance summary card under the projected years. {0} = Main_TbwLowerBound text, e.g. "150 TBW lower bound"; {1} = upper rating, e.g. 600; {2} = recent amount written per day, e.g. "20 GB".</comment>
+  </data>
+  <data name="Main_WearProjection" xml:space="preserve">
+    <value>{1}/दिन की दर से {0} तक</value>
+    <comment>Sub line of the SSD endurance summary card under the projected years ("4.2 yrs / to 600 TBW at 20 GB/day"). {0} = rating, e.g. "600 TBW"; {1} = recent amount written per day, e.g. "20 GB".</comment>
+  </data>
+  <data name="Main_LowerBoundReached" xml:space="preserve">
+    <value>निचली सीमा तक पहुँच गया</value>
+    <comment>Big value of the SSD endurance summary card and "TIME TO TBW RATING" tile once lifetime writes passed the lower end of the TBW range (short).</comment>
+  </data>
+  <data name="Main_PastLowerBound" xml:space="preserve">
+    <value>{0} पार हो चुकी है; {1}</value>
+    <comment>Sub line of the SSD endurance cards once the lower rating is passed. {0} = Main_TbwLowerBound text, e.g. "150 TBW lower bound"; {1} = Main_UpperTimeNoRecentWrites or Main_UpperTimeNeedsCoverage text.</comment>
+  </data>
+  <data name="Main_WearUsingNoRecentWrites" xml:space="preserve">
+    <value>{0} का उपयोग किया जा रहा है। हाल में कोई लेखन रिकॉर्ड नहीं हुआ, इसलिए अनुमान लगाने के लिए कुछ नहीं है।</value>
+    <comment>Sub line of the SSD endurance summary card. {0} = rating, e.g. "600 TBW default estimate".</comment>
+  </data>
+  <data name="Main_WearUsingCollecting" xml:space="preserve">
+    <value>{0} का उपयोग किया जा रहा है। TBW तक के समय का अनुमान लगाने के लिए डेटा एकत्र किया जा रहा है।</value>
+    <comment>Sub line of the SSD endurance summary card while too little data exists. {0} = rating, e.g. "600 TBW default estimate".</comment>
+  </data>
+  <data name="Main_WearProjectionWithheld" xml:space="preserve">
+    <value>अनुमान रोका गया। {0} {1:0.#}% कवरेज आवश्यक है।</value>
+    <comment>Sub line of the SSD endurance summary card when monitoring coverage is too low. {0} = coverage sentence (Main_RollingCoverage or Main_CoverageSinceCollectionBegan); {1} = required coverage percent, e.g. 80.</comment>
+  </data>
+  <data name="Main_TbwNotSet" xml:space="preserve">
+    <value>TBW सेट नहीं</value>
+    <comment>Rating badge on the SSD endurance card when the drive has no TBW rating (short).</comment>
+  </data>
+  <data name="Main_TbwEstimated" xml:space="preserve">
+    <value>{0} अनुमानित</value>
+    <comment>Rating badge on the SSD endurance card for an assumed default rating (short). {0} = rating, e.g. "150 to 600 TBW".</comment>
+  </data>
+  <data name="Main_TbwRated" xml:space="preserve">
+    <value>{0} रेटेड</value>
+    <comment>Rating badge on the SSD endurance card for a configured rating (short). {0} = rating, e.g. "600 TBW".</comment>
+  </data>
+  <data name="Main_ApproxPercentRange" xml:space="preserve">
+    <value>~{0} से {1}</value>
+    <comment>Big value of the "DRIVE LIFE USED" tile when the rating is a range (short). {0}, {1} = percentages, e.g. "12.5%" and "50%".</comment>
+  </data>
+  <data name="Main_SmartWearEstimatedWithSmart" xml:space="preserve">
+    <value>जीवनकाल लेखन ÷ {0} से अनुमानित; ड्राइव का SMART {1}% उपयोग रिपोर्ट करता है (पूर्ण-प्रतिशत सटीकता)</value>
+    <comment>Text under the "DRIVE LIFE USED" bar. {0} = rating, e.g. "600 TBW"; {1} = wear the drive reports, e.g. 3.</comment>
+  </data>
+  <data name="Main_SmartWearEstimatedNoSmart" xml:space="preserve">
+    <value>जीवनकाल लेखन ÷ {0} से अनुमानित; यह ड्राइव कोई SMART घिसाव विशेषता रिपोर्ट नहीं करती</value>
+    <comment>Text under the "DRIVE LIFE USED" bar. {0} = rating, e.g. "600 TBW".</comment>
+  </data>
+  <data name="Main_SmartWearRemaining" xml:space="preserve">
+    <value>{0}% सहनशक्ति शेष, ड्राइव के SMART डेटा से (पूर्ण-प्रतिशत सटीकता)</value>
+    <comment>Text under the "DRIVE LIFE USED" bar. {0} = remaining endurance percent, e.g. 97.</comment>
+  </data>
+  <data name="Main_SmartWearRemainingWithAssumed" xml:space="preserve">
+    <value>{0}% सहनशक्ति शेष, ड्राइव के SMART डेटा से (पूर्ण-प्रतिशत सटीकता); जीवनकाल लेखन {2} का {1} है, जो इस ड्राइव की रेटिंग नहीं है</value>
+    <comment>Text under the "DRIVE LIFE USED" bar. {0} = remaining endurance percent, e.g. 97; {1} = share of the assumed rating, e.g. "12.5%" or "3% to 12.5%"; {2} = assumed rating, e.g. "150 to 600 TBW default estimate".</comment>
+  </data>
+  <data name="Main_PercentRange" xml:space="preserve">
+    <value>{0} से {1}</value>
+    <comment>A range of two percentages used inside endurance texts. {0}, {1} = percentages, e.g. "3%" and "12.5%".</comment>
+  </data>
+  <data name="Main_NotApplicable" xml:space="preserve">
+    <value>लागू नहीं</value>
+    <comment>Big value of the "DRIVE LIFE USED" tile when the drive reports no wear data (short; "not available").</comment>
+  </data>
+  <data name="Main_SmartWearNoData" xml:space="preserve">
+    <value>यह ड्राइव कोई SMART सहनशक्ति डेटा रिपोर्ट नहीं करती (USB/RAID/वर्चुअल डिस्क पर आम), या कलेक्टर व्यवस्थापक अधिकारों के साथ नहीं चल रहा है।</value>
+    <comment>Text under the "DRIVE LIFE USED" bar when the drive reports no wear data.</comment>
+  </data>
+  <data name="Main_LifetimeWrittenTotal" xml:space="preserve">
+    <value>कुल {0} लिखा गया</value>
+    <comment>Line under the "DRIVE LIFE USED" bar. {0} = lifetime writes the drive reports, e.g. "45.2 TB".</comment>
+  </data>
+  <data name="Main_LifetimeWrittenTotalRead" xml:space="preserve">
+    <value>कुल {0} लिखा गया · {1} पढ़ा गया</value>
+    <comment>Line under the "DRIVE LIFE USED" bar. {0} = lifetime writes, e.g. "45.2 TB"; {1} = lifetime reads, e.g. "80 TB".</comment>
+  </data>
+  <data name="Main_ProjNoRating" xml:space="preserve">
+    <value>कोई TBW रेटिंग सेट नहीं है; ऊपर दिया गया SMART घिसाव ड्राइव का अपना माप है</value>
+    <comment>Text under the "TIME TO TBW RATING" tile (lower case: continues the tile).</comment>
+  </data>
+  <data name="Main_ProjLifetimeExceeds" xml:space="preserve">
+    <value>जीवनकाल लेखन पहले ही {0} से अधिक है; TBW रेटिंग एक लेखन बजट है, इसलिए शेष जीवनकाल के लिए SMART घिसाव देखें</value>
+    <comment>Text under the "TIME TO TBW RATING" tile. {0} = rating, e.g. "600 TBW".</comment>
+  </data>
+  <data name="Main_ProjPastLowerBound" xml:space="preserve">
+    <value>{0} पार हो चुकी है; {2}/दिन की दर से {1:0.#} TBW तक पहुँचेगा</value>
+    <comment>Text under the "TIME TO TBW RATING" tile. {0} = Main_TbwLowerBound text, e.g. "150 TBW lower bound"; {1} = upper rating, e.g. 600; {2} = recent amount written per day, e.g. "20 GB".</comment>
+  </data>
+  <data name="Main_ProjReaches" xml:space="preserve">
+    <value>{1}/दिन की दर से {0} तक पहुँचेगा</value>
+    <comment>Text under the "TIME TO TBW RATING" tile for a rating range. {0} = rating, e.g. "150 to 600 TBW"; {1} = recent amount written per day, e.g. "20 GB".</comment>
+  </data>
+  <data name="Main_ProjReachesAbout" xml:space="preserve">
+    <value>{2}/दिन की दर से लगभग {1:MMM yyyy} में {0} तक पहुँचेगा</value>
+    <comment>Text under the "TIME TO TBW RATING" tile. {0} = rating, e.g. "600 TBW"; {1} = projected month, formatted by the user's region (keep ":MMM yyyy"); {2} = recent amount written per day, e.g. "20 GB".</comment>
+  </data>
+  <data name="Main_ProjNoRecentWrites" xml:space="preserve">
+    <value>हाल में कोई लेखन रिकॉर्ड नहीं हुआ, इसलिए अनुमान लगाने के लिए कुछ नहीं है</value>
+    <comment>Text under the "TIME TO TBW RATING" tile.</comment>
+  </data>
+  <data name="Main_ProjCollecting" xml:space="preserve">
+    <value>TBW तक के समय का अनुमान लगाने के लिए डेटा एकत्र किया जा रहा है</value>
+    <comment>Text under the "TIME TO TBW RATING" tile while too little data exists.</comment>
+  </data>
+  <data name="Main_ProjWithheld" xml:space="preserve">
+    <value>रोका गया; {0} {1:0.#}% कवरेज आवश्यक है।</value>
+    <comment>Text under the "TIME TO TBW RATING" tile when monitoring coverage is too low. {0} = coverage sentence (Main_RollingCoverage or Main_CoverageSinceCollectionBegan); {1} = required coverage percent, e.g. 80.</comment>
+  </data>
+  <data name="Main_LifetimeFromDrive" xml:space="preserve">
+    <value>जीवनकाल (ड्राइव से): {0} लिखा गया।</value>
+    <comment>First sentence of the SSD endurance footnote. {0} = lifetime writes the drive reports, e.g. "45.2 TB".</comment>
+  </data>
+  <data name="Main_LifetimeFromDriveRead" xml:space="preserve">
+    <value>जीवनकाल (ड्राइव से): {0} लिखा गया, {1} पढ़ा गया।</value>
+    <comment>First sentence of the SSD endurance footnote. {0} = lifetime writes, e.g. "45.2 TB"; {1} = lifetime reads, e.g. "80 TB".</comment>
+  </data>
+  <data name="Main_LifetimeFromDriveOfRating" xml:space="preserve">
+    <value>जीवनकाल (ड्राइव से): {0} लिखा गया — {2} का {1}।</value>
+    <comment>First sentence of the SSD endurance footnote. {0} = lifetime writes, e.g. "45.2 TB"; {1} = share of the rating, e.g. "7.5%" or "7.5% to 30%"; {2} = rating, e.g. "600 TBW".</comment>
+  </data>
+  <data name="Main_LifetimeFromDriveReadOfRating" xml:space="preserve">
+    <value>जीवनकाल (ड्राइव से): {0} लिखा गया, {1} पढ़ा गया — {3} का {2}।</value>
+    <comment>First sentence of the SSD endurance footnote. {0} = lifetime writes, e.g. "45.2 TB"; {1} = lifetime reads, e.g. "80 TB"; {2} = share of the rating, e.g. "7.5%"; {3} = rating, e.g. "600 TBW".</comment>
+  </data>
+  <data name="Main_NoHistoryYet" xml:space="preserve">
+    <value>अभी तक कोई इतिहास रिकॉर्ड नहीं हुआ।</value>
+    <comment>SSD endurance footnote when this app has recorded nothing for the drive yet.</comment>
+  </data>
+  <data name="Main_RecordedSince" xml:space="preserve">
+    <value>{0} से इस ऐप द्वारा रिकॉर्ड किया गया: {1} लिखा गया। {2} औसत निगरानी किए गए समय के अनुसार हैं।</value>
+    <comment>SSD endurance footnote. {0} = first sample date with time zone, e.g. "Mar 4 (Pacific Standard Time)"; {1} = amount written since, e.g. "1.2 TB"; {2} = coverage sentences (Main_RollingCoverage and its explanation).</comment>
+  </data>
+  <data name="Main_ChooseValidDateRange" xml:space="preserve">
+    <value>मान्य दिनांक श्रेणी चुनें।</value>
+    <comment>Range line of the "Total written over time" chart when the custom dates are invalid.</comment>
+  </data>
+  <data name="Main_TrendCaptionNoSamples" xml:space="preserve">
+    <value>इस ऐप द्वारा रिकॉर्ड किए गए संचयी भौतिक लेखन; इस श्रेणी में कोई नमूना नहीं है।</value>
+    <comment>Caption of the "Total written over time" chart when the range holds no data.</comment>
+  </data>
+  <data name="Main_NoSamples" xml:space="preserve">
+    <value>कोई नमूना नहीं</value>
+    <comment>Change line of the "Total written over time" chart when the range holds no data (short).</comment>
+  </data>
+  <data name="Main_TrendTitleAllDisks" xml:space="preserve">
+    <value>समय के साथ कुल लिखा गया · सभी डिस्क</value>
+    <comment>Title of the "Total written over time" chart when "All disks" is selected.</comment>
+  </data>
+  <data name="Main_TrendCaptionCombinedAnchored" xml:space="preserve">
+    <value>SMART पर आधारित संयुक्त ड्राइव जीवनकाल योग; परिवर्तन रिकॉर्ड किए गए भौतिक लेखन से लिए जाते हैं।</value>
+    <comment>Caption of the "Total written over time" chart for all disks when every drive reports its lifetime total.</comment>
+  </data>
+  <data name="Main_TrendCaptionCombinedPartlyAnchored" xml:space="preserve">
+    <value>संयुक्त संचयी भौतिक लेखन; जहाँ उपलब्ध हो, SMART जीवनकाल योग को आधार के रूप में उपयोग किया जाता है।</value>
+    <comment>Caption of the "Total written over time" chart for all disks when some drives do not report a lifetime total.</comment>
+  </data>
+  <data name="Main_TrendCaptionAnchored" xml:space="preserve">
+    <value>SMART पर आधारित ड्राइव जीवनकाल योग; परिवर्तन रिकॉर्ड किए गए भौतिक लेखन से लिए जाते हैं।</value>
+    <comment>Caption of the "Total written over time" chart for one drive that reports its lifetime total.</comment>
+  </data>
+  <data name="Main_TrendCaptionRecordedOnly" xml:space="preserve">
+    <value>निगरानी शुरू होने के बाद से रिकॉर्ड किए गए संचयी भौतिक लेखन; SMART जीवनकाल योग उपलब्ध नहीं है।</value>
+    <comment>Caption of the "Total written over time" chart for one drive that does not report its lifetime total.</comment>
+  </data>
+  <data name="Main_TrendCustomRangeInvalid" xml:space="preserve">
+    <value>प्रारंभ दिनांक, समाप्ति दिनांक के बराबर या उससे पहले होना चाहिए और भविष्य का नहीं हो सकता।</value>
+    <comment>Error under the custom From/Through date pickers of the "Total written over time" chart.</comment>
+  </data>
+  <data name="Main_ConfigureLiveDiskActivity" xml:space="preserve">
+    <value>लाइव डिस्क गतिविधि कॉन्फ़िगर करें</value>
+    <comment>Title of the Configure chart dialog opened from the live disk activity chart.</comment>
+  </data>
+  <data name="Main_SeriesTotalWritten" xml:space="preserve">
+    <value>{0} कुल लिखा गया</value>
+    <comment>Series name in the Configure chart dialog of the "Total written over time" chart. {0} = drive letters or name, e.g. "C:".</comment>
+  </data>
+  <data name="Main_AllDisksTotalWritten" xml:space="preserve">
+    <value>सभी डिस्क पर कुल लिखा गया</value>
+    <comment>Series name in the Configure chart dialog of the "Total written over time" chart when "All disks" is selected.</comment>
+  </data>
+  <data name="Main_ConfigureTotalWritten" xml:space="preserve">
+    <value>कुल लिखा गया चार्ट कॉन्फ़िगर करें</value>
+    <comment>Title of the Configure chart dialog opened from the "Total written over time" chart.</comment>
+  </data>
+  <data name="Main_ConfigureDiskThroughput" xml:space="preserve">
+    <value>डिस्क थ्रूपुट कॉन्फ़िगर करें</value>
+    <comment>Title of the Configure chart dialog opened from the "Disk throughput" chart.</comment>
+  </data>
+  <data name="Main_ChartColorInvalid" xml:space="preserve">
+    <value>{0} के लिए छह अंकों का हेक्स रंग दर्ज करें।</value>
+    <comment>Error in the Configure chart dialog. {0} = series name, e.g. "C: read".</comment>
+  </data>
+  <data name="Main_DateRange" xml:space="preserve">
+    <value>{0} से {1}</value>
+    <comment>Range line of the "Total written over time" chart. {0}, {1} = start and end date/time, e.g. "Mar 4, 2:00 PM".</comment>
+  </data>
+  <data name="Main_TrendChangePerHour" xml:space="preserve">
+    <value>वृद्धि: +{0}  |  औसत {1}/घंटा</value>
+    <comment>Change line of the "Total written over time" chart. {0} = increase over the range, e.g. "4.5 GB"; {1} = average increase per hour, e.g. "190 MB".</comment>
+  </data>
+  <data name="Main_TrendChangePerDay" xml:space="preserve">
+    <value>वृद्धि: +{0}  |  औसत {1}/दिन</value>
+    <comment>Change line of the "Total written over time" chart. {0} = increase over the range, e.g. "45 GB"; {1} = average increase per day, e.g. "6.4 GB".</comment>
+  </data>
+  <data name="Main_TrendChangePerWeek" xml:space="preserve">
+    <value>वृद्धि: +{0}  |  औसत {1}/सप्ताह</value>
+    <comment>Change line of the "Total written over time" chart. {0} = increase over the range, e.g. "1.2 TB"; {1} = average increase per week, e.g. "45 GB".</comment>
+  </data>
+  <data name="Main_FilesWrittenByProcess" xml:space="preserve">
+    <value>{0} द्वारा लिखी गई फ़ाइलें</value>
+    <comment>Title of the per-file breakdown opened from a process row. {0} = process name, e.g. "chrome".</comment>
+  </data>
+  <data name="Main_FileTargetsProcessSubtitle" xml:space="preserve">
+    <value>{0}  ·  {1} के तार्किक लेखन अनुरोध</value>
+    <comment>Subtitle of the per-file breakdown of one process. {0} = selected time range, e.g. "Last 24 hours"; {1} = amount the process asked to write, e.g. "1.2 GB".</comment>
+  </data>
+  <data name="Main_FileTargetsAllSubtitle" xml:space="preserve">
+    <value>{0}  ·  {1} के ट्रैक किए गए तार्किक लेखन अनुरोध</value>
+    <comment>Subtitle of the all-files view. {0} = selected time range, e.g. "Last 24 hours"; {1} = tracked amount, e.g. "1.2 GB".</comment>
+  </data>
+  <data name="Main_AllFileTargetsNote" xml:space="preserve">
+    <value>यह दृश्य सभी प्रोसेस के ट्रैक किए गए तार्किक फ़ाइल-लेखन अनुरोधों को एक साथ दिखाता है। डिस्क की पहचान सामान्यीकृत ड्राइव-अक्षर पथों से की जाती है; नेटवर्क, अनमाउंट किए गए और समेकित पथ, जिन्हें किसी डिस्क को नहीं सौंपा जा सकता, शामिल नहीं किए जाते।</value>
+    <comment>Note box at the top of the all-files view.</comment>
+  </data>
+  <data name="Main_SelectAtLeastOneDisk" xml:space="preserve">
+    <value>ट्रैक की गई फ़ाइल गतिविधि देखने के लिए कम से कम एक डिस्क चुनें।</value>
+    <comment>Empty-list text of the all-files view when every disk filter is cleared.</comment>
+  </data>
+  <data name="Main_NoFileRecordsForSelectedDisks" xml:space="preserve">
+    <value>इस अवधि में चयनित डिस्क से मेल खाता कोई प्रति-फ़ाइल रिकॉर्ड नहीं है। समय अवधि बढ़ाएँ या नए डेटा के लिए एक मिनट प्रतीक्षा करें।</value>
+    <comment>Empty-list text of the all-files view.</comment>
+  </data>
+  <data name="Main_ShowMoreRows" xml:space="preserve">
+    <value>{0:N0} और दिखाएँ</value>
+    <comment>Button under the all-files list that loads the next page. {0} = page size, e.g. 100.</comment>
+  </data>
+  <data name="Main_GroupedFromLoadedRows" xml:space="preserve">
+    <value>चयनित डिस्क पर लोड की गई प्रोसेस/फ़ाइल पंक्तियों (कुल {0:N0}) से समूहीकृत।</value>
+    <comment>Caption of the file-type breakdown chart in the all-files view. {0} = number of loaded rows, e.g. 200.</comment>
+  </data>
+  <data name="Main_OtherLocation" xml:space="preserve">
+    <value>अन्य स्थान</value>
+    <comment>Context label of a file row in the all-files view whose path is on no recorded drive.</comment>
+  </data>
+  <data name="Main_FilesWrittenToSelectedDisks" xml:space="preserve">
+    <value>चयनित डिस्क पर लिखी गई फ़ाइलें</value>
+    <comment>Title of the all-files view when no disk filter is selected.</comment>
+  </data>
+  <data name="Main_FilesWrittenAcrossAllDisks" xml:space="preserve">
+    <value>सभी डिस्क पर लिखी गई फ़ाइलें</value>
+    <comment>Title of the all-files view when every disk is selected.</comment>
+  </data>
+  <data name="Main_FilesWrittenToDisk" xml:space="preserve">
+    <value>{0} पर लिखी गई फ़ाइलें</value>
+    <comment>Title of the all-files view when one disk is selected. {0} = drive name, e.g. "C:  (Samsung SSD 980)".</comment>
+  </data>
+  <data name="Main_FilesWrittenAcrossDisks" xml:space="preserve">
+    <value>{0} डिस्क पर लिखी गई फ़ाइलें</value>
+    <comment>Title of the all-files view when several (but not all) disks are selected. {0} = number of disks, e.g. 2.</comment>
+  </data>
+  <data name="Main_NoPhysicalDisksAvailable" xml:space="preserve">
+    <value>अभी कोई भौतिक डिस्क उपलब्ध नहीं है; ट्रैक किए गए सभी पथ दिखाए जा रहे हैं।</value>
+    <comment>Status line next to the disk filters of the all-files view.</comment>
+  </data>
+  <data name="Main_NoDisksSelected" xml:space="preserve">
+    <value>कोई डिस्क चयनित नहीं है ({0} उपलब्ध)।</value>
+    <comment>Status line next to the disk filters of the all-files view. {0} = number of disks, e.g. 3.</comment>
+  </data>
+  <data name="Main_AllDisksSelectedCount" xml:space="preserve">
+    <value>सभी {0} डिस्क चयनित हैं।</value>
+    <comment>Status line next to the disk filters of the all-files view. {0} = number of disks, e.g. 3.</comment>
+  </data>
+  <data name="Main_SomeDisksSelected" xml:space="preserve">
+    <value>{1} में से {0} डिस्क चयनित हैं।</value>
+    <comment>Status line next to the disk filters of the all-files view. {0} = selected disks, e.g. 2; {1} = all disks, e.g. 3.</comment>
+  </data>
+  <data name="Main_ShowingTopRows" xml:space="preserve">
+    <value>शीर्ष {0:N0} पंक्तियाँ दिखाई जा रही हैं; और भी उपलब्ध हैं।</value>
+    <comment>Footer sentence of the all-files view. {0} = loaded rows, e.g. 100.</comment>
+  </data>
+  <data name="Main_ShowingAllRows" xml:space="preserve">
+    <value>मेल खाने वाली सभी पंक्तियाँ दिखाई जा रही हैं ({0:N0})।</value>
+    <comment>Footer sentence of the all-files view. {0} = loaded rows, e.g. 42.</comment>
+  </data>
+  <data name="Main_PerFileHistoryKept" xml:space="preserve">
+    <value>प्रति-फ़ाइल इतिहास {0} दिन तक रखा जाता है।</value>
+    <comment>Footer sentence of the per-file views. {0} = retention in days, e.g. 7.</comment>
+  </data>
+  <data name="Main_LoadedRowsShare" xml:space="preserve">
+    <value>चयनित डिस्क पर ट्रैक किए गए लेखन में लोड की गई पंक्तियों का हिस्सा {0:P0} है।</value>
+    <comment>Footer sentence of the all-files view. {0} = share as a fraction formatted as a percentage (keep ":P0"), e.g. "85%".</comment>
+  </data>
+  <data name="Main_NoFileRecordsForProcess" xml:space="preserve">
+    <value>चयनित अवधि में इस प्रोसेस के लिए कोई प्रति-फ़ाइल रिकॉर्ड नहीं है। प्रति-फ़ाइल एट्रिब्यूशन के लिए ETW कलेक्टर (इंस्टॉल की गई LocalSystem सेवा) आवश्यक है और यह केवल कॉन्फ़िगर किए गए न्यूनतम आकार से बड़ी फ़ाइलें संग्रहीत करता है, इसलिए क्षणिक या बहुत छोटे लेखन शायद न दिखें। अवधि बढ़ाएँ या नए डेटा के लिए एक मिनट प्रतीक्षा करें।</value>
+    <comment>Empty-list text of the per-file breakdown of one process. ETW and LocalSystem are Windows terms (keep as is).</comment>
+  </data>
+  <data name="Main_FileAttributionOff" xml:space="preserve">
+    <value>प्रति-फ़ाइल एट्रिब्यूशन बंद है। सेटिंग्स में "{0}" सक्षम करें; नया डेटा एक मिनट के भीतर दिखाई देगा।</value>
+    <comment>Empty-list text of the per-file breakdown when file tracking is off. {0} = name of the settings check box (Ui_RecordWhichFilesEachProcessWrites), e.g. "Record which files each process writes".</comment>
+  </data>
+  <data name="Main_ListedFilesShare" xml:space="preserve">
+    <value>इस प्रोसेस के तार्किक लेखन में सूचीबद्ध फ़ाइलों का हिस्सा {0:P0} है।</value>
+    <comment>Footer sentence of the per-file breakdown of one process. {0} = share as a fraction formatted as a percentage (keep ":P0"), e.g. "85%".</comment>
+  </data>
+  <data name="Main_AlertTimeRepeated" xml:space="preserve">
+    <value>{0}  ·  {2} ({3}) से ×{1}</value>
+    <comment>Time line of an Alert center row for an alert raised several times. {0} = latest time, e.g. "Mar 4, 2:15 PM"; {1} = number of occurrences, e.g. 3 ("×3" means three times); {2} = first time, e.g. "1:05 PM"; {3} = Windows time zone id, e.g. "Pacific Standard Time".</comment>
+  </data>
+  <data name="Main_NoAlertsMatchSearch" xml:space="preserve">
+    <value>कोई अलर्ट आपकी खोज से मेल नहीं खाता।</value>
+    <comment>Empty-list text of the Alert center while a search filter is typed.</comment>
+  </data>
+  <data name="Main_AlertDismissed" xml:space="preserve">
+    <value>ख़ारिज</value>
+    <comment>Status of an alert in the All alerts history dialog (short).</comment>
+  </data>
+  <data name="Main_AlertNotDismissed" xml:space="preserve">
+    <value>ख़ारिज नहीं</value>
+    <comment>Status of an alert in the All alerts history dialog (short).</comment>
+  </data>
+  <data name="Main_AlertHistorySummaryOne" xml:space="preserve">
+    <value>{0:N0} अलर्ट  ·  {1:N0} ख़ारिज</value>
+    <comment>Summary line of the All alerts history dialog when it holds one alert. {0} = 1; {1} = dismissed alerts, e.g. 0.</comment>
+  </data>
+  <data name="Main_AlertHistorySummaryMany" xml:space="preserve">
+    <value>{0:N0} अलर्ट  ·  {1:N0} ख़ारिज</value>
+    <comment>Summary line of the All alerts history dialog. {0} = number of alerts, e.g. 12; {1} = dismissed alerts, e.g. 5.</comment>
+  </data>
+  <data name="Main_PhysicalDiskNumber" xml:space="preserve">
+    <value>भौतिक डिस्क {0}</value>
+    <comment>Name of a drive the database has not recorded, scanned from a controller-error alert; shown in the live SMART scan dialog. {0} = Windows disk number, e.g. 2.</comment>
+  </data>
+  <data name="Main_SmartScanTargetNotAttached" xml:space="preserve">
+    <value>{0}  ·  कनेक्ट नहीं है</value>
+    <comment>Target line of the live SMART scan dialog for a drive that is not connected. {0} = drive name, e.g. "E:  (WD Elements)".</comment>
+  </data>
+  <data name="Main_SmartTelemetryAvailable" xml:space="preserve">
+    <value>उपलब्ध</value>
+    <comment>Value of the "SMART ACCESS" tile in the live SMART scan dialog (short).</comment>
+  </data>
+  <data name="Main_SmartTelemetryLimited" xml:space="preserve">
+    <value>सीमित</value>
+    <comment>Value of the "SMART ACCESS" tile in the live SMART scan dialog (short).</comment>
+  </data>
+  <data name="Main_ControllerErrorCount" xml:space="preserve">
+    <value>त्रुटियाँ: {0:N0}</value>
+    <comment>Value of the "CONNECTION" tile in the live SMART scan dialog (short). {0} = controller errors Windows logged, e.g. 4.</comment>
+  </data>
+  <data name="Main_NoAlert" xml:space="preserve">
+    <value>कोई अलर्ट नहीं</value>
+    <comment>Value of the "CONNECTION" tile in the live SMART scan dialog when no controller-error alert led to the scan (short).</comment>
+  </data>
+  <data name="Main_DiskEvent11Window" xml:space="preserve">
+    <value>Disk इवेंट 11 अवधि</value>
+    <comment>Sub line of the "CONNECTION" tile in the live SMART scan dialog: the count covers the Windows Disk event 11 alert window.</comment>
+  </data>
+  <data name="Main_NoControllerErrorContext" xml:space="preserve">
+    <value>कंट्रोलर त्रुटि का कोई संदर्भ नहीं</value>
+    <comment>Sub line of the "CONNECTION" tile in the live SMART scan dialog.</comment>
+  </data>
+  <data name="Main_NotExposed" xml:space="preserve">
+    <value>रिपोर्ट नहीं किया गया</value>
+    <comment>Value in the live SMART scan dialog (temperature or lifetime I/O) when the drive does not report it (short).</comment>
+  </data>
+  <data name="Main_RatedUpToTemperature" xml:space="preserve">
+    <value>{0}°C तक रेटेड</value>
+    <comment>Sub line of the "TEMPERATURE" tile in the live SMART scan dialog. {0} = maximum rated temperature, e.g. 70.</comment>
+  </data>
+  <data name="Main_SmartScanFailedHeadline" xml:space="preserve">
+    <value>SMART स्कैन पूरा नहीं हो सका</value>
+    <comment>Headline of the live SMART scan dialog when the scan failed.</comment>
+  </data>
+  <data name="Main_SmartScanFailedFinding" xml:space="preserve">
+    <value>स्कैन केवल-पठन है। ड्राइव को दोबारा कनेक्ट करें या डैशबोर्ड दोबारा खोलें, और फिर से प्रयास करें।</value>
+    <comment>Finding listed in the live SMART scan dialog when the scan failed.</comment>
+  </data>
+  <data name="Main_AmountWritten" xml:space="preserve">
+    <value>{0} लिखा गया</value>
+    <comment>Part of the "Lifetime I/O" value in the live SMART scan dialog. {0} = amount, e.g. "45.2 TB".</comment>
+  </data>
+  <data name="Main_AmountRead" xml:space="preserve">
+    <value>{0} पढ़ा गया</value>
+    <comment>Part of the "Lifetime I/O" value in the live SMART scan dialog. {0} = amount, e.g. "80 TB".</comment>
+  </data>
+  <data name="Main_TrayDiskAutomatic" xml:space="preserve">
+    <value>स्वचालित (वह SSD जिस पर Windows है)</value>
+    <comment>First entry of the "Drive shown in the tray icon tooltip" drop-down in Settings.</comment>
+  </data>
+  <data name="Main_TrayDiskNotRecorded" xml:space="preserve">
+    <value>डिस्क ID {0} (रिकॉर्ड में नहीं)</value>
+    <comment>Entry of the "Drive shown in the tray icon tooltip" drop-down for a saved drive the database no longer holds. {0} = drive id, e.g. 7.</comment>
+  </data>
+  <data name="Main_TbwSettingFor" xml:space="preserve">
+    <value>{0} के लिए TBW सेटिंग</value>
+    <comment>Caption under "Per-drive TBW rating" in Settings. {0} = drive letters or disk label, e.g. "C:" or "Disk 2".</comment>
+  </data>
+  <data name="Main_EnduranceAlertScopeDefault" xml:space="preserve">
+    <value>हर SSD के लिए डिफ़ॉल्ट, जब तक उस डिस्क का कोई ओवरराइड न हो।</value>
+    <comment>Caption under "Drive endurance alerts" in Settings when "All disks" is selected.</comment>
+  </data>
+  <data name="Main_EnduranceAlertScopeDisk" xml:space="preserve">
+    <value>{0}। यहाँ ओवरराइड न किए जाने तक सभी-डिस्क डिफ़ॉल्ट का उपयोग करती है।</value>
+    <comment>Caption under "Drive endurance alerts" in Settings. {0} = drive name, e.g. "C:  (Samsung SSD 980)".</comment>
+  </data>
+  <data name="Main_EnduranceAlertDefaultDescription" xml:space="preserve">
+    <value>डिफ़ॉल्ट: चेतावनी दें जब सहनशक्ति सीमा तक का अनुमानित समय 1 वर्ष से कम हो जाए, SMART द्वारा रिपोर्ट की गई शेष सहनशक्ति 20% या उससे कम हो, या जीवनकाल लेखन TBW रेटिंग के 80% तक पहुँच जाए।</value>
+    <comment>Note under the endurance alert fields in Settings when "All disks" is selected.</comment>
+  </data>
+  <data name="Main_EnduranceAlertOverridden" xml:space="preserve">
+    <value>यह डिस्क सभी-डिस्क डिफ़ॉल्ट के बजाय ऊपर दिए गए मानों का उपयोग करती है।</value>
+    <comment>Note under the endurance alert fields in Settings for a drive with a saved override.</comment>
+  </data>
+  <data name="Main_EnduranceAlertInherited" xml:space="preserve">
+    <value>सभी-डिस्क डिफ़ॉल्ट से लिया गया। इस डिस्क के लिए अलग थ्रेशोल्ड सेट करने के लिए ओवरराइड सक्षम करें।</value>
+    <comment>Note under the endurance alert fields in Settings for a drive without an override.</comment>
+  </data>
+  <data name="Main_EnduranceAlertWillOverride" xml:space="preserve">
+    <value>सहेजने के बाद यह डिस्क सभी-डिस्क डिफ़ॉल्ट के बजाय ऊपर दिए गए मानों का उपयोग करेगी।</value>
+    <comment>Note under the endurance alert fields in Settings after "Override defaults for this disk" is ticked.</comment>
+  </data>
+  <data name="Main_EnduranceAlertWillInherit" xml:space="preserve">
+    <value>सभी-डिस्क डिफ़ॉल्ट से लिया गया। इस डिस्क का ओवरराइड हटाने के लिए सहेजें।</value>
+    <comment>Note under the endurance alert fields in Settings after "Override defaults for this disk" is cleared.</comment>
+  </data>
+  <data name="Main_EnduranceAlertNoCondition" xml:space="preserve">
+    <value>कम से कम एक सहनशक्ति अलर्ट शर्त सक्षम करें।</value>
+    <comment>Validation message in the Settings status line after Save settings.</comment>
+  </data>
+  <data name="Main_EnduranceAlertLifeInvalid" xml:space="preserve">
+    <value>सहनशक्ति सीमा तक का अनुमानित समय 0 से अधिक होना चाहिए।</value>
+    <comment>Validation message in the Settings status line after Save settings.</comment>
+  </data>
+  <data name="Main_EnduranceAlertPercentInvalid" xml:space="preserve">
+    <value>शेष सहनशक्ति 0 और 100% के बीच होनी चाहिए।</value>
+    <comment>Validation message in the Settings status line after Save settings.</comment>
+  </data>
+  <data name="Main_EnduranceAlertTbwInvalid" xml:space="preserve">
+    <value>जीवनकाल लेखन TBW रेटिंग के 1 और 1000% के बीच होना चाहिए।</value>
+    <comment>Validation message in the Settings status line after Save settings.</comment>
+  </data>
+  <data name="Main_MinimumTbwTb" xml:space="preserve">
+    <value>न्यूनतम TBW (TB)</value>
+    <comment>Field label for the lower end of a TBW rating range, in Settings and in the Change rated TBW dialog.</comment>
+  </data>
+  <data name="Main_TbwRatingTb" xml:space="preserve">
+    <value>TBW रेटिंग (TB)</value>
+    <comment>Field label for a single TBW rating in Settings.</comment>
+  </data>
+  <data name="Main_TbwLookupSerperOnlyHint" xml:space="preserve">
+    <value>Serper साक्ष्य में केवल स्पष्ट, क्षमता-मिलान वाले मानों का उपयोग करता है। Foundry Local को न तो इंस्टॉल किया जाता है, न ही प्रारंभ किया जाता है।</value>
+    <comment>Hint under the evidence analysis choice in Settings when Serper-only parsing is chosen. Serper and Foundry Local are product names.</comment>
+  </data>
+  <data name="Main_TbwMinimumInvalid" xml:space="preserve">
+    <value>0 से अधिक न्यूनतम TBW दर्ज करें।</value>
+    <comment>Validation message for a TBW rating range (Settings status line and Change rated TBW dialog).</comment>
+  </data>
+  <data name="Main_TbwRatingInvalid" xml:space="preserve">
+    <value>0 से अधिक TBW रेटिंग दर्ज करें।</value>
+    <comment>Validation message for a single TBW rating (Settings status line and Change rated TBW dialog).</comment>
+  </data>
+  <data name="Main_TbwMaximumInvalid" xml:space="preserve">
+    <value>अधिकतम TBW न्यूनतम TBW से अधिक होना चाहिए।</value>
+    <comment>Validation message for a TBW rating range (Settings status line and Change rated TBW dialog).</comment>
+  </data>
+  <data name="Main_HighCoverageInvalid" xml:space="preserve">
+    <value>उच्च निगरानी कवरेज 1 और 100% के बीच होना चाहिए।</value>
+    <comment>Validation message in the Settings status line after Save settings.</comment>
+  </data>
+  <data name="Main_MaxInstallerSizeInvalid" xml:space="preserve">
+    <value>अधिकतम इंस्टॉलर आकार 0 MB से अधिक होना चाहिए।</value>
+    <comment>Validation message in the Settings status line after Save settings.</comment>
+  </data>
+  <data name="Main_Saved" xml:space="preserve">
+    <value>सहेजा गया ✓</value>
+    <comment>Status line after Save settings or Save rules succeeded (short).</comment>
+  </data>
+  <data name="Main_SuspendedRow" xml:space="preserve">
+    <value>{0}  ·  {1} पर निलंबित</value>
+    <comment>Row of the "Currently suspended" list in the auto-suspend rules card. {0} = process name, e.g. "OneDrive"; {1} = time with time zone, e.g. "2:15 PM (Pacific Standard Time)".</comment>
+  </data>
+  <data name="Main_ResumeProcess" xml:space="preserve">
+    <value>{0} फिर से शुरू करें</value>
+    <comment>Screen-reader name of the Resume button of a suspended-process row. {0} = process name, e.g. "OneDrive".</comment>
+  </data>
+  <data name="Main_SourceAutoRule" xml:space="preserve">
+    <value>स्वतः-निलंबन नियम</value>
+    <comment>Who suspended the process, on a row of the "Suspended processes" card (short).</comment>
+  </data>
+  <data name="Main_SourceUser" xml:space="preserve">
+    <value>आपके द्वारा निलंबित</value>
+    <comment>Who suspended the process, on a row of the "Suspended processes" card (short).</comment>
+  </data>
+  <data name="Main_SuspendedUntilResumed" xml:space="preserve">
+    <value>{0} पर निलंबित। जब तक आप इसे फिर से शुरू नहीं करते, यह निलंबित रहेगा।</value>
+    <comment>Detail line of a row of the "Suspended processes" card. {0} = time with time zone, e.g. "2:15 PM (Pacific Standard Time)".</comment>
+  </data>
+  <data name="Main_SuspendedResumingNow" xml:space="preserve">
+    <value>{0} पर निलंबित। अंतराल पूरा हुआ - अभी फिर से शुरू किया जा रहा है।</value>
+    <comment>Detail line of a row of the "Suspended processes" card. {0} = time with time zone, e.g. "2:15 PM (Pacific Standard Time)".</comment>
+  </data>
+  <data name="Main_SuspendedResumesAt" xml:space="preserve">
+    <value>{0} पर निलंबित। {1} पर ({2} में) स्वचालित रूप से फिर से शुरू होगा।</value>
+    <comment>Detail line of a row of the "Suspended processes" card. {0} = suspend time with time zone, e.g. "2:15 PM (Pacific Standard Time)"; {1} = resume time with time zone; {2} = time left, e.g. "25 min" or "1.5 h".</comment>
+  </data>
+  <data name="Main_LessThanAMinute" xml:space="preserve">
+    <value>एक मिनट से कम</value>
+    <comment>Time left until a suspended process resumes; used as {2} of Main_SuspendedResumesAt.</comment>
+  </data>
+  <data name="Main_MinutesShort" xml:space="preserve">
+    <value>{0} मि</value>
+    <comment>Time left until a suspended process resumes, in minutes; used as {2} of Main_SuspendedResumesAt. {0} = minutes, e.g. 25.</comment>
+  </data>
+  <data name="Main_HoursShort" xml:space="preserve">
+    <value>{0:0.#} घं</value>
+    <comment>Time left until a suspended process resumes, in hours; used as {2} of Main_SuspendedResumesAt. {0} = hours, e.g. 1.5.</comment>
+  </data>
+  <data name="Main_CouldNotResumeError" xml:space="preserve">
+    <value>'{0}' को फिर से शुरू नहीं किया जा सका: {1}</value>
+    <comment>Status line in the suspended-process lists after Resume failed. {0} = process name, e.g. "OneDrive"; {1} = error message from Windows.</comment>
+  </data>
+  <data name="Main_ResumedProcesses" xml:space="preserve">
+    <value>फिर से शुरू किए गए प्रोसेस: {0}।</value>
+    <comment>Status line of the "Suspended processes" card after Resume all. {0} = number resumed, e.g. 3.</comment>
+  </data>
+  <data name="Main_ResumedProcessesWithFailures" xml:space="preserve">
+    <value>फिर से शुरू किए गए प्रोसेस: {0}। इन्हें फिर से शुरू नहीं किया जा सका: {1}।</value>
+    <comment>Status line of the "Suspended processes" card after Resume all. {0} = number resumed, e.g. 2; {1} = comma-separated process names, e.g. "OneDrive, Teams".</comment>
+  </data>
+  <data name="Main_ResumeIdentityUnavailable" xml:space="preserve">
+    <value>'{0}' को सुरक्षित रूप से फिर से शुरू नहीं किया जा सका, क्योंकि इसकी सटीक प्रोसेस पहचान उपलब्ध नहीं है।</value>
+    <comment>Status line in the suspended-process lists after Resume. {0} = process name, e.g. "OneDrive".</comment>
+  </data>
+  <data name="Main_ResumeAccessDeniedElevation" xml:space="preserve">
+    <value>'{0}' को फिर से शुरू नहीं किया जा सका (पहुँच अस्वीकृत - इसके लिए व्यवस्थापक अधिकार आवश्यक हो सकते हैं)।</value>
+    <comment>Status line of the "Suspended processes" card after Resume. {0} = process name, e.g. "OneDrive".</comment>
+  </data>
+  <data name="Main_ResumeAccessDenied" xml:space="preserve">
+    <value>'{0}' को फिर से शुरू नहीं किया जा सका (पहुँच अस्वीकृत)।</value>
+    <comment>Status line of the auto-suspend rules card after Resume. {0} = process name, e.g. "OneDrive".</comment>
+  </data>
+  <data name="Main_ResumedProcess" xml:space="preserve">
+    <value>'{0}' फिर से शुरू किया गया।</value>
+    <comment>Status line in the suspended-process lists after Resume. {0} = process name, e.g. "OneDrive".</comment>
+  </data>
+  <data name="Main_ProcessNoLongerRunning" xml:space="preserve">
+    <value>'{0}' अब नहीं चल रहा है।</value>
+    <comment>Status line of the "Suspended processes" card after Resume. {0} = process name, e.g. "OneDrive".</comment>
+  </data>
+  <data name="Main_PickSeenProcessFirst" xml:space="preserve">
+    <value>पहले कोई देखा गया प्रोसेस चुनें।</value>
+    <comment>Status line of the auto-suspend rules card after Add with no process chosen.</comment>
+  </data>
+  <data name="Main_SelectExecutableTitle" xml:space="preserve">
+    <value>स्वतः-निलंबन के लिए एक्ज़िक्यूटेबल फ़ाइल चुनें</value>
+    <comment>Title of the Windows file-open dialog opened by "Browse for .exe...".</comment>
+  </data>
+  <data name="Main_ExecutableFileFilter" xml:space="preserve">
+    <value>एक्ज़िक्यूटेबल फ़ाइलें (*.exe)|*.exe|सभी फ़ाइलें (*.*)|*.*</value>
+    <comment>File-type filter of the "Browse for .exe..." file dialog. Translate only the two descriptions before each "|"; keep the "|" separators and the patterns *.exe and *.* unchanged.</comment>
+  </data>
+  <data name="Main_RuleAlreadyExists" xml:space="preserve">
+    <value>'{0}' के लिए पहले से एक नियम है।</value>
+    <comment>Status line of the auto-suspend rules card. {0} = process name, e.g. "OneDrive".</comment>
+  </data>
+  <data name="Main_RuleAdded" xml:space="preserve">
+    <value>'{0}' जोड़ा गया। "नियम सहेजें" पर क्लिक करें।</value>
+    <comment>Status line of the auto-suspend rules card. {0} = process name, e.g. "OneDrive". "Save rules" is the button below (Ui_SaveRules).</comment>
+  </data>
+  <data name="Main_RuleRemoved" xml:space="preserve">
+    <value>निकाला गया। "नियम सहेजें" पर क्लिक करें।</value>
+    <comment>Status line of the auto-suspend rules card after a rule was removed. "Save rules" is the button below (Ui_SaveRules).</comment>
+  </data>
+  <data name="Main_HideApiKey" xml:space="preserve">
+    <value>API कुंजी छिपाएँ</value>
+    <comment>Tooltip and screen-reader name of the eye button next to the Serper API key while the key is visible (short).</comment>
+  </data>
+  <data name="Main_CouldNotOpenSerper" xml:space="preserve">
+    <value>Serper नहीं खोला जा सका: {0}</value>
+    <comment>Error in the guided Serper setup dialog. {0} = error message from Windows.</comment>
+  </data>
+  <data name="Main_PasteSerperApiKey" xml:space="preserve">
+    <value>Serper के API Keys पेज से API कुंजी पेस्ट करें।</value>
+    <comment>Error in the guided Serper setup dialog when the pasted key is too short.</comment>
+  </data>
+  <data name="Main_CouldNotSaveSerperKey" xml:space="preserve">
+    <value>Serper कुंजी सहेजी नहीं जा सकी: {0}</value>
+    <comment>Error in the guided Serper setup dialog. {0} = error message.</comment>
+  </data>
+  <data name="Main_TbwSavedForDrive" xml:space="preserve">
+    <value>{0} - इस ड्राइव के लिए सहेजा गया</value>
+    <comment>"CURRENT RATING" value in the Change rated TBW dialog. {0} = rating, e.g. "600 TBW" or "150 to 600 TBW".</comment>
+  </data>
+  <data name="Main_TbwDefaultEstimateCurrent" xml:space="preserve">
+    <value>{0} - डिफ़ॉल्ट अनुमान</value>
+    <comment>"CURRENT RATING" value in the Change rated TBW dialog for an assumed rating. {0} = rating, e.g. "150 to 600 TBW".</comment>
+  </data>
+  <data name="Main_TbwEditRangeHint" xml:space="preserve">
+    <value>जब विश्वसनीय स्रोत अलग-अलग रेटिंग प्रकाशित करें, तो श्रेणी का उपयोग करें। घिसाव और TBW तक का समय श्रेणियों के रूप में दिखाया जाएगा।</value>
+    <comment>Hint in the Change rated TBW dialog when "Value range" is chosen.</comment>
+  </data>
+  <data name="Main_TbwEditSingleHint" xml:space="preserve">
+    <value>जब निर्माता इसी सटीक ड्राइव क्षमता के लिए एक ही रेटिंग प्रकाशित करता है, तो एकल मान का उपयोग करें।</value>
+    <comment>Hint in the Change rated TBW dialog when "Single value" is chosen.</comment>
+  </data>
+  <data name="Main_TbwEditPreviewRange" xml:space="preserve">
+    <value>डैशबोर्ड {0:0.#} से {1:0.#} TBW का उपयोग करेगा और घिसाव तथा TBW तक के समय की तुरंत श्रेणियों के रूप में पुनर्गणना करेगा।</value>
+    <comment>"AFTER SAVING" preview in the Change rated TBW dialog. {0} = lower rating, e.g. 150; {1} = upper rating, e.g. 600.</comment>
+  </data>
+  <data name="Main_TbwEditPreviewSingle" xml:space="preserve">
+    <value>डैशबोर्ड {0:0.#} TBW का उपयोग करेगा और घिसाव तथा TBW तक के समय की तुरंत पुनर्गणना करेगा।</value>
+    <comment>"AFTER SAVING" preview in the Change rated TBW dialog. {0} = rating, e.g. 600.</comment>
+  </data>
+  <data name="Main_TbwLookupNotAvailableHeadline" xml:space="preserve">
+    <value>इस ड्राइव के लिए TBW खोज उपलब्ध नहीं है</value>
+    <comment>Headline of the rated TBW lookup dialog for a drive that is not an SSD.</comment>
+  </data>
+  <data name="Main_TbwLookupSsdOnly" xml:space="preserve">
+    <value>रेटेड TBW खोज SSD और स्टोरेज-क्लास मेमोरी ड्राइव के लिए उपलब्ध है।</value>
+    <comment>Status text of the rated TBW lookup dialog for a drive that is not an SSD.</comment>
+  </data>
+  <data name="Main_DriveModelUnavailable" xml:space="preserve">
+    <value>ड्राइव मॉडल उपलब्ध नहीं</value>
+    <comment>Headline of the rated TBW lookup dialog when the drive reports no model name.</comment>
+  </data>
+  <data name="Main_DriveModelUnavailableDetail" xml:space="preserve">
+    <value>यह ड्राइव रेटेड TBW खोज के लिए उपयोग योग्य मॉडल नाम रिपोर्ट नहीं करती।</value>
+    <comment>Status text of the rated TBW lookup dialog when the drive reports no model name.</comment>
+  </data>
+  <data name="Main_TbwPreparingSerper" xml:space="preserve">
+    <value>Serper साक्ष्य खोज तैयार की जा रही है</value>
+    <comment>Progress headline of the rated TBW lookup dialog (Serper-only mode).</comment>
+  </data>
+  <data name="Main_TbwPreparingLocal" xml:space="preserve">
+    <value>स्थानीय सत्यापन तैयार किया जा रहा है</value>
+    <comment>Progress headline of the rated TBW lookup dialog (local model mode).</comment>
+  </data>
+  <data name="Main_TbwPreparingSerperDetail" xml:space="preserve">
+    <value>“{0}” के लिए नियतात्मक साक्ष्य पार्सिंग तैयार की जा रही है…</value>
+    <comment>Progress text of the rated TBW lookup dialog. {0} = drive model, e.g. "Samsung SSD 980 PRO 1TB".</comment>
+  </data>
+  <data name="Main_TbwPreparingLocalDetail" xml:space="preserve">
+    <value>“{0}” की सहनशक्ति खोजने के लिए ऑन-डिवाइस मॉडल तैयार किया जा रहा है…</value>
+    <comment>Progress text of the rated TBW lookup dialog. {0} = drive model, e.g. "Samsung SSD 980 PRO 1TB".</comment>
+  </data>
+  <data name="Main_TbwSearchingHeadline" xml:space="preserve">
+    <value>वेब साक्ष्य खोजे जा रहे हैं</value>
+    <comment>Progress headline of the rated TBW lookup dialog.</comment>
+  </data>
+  <data name="Main_TbwSearchingDetail" xml:space="preserve">
+    <value>Serper पर “{0}” के सहनशक्ति विनिर्देश खोजे जा रहे हैं…</value>
+    <comment>Progress text of the rated TBW lookup dialog. {0} = drive model, e.g. "Samsung SSD 980 PRO 1TB".</comment>
+  </data>
+  <data name="Main_TbwParsingHeadline" xml:space="preserve">
+    <value>स्पष्ट TBW साक्ष्य पार्स किए जा रहे हैं</value>
+    <comment>Progress headline of the rated TBW lookup dialog (Serper-only mode).</comment>
+  </data>
+  <data name="Main_TbwVerifyingHeadline" xml:space="preserve">
+    <value>स्थानीय मॉडल से सत्यापन किया जा रहा है</value>
+    <comment>Progress headline of the rated TBW lookup dialog (local model mode).</comment>
+  </data>
+  <data name="Main_TbwParsingDetail" xml:space="preserve">
+    <value>केवल वे क्षमता-मिलान वाले TBW मान स्वीकार किए जा रहे हैं जो Serper शीर्षकों और स्निपेट में स्पष्ट रूप से मौजूद हैं…</value>
+    <comment>Progress text of the rated TBW lookup dialog (Serper-only mode).</comment>
+  </data>
+  <data name="Main_TbwVerifyingDetail" xml:space="preserve">
+    <value>ऑन-डिवाइस मॉडल से खोज साक्ष्य पढ़े जा रहे हैं और असमर्थित मान अस्वीकार किए जा रहे हैं…</value>
+    <comment>Progress text of the rated TBW lookup dialog (local model mode).</comment>
+  </data>
+  <data name="Main_FoundryLocalRequired" xml:space="preserve">
+    <value>Foundry Local आवश्यक है</value>
+    <comment>Headline of the rated TBW lookup dialog when Foundry Local (product name) is not installed.</comment>
+  </data>
+  <data name="Main_InstallFoundryLocalReason" xml:space="preserve">
+    <value>ऑन-डिवाइस सत्यापन सक्षम करने के लिए Foundry Local इंस्टॉल करें।</value>
+    <comment>Status text of the rated TBW lookup dialog when Foundry Local (product name) is not installed.</comment>
+  </data>
+  <data name="Main_InstallFoundryLocal" xml:space="preserve">
+    <value>Foundry Local इंस्टॉल करें</value>
+    <comment>Action button of the rated TBW lookup dialog (short). Foundry Local is a product name.</comment>
+  </data>
+  <data name="Main_ModelDownloadGpu" xml:space="preserve">
+    <value>एक GPU मिला है। इस ड्राइव की TBW रेटिंग के लिए वेब पर खोजने हेतु ऑन-डिवाइस AI मॉडल ({0}) डाउनलोड करें।</value>
+    <comment>Status text of the rated TBW lookup dialog before the local model is downloaded. {0} = model name, e.g. "phi-4-mini".</comment>
+  </data>
+  <data name="Main_ModelDownloadCpu" xml:space="preserve">
+    <value>वेब TBW खोज सक्षम करने के लिए ऑन-डिवाइस AI मॉडल ({0}) डाउनलोड करें (केवल CPU — धीमा हो सकता है)।</value>
+    <comment>Status text of the rated TBW lookup dialog before the local model is downloaded, on a PC without a usable GPU. {0} = model name, e.g. "phi-4-mini".</comment>
+  </data>
+  <data name="Main_OnDeviceModelRequired" xml:space="preserve">
+    <value>ऑन-डिवाइस मॉडल आवश्यक है</value>
+    <comment>Headline of the rated TBW lookup dialog before the local model is downloaded.</comment>
+  </data>
+  <data name="Main_DownloadModel" xml:space="preserve">
+    <value>मॉडल डाउनलोड करें</value>
+    <comment>Action button of the rated TBW lookup dialog (short).</comment>
+  </data>
+  <data name="Main_LookupUnavailable" xml:space="preserve">
+    <value>खोज उपलब्ध नहीं</value>
+    <comment>Headline of the rated TBW lookup dialog when the lookup cannot run.</comment>
+  </data>
+  <data name="Main_WebTbwLookupUnavailable" xml:space="preserve">
+    <value>वेब TBW खोज उपलब्ध नहीं है।</value>
+    <comment>Status text of the rated TBW lookup dialog when the lookup cannot run and no reason is known.</comment>
+  </data>
+  <data name="Main_DeterministicParsing" xml:space="preserve">
+    <value>नियतात्मक पार्सिंग</value>
+    <comment>Small caps heading of the analysis column in the rated TBW lookup dialog (Serper-only mode). Shown in capitals like "LOCAL VERIFICATION".</comment>
+  </data>
+  <data name="Main_SerperEvidenceOnly" xml:space="preserve">
+    <value>केवल Serper साक्ष्य</value>
+    <comment>Title of the analysis column in the rated TBW lookup dialog (Serper-only mode).</comment>
+  </data>
+  <data name="Main_SerperOnlyAnalysisText" xml:space="preserve">
+    <value>केवल स्पष्ट, क्षमता-मिलान वाले TBW मान स्वीकार करता है; किसी स्थानीय AI का उपयोग नहीं होता।</value>
+    <comment>Text of the analysis column in the rated TBW lookup dialog (Serper-only mode).</comment>
+  </data>
+  <data name="Main_TbwLookupFooter" xml:space="preserve">
+    <value>जब तक आप स्पष्ट रूप से कोई एकल मान या श्रेणी लागू नहीं करते, कुछ भी नहीं बदलता।</value>
+    <comment>Footer of the rated TBW lookup dialog.</comment>
+  </data>
+  <data name="Main_NoExplicitTbwEvidence" xml:space="preserve">
+    <value>कोई स्पष्ट TBW साक्ष्य नहीं मिला</value>
+    <comment>Headline of the rated TBW lookup dialog when Serper-only mode found nothing.</comment>
+  </data>
+  <data name="Main_NoVerifiedTbwRating" xml:space="preserve">
+    <value>कोई सत्यापित TBW रेटिंग नहीं मिली</value>
+    <comment>Headline of the rated TBW lookup dialog when the local model verified nothing.</comment>
+  </data>
+  <data name="Main_NoTbwRatingFound" xml:space="preserve">
+    <value>इस ड्राइव के लिए वेब पर कोई TBW रेटिंग नहीं मिली।</value>
+    <comment>Status text of the rated TBW lookup dialog when nothing was found.</comment>
+  </data>
+  <data name="Main_EvidenceCandidateFound" xml:space="preserve">
+    <value>साक्ष्य-आधारित संभावित मान मिला</value>
+    <comment>Headline of the rated TBW lookup dialog (Serper-only mode, one value found).</comment>
+  </data>
+  <data name="Main_EvidenceCandidatesFound" xml:space="preserve">
+    <value>साक्ष्य-आधारित संभावित मान मिले</value>
+    <comment>Headline of the rated TBW lookup dialog (Serper-only mode, several values found).</comment>
+  </data>
+  <data name="Main_VerifiedCandidateFound" xml:space="preserve">
+    <value>सत्यापित संभावित मान मिला</value>
+    <comment>Headline of the rated TBW lookup dialog (local model mode, one value found).</comment>
+  </data>
+  <data name="Main_VerifiedCandidatesFound" xml:space="preserve">
+    <value>सत्यापित संभावित मान मिले</value>
+    <comment>Headline of the rated TBW lookup dialog (local model mode, several values found).</comment>
+  </data>
+  <data name="Main_SerperOnlyFoundOne" xml:space="preserve">
+    <value>केवल-Serper मोड में {0} स्पष्ट, क्षमता-मिलान वाला मान मिला। किसी स्थानीय AI सत्यापन का उपयोग नहीं किया गया।</value>
+    <comment>Status text of the rated TBW lookup dialog when one value was found. {0} = 1.</comment>
+  </data>
+  <data name="Main_SerperOnlyFoundMany" xml:space="preserve">
+    <value>केवल-Serper मोड में {0} स्पष्ट, क्षमता-मिलान वाले मान मिले। किसी स्थानीय AI सत्यापन का उपयोग नहीं किया गया।</value>
+    <comment>Status text of the rated TBW lookup dialog. {0} = number of values found, e.g. 3.</comment>
+  </data>
+  <data name="Main_VerifiedOneCandidate" xml:space="preserve">
+    <value>स्रोत-समर्थित एक TBW संभावित मान साक्ष्य सत्यापन में सफल रहा। लागू करने से पहले इसकी समीक्षा करें।</value>
+    <comment>Status text of the rated TBW lookup dialog when one value was verified.</comment>
+  </data>
+  <data name="Main_VerifiedManyCandidates" xml:space="preserve">
+    <value>स्रोत-समर्थित {0} संभावित मान सत्यापन में सफल रहे। अधिक विश्वास का अर्थ है कि अधिक स्वतंत्र स्रोत सहमत हैं।</value>
+    <comment>Status text of the rated TBW lookup dialog. {0} = number of values verified, e.g. 3.</comment>
+  </data>
+  <data name="Main_TbwRangeCandidate" xml:space="preserve">
+    <value>{0:0.#} से {1:0.#} TBW श्रेणी</value>
+    <comment>Title of the range row in the rated TBW lookup results. {0} = lowest value found, e.g. 300; {1} = highest, e.g. 600.</comment>
+  </data>
+  <data name="Main_TbwRangeCandidateDetail" xml:space="preserve">
+    <value>एक मान चुनने के बजाय सभी {0} अलग-अलग स्रोत-समर्थित मान बनाए रखता है।</value>
+    <comment>Detail of the range row in the rated TBW lookup results. {0} = number of values found, e.g. 3.</comment>
+  </data>
+  <data name="Main_ApplyRange" xml:space="preserve">
+    <value>श्रेणी लागू करें</value>
+    <comment>Button on the range row of the rated TBW lookup results (short).</comment>
+  </data>
+  <data name="Main_ApplySingle" xml:space="preserve">
+    <value>एकल मान लागू करें</value>
+    <comment>Button on a single-value row of the rated TBW lookup results (short).</comment>
+  </data>
+  <data name="Main_CandidateDetailOneSource" xml:space="preserve">
+    <value>~{0}% स्रोत सहमति · {1} स्रोत: {2}</value>
+    <comment>Detail of a value row in the rated TBW lookup results, backed by one source. {0} = confidence percent, e.g. 60; {1} = 1; {2} = source web site, e.g. "samsung.com".</comment>
+  </data>
+  <data name="Main_CandidateDetailManySources" xml:space="preserve">
+    <value>~{0}% स्रोत सहमति · {1} स्रोत: {2}</value>
+    <comment>Detail of a value row in the rated TBW lookup results. {0} = confidence percent, e.g. 90; {1} = number of sources, e.g. 4; {2} = comma-separated web sites, e.g. "samsung.com, anandtech.com +1".</comment>
+  </data>
+  <data name="Main_AppliedTbw" xml:space="preserve">
+    <value>{0:0.#} TBW लागू किया गया</value>
+    <comment>Headline of the rated TBW lookup dialog after a value was applied. {0} = rating, e.g. 600.</comment>
+  </data>
+  <data name="Main_AppliedTbwDetail" xml:space="preserve">
+    <value>घिसाव और TBW तक के समय के अनुमानों के लिए अब चयनित सहनशक्ति रेटिंग का उपयोग किया जाता है। आप इसे सेटिंग्स में कभी भी बदल सकते हैं।</value>
+    <comment>Status text of the rated TBW lookup dialog after a value was applied.</comment>
+  </data>
+  <data name="Main_AppliedTbwRange" xml:space="preserve">
+    <value>{0:0.#} से {1:0.#} TBW लागू किया गया</value>
+    <comment>Headline of the rated TBW lookup dialog after a range was applied. {0} = lower rating, e.g. 300; {1} = upper rating, e.g. 600.</comment>
+  </data>
+  <data name="Main_AppliedTbwRangeDetail" xml:space="preserve">
+    <value>घिसाव और TBW तक के समय के अनुमानों के लिए अब चयनित सहनशक्ति श्रेणी का उपयोग किया जाता है। आप इसे सेटिंग्स में कभी भी बदल सकते हैं।</value>
+    <comment>Status text of the rated TBW lookup dialog after a range was applied.</comment>
+  </data>
+  <data name="Main_RawProvider" xml:space="preserve">
+    <value>प्रदाता: {0}</value>
+    <comment>Caption above the raw search response in the Lookup raw results dialog. {0} = search provider id, e.g. "serper".</comment>
+  </data>
+  <data name="Main_RawProviderNoBody" xml:space="preserve">
+    <value>प्रदाता: {0} - प्रतिक्रिया का कोई मुख्य भाग नहीं लौटाया गया।</value>
+    <comment>Caption above the raw search response in the Lookup raw results dialog. {0} = search provider id, e.g. "serper".</comment>
+  </data>
+  <data name="Main_RawNoSearchResponse" xml:space="preserve">
+    <value>कोई रॉ खोज प्रतिक्रिया नहीं लौटाई गई। हो सकता है कि प्रदाता के मुख्य भाग भेजने से पहले ही अनुरोध विफल हो गया हो।</value>
+    <comment>Placeholder text of the Serper response tab in the Lookup raw results dialog.</comment>
+  </data>
+  <data name="Main_RawModel" xml:space="preserve">
+    <value>मॉडल: {0} - सटीक कंप्लीशन प्रतिक्रिया</value>
+    <comment>Caption above the raw model response in the Lookup raw results dialog. {0} = model name, e.g. "phi-4-mini", or Main_FoundryLocalModel.</comment>
+  </data>
+  <data name="Main_FoundryLocalModel" xml:space="preserve">
+    <value>Foundry Local मॉडल</value>
+    <comment>Model name used in Main_RawModel when the exact model is unknown. Foundry Local is a product name.</comment>
+  </data>
+  <data name="Main_RawNoModelRequested" xml:space="preserve">
+    <value>इस खोज के लिए कोई मॉडल प्रतिक्रिया न तो अनुरोधित की गई, न ही लौटाई गई।</value>
+    <comment>Caption of the Model response tab in the Lookup raw results dialog.</comment>
+  </data>
+  <data name="Main_RawNoModelResponse" xml:space="preserve">
+    <value>कोई रॉ मॉडल प्रतिक्रिया उपलब्ध नहीं है। केवल-Serper खोजें किसी मॉडल को कॉल नहीं करतीं, और विफल अनुरोधों में मुख्य भाग न होना संभव है।</value>
+    <comment>Placeholder text of the Model response tab in the Lookup raw results dialog.</comment>
+  </data>
+  <data name="Main_DownloadingModelPercent" xml:space="preserve">
+    <value>ऑन-डिवाइस मॉडल डाउनलोड हो रहा है… {0}%</value>
+    <comment>Progress text of the rated TBW lookup dialog. {0} = percent done, e.g. 42.</comment>
+  </data>
+  <data name="Main_DownloadingLocalModel" xml:space="preserve">
+    <value>स्थानीय मॉडल डाउनलोड हो रहा है</value>
+    <comment>Progress headline of the rated TBW lookup dialog.</comment>
+  </data>
+  <data name="Main_PreparingVerificationModel" xml:space="preserve">
+    <value>ऑन-डिवाइस सत्यापन मॉडल तैयार किया जा रहा है…</value>
+    <comment>Progress text of the rated TBW lookup dialog.</comment>
+  </data>
+  <data name="Main_ModelInstalled" xml:space="preserve">
+    <value>मॉडल इंस्टॉल हो गया</value>
+    <comment>Progress headline of the rated TBW lookup dialog.</comment>
+  </data>
+  <data name="Main_StartingTbwSearch" xml:space="preserve">
+    <value>रेटेड TBW खोज शुरू की जा रही है…</value>
+    <comment>Progress text of the rated TBW lookup dialog.</comment>
+  </data>
+  <data name="Main_ModelDownloadFailed" xml:space="preserve">
+    <value>मॉडल डाउनलोड विफल रहा</value>
+    <comment>Headline of the rated TBW lookup dialog; the error message is shown below it.</comment>
+  </data>
+  <data name="Main_InstallingFoundryLocal" xml:space="preserve">
+    <value>Foundry Local इंस्टॉल हो रहा है</value>
+    <comment>Progress headline of the rated TBW lookup dialog. Foundry Local is a product name.</comment>
+  </data>
+  <data name="Main_WingetPreparing" xml:space="preserve">
+    <value>Windows Package Manager आधिकारिक Microsoft पैकेज तैयार कर रहा है...</value>
+    <comment>Progress text of the rated TBW lookup dialog. Windows Package Manager is a product name.</comment>
+  </data>
+  <data name="Main_FoundryLocalInstalled" xml:space="preserve">
+    <value>Foundry Local इंस्टॉल हो गया</value>
+    <comment>Progress headline of the rated TBW lookup dialog. Foundry Local is a product name.</comment>
+  </data>
+  <data name="Main_CheckingVerificationModel" xml:space="preserve">
+    <value>ऑन-डिवाइस सत्यापन मॉडल की जाँच की जा रही है...</value>
+    <comment>Progress text of the rated TBW lookup dialog.</comment>
+  </data>
+  <data name="Main_FoundryLocalInstallFailed" xml:space="preserve">
+    <value>Foundry Local इंस्टॉलेशन विफल रहा</value>
+    <comment>Headline of the rated TBW lookup dialog; the error message is shown below it. Foundry Local is a product name.</comment>
+  </data>
+  <data name="Main_TryInstallAgain" xml:space="preserve">
+    <value>फिर से इंस्टॉल करें</value>
+    <comment>Action button of the rated TBW lookup dialog after the Foundry Local installation failed (short).</comment>
+  </data>
+  <data name="Main_AllOtherFiles" xml:space="preserve">
+    <value>(अन्य सभी फ़ाइलें)</value>
+    <comment>Name of the aggregate row in the per-file breakdown that combines every file not listed separately. Keep the parentheses or the equivalent so it does not look like a real file name.</comment>
+  </data>
+</root>

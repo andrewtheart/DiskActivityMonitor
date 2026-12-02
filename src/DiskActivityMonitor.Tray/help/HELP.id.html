@@ -1,0 +1,2548 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="id" xml:lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Bantuan Disk Activity Monitor</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid #1a1a1a;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #15181b;
+      --surface: #1e2228;
+      --surface-2: #252a31;
+      --border: #343b45;
+      --text: #e6e9ed;
+      --muted: #a8afb9;
+      --accent: #64a7ff;
+      --toc-width: 280px;
+    }
+
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      box-sizing: border-box;
+      font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+      line-height: 1.6;
+      margin: 0;
+      max-width: 1260px;
+      padding: 24px 42px 80px calc(var(--toc-width) + 34px);
+      text-rendering: optimizeLegibility;
+    }
+
+    h1, h2, h3, h4 {
+      color: #fff;
+      font-family: "Segoe UI Variable Display", "Segoe UI Semibold", "Segoe UI", sans-serif;
+      line-height: 1.25;
+      scroll-margin-top: 18px;
+    }
+    h1 { font-size: 30px; margin-top: 0; }
+    h2 { border-bottom: 1px solid var(--border); font-size: 22px; margin-top: 42px; padding-bottom: 8px; }
+    h3 { font-size: 17px; margin-top: 28px; }
+    a { color: var(--accent); }
+    strong { color: #fff; }
+    blockquote {
+      background: var(--surface);
+      border-left: 4px solid var(--accent);
+      margin: 18px 0;
+      padding: 10px 16px;
+    }
+    code {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      color: #d9e8ff;
+      font-family: "Cascadia Mono", Consolas, monospace;
+      font-size: .9em;
+      padding: 1px 5px;
+    }
+    pre {
+      background: #111418;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: auto;
+      padding: 14px 16px;
+    }
+    pre code { background: none; border: 0; padding: 0; }
+    table { border-collapse: collapse; display: block; max-width: 100%; overflow-x: auto; }
+    th, td { border: 1px solid var(--border); padding: 7px 10px; text-align: left; vertical-align: top; }
+    th { background: var(--surface-2); color: #fff; }
+    tr:nth-child(even) { background: rgba(255,255,255,.025); }
+    hr { border: 0; border-top: 1px solid var(--border); margin: 34px 0; }
+
+    #TOC {
+      background: #111418;
+      border-right: 1px solid var(--border);
+      bottom: 0;
+      box-sizing: border-box;
+      font-size: 13px;
+      left: 0;
+      overflow: auto;
+      padding: 18px 12px 32px;
+      position: fixed;
+      top: 0;
+      width: var(--toc-width);
+    }
+    #toc-brand {
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 10px;
+      padding: 2px 9px 14px;
+    }
+    .toc-brand-title { color: #fff; display: block; font-size: 16px; font-weight: 700; }
+    .toc-brand-sub { color: var(--muted); display: block; font-size: 11px; margin-top: 3px; }
+    #TOC ul { list-style: none; margin: 0; padding: 0; }
+    #TOC ul ul { border-left: 1px solid rgba(255,255,255,.1); margin-left: 9px; padding-left: 12px; }
+    #TOC a {
+      border-radius: 5px;
+      color: #cbd1da;
+      display: block;
+      padding: 5px 8px;
+      text-decoration: none;
+    }
+    #TOC a:hover, #TOC a.active { background: rgba(100,167,255,.16); color: #fff; }
+    #TOC > ul > li > a { font-weight: 650; }
+
+    /* Right-to-left help (pandoc sets dir="rtl" on <html> for Arabic): mirror the fixed contents rail. */
+    [dir="rtl"] body { padding: 24px calc(var(--toc-width) + 34px) 80px 42px; }
+    [dir="rtl"] #TOC { border-left: 1px solid var(--border); border-right: 0; left: auto; right: 0; }
+    [dir="rtl"] #TOC ul ul { border-left: 0; border-right: 1px solid rgba(255,255,255,.1); margin-left: 0; margin-right: 9px; padding-left: 0; padding-right: 12px; }
+    [dir="rtl"] blockquote { border-left: 0; border-right: 4px solid var(--accent); }
+    [dir="rtl"] th, [dir="rtl"] td { text-align: right; }
+    [dir="rtl"] pre, [dir="rtl"] code { direction: ltr; unicode-bidi: isolate; }
+
+    @media (max-width: 800px) {
+      :root { --toc-width: 220px; }
+      body { padding-left: calc(var(--toc-width) + 22px); padding-right: 22px; }
+      [dir="rtl"] body { padding-left: 22px; padding-right: calc(var(--toc-width) + 22px); }
+    }
+  </style>
+  <script>
+    (function () {
+      function initializeHelpNavigation() {
+        var toc = document.getElementById("TOC");
+        if (!toc) return;
+
+        var brand = document.createElement("div");
+        brand.id = "toc-brand";
+        var subtitles = {
+          "en": "Help &amp; troubleshooting",
+          "zh-Hans": "帮助与故障排除",
+          "hi": "सहायता और समस्या निवारण",
+          "es": "Ayuda y solución de problemas",
+          "ar": "المساعدة واستكشاف الأخطاء وإصلاحها",
+          "fr": "Aide et dépannage",
+          "bn": "সহায়তা ও সমস্যা সমাধান",
+          "pt": "Ajuda e solução de problemas",
+          "ru": "Справка и устранение неполадок",
+          "id": "Bantuan &amp; pemecahan masalah"
+        };
+        var lang = document.documentElement.getAttribute("lang") || "en";
+        var subtitle = subtitles[lang] || subtitles[lang.split("-")[0]] || subtitles.en;
+        brand.innerHTML = '<span class="toc-brand-title">Disk Activity Monitor</span><span class="toc-brand-sub">' + subtitle + '</span>';
+        toc.insertBefore(brand, toc.firstChild);
+
+        var links = {};
+        toc.querySelectorAll('a[href^="#"]').forEach(function (link) {
+          try { links[decodeURIComponent(link.getAttribute("href").slice(1))] = link; } catch (_) {}
+        });
+        var headings = document.querySelectorAll("h2[id], h3[id]");
+        if (!headings.length || typeof IntersectionObserver === "undefined") return;
+        var active = null;
+        var observer = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (!entry.isIntersecting) return;
+            var link = links[entry.target.id];
+            if (!link) return;
+            if (active) active.classList.remove("active");
+            link.classList.add("active");
+            active = link;
+            link.scrollIntoView({ block: "nearest" });
+          });
+        }, { rootMargin: "0px 0px -76% 0px" });
+        headings.forEach(function (heading) { observer.observe(heading); });
+      }
+
+      if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initializeHelpNavigation);
+      else initializeHelpNavigation();
+    })();
+  </script>
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#disk-activity-monitor-help-guide"
+id="toc-disk-activity-monitor-help-guide">Panduan Bantuan Disk Activity
+Monitor</a>
+<ul>
+<li><a href="#contents" id="toc-contents">Daftar isi</a></li>
+<li><a href="#what-disk-activity-monitor-measures"
+id="toc-what-disk-activity-monitor-measures">Apa yang diukur Disk
+Activity Monitor</a>
+<ul>
+<li><a href="#units" id="toc-units">Satuan</a></li>
+</ul></li>
+<li><a href="#install-and-start" id="toc-install-and-start">Instal dan
+mulai</a>
+<ul>
+<li><a href="#recommended-self-contained-installer"
+id="toc-recommended-self-contained-installer">Disarankan: penginstal
+mandiri</a></li>
+<li><a href="#reinstalling-or-upgrading"
+id="toc-reinstalling-or-upgrading">Menginstal ulang atau
+memutakhirkan</a></li>
+<li><a href="#development-launch" id="toc-development-launch">Peluncuran
+pengembangan</a></li>
+<li><a href="#scripted-service-installation"
+id="toc-scripted-service-installation">Penginstalan layanan dengan
+skrip</a></li>
+</ul></li>
+<li><a href="#dashboard-tour" id="toc-dashboard-tour">Tur dasbor</a>
+<ul>
+<li><a href="#header" id="toc-header">Header</a></li>
+<li><a href="#summary-cards" id="toc-summary-cards">Kartu
+ringkasan</a></li>
+<li><a href="#ssd-endurance-panel" id="toc-ssd-endurance-panel">Panel
+ketahanan SSD</a></li>
+<li><a href="#trend-chart" id="toc-trend-chart">Bagan tren</a></li>
+<li><a href="#throughput" id="toc-throughput">Throughput</a></li>
+<li><a href="#chart-appearance-and-collapsible-panels"
+id="toc-chart-appearance-and-collapsible-panels">Tampilan bagan dan
+panel yang dapat diciutkan</a></li>
+<li><a href="#processes-and-alert-center"
+id="toc-processes-and-alert-center">Proses dan Pusat peringatan</a></li>
+<li><a href="#tray-behavior" id="toc-tray-behavior">Perilaku
+baki</a></li>
+</ul></li>
+<li><a href="#ssd-endurance-and-drive-life-used"
+id="toc-ssd-endurance-and-drive-life-used">Ketahanan SSD dan masa pakai
+drive terpakai</a>
+<ul>
+<li><a href="#rated-tbw" id="toc-rated-tbw">Nilai TBW</a></li>
+<li><a href="#drive-life-used-precision"
+id="toc-drive-life-used-precision">Presisi masa pakai drive
+terpakai</a></li>
+<li><a href="#projection-caveats" id="toc-projection-caveats">Catatan
+tentang proyeksi</a></li>
+<li><a href="#endurance-alerts" id="toc-endurance-alerts">Peringatan
+ketahanan</a></li>
+</ul></li>
+<li><a href="#rated-tbw-lookup" id="toc-rated-tbw-lookup">Pencarian
+nilai TBW</a>
+<ul>
+<li><a href="#guided-setup" id="toc-guided-setup">Penyiapan
+terpandu</a></li>
+<li><a href="#choose-an-analysis-method"
+id="toc-choose-an-analysis-method">Pilih metode analisis</a></li>
+<li><a href="#install-foundry-local-in-app"
+id="toc-install-foundry-local-in-app">Instal Foundry Local dari dalam
+aplikasi</a></li>
+<li><a href="#privacy-and-data-flow"
+id="toc-privacy-and-data-flow">Privasi dan aliran data</a></li>
+<li><a href="#api-key-storage" id="toc-api-key-storage">Penyimpanan
+kunci API</a></li>
+<li><a href="#run-a-lookup" id="toc-run-a-lookup">Menjalankan
+pencarian</a></li>
+</ul></li>
+<li><a href="#alerts-dismissal-and-snoozing"
+id="toc-alerts-dismissal-and-snoozing">Peringatan, pengabaian, dan
+penundaan</a>
+<ul>
+<li><a href="#alert-types" id="toc-alert-types">Jenis
+peringatan</a></li>
+<li><a href="#alert-center" id="toc-alert-center">Pusat
+peringatan</a></li>
+<li><a href="#dismiss-an-alert" id="toc-dismiss-an-alert">Mengabaikan
+peringatan</a></li>
+<li><a href="#view-or-restore-dismissed-alerts"
+id="toc-view-or-restore-dismissed-alerts">Melihat atau memulihkan
+peringatan yang diabaikan</a></li>
+<li><a href="#snooze-versus-dismiss"
+id="toc-snooze-versus-dismiss">Menunda dibandingkan mengabaikan</a></li>
+<li><a href="#tray-icon" id="toc-tray-icon">Ikon baki</a></li>
+</ul></li>
+<li><a href="#live-smart-scan" id="toc-live-smart-scan">Pemindaian SMART
+langsung</a>
+<ul>
+<li><a href="#usb-raid-and-virtual-disk-limitations"
+id="toc-usb-raid-and-virtual-disk-limitations">Keterbatasan USB, RAID,
+dan disk virtual</a></li>
+</ul></li>
+<li><a href="#top-application-write-requests"
+id="toc-top-application-write-requests">Permintaan tulis aplikasi
+teratas</a>
+<ul>
+<li><a href="#why-so-much-is-attributed-to-system"
+id="toc-why-so-much-is-attributed-to-system">Mengapa begitu banyak yang
+dikaitkan dengan “System”</a></li>
+<li><a href="#which-files-a-process-wrote"
+id="toc-which-files-a-process-wrote">File yang ditulis suatu
+proses</a></li>
+<li><a href="#file-activity-across-disks"
+id="toc-file-activity-across-disks">Aktivitas file di seluruh
+disk</a></li>
+<li><a href="#analytics-in-the-per-file-breakdown"
+id="toc-analytics-in-the-per-file-breakdown">Analitik dalam rincian per
+file</a></li>
+<li><a href="#row-actions" id="toc-row-actions">Tindakan baris</a></li>
+<li><a href="#sysinternals-handle"
+id="toc-sysinternals-handle">Sysinternals Handle</a></li>
+<li><a href="#live-tail-settings" id="toc-live-tail-settings">Pengaturan
+pantauan langsung</a></li>
+<li><a href="#database-size-and-compaction"
+id="toc-database-size-and-compaction">Ukuran database dan
+pemadatan</a></li>
+</ul></li>
+<li><a href="#auto-suspend-rules" id="toc-auto-suspend-rules">Aturan
+penangguhan otomatis</a>
+<ul>
+<li><a href="#create-a-rule" id="toc-create-a-rule">Membuat
+aturan</a></li>
+<li><a href="#suspend-from-an-alert"
+id="toc-suspend-from-an-alert">Menangguhkan dari peringatan</a></li>
+<li><a href="#resume-a-process" id="toc-resume-a-process">Melanjutkan
+proses</a></li>
+<li><a href="#safety-notes" id="toc-safety-notes">Catatan
+keamanan</a></li>
+</ul></li>
+<li><a href="#language" id="toc-language">Bahasa</a></li>
+<li><a href="#settings-reference" id="toc-settings-reference">Referensi
+pengaturan</a></li>
+<li><a href="#command-line-guide" id="toc-command-line-guide">Panduan
+baris perintah</a>
+<ul>
+<li><a href="#status-and-inventory" id="toc-status-and-inventory">Status
+dan inventaris</a></li>
+<li><a href="#process-activity" id="toc-process-activity">Aktivitas
+proses</a></li>
+<li><a href="#endurance" id="toc-endurance">Ketahanan</a></li>
+<li><a href="#alerts" id="toc-alerts">Peringatan</a></li>
+<li><a href="#snooze" id="toc-snooze">Penundaan</a></li>
+<li><a href="#configuration" id="toc-configuration">Konfigurasi</a></li>
+<li><a href="#live-terminal-dashboard"
+id="toc-live-terminal-dashboard">Dasbor terminal langsung</a></li>
+</ul></li>
+<li><a href="#files-privacy-and-backup"
+id="toc-files-privacy-and-backup">File, privasi, dan pencadangan</a>
+<ul>
+<li><a href="#machine-wide-files" id="toc-machine-wide-files">File
+seluruh mesin</a></li>
+<li><a href="#per-user-files" id="toc-per-user-files">File per
+pengguna</a></li>
+<li><a href="#backup" id="toc-backup">Pencadangan</a></li>
+</ul></li>
+<li><a href="#troubleshooting" id="toc-troubleshooting">Pemecahan
+masalah</a>
+<ul>
+<li><a href="#dashboard-says-no-disks-are-detected"
+id="toc-dashboard-says-no-disks-are-detected">Dasbor menyatakan tidak
+ada disk yang terdeteksi</a></li>
+<li><a href="#charts-are-empty" id="toc-charts-are-empty">Bagan
+kosong</a></li>
+<li><a href="#one-drives-coverage-is-low-while-the-service-is-running"
+id="toc-one-drives-coverage-is-low-while-the-service-is-running">Cakupan
+satu drive rendah padahal layanan sedang berjalan</a></li>
+<li><a href="#process-totals-are-absent-or-unexpectedly-high"
+id="toc-process-totals-are-absent-or-unexpectedly-high">Total proses
+tidak ada atau tinggi secara tidak terduga</a></li>
+<li><a href="#smart-data-is-unavailable"
+id="toc-smart-data-is-unavailable">Data SMART tidak tersedia</a></li>
+<li><a href="#controller-error-alert-names-the-wrong-volume"
+id="toc-controller-error-alert-names-the-wrong-volume">Peringatan
+kesalahan pengontrol menyebutkan volume yang salah</a></li>
+<li><a href="#online-tbw-lookup-cannot-run"
+id="toc-online-tbw-lookup-cannot-run">Pencarian TBW online tidak dapat
+berjalan</a></li>
+<li><a href="#notifications-do-not-appear"
+id="toc-notifications-do-not-appear">Pemberitahuan tidak muncul</a></li>
+<li><a href="#auto-suspend-reports-access-denied"
+id="toc-auto-suspend-reports-access-denied">Penangguhan otomatis
+melaporkan akses ditolak</a></li>
+<li><a href="#database-is-busy-or-wal-is-large"
+id="toc-database-is-busy-or-wal-is-large">Database sibuk atau WAL
+berukuran besar</a></li>
+<li><a href="#service-diagnostics"
+id="toc-service-diagnostics">Diagnostik layanan</a></li>
+</ul></li>
+<li><a href="#uninstall-and-reset" id="toc-uninstall-and-reset">Copot
+instalan dan atur ulang</a>
+<ul>
+<li><a href="#packaged-uninstaller"
+id="toc-packaged-uninstaller">Program pencopot instalan bawaan
+paket</a></li>
+<li><a href="#scripted-uninstall" id="toc-scripted-uninstall">Copot
+instalan dengan skrip</a></li>
+<li><a href="#remove-all-data" id="toc-remove-all-data">Hapus semua
+data</a></li>
+</ul></li>
+<li><a href="#developer-and-release-workflows"
+id="toc-developer-and-release-workflows">Alur kerja pengembang dan
+rilis</a>
+<ul>
+<li><a href="#build-and-test" id="toc-build-and-test">Build dan
+pengujian</a></li>
+<li><a href="#build-installers" id="toc-build-installers">Build
+penginstal</a></li>
+<li><a href="#commit-push-and-release"
+id="toc-commit-push-and-release">Commit, push, dan rilis</a></li>
+<li><a href="#publish-the-authenticated-download-site"
+id="toc-publish-the-authenticated-download-site">Memublikasikan situs
+unduhan terautentikasi</a></li>
+</ul></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="disk-activity-monitor-help-guide">Panduan Bantuan Disk Activity
+Monitor</h1>
+<p>Panduan ini membahas penginstalan, penggunaan sehari-hari,
+peringatan, diagnostik kesehatan drive, pencarian nilai TBW, antarmuka
+baris perintah, pemeliharaan, pemecahan masalah, dan build rilis.</p>
+<p>Di dasbor baki, pilih tombol <strong>?</strong> di bagian atas untuk
+membuka panduan ini dalam jendela modal. Proses build mengonversi sumber
+Markdown ini menjadi <code>HELP.html</code> yang bergaya dan mudah
+dinavigasi; tautan eksternal terbuka di browser default, dan
+<code>Esc</code> menutup jendela modal.</p>
+<p>Untuk detail arsitektur dan informasi bagi kontributor, lihat <a
+href="README.md">README.md</a>. Untuk catatan khusus penginstal, lihat
+<a href="installer/README.md">installer/README.md</a>.</p>
+<h2 id="contents">Daftar isi</h2>
+<ul>
+<li><a href="#what-disk-activity-monitor-measures">Apa yang diukur Disk
+Activity Monitor</a></li>
+<li><a href="#install-and-start">Instal dan mulai</a></li>
+<li><a href="#dashboard-tour">Tur dasbor</a></li>
+<li><a href="#ssd-endurance-and-drive-life-used">Ketahanan SSD dan masa
+pakai drive terpakai</a></li>
+<li><a href="#rated-tbw-lookup">Pencarian nilai TBW</a></li>
+<li><a href="#alerts-dismissal-and-snoozing">Peringatan, pengabaian, dan
+penundaan</a></li>
+<li><a href="#live-smart-scan">Pemindaian SMART langsung</a></li>
+<li><a href="#top-application-write-requests">Permintaan tulis aplikasi
+teratas</a></li>
+<li><a href="#auto-suspend-rules">Aturan penangguhan otomatis</a></li>
+<li><a href="#language">Bahasa</a></li>
+<li><a href="#settings-reference">Referensi pengaturan</a></li>
+<li><a href="#command-line-guide">Panduan baris perintah</a></li>
+<li><a href="#files-privacy-and-backup">File, privasi, dan
+pencadangan</a></li>
+<li><a href="#troubleshooting">Pemecahan masalah</a></li>
+<li><a href="#uninstall-and-reset">Copot instalan dan atur
+ulang</a></li>
+<li><a href="#developer-and-release-workflows">Alur kerja pengembang dan
+rilis</a></li>
+</ul>
+<hr />
+<h2 id="what-disk-activity-monitor-measures">Apa yang diukur Disk
+Activity Monitor</h2>
+<p>Disk Activity Monitor menggabungkan beberapa sumber data Windows:</p>
+<ul>
+<li><strong>Penghitung kinerja disk fisik</strong> menyediakan lalu
+lintas baca/tulis aktual yang mencapai setiap disk.</li>
+<li><strong>Peristiwa FileIO ETW kernel</strong> mengaitkan permintaan
+I/O file logis dengan proses.</li>
+<li><strong>Data penyimpanan/WMI Windows</strong> mengidentifikasi disk,
+jenis media, pemetaan volume, kesehatan, dan informasi keandalan.</li>
+<li><strong>Telemetri SMART/NVMe</strong> menyediakan penulisan seumur
+pakai, keausan, suhu, kapasitas cadangan, kesalahan media, pematian
+tidak aman, dan bidang terkait bila didukung.</li>
+<li><strong>Peristiwa Disk 11 di log System Windows</strong> mengungkap
+kesalahan jalur pengontrol berulang yang dapat menandakan
+ketidakstabilan kabel, port, daya, wadah drive, atau pengontrol.</li>
+</ul>
+<p>Dua angka yang tampak mirip memiliki arti yang berbeda:</p>
+<ol type="1">
+<li><strong>Penulisan per disk</strong> adalah lalu lintas perangkat
+fisik dan merupakan masukan utama untuk pelacakan ketahanan SSD.</li>
+<li><strong>Penulisan per proses</strong> adalah permintaan penulisan
+file logis yang dibuat oleh perangkat lunak. Caching, penggabungan, data
+yang ditimpa, dan aktivitas multi-disk dapat membuat total ini berbeda
+dari penulisan disk fisik.</li>
+</ol>
+<p>Pengumpul menggabungkan sampel ke dalam bucket SQLite satu menit.
+Dasbor kemudian merangkum bucket tersebut menjadi tampilan per jam,
+harian, dan mingguan.</p>
+<h3 id="units">Satuan</h3>
+<p>Setiap ukuran data dan laju transfer menggunakan satuan SI desimal,
+konvensi yang sama dengan kapasitas drive dan nilai TBW pabrikan: 1 KB =
+1.000 byte, 1 MB = 1.000.000 byte, 1 GB = 10^9 byte, dan 1 TB = 10^12
+byte. Dengan demikian, penulisan seumur pakai dapat dibandingkan
+langsung dengan nilai TBW. Pengaturan ukuran seperti ambang batas
+peringatan tulis, batas derau proses, batas minimum per file, peringatan
+ukuran database, dan ukuran penginstal maksimum menggunakan satuan yang
+sama. Satu-satunya pengecualian adalah dua batas memori pantauan
+langsung, yang diberi label KiB (1 KiB = 1.024 byte).</p>
+<p>Versi sebelum 1.4.18 menampilkan besaran biner dengan label desimal,
+sehingga penulisan seumur pakai yang sama tampak sekitar 9% lebih kecil
+dalam TB, dan ambang batas <code>10</code> GB sebenarnya berarti 10,74
+GB desimal. Nilai ambang batas dalam pengaturan yang ada tetap seperti
+yang dimasukkan dan kini berarti jumlah desimal yang ditampilkan.</p>
+<hr />
+<h2 id="install-and-start">Instal dan mulai</h2>
+<h3 id="recommended-self-contained-installer">Disarankan: penginstal
+mandiri</h3>
+<p>Unduh penginstal yang sesuai dari <a
+href="https://github.com/andrewtheart/DiskActivityMonitor/releases/latest">rilis
+GitHub terbaru</a>:</p>
+<ul>
+<li><code>DiskActivityMonitor-Setup-&lt;version&gt;-x64.exe</code> untuk
+PC Windows 64-bit biasa.</li>
+<li><code>DiskActivityMonitor-Setup-&lt;version&gt;-x86.exe</code> untuk
+Windows 32-bit.</li>
+</ul>
+<p>Penginstal ini bersifat mandiri; komputer target tidak memerlukan
+runtime .NET yang diinstal terpisah. Penginstal menginstal:</p>
+<ul>
+<li>Layanan Windows <code>DiskActivityMonitor</code>, yang berjalan
+sebagai LocalSystem dan dimulai secara otomatis.</li>
+<li>Dasbor baki.</li>
+<li>Integrasi Menu Mulai dan, secara opsional, startup saat masuk.</li>
+</ul>
+<h3 id="reinstalling-or-upgrading">Menginstal ulang atau
+memutakhirkan</h3>
+<p>Penyiapan menghentikan baki yang sedang berjalan, menghentikan dan
+membatalkan pendaftaran layanan yang ada, menunggu hingga Windows
+benar-benar menghapus pendaftarannya, mengganti file, lalu mendaftarkan
+layanan lagi. Jika penginstalan dibatalkan setelah pendaftaran layanan
+dibatalkan, penyiapan memulihkan pendaftaran tersebut dari biner layanan
+apa pun yang masih ada di disk.</p>
+<p>Anda akan diberi dua pertanyaan jika data sebelumnya ada. Keduanya
+menawarkan dua tombol yang sama: <strong>Hapus data yang ada</strong> di
+kiri dan <strong>Pertahankan data yang ada</strong> di kanan, dengan
+opsi mempertahankan sebagai fokus default.</p>
+<ol type="1">
+<li><strong>Pengaturan</strong> - pertahankan ambang batas, preferensi,
+dan kredensial API yang ada, atau mulai dari default.</li>
+<li><strong>Database</strong> - pertahankan riwayat pemantauan Anda atau
+mulai database baru yang kosong. Prompt menampilkan jalur database,
+ukurannya, kapan pengumpulan dimulai, dan kapan terakhir diperbarui.
+Jika Anda memilih untuk menghapus, <code>diskactivity.db</code> yang ada
+beserta file jurnal <code>-wal</code>/<code>-shm</code>-nya diganti
+namanya menjadi <code>diskactivity-replaced-&lt;timestamp&gt;.db</code>
+di folder yang sama, sehingga tidak ada yang benar-benar dihapus dan
+Anda dapat menghapus atau memeriksa ulang arsip tersebut sendiri.</li>
+</ol>
+<p>Kedua prompt dilewati saat penyiapan dijalankan dengan
+<code>/SUPPRESSMSGBOXES</code>; dalam hal ini default (pertahankan
+pengaturan, pertahankan database) berlaku.</p>
+<h3 id="development-launch">Peluncuran pengembangan</h3>
+<p>Dari root repositori:</p>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\run<span class="op">.</span><span class="fu">ps1</span></span></code></pre></div>
+<p>Paksa build terlebih dahulu:</p>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\run<span class="op">.</span><span class="fu">ps1</span> <span class="op">-</span>Build</span></code></pre></div>
+<p>Atau mulai proses pengembangan layanan dan baki secara terpisah:</p>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\scripts\run-dev<span class="op">.</span><span class="fu">ps1</span></span></code></pre></div>
+<p>Menjalankan pengumpul tanpa hak administrator didukung untuk
+pengembangan, tetapi atribusi proses ETW dan sebagian data
+SMART/keandalan mungkin tidak tersedia. Pengumpul kemudian beralih ke
+penghitung I/O proses Win32 yang cakupannya lebih luas.</p>
+<h3 id="scripted-service-installation">Penginstalan layanan dengan
+skrip</h3>
+<p>Dari prompt PowerShell dengan hak administrator di root
+repositori:</p>
+<div class="sourceCode" id="cb4"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\scripts\install<span class="op">.</span><span class="fu">ps1</span></span></code></pre></div>
+<p>Ini memublikasikan file staging di bawah direktori
+<code>publish</code> repositori, menyalin file yang dapat dijalankan ke
+direktori <code>%ProgramFiles%\Disk Activity Monitor Dev</code> yang
+dilindungi ACL, membuat ulang layanan dari jalur terlindungi tersebut,
+memulainya, menambahkan pintasan Startup, dan membuka dasbor.</p>
+<hr />
+<h2 id="dashboard-tour">Tur dasbor</h2>
+<h3 id="header">Header</h3>
+<ul>
+<li><strong>Pemilih disk:</strong> memilih satu disk fisik atau
+<strong>Semua disk</strong>. Drive yang saat ini terdeteksi oleh
+pengumpul dicantumkan terlebih dahulu, dengan SSD di urutan teratas.
+Saat pertama kali dibuka, dasbor memilih SSD tempat Windows terinstal
+jika ada. Mode semua disk menjumlahkan nilai ringkasan, tren, dan
+throughput; grafik langsung tetap menampilkan seri baca/tulis terpisah
+untuk setiap disk. Keausan SMART, persentase TBW, dan waktu hingga TBW
+tetap per drive karena nilai kesehatan tersebut tidak dapat digabungkan
+dengan aman.</li>
+<li><strong>Drive yang diganti atau dicabut:</strong> riwayat, total
+seumur pakai, serta pengaturan TBW dan peringatan per drive dimiliki
+oleh drive fisik, yang dikenali dari pengidentifikasi yang dilaporkan
+Windows untuknya, bukan dari nomor disk Windows-nya, yang dapat berubah
+setelah disambungkan ulang atau dimulai ulang. Drive yang tidak lagi
+tersambung tetap menyimpan riwayatnya dan dicantumkan sebagai
+<strong>tidak tersambung</strong>; drive lain yang menerima nomor disk
+lamanya dimulai dengan riwayat dan pengaturannya sendiri.</li>
+<li><strong>Segarkan:</strong> langsung membaca ulang data saat
+ini.</li>
+<li><strong>Pengaturan:</strong> beralih antara dasbor dan konfigurasi
+yang dapat diedit.</li>
+</ul>
+<h3 id="summary-cards">Kartu ringkasan</h3>
+<p>Kartu menampilkan:</p>
+<ul>
+<li>Penulisan hari ini.</li>
+<li>Penulisan dalam 24 jam terakhir.</li>
+<li>Penulisan dalam tujuh hari terakhir.</li>
+<li>Perkiraan waktu hingga nilai TBW yang dikonfigurasi pada laju tulis
+terkini.</li>
+</ul>
+<h3 id="ssd-endurance-panel">Panel ketahanan SSD</h3>
+<p>Panel ini menampilkan:</p>
+<ul>
+<li>Nilai TBW atau rentang nilai yang dikonfigurasi.</li>
+<li>Masa pakai drive terpakai.</li>
+<li>Byte seumur pakai yang ditulis/dibaca jika drive
+menyediakannya.</li>
+<li>Waktu hingga nilai TBW.</li>
+<li>Rata-rata penulisan terkini per jam, hari, dan minggu.</li>
+</ul>
+<h3 id="trend-chart">Bagan tren</h3>
+<p>Garis <strong>Total yang ditulis dari waktu ke waktu</strong> dapat
+menampilkan:</p>
+<ul>
+<li><strong>1 jam:</strong> satu jam terakhir.</li>
+<li><strong>24 jam:</strong> satu hari terakhir.</li>
+<li><strong>7 hari:</strong> satu minggu terakhir.</li>
+<li><strong>30 hari:</strong> satu bulan terakhir.</li>
+<li><strong>Kustom:</strong> tanggal mulai (<strong>Dari</strong>) dan
+tanggal akhir (<strong>Hingga</strong>) yang Anda pilih. Tanggal akhir
+bersifat inklusif; memilih hari ini berarti berakhir pada waktu saat
+ini.</li>
+</ul>
+<p>Kartu melaporkan kenaikan absolut selama rentang tersebut dan laju
+rata-rata per jam, hari, atau minggu. Bagan secara otomatis memilih
+titik berskala menit, jam, atau hari agar rentang panjang tetap mudah
+dibaca. Arahkan penunjuk ke bagan dan gunakan gulir roda mouse atau
+gestur gulir touchpad untuk berpindah ke rentang waktu yang lebih pendek
+atau lebih panjang. Grafik aktivitas langsung mendukung gestur yang sama
+dalam rentang retensi yang dikonfigurasi. Arahkan penunjuk ke titik
+sudut garis untuk melihat stempel waktu lokal dan nilai numeriknya yang
+tepat. Batang dan segmen donat memiliki perilaku tooltip nilai tepat
+yang sama.</p>
+<p>Jika disk melaporkan byte seumur pakai yang ditulis melalui
+SMART/NVMe, ujung garis saat ini dipatok pada nilai drive tersebut.
+Nilai sebelumnya direkonstruksi dengan mengurangkan penulisan fisik yang
+dicatat oleh pengumpul. Jika penulisan seumur pakai tidak tersedia,
+garis tersebut adalah total penulisan fisik kumulatif yang dicatat sejak
+pemantauan dimulai. Periode saat layanan atau komputer berhenti tidak
+diketahui; bagan tidak mengarang penulisan atau menyebarkannya di celah
+tersebut.</p>
+<h3 id="throughput">Throughput</h3>
+<p>Kartu throughput menampilkan MB/s rata-rata, median, dan menit
+tersibuk untuk 1 jam, 24 jam, 7 hari, atau 30 hari.</p>
+<p>Rata-rata dan median hanya menggunakan menit saat pengumpul
+benar-benar memantau dan membaca penghitung setiap disk yang dipilih.
+Menit yang dipantau tanpa aktivitas disk dihitung sebagai nol; menit
+yang terlewat karena layanan atau komputer berhenti, atau karena
+penghitung disk yang dipilih tidak dapat dibaca, tidak dihitung. Kartu
+menampilkan cakupan pemantauan untuk periode yang dipilih. Jika cakupan
+mencapai ambang batas cakupan tinggi yang dikonfigurasi, kartu juga
+menampilkan rata-rata waktu kalender. Di bawah ambang batas tersebut,
+rata-rata kalender ditahan, alih-alih memperlakukan waktu yang hilang
+sebagai waktu diam.</p>
+<h3 id="chart-appearance-and-collapsible-panels">Tampilan bagan dan
+panel yang dapat diciutkan</h3>
+<p>Klik kanan grafik dasbor dan pilih <strong>Konfigurasikan
+bagan</strong> untuk mengedit warna seri yang terlihat. Grafik langsung
+menyediakan satu warna baca dan satu warna tulis untuk setiap disk yang
+dipilih; metrik agregat memiliki warnanya sendiri. Masukkan warna
+heksadesimal enam digit atau gunakan pemilih warna Windows. Pengaturan
+pengganti ini disimpan untuk pengguna Windows saat ini.</p>
+<p>Setiap kartu dasbor dan pengaturan tingkat atas memiliki tanda
+chevron kecil di kanan atas. Menciutkan kartu membuat judulnya tetap
+terlihat dan statusnya diingat untuk pengguna Windows saat ini.</p>
+<h3 id="processes-and-alert-center">Proses dan Pusat peringatan</h3>
+<ul>
+<li><strong>Permintaan tulis aplikasi teratas</strong> mengurutkan
+penulisan logis tingkat proses untuk rentang waktu yang dipilih.</li>
+<li><strong>Pusat peringatan</strong> menampilkan peringatan yang tidak
+diabaikan dari satu jam terakhir.</li>
+<li><strong>Pencarian peringatan</strong> memfilter baris Pusat
+peringatan yang terlihat menurut judul atau pesan; pencocokan tidak peka
+huruf besar/kecil.</li>
+<li><strong>Semua peringatan</strong> membuka riwayat peringatan lengkap
+yang disimpan, termasuk catatan yang diabaikan.</li>
+</ul>
+<h3 id="tray-behavior">Perilaku baki</h3>
+<p>Menutup dasbor hanya menyembunyikannya; pengumpulan tetap berjalan.
+Gunakan ikon baki untuk membukanya kembali. Menu baki berisi:</p>
+<ul>
+<li>Buka dasbor.</li>
+<li>Buka folder data.</li>
+<li>Keluar.</li>
+</ul>
+<p>Keluar dari aplikasi baki tidak menghentikan layanan Windows.</p>
+<hr />
+<h2 id="ssd-endurance-and-drive-life-used">Ketahanan SSD dan masa pakai
+drive terpakai</h2>
+<h3 id="rated-tbw">Nilai TBW</h3>
+<p>TBW berarti <strong>terabytes written</strong> (terabyte yang
+ditulis), nilai ketahanan tulis dari pabrikan. Konfigurasikan nilai
+untuk setiap SSD bila memungkinkan. Jika nilainya tidak diketahui,
+dasbor menggunakan dan memberi label <strong>perkiraan 150 hingga 600
+TBW</strong> yang konservatif.</p>
+<p>Nilai dapat berupa:</p>
+<ul>
+<li>Nilai tunggal, seperti <code>600 TBW</code>.</li>
+<li>Rentang bawah/atas jika model atau kapasitas pastinya tidak
+pasti.</li>
+</ul>
+<p>Pengaturan menyediakan pilihan eksplisit <strong>Nilai
+tunggal</strong> / <strong>Rentang nilai</strong>. Mode rentang
+memerlukan nilai maksimum yang lebih besar dari minimum. Rentang di
+dasbor selalu ditampilkan dari rendah ke tinggi, misalnya
+<code>Masa pakai drive terpakai: 3% hingga 10%</code>.</p>
+<h3 id="drive-life-used-precision">Presisi masa pakai drive
+terpakai</h3>
+<p>Jika telemetri penulisan seumur pakai dan nilai TBW sama-sama
+tersedia, masa pakai drive terpakai dihitung sebagai:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">Masa pakai drive terpakai</mtext><mo>=</mo><mfrac><mtext mathvariant="normal">Byte seumur pakai yang ditulis</mtext><mtext mathvariant="normal">Nilai TBW dalam byte</mtext></mfrac><mo>×</mo><mn>100</mn></mrow><annotation encoding="application/x-tex">
+\text{Masa pakai drive terpakai} = \frac{\text{Byte seumur pakai yang ditulis}}{\text{Nilai TBW dalam byte}} \times 100
+</annotation></semantics></math></p>
+<p>Dasbor menampilkan hingga dua angka desimal. Misalnya, dasbor dapat
+menampilkan <code>~10.38%</code>.</p>
+<p>Banyak drive menyediakan bidang keausan SMART bawaannya hanya sebagai
+bilangan bulat. Jika nilai TBW drive ini dikonfigurasi, perhitungan
+penulisan seumur pakai/TBW yang presisi menjadi angka utama dan nilai
+SMART persen bulat ditampilkan sebagai konteks pendukung. Jika nilainya
+hanya rentang default yang diasumsikan, keausan SMART milik drive itu
+sendiri yang menjadi angka utama, dan porsi dari rentang yang
+diasumsikan ditampilkan sebagai konteks, karena nilai generik bukan
+bukti tentang drive ini. Jika penulisan seumur pakai tidak tersedia,
+dasbor menggunakan nilai keausan SMART persen bulat dari drive; jika
+keausan SMART tidak tersedia, dasbor menggunakan penulisan seumur pakai
+terhadap nilai apa pun yang berlaku.</p>
+<h3 id="projection-caveats">Catatan tentang proyeksi</h3>
+<p>Nilai proyeksi tahun hingga TBW menggunakan rata-rata terkini per
+waktu yang dipantau dan hanya ditampilkan jika cakupan pemantauan
+terkini mencapai ambang batas cakupan tinggi yang dikonfigurasi. Ini
+mencegah layanan yang lama dimatikan membuat masa pakai drive tampak
+lebih panjang secara artifisial. Ini bukan prediksi kegagalan atau
+perhitungan garansi. Perubahan beban kerja dapat mengubah proyeksi
+secara signifikan.</p>
+<p>Cakupan untuk suatu drive hanya menghitung menit saat penghitung
+kinerja drive itu sendiri dibaca. Jika Windows berhenti mengembalikan
+pembacaan untuk satu drive sementara pengumpul tetap berjalan, menit
+tersebut dianggap hilang untuk drive itu, bukan diam: menit tersebut
+menurunkan cakupannya, dan laju tulisnya dihitung dari menit saat drive
+tersebut diukur. Drive yang tersambung tetapi diam tetap memiliki
+cakupan penuh, karena penghitungnya mengembalikan pembacaan nol yang
+valid. Drive yang terputus tidak diharapkan untuk dibaca, sehingga
+ketidakhadirannya tidak menurunkan cakupan. Jika suatu drive tidak
+terukur selama dua menit berturut-turut, layanan mencatat peringatan
+yang menyebutkan drive dan kesalahan penghitungnya, serta peringatan
+lain saat pembacaannya pulih.</p>
+<p>Setelah riwayat yang cukup tersedia untuk <strong>Rentang cakupan
+ketahanan</strong> yang dikonfigurasi, cakupan terkini adalah nilai
+bergulir selama jumlah hari tersebut (default 7, dapat dikonfigurasi
+dari 1 hingga 365). Setiap menit baru yang dipantau juga menghapus menit
+dari tepat satu rentang cakupan sebelumnya. Karena itu, cakupan dapat
+tetap tidak berubah selama pemantauan aktif saat menit yang dipantau
+menggantikan menit lain yang juga dipantau; cakupan naik saat menit lama
+yang hilang keluar dari rentang. Dasbor menampilkan persentase sekaligus
+jumlah menit yang dipantau/diminta agar perilaku ini terlihat.</p>
+<h3 id="endurance-alerts">Peringatan ketahanan</h3>
+<p>Profil default berlaku untuk setiap SSD dan memiliki tiga kondisi
+yang dapat diaktifkan secara terpisah:</p>
+<ul>
+<li><strong>Perkiraan waktu hingga batas ketahanan</strong> kurang dari
+<strong>1 tahun</strong>.</li>
+<li><strong>Sisa ketahanan yang dilaporkan SMART</strong> turun hingga
+<strong>20% atau kurang</strong>. Kondisi ini hanya menggunakan nilai
+keausan SMART/NVMe milik drive itu sendiri.</li>
+<li><strong>Penulisan seumur pakai mencapai 80% dari nilai TBW</strong>
+(rentang yang diterima 1-1000%). Dengan rentang nilai yang
+dikonfigurasi, persentase diukur terhadap batas bawah. Pengaturan yang
+disimpan oleh versi sebelum 1.4.18, ketika kondisi persentase sisa juga
+mencakup konsumsi TBW, mewarisi pilihan tersebut: kondisi ini hanya
+diaktifkan jika kondisi persentase sisa diaktifkan, dengan nilai
+<code>100 - remaining%</code> (misalnya, sisa 5% menjadi 95% dari
+TBW).</li>
+</ul>
+<p>Setiap kondisi menggunakan bukti paling spesifik yang tersedia:</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Kondisi</th>
+<th>Sumber, menurut urutan preferensi</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Sisa ketahanan yang dilaporkan SMART</td>
+<td>Hanya keausan SMART drive. Drive yang tidak melaporkan keausan tidak
+pernah memicunya.</td>
+</tr>
+<tr>
+<td>Penulisan seumur pakai vs TBW</td>
+<td>Nilai yang dikonfigurasi untuk drive ini. Rentang default yang
+diasumsikan hanya digunakan jika drive tidak melaporkan keausan
+SMART.</td>
+</tr>
+<tr>
+<td>Perkiraan waktu hingga batas ketahanan</td>
+<td>Nilai yang dikonfigurasi untuk drive ini; jika tidak ada, keausan
+SMART 100%, diekstrapolasi dari laju keausan drive; jika tidak ada,
+rentang default yang diasumsikan.</td>
+</tr>
+</tbody>
+</table>
+<p>Drive NVMe terus menghitung keausan melewati 100% setelah ketahanan
+nilainya terlampaui (hingga 255%), dan nilai tersebut tetap
+dipertahankan: drive yang melaporkan 115% terpakai memiliki sisa 0%.</p>
+<p>Ekstrapolasi SMART membagi penulisan seumur pakai dengan keausan yang
+dilaporkan. Karena drive melaporkan persentase bulat, proyeksi
+ditampilkan sebagai rentang antara <code>w%</code> dan <code>w+1%</code>
+terpakai, dan ujung yang lebih pendek dibandingkan dengan ambang
+batas.</p>
+<p>Setiap pemberitahuan menyebutkan pengukuran yang memicunya,
+menyatakan apakah nilai TBW dikonfigurasi atau diasumsikan, dan
+menyertakan keausan SMART drive jika dilaporkan, ditempatkan tepat
+setelah alasan pertama agar tetap terlihat saat Windows memperpendek
+pemberitahuan yang panjang. Hanya keausan SMART, yaitu pengukuran
+keausan oleh drive itu sendiri, yang menghasilkan saran untuk
+merencanakan penggantian. Nilai TBW yang dikonfigurasi adalah anggaran
+penulisan, bukan titik akhir masa pakai, sehingga pemberitahuan berbasis
+TBW menyarankan pencadangan dan pemantauan kesehatan SMART. Jika
+satu-satunya bukti adalah nilai TBW yang diasumsikan, pemberitahuan
+menyarankan untuk mengatur nilai TBW drive (atau menggunakan
+<strong>Cari nilai TBW</strong>).</p>
+<p>Jika penulisan seumur pakai sudah melewati target TBW, pemberitahuan
+dan dasbor menyatakannya (“Tercapai”, atau “Batas bawah tercapai” untuk
+rentang), alih-alih memprediksi sisa waktu. Terlampauinya target adalah
+fakta yang diketahui, sehingga dilaporkan bahkan sebelum cakupan
+pemantauan cukup untuk proyeksi laju tulis; demikian pula, jika tidak
+ada nilai TBW per drive yang dikonfigurasi, drive yang keausan SMART-nya
+sudah mencapai atau melebihi 100% memicu kondisi perkiraan waktu tanpa
+memerlukan penghitung penulisan seumur pakai. Mencapai nilai TBW bukan
+berarti akhir masa pakai; periksa keausan SMART untuk pengukuran drive
+itu sendiri. Drive yang dipantau penuh dan tidak menulis apa pun
+baru-baru ini tidak memiliki laju tulis untuk diproyeksikan, dan dasbor,
+CLI, serta pemberitahuan menyatakannya alih-alih meminta cakupan
+pemantauan yang lebih tinggi. Jika nilai TBW efektif adalah 0 (misalnya
+<code>defaultSsdTbw</code> diatur ke 0 tanpa nilai per drive),
+persentase TBW dan waktu hingga TBW tidak ditampilkan dan hanya kondisi
+berbasis SMART yang dapat terpicu.</p>
+<p>Nilai waktu menerima <strong>hari</strong>, <strong>bulan</strong>,
+atau <strong>tahun</strong>. Pilih <strong>Semua disk</strong> sebelum
+membuka Pengaturan untuk mengedit profil default. Pilih satu disk dan
+aktifkan <strong>Ganti default untuk disk ini</strong> untuk menentukan
+kondisi yang berbeda khusus untuk drive tersebut. Menghapus penggantian
+segera mengembalikannya ke profil global.</p>
+<p>Proyeksi berbasis TBW mengurangkan penulisan seumur pakai jika drive
+menyediakannya; jika tidak, penulisan yang teramati sejak pemantauan
+dimulai. Penulisan yang terjadi sebelum pemantauan dimulai kemudian
+tidak diketahui, sehingga dasbor, perintah <code>dam endurance</code>,
+dan pemberitahuan semuanya menyatakan bahwa proyeksi mungkin terlalu
+optimistis. Proyeksi hanya dievaluasi jika cakupan pemantauan memadai.
+Kondisi yang terlampaui membuat baris Pusat peringatan dan pemberitahuan
+Windows bawaan. Keduanya menawarkan pilihan penundaan yang sama: 5
+menit, 30 menit, 1 jam, 1 hari, dan 1 minggu. Penundaan ini hanya
+berlaku untuk aturan ketahanan disk tersebut; disk lain dan kelompok
+peringatan lain tetap berjalan normal.</p>
+<hr />
+<h2 id="rated-tbw-lookup">Pencarian nilai TBW</h2>
+<h3 id="guided-setup">Penyiapan terpandu</h3>
+<p>Jika kunci Serper belum dikonfigurasi, startup baki normal menawarkan
+penyiapan pencarian online opsional:</p>
+<ul>
+<li><strong>Konfigurasikan:</strong> membuka langkah penyiapan
+Serper.</li>
+<li><strong>Jangan sekarang:</strong> menutup prompt; prompt muncul lagi
+pada startup berikutnya.</li>
+<li><strong>Jangan tampilkan lagi:</strong> menyembunyikan prompt
+startup.</li>
+</ul>
+<p>Anda dapat membuka kembali penyiapan terpandu dari Pengaturan kapan
+saja.</p>
+<h3 id="choose-an-analysis-method">Pilih metode analisis</h3>
+<p>Pengaturan menawarkan dua pilihan berbeda:</p>
+<ul>
+<li><strong>Verifikasi Foundry Local:</strong> menggunakan model di
+perangkat untuk mengekstrak klaim, lalu memvalidasi setiap klaim
+terhadap bukti sumber.</li>
+<li><strong>Penguraian bukti khusus Serper:</strong> mode terbatas yang
+tidak pernah menginstal atau memulai Foundry. Mode ini secara
+deterministik hanya menerima nilai TBW yang secara eksplisit terkait
+dengan kapasitas model yang diminta dalam judul/cuplikan Serper.</li>
+</ul>
+<p>Kedua mode memerlukan tindakan eksplisit <strong>Terapkan
+nilai</strong> atau <strong>Terapkan rentang</strong> sebelum mengubah
+nilai drive. Jika beberapa nilai yang didukung sumber saling berbeda,
+menerapkan rentang lengkap akan mempertahankan ketidakpastian
+tersebut.</p>
+<h3 id="install-foundry-local-in-app">Instal Foundry Local dari dalam
+aplikasi</h3>
+<p>Jika jendela pencarian melaporkan bahwa Foundry Local tidak ada,
+pilih <strong>Instal Foundry Local</strong>. Aplikasi kemudian:</p>
+<ol type="1">
+<li>Menggunakan Windows Package Manager untuk menginstal paket resmi
+<code>Microsoft.FoundryLocal</code> yang persis dari sumber
+<code>winget</code>.</li>
+<li>Memverifikasi penginstalan dengan
+<code>foundry --version</code>.</li>
+<li>Memeriksa model di perangkat yang kompatibel.</li>
+<li>Menawarkan unduhan model terpisah jika masih diperlukan, lalu
+melanjutkan pencarian.</li>
+</ol>
+<p>Penginstalan hanya dimulai setelah Anda memilih tombol tersebut.
+Perjanjian paket dan sumber diterima untuk penginstalan yang diminta
+tersebut, dan Windows mungkin meminta persetujuan. Jika
+<code>winget</code> tidak tersedia, instal atau perbarui
+<strong>Penginstal Aplikasi</strong> dari Microsoft Store dan coba lagi.
+Prasyarat Microsoft saat ini untuk Foundry Local mencakup Windows 11
+versi 24H2 atau yang lebih baru dan perangkat keras GPU yang mendukung
+DirectX 12; sistem yang tidak didukung akan menerima pesan kesalahan
+pengelola paket di jendela tersebut.</p>
+<h3 id="privacy-and-data-flow">Privasi dan aliran data</h3>
+<p>Pencarian Foundry menggunakan dua tahap:</p>
+<ol type="1">
+<li><strong>Pencarian web Serper:</strong> mengirim model drive dan
+istilah pencarian ke Serper.</li>
+<li><strong>Verifikasi Foundry Local:</strong> menganalisis bukti yang
+dikembalikan secara lokal di komputer.</li>
+</ol>
+<p>Aplikasi menolak nilai kandidat yang tidak didukung secara eksplisit
+oleh teks sumber atau tidak cocok dengan kapasitas drive yang
+diminta.</p>
+<p>Mode khusus Serper melakukan pencarian web yang sama tetapi mengganti
+tahap 2 dengan penguraian deterministik. Mode ini diberi label yang
+jelas sebagai mode terbatas dan tidak mengklaim verifikasi AI lokal.</p>
+<h3 id="api-key-storage">Penyimpanan kunci API</h3>
+<p>Kunci API Google dan Serper disimpan per pengguna Windows di:</p>
+<p><code>%LOCALAPPDATA%\DiskActivityMonitor\ai-secrets.json</code></p>
+<p>Kunci dienkripsi menggunakan DPAPI Windows dengan cakupan
+<code>CurrentUser</code>. Kunci yang dienkripsi untuk satu akun Windows
+tidak dapat didekripsi oleh akun lain. Bidang kunci lama berformat teks
+biasa dimigrasikan ke bidang terlindungi saat dimuat.</p>
+<p>Alternatif berupa variabel lingkungan juga didukung:</p>
+<ul>
+<li><code>SERPER_API_KEY</code></li>
+<li><code>GOOGLE_API_KEY</code></li>
+<li><code>GOOGLE_CSE_ID</code></li>
+</ul>
+<p>Serper adalah penyedia default dan yang disarankan untuk pengguna
+baru. Google Custom Search tetap tersedia hanya untuk pelanggan
+lama.</p>
+<h3 id="run-a-lookup">Menjalankan pencarian</h3>
+<ol type="1">
+<li>Pilih SSD.</li>
+<li>Klik kanan lencana nilai TBW
+(<strong>ditetapkan</strong>/<strong>perkiraan</strong>).</li>
+<li>Pilih <strong>Cari nilai TBW</strong>.</li>
+<li>Tinjau sumber, kesepakatan sumber, dan nilai kandidat.</li>
+<li>Pilih <strong>Terapkan nilai</strong> untuk satu nilai atau
+<strong>Terapkan rentang</strong> untuk mempertahankan nilai yang
+didukung tetapi saling bertentangan.</li>
+</ol>
+<p>Tidak ada yang berubah sampai kandidat diterapkan secara
+eksplisit.</p>
+<hr />
+<h2 id="alerts-dismissal-and-snoozing">Peringatan, pengabaian, dan
+penundaan</h2>
+<h3 id="alert-types">Jenis peringatan</h3>
+<p>Pengumpul dapat memunculkan peringatan untuk:</p>
+<ul>
+<li>Penulisan SSD tinggi dalam satu jam.</li>
+<li>Penulisan SSD tinggi atau kritis dalam 24 jam.</li>
+<li>Penulisan tingkat proses yang tinggi dalam satu jam.</li>
+<li>Penulisan gabungan proses yang tinggi.</li>
+<li>Sisa ketahanan yang dilaporkan SMART, penulisan seumur pakai yang
+mencapai porsi tertentu dari nilai TBW, atau perkiraan waktu hingga
+batas ketahanan yang turun di bawah ambang batas yang
+dikonfigurasi.</li>
+<li>Kesalahan pengontrol berulang (peristiwa Disk 11 Windows).</li>
+</ul>
+<p>Masa jeda mencegah aturan dan cakupan yang sama membuat peringatan
+secara terus-menerus.</p>
+<h3 id="alert-center">Pusat peringatan</h3>
+<p>Pusat peringatan utama menampilkan satu baris terkelompok per aturan
+untuk kejadian yang tidak diabaikan dalam satu jam terakhir. Pengulangan
+diringkas dengan hitungan.</p>
+<h3 id="dismiss-an-alert">Mengabaikan peringatan</h3>
+<p>Gunakan salah satu cara berikut:</p>
+<ul>
+<li>Tombol <strong>x</strong> pada baris.</li>
+<li>Klik kanan dan pilih <strong>Abaikan dari Pusat
+peringatan</strong>.</li>
+</ul>
+<p>Karena satu baris dapat mewakili beberapa kejadian berulang,
+mengabaikan baris tersebut akan mengabaikan setiap kejadian yang
+diwakilinya. Pengabaian tetap berlaku setelah dimulai ulang.</p>
+<p>Pengabaian <strong>tidak</strong> menonaktifkan aturan peringatan.
+Kejadian berikutnya dapat muncul lagi.</p>
+<h3 id="view-or-restore-dismissed-alerts">Melihat atau memulihkan
+peringatan yang diabaikan</h3>
+<ol type="1">
+<li>Pilih <strong>Semua peringatan</strong> di kanan atas Pusat
+peringatan.</li>
+<li>Cari catatan yang ditandai <strong>Diabaikan</strong>.</li>
+<li>Pilih <strong>Pulihkan</strong> agar kejadian tersebut dapat muncul
+lagi di Pusat peringatan utama (jika masih berada dalam rentang satu
+jam).</li>
+</ol>
+<p>Catatan yang diabaikan tetap tersimpan hingga pemangkasan retensi
+normal menghapusnya.</p>
+<h3 id="snooze-versus-dismiss">Menunda dibandingkan mengabaikan</h3>
+<ul>
+<li><strong>Abaikan</strong> menyembunyikan kejadian peringatan yang
+tercatat.</li>
+<li><strong>Tunda proses</strong> meredam peringatan baru untuk satu
+proses hingga waktu yang dipilih. Peringatan per proses memeriksa tiga
+penulis terberat dalam satu jam terakhir yang tidak ditunda, sehingga
+proses yang ditunda tidak pernah menyembunyikan proses lain yang
+melampaui ambang batas.</li>
+<li><strong>Tunda peringatan ketahanan</strong> hanya meredam aturan
+ketahanan disk tersebut hingga waktu yang dipilih.</li>
+<li><strong>Tunda semua peringatan</strong> meredam semua evaluasi
+peringatan baru hingga waktu yang dipilih.</li>
+</ul>
+<p>Gunakan pengabaian setelah Anda meninjau pemberitahuan. Gunakan
+penundaan saat Anda memperkirakan beban kerja yang sudah diketahui dan
+untuk sementara tidak menginginkan peringatan baru.</p>
+<h3 id="tray-icon">Ikon baki</h3>
+<p>Ikon baki mencerminkan peringatan terburuk yang tidak diabaikan dalam
+rentang satu jam terakhir:</p>
+<ul>
+<li>Hijau: tidak ada peringatan tingkat peringatan/kritis yang
+terlihat.</li>
+<li>Kuning: peringatan.</li>
+<li>Merah: kritis.</li>
+</ul>
+<p>Mengarahkan penunjuk ke ikon menampilkan jumlah data yang ditulis
+hari ini ke satu drive. Pilih drive tersebut di <strong>Pengaturan -&gt;
+Peringatan aktivitas tulis -&gt; Drive yang ditampilkan di tooltip ikon
+baki</strong>. <strong>Otomatis</strong> memilih SSD tempat Windows
+terinstal; jika tidak ada, SSD pertama yang tersambung; jika tidak ada
+SSD sama sekali, drive tempat Windows terinstal. Drive pilihan yang
+tidak tersambung akan kembali ke Otomatis hingga drive tersebut
+tersambung lagi. Drive yang tidak melaporkan nomor seri maupun
+pengidentifikasi unik tidak dapat dikenali setelah dicabut, jadi pilih
+drive tersebut lagi setelah menyambungkannya kembali. Jika database
+pemantauan diatur ulang dan drive yang tercatat untuk pilihan Anda
+ternyata drive yang berbeda, tooltip kembali ke Otomatis.</p>
+<p>Label SSD/HDD berasal dari jenis media yang dilaporkan Windows. Drive
+lama sering kali tidak melaporkan jenis media; pemantau kemudian
+menggunakan kecepatan putar drive, lalu menanyakan kepada drive apakah
+drive tersebut memiliki penalti pencarian (seek penalty; hanya disk
+berputar yang memilikinya). Tanpa jawaban, drive yang disebut Windows
+sebagai disk berputar dengan kecepatan yang tidak diketahui dianggap HDD
+dan drive NVMe dianggap SSD. Jika tidak, drive ditampilkan sebagai
+<strong>media tidak diketahui</strong>, bukan ditebak sebagai SSD.
+Seperti hard disk, drive dengan media yang tidak diketahui tidak
+mendapatkan peringatan volume tulis SSD atau ketahanan, meskipun
+pengaturan peringatan disimpan untuknya.</p>
+<hr />
+<h2 id="live-smart-scan">Pemindaian SMART langsung</h2>
+<p>Peringatan kesalahan pengontrol memiliki tindakan konteks bernama
+<strong>Jalankan pemindaian SMART langsung</strong>.</p>
+<p>Pemindaian ini hanya-baca. Pemindaian menggabungkan bukti yang
+tersedia dari:</p>
+<ul>
+<li>Status kesehatan, status operasional, dan detail operasional
+<code>MSFT_PhysicalDisk</code>.</li>
+<li>Penghitung kesalahan <code>MSFT_StorageReliabilityCounter</code> dan
+suhu operasional maksimum drive yang ditetapkan pabrikan. Windows hanya
+mengembalikan data ini ke proses dengan hak administrator, sehingga
+dasbor tanpa hak administrator melewatinya.</li>
+<li>Identitas/status <code>Win32_DiskDrive</code>.</li>
+<li>Halaman log SMART/Health NVMe langsung <code>0x02</code> jika
+tersedia.</li>
+<li>Jumlah kesalahan pengontrol yang diwakili oleh peringatan
+tersebut.</li>
+</ul>
+<p>Nilai yang dilaporkan Windows dan telemetri SMART langsung
+ditampilkan terpisah, masing-masing diberi label sumbernya, sehingga
+Anda dapat melihat saat keduanya tidak sesuai; nilai nol yang diukur
+oleh drive ditampilkan sebagai nol. Nilai yang tidak dilaporkan oleh
+sumber mana pun ditampilkan sebagai <strong>Tidak dilaporkan</strong>,
+bukan dianggap sehat, dan disk yang tidak dapat ditemukan oleh sumber
+mana pun dilaporkan sebagai tidak tersedia. Kesehatan Windows dicocokkan
+ke disk menurut nomor disk lokalnya, dan ditampilkan sebagai
+<strong>Tidak dilaporkan</strong> jika pencocokan tersebut ambigu.
+Setiap kueri Windows berhenti menunggu hasil setelah 10 detik.</p>
+<p>Peringatan kritis NVMe didekodekan menjadi flag-flagnya. Peringatan
+yang hanya melaporkan suhu di luar ambang batas drive (terlalu panas
+atau terlalu dingin) dinilai sebagai perlu perhatian, karena drive pulih
+setelah suhunya kembali ke rentang yang ditetapkan; flag lainnya dinilai
+kritis. Status operasional Windows seperti media gagal, kesalahan IO,
+kesalahan perangkat keras, dan tidak dapat digunakan dinilai kritis.</p>
+<p>Kemungkinan tingkat hasil meliputi sehat, perlu perhatian, kritis,
+terbatas, dan tidak tersedia.</p>
+<h3 id="usb-raid-and-virtual-disk-limitations">Keterbatasan USB, RAID,
+dan disk virtual</h3>
+<p>Banyak bridge USB, pengontrol RAID, disk virtual, dan sebagian driver
+penyimpanan tidak meneruskan perintah SMART. <strong>Terbatas</strong>
+berarti telemetri tidak dapat dibaca; ini tidak membuktikan bahwa disk
+atau koneksinya sehat.</p>
+<p>Untuk kesalahan pengontrol yang berulang:</p>
+<ol type="1">
+<li>Cadangkan data penting.</li>
+<li>Coba kabel dan port yang berbeda.</li>
+<li>Hindari hub tanpa daya.</li>
+<li>Periksa daya dan pendinginan wadah drive.</li>
+<li>Bandingkan perilakunya melalui sambungan SATA/NVMe langsung jika
+memungkinkan.</li>
+<li>Periksa peristiwa System Windows untuk melihat apakah kesalahan
+berulang.</li>
+</ol>
+<hr />
+<h2 id="top-application-write-requests">Permintaan tulis aplikasi
+teratas</h2>
+<p>Tabel proses menjawab perangkat lunak mana yang meminta penulisan
+file. Tabel ini tidak mengaitkan setiap penulisan disk fisik dengan
+suatu proses.</p>
+<p>Rentang waktu yang dapat dipilih berkisar dari 1 menit terakhir
+hingga 1 tahun terakhir. Entri <code>svchost</code> menyertakan nama
+layanan yang di-host jika Windows menyediakannya.</p>
+<p>Untuk atribusi berbasis ETW yang akurat, jalankan pengumpul sebagai
+layanan LocalSystem yang terinstal atau jalankan pengumpulan
+pengembangan dengan hak administrator. Jika ETW gagal dimulai, pengumpul
+mencatat peringatan dan menggunakan penghitung I/O proses Win32
+kumulatif, yang juga mencakup I/O pipe/perangkat sehingga menghitung
+aktivitas terkait disk secara berlebih.</p>
+<p>Jika sesi ETW yang sedang berjalan berhenti dengan sendirinya,
+pengumpul mendeteksinya pada sampel berikutnya, mencatat kesalahan di
+log peristiwa Application Windows (sumber
+<strong>DiskActivityMonitor.Service</strong>), mempertahankan I/O yang
+sudah dihitung, dan memulai sesi ETW baru. I/O proses sejak sesi
+berhenti hingga sesi diganti tidak tercatat; log dan
+<code>dam status</code> mencantumkan kedua waktunya, sehingga celah
+tersebut dapat diidentifikasi. Jika ETW tidak dapat dimulai ulang, atau
+berhenti lagi dalam satu jam setelah dimulai ulang, pengumpul beralih ke
+penghitung Win32 hingga layanan dimulai ulang dan memunculkan peringatan
+<strong>Pelacakan penulisan proses beralih ke penghitung Win32</strong>.
+<code>dam status</code> menampilkan mode pelacakan yang digunakan dan
+gangguan terakhir.</p>
+<h3 id="why-so-much-is-attributed-to-system">Mengapa begitu banyak yang
+dikaitkan dengan “System”</h3>
+<p><code>System</code> adalah kernel Windows itu sendiri (PID 4), bukan
+aplikasi. Penulisannya dilakukan oleh komponen kernel atas nama seluruh
+mesin:</p>
+<ul>
+<li><strong>pengelola cache</strong> yang menyimpan halaman yang diubah
+oleh aplikasi lain,</li>
+<li>pembaruan <strong>metadata dan jurnal NTFS</strong>
+(<code>$Mft</code>, <code>$LogFile</code>, <code>$Bitmap</code>,
+<code>$UsnJrnl</code>),</li>
+<li><strong>pengelola memori</strong> yang menulis
+<code>pagefile.sys</code>,</li>
+<li><strong>driver</strong> mode kernel dan driver filter.</li>
+</ul>
+<p>Jadi nama proses tidak dapat mengidentifikasi pekerjaannya - file
+targetnya yang dapat.</p>
+<h3 id="which-files-a-process-wrote">File yang ditulis suatu proses</h3>
+<p>Klik ikon info kecil pada baris di <strong>Permintaan tulis aplikasi
+teratas</strong> untuk membuka rincian per file untuk proses tersebut,
+atau pindahkan fokus keyboard ke ikon tersebut dan tekan Enter.
+Mengarahkan penunjuk ke ikon hanya menampilkan tooltip-nya. Setiap file
+menampilkan porsi ukurannya, klasifikasi (metadata NTFS, file halaman,
+hive registri, disk virtual, indeks pencarian, Defender, log peristiwa,
+salinan bayangan, sementara, file log, database, jalur jaringan), dan
+satu baris yang menjelaskan penyebab jenis penulisan tersebut.
+Membukanya untuk <code>System</code> juga menampilkan penjelasan kernel
+di atas.</p>
+<p>Data yang sama tersedia dari CLI:</p>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>dam files System <span class="op">--</span>minutes <span class="dv">60</span> <span class="op">--</span>count <span class="dv">15</span></span></code></pre></div>
+<p>Atribusi per file memerlukan pengumpul ETW dan dikendalikan di
+Pengaturan:</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Pengaturan</th>
+<th>Default</th>
+<th>Arti</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Catat file yang ditulis oleh setiap proses</td>
+<td>aktif</td>
+<td>Sakelar utama untuk atribusi per file.</td>
+</tr>
+<tr>
+<td>File yang disimpan per proses / menit</td>
+<td>15</td>
+<td>File tersibuk yang disimpan untuk setiap proses setiap menit.</td>
+</tr>
+<tr>
+<td>Minimum per file (KB/mnt)</td>
+<td>64</td>
+<td>File di bawah nilai ini dalam satu menit digabungkan ke baris
+agregat file lainnya.</td>
+</tr>
+<tr>
+<td>Riwayat file (hari)</td>
+<td>30</td>
+<td>Baris per file jauh lebih banyak, sehingga kedaluwarsa lebih cepat
+daripada ringkasan proses. Dapat dikonfigurasi dari 1 hingga 365
+hari.</td>
+</tr>
+<tr>
+<td>File yang dilacak di memori</td>
+<td>20000</td>
+<td>Batas atas jumlah file berbeda yang dilacak di antara sampel.</td>
+</tr>
+<tr>
+<td>Baris yang dimuat per halaman</td>
+<td>100</td>
+<td>Baris proses/file yang ditambahkan sekaligus dalam tampilan semua
+disk. Dapat dikonfigurasi dari 25 hingga 1000.</td>
+</tr>
+</tbody>
+</table>
+<p>Karena adanya batas ukuran minimum, file yang tercantum biasanya
+mencakup sebagian besar - bukan seluruh - penulisan logis suatu proses;
+jendela rincian menyatakan porsi tepatnya.</p>
+<h3 id="file-activity-across-disks">Aktivitas file di seluruh disk</h3>
+<p>Pilih <strong>Semua file</strong> di samping <strong>Permintaan tulis
+aplikasi teratas</strong> untuk membuka tampilan analisis file yang sama
+di seluruh disk yang dipantau. Semua disk dipilih setiap kali tampilan
+dibuka. Gunakan kotak centang disk untuk mempertahankan satu disk atau
+kombinasi disk mana pun, dan gunakan <strong>Pilih semua</strong> untuk
+memulihkan tampilan lengkap. Jalur file dicatat menurut huruf drive,
+sehingga setiap huruf ditawarkan di bawah drive yang saat ini
+memilikinya; drive yang tidak lagi tersambung hanya muncul jika tidak
+ada drive tersambung yang menggunakan hurufnya.</p>
+<p>Baris file, donat porsi proses, linimasa tulis, ringkasan jenis file,
+total, dan teks cakupan semuanya diperbarui dari pilihan disk yang sama.
+Baris agregat menyertakan nama proses dan volume disk sehingga penulis
+dan tujuannya tetap terlihat. Keanggotaan disk berasal dari jalur huruf
+drive yang dinormalisasi; jalur jaringan, jalur yang tidak terpasang,
+dan catatan agregat yang tidak dapat ditetapkan ke disk fisik tidak
+disertakan dalam tampilan ini.</p>
+<p>Tampilan ini awalnya hanya mengueri dan merender sejumlah
+<strong>Baris yang dimuat per halaman</strong> yang dikonfigurasi. Pilih
+<strong>Tampilkan lebih banyak</strong> untuk menambahkan halaman
+berperingkat berikutnya tanpa membangun ulang baris yang sudah ada di
+layar. Footer melaporkan berapa banyak baris yang dimuat dan apakah
+masih ada lagi. Mengubah filter disk atau rentang waktu mengatur ulang
+daftar ke halaman pertamanya. Total proses dan linimasa tetap diagregasi
+untuk seluruh rentang waktu yang dipilih; ringkasan jenis file
+menggambarkan baris yang sudah dimuat.</p>
+<h3 id="analytics-in-the-per-file-breakdown">Analitik dalam rincian per
+file</h3>
+<p>Tombol <strong>Analitik</strong> di header rincian menampilkan atau
+menyembunyikan pita bagan di atas daftar file:</p>
+<ul>
+<li><strong>Porsi penulisan per proses</strong> - donat yang menampilkan
+setiap proses yang menulis selama rentang waktu yang dipilih, dengan
+proses yang Anda buka ditarik keluar dan disorot. Bagian tengahnya
+menampilkan total, sehingga Anda dapat langsung melihat apakah proses
+ini penulis utama atau hanya penulis kecil.</li>
+<li><strong>Volume tulis dari waktu ke waktu</strong> - penulisan proses
+itu sendiri yang dikelompokkan sepanjang rentang waktu (paling banyak 48
+interval). Satu batang tinggi menandakan lonjakan; deretan yang rata
+menandakan penulisan latar belakang yang berkelanjutan. Interval
+tersibuk disorot.</li>
+<li><strong>Byte yang ditulis menurut jenis file</strong> - file
+terlacak yang dikelompokkan menurut ekstensi. Ini menjawab “apakah ini
+log, database, atau file sementara?” tanpa membaca setiap jalur.</li>
+</ul>
+<h3 id="row-actions">Tindakan baris</h3>
+<p>Setiap baris file memiliki empat tindakan di sebelah kanan dan
+perintah salin yang sama di menu klik kanannya:</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Ikon</th>
+<th>Tindakan</th>
+<th>Catatan</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Salin</td>
+<td>Salin jalur lengkap</td>
+<td>Menyalin jalur yang tepat ke papan klip. Juga tersedia sebagai
+<strong>Salin jalur lengkap</strong> pada klik kanan.</td>
+</tr>
+<tr>
+<td>Mata</td>
+<td>Pantauan langsung</td>
+<td>Menampilkan baris baru secara langsung saat ditulis. Dinonaktifkan
+untuk ekstensi biner.</td>
+</tr>
+<tr>
+<td>Folder</td>
+<td>Buka folder yang memuat file</td>
+<td>Membuka File Explorer dengan file tersebut terpilih. Dinonaktifkan
+untuk jalur yang tidak dapat dijangkau Explorer.</td>
+</tr>
+<tr>
+<td>Gembok</td>
+<td>Cari handle terbuka</td>
+<td>Mencantumkan proses yang saat ini membuka file tersebut.</td>
+</tr>
+<tr>
+<td>Tempat sampah</td>
+<td>Hapus</td>
+<td>Meminta konfirmasi, lalu melaporkan dengan tepat alasan penghapusan
+gagal.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Pantauan langsung</strong> membuka file dengan akses
+baca/tulis/hapus bersama, sehingga tidak pernah memblokir proses yang
+sedang menulis. Tampilan diisi dengan baris-baris terakhir, lalu
+diperiksa sekali per detik. <em>Ikuti</em> mempertahankan baris terbaru
+tetap terlihat dan <em>Jeda</em> membekukan tampilan tanpa menghentikan
+penulis. Jika file dipotong atau dirotasi, tampilan dimulai ulang dan
+menyatakannya. File yang ekstensinya ada di daftar biner tidak dibuka
+sebagai teks; penampil akan menjelaskan alasannya.</p>
+<p>Keamanan pantauan langsung didasarkan pada pekerjaan yang dibatasi,
+bukan ukuran total file. Pembaca langsung melompat ke akhir file dan
+hanya mendekode rentang akhir yang dikonfigurasi, sehingga log berukuran
+beberapa gigabyte tidak perlu dibaca seluruhnya. Pengujian terkontrol
+dengan file sparse dari 1 MiB hingga 8 GiB menunjukkan waktu baca yang
+praktis konstan pada rentang 512 KiB (sekitar 1-5 md setelah pemanasan,
+dengan alokasi terkelola sementara sekitar 3 MiB). Rentang 4 MiB
+mengalokasikan sekitar 24 MiB per pembacaan, sehingga 512 KiB tetap
+menjadi default yang konservatif. Tampilan memiliki batas teks hasil
+dekode terpisah sebesar 1 MiB untuk file hasil minifikasi dengan baris
+yang sangat panjang.</p>
+<p><strong>Hapus</strong> tidak pernah menggunakan Keranjang Sampah.
+Jika gagal, alasannya diklasifikasikan, bukan ditampilkan sebagai
+kesalahan mentah:</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Hasil</th>
+<th>Arti</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Hanya-baca</td>
+<td>File memiliki atribut hanya-baca. Hapus atribut tersebut dan coba
+lagi.</td>
+</tr>
+<tr>
+<td>Akses ditolak</td>
+<td>Masalah izin, kepemilikan, atau hak administrator.</td>
+</tr>
+<tr>
+<td>Sedang digunakan oleh proses lain</td>
+<td>Proses lain memegang handle yang bertentangan.</td>
+</tr>
+</tbody>
+</table>
+<p>Untuk dua kasus terakhir, tombol <strong>Cari penyebab kunci</strong>
+menjalankan Sysinternals Handle dan menyebutkan proses yang memegang
+file beserta PID-nya. Tanpa hak administrator, handle milik akun lain
+tidak terlihat, dan aplikasi menyatakannya alih-alih melaporkan “tidak
+ditemukan apa pun” yang menyesatkan.</p>
+<h3 id="sysinternals-handle">Sysinternals Handle</h3>
+<p><strong>Lacak handle terbuka</strong> di footer rincian mencantumkan
+setiap file, kunci registri, dan objek yang sedang dibuka oleh proses.
+Fitur ini maupun pencarian kunci per file memerlukan
+<code>handle.exe</code>, yang dicari aplikasi dengan urutan berikut:</p>
+<ol type="1">
+<li>Di samping database pemantauan di
+<code>%ProgramData%\DiskActivityMonitor</code>.</li>
+<li>Direktori mana pun di <code>PATH</code>.</li>
+</ol>
+<p>Jika tidak ada, aplikasi menjelaskan apa itu Handle dan menawarkan
+untuk mengunduhnya. Unduhan hanya berasal dari endpoint HTTPS resmi
+Sysinternals
+(<code>https://download.sysinternals.com/files/Handle.zip</code>);
+pengalihan ke host lain mana pun ditolak, hanya file executable Handle
+dan EULA yang diekstrak, dan hasilnya disimpan di samping database.
+Tidak ada yang diinstal di seluruh sistem dan hak administrator tidak
+diperlukan.</p>
+<p>Handle hanya mengenumerasi handle milik pengguna lain jika Disk
+Activity Monitor sendiri berjalan dengan hak administrator. Setiap
+pelacakan menyatakan apakah dijalankan dengan hak administrator sehingga
+hasil kosong tidak pernah disalahartikan.</p>
+<h3 id="live-tail-settings">Pengaturan pantauan langsung</h3>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Pengaturan</th>
+<th>Default</th>
+<th>Arti</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ekstensi file biner</td>
+<td>Default biner, media, arsip, dan database dari Yagu</td>
+<td>Ekstensi yang tidak pernah dibuka sebagai teks oleh ikon mata.
+Dipisahkan dengan titik koma.</td>
+</tr>
+<tr>
+<td>Baris yang ditampilkan saat dibuka</td>
+<td>200</td>
+<td>Baris akhir yang dimuat saat pantauan langsung dibuka.</td>
+</tr>
+<tr>
+<td>Baris maksimum dalam buffer</td>
+<td>5000</td>
+<td>Batas jumlah baris yang disimpan, sehingga log yang sibuk tidak
+dapat bertambah tanpa batas.</td>
+</tr>
+<tr>
+<td>Maksimum yang didekode per polling (KiB)</td>
+<td>512</td>
+<td>Membatasi setiap pembacaan, berapa pun ukuran total file atau
+besarnya lonjakan penambahan.</td>
+</tr>
+<tr>
+<td>Teks maksimum yang ditampilkan (KiB)</td>
+<td>1024</td>
+<td>Membatasi teks hasil dekode yang disimpan bahkan saat baris sangat
+panjang.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Pulihkan ekstensi default</strong> mengembalikan daftar
+bawaan. Mengosongkan kotak sepenuhnya akan mempertahankan daftar
+sebelumnya, alih-alih membuat setiap file dapat dipantau.</p>
+<h3 id="database-size-and-compaction">Ukuran database dan pemadatan</h3>
+<p>Disk Activity Monitor memantau database-nya sendiri dan
+memperingatkan saat ukurannya melebihi ambang batas.</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Pengaturan</th>
+<th>Default</th>
+<th>Arti</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Peringatkan di atas (GB)</td>
+<td>1</td>
+<td>Total database, log write-ahead-nya, dan indeks. Atur ke 0 untuk
+menonaktifkan.</td>
+</tr>
+<tr>
+<td>Ulangi peringatan setelah (jam)</td>
+<td>12</td>
+<td>Jeda minimum antara peringatan berulang.</td>
+</tr>
+</tbody>
+</table>
+<p>Peringatan tersebut menawarkan <strong>Padatkan sekarang</strong>,
+yang melakukan checkpoint pada log write-ahead dan menjalankan SQLite
+<code>VACUUM</code>. Menghapus riwayat yang kedaluwarsa hanya menandai
+halaman agar dapat digunakan ulang, sehingga database yang telah
+memangkas banyak data tetap besar di disk hingga dibangun ulang;
+pemadatan mengembalikan ruang tersebut. Tidak ada riwayat yang hilang,
+tetapi pembangunan ulang memblokir pengumpul sebentar dan dapat memakan
+waktu beberapa menit untuk file besar.</p>
+<p>Jika dasbor diminimalkan, berada di baki, atau tidak sedang
+difokuskan saat ambang batas terlampaui, peringatan juga muncul sebagai
+pemberitahuan Windows dengan tombol <strong>Padatkan sekarang</strong>.
+Pemadatan selalu dijalankan di dasbor, bukan di proses pemberitahuan
+yang berumur pendek. Anda juga dapat memadatkan kapan saja dari
+<strong>Pengaturan -&gt; Ukuran database -&gt; Padatkan database
+sekarang</strong>.</p>
+<hr />
+<h2 id="auto-suspend-rules">Aturan penangguhan otomatis</h2>
+<p>Penangguhan otomatis membekukan semua thread dalam proses yang cocok
+setelah permintaan penulisan logisnya dalam satu jam bergulir melewati
+ambang batas.</p>
+<h3 id="create-a-rule">Membuat aturan</h3>
+<ol type="1">
+<li>Buka Pengaturan.</li>
+<li>Pilih proses yang sudah terdeteksi oleh pengumpul untuk aturan
+berbasis nama, atau telusuri ke file yang dapat dieksekusi untuk
+mengikat aturan ke jalur yang persis tersebut.</li>
+<li>Atur ambang batas GB/jam.</li>
+<li>Pilih perilaku:
+<ul>
+<li><strong>Konfirmasi:</strong> bertanya melalui pemberitahuan toast
+sebelum menangguhkan.</li>
+</ul></li>
+</ol>
+<ul>
+<li><strong>Otomatis:</strong> menangguhkan aturan berbasis jalur persis
+secara langsung dan memberi tahu setelahnya. Aturan berbasis nama hanya
+dapat menggunakan konfirmasi.</li>
+</ul>
+<ol start="5" type="1">
+<li>Simpan aturan.</li>
+</ol>
+<h3 id="suspend-from-an-alert">Menangguhkan dari peringatan</h3>
+<p>Peringatan tentang satu proses yang menulis dalam jumlah besar
+menawarkan tombol <strong>Tangguhkan
+<code>&lt;process&gt;</code></strong> dan pemilih <strong>Tangguhkan
+selama</strong>: 5 menit, 15 menit, 30 menit, 1 jam, atau sampai Anda
+melanjutkannya. Nilai yang dipilih sebelumnya berasal dari
+<strong>Tangguhkan selama (menit)</strong> di Pengaturan dan defaultnya
+30 menit; atur ke <code>0</code> agar penangguhan berlangsung sampai
+Anda melanjutkannya. Pemberitahuan toast konfirmasi yang dimunculkan
+oleh aturan penangguhan otomatis menawarkan pemilih yang sama.</p>
+<p>Saat interval yang dipilih berakhir, aplikasi melanjutkan proses
+secara otomatis dan menampilkan pemberitahuan. Penangguhan yang dipilih
+sebagai “Sampai saya lanjutkan” tidak pernah dilepaskan secara otomatis.
+Jika suatu instans tidak dapat dilanjutkan (misalnya akses ditolak),
+instans tersebut tetap tercantum, pemberitahuan menyatakannya, dan
+aplikasi mencoba lagi setiap 5 menit; instans yang sudah dilanjutkan
+atau sudah berakhir dikeluarkan dari daftar.</p>
+<p>Menangguhkan proses yang sudah ditangguhkan, misalnya dari
+pemberitahuan lama, tidak menangguhkannya untuk kedua kalinya: Windows
+menghitung penangguhan bertingkat, dan satu kali Lanjutkan akan
+membiarkan proses tetap beku. Instans baru dari program yang sama
+ditambahkan ke entri yang ada, dan entri tersebut menggunakan waktu
+pelanjutan yang lebih akhir antara waktu saat ini dan waktu yang baru
+dipilih (“Sampai saya lanjutkan” adalah yang paling akhir). Aturan
+penangguhan otomatis tidak pernah mengubah entri yang sudah ada. Proses
+yang ditangguhkan oleh alat lain dibiarkan apa adanya dan tidak
+dicantumkan, sehingga aplikasi tidak pernah melanjutkan penangguhan yang
+tidak dibuatnya.</p>
+<h3 id="resume-a-process">Melanjutkan proses</h3>
+<p>Kartu <strong>Proses yang ditangguhkan</strong> di dasbor
+mencantumkan setiap proses yang ditangguhkan aplikasi ini, baik oleh
+aturan penangguhan otomatis maupun oleh Anda. Setiap baris menampilkan
+asal penangguhan, waktu penangguhan, dan apakah proses dilanjutkan
+sesuai jadwal atau menunggu Anda, dengan tombol
+<strong>Lanjutkan</strong>; <strong>Lanjutkan semua</strong> melepaskan
+semuanya sekaligus. Daftar yang sama muncul di bawah Sedang ditangguhkan
+di Pengaturan, dan pemberitahuan toast penangguhan memiliki tindakan
+<strong>Lanjutkan</strong>.</p>
+<h3 id="safety-notes">Catatan keamanan</h3>
+<ul>
+<li>Aturan yang dibuat dari daftar proses yang pernah terdeteksi
+mencocokkan nama image file yang dapat dieksekusi dan dapat memengaruhi
+beberapa proses dengan nama tersebut. Aturan hasil penelusuran hanya
+mencocokkan jalur file yang dapat dieksekusi yang dipilih.</li>
+<li>Tindakan melanjutkan memvalidasi ID proses, waktu pembuatan, dan
+jalur file executable yang tercatat sehingga ID proses yang didaur ulang
+atau file executable bernama sama tidak dilanjutkan secara tidak
+sengaja. Proses yang tercatat hanya keluar dari daftar setelah
+dilanjutkan atau terbukti sudah berakhir; proses yang tidak dapat
+diperiksa atau dilanjutkan tetap tercantum.</li>
+<li>Jika catatan penangguhan yang lama atau rusak tidak memiliki
+identitas yang tepat, pelanjutan gagal secara aman dan mempertahankan
+catatan tersebut alih-alih memilih proses berdasarkan nama.</li>
+<li>Jika aplikasi menangguhkan proses tetapi tidak dapat menyimpannya ke
+database, aplikasi melanjutkan proses kembali dan menyatakannya dalam
+pemberitahuan. Aturan penangguhan otomatis yang upayanya gagal dengan
+cara ini, atau ditolak (misalnya akses ditolak), menunggu 5 menit
+sebelum mencoba proses tersebut lagi. Jika aplikasi juga tidak dapat
+melanjutkannya, pemberitahuan mencantumkan ID proses; lanjutkan di
+Monitor Sumber Daya (klik kanan &gt; Lanjutkan Proses) atau mulai ulang
+prosesnya.</li>
+<li>Menangguhkan proses sistem, keamanan, penyimpanan, atau shell dapat
+membuat Windows tidak stabil atau mengganggu operasi data.</li>
+<li>Aplikasi baki dapat mengendalikan proses biasa milik pengguna saat
+ini. Proses dengan hak administrator atau milik pengguna lain mungkin
+memerlukan instans baki dengan hak administrator.</li>
+<li>Utamakan mode Konfirmasi hingga suatu aturan telah divalidasi.</li>
+</ul>
+<hr />
+<h2 id="language">Bahasa</h2>
+<p>Disk Activity Monitor tersedia dalam bahasa Inggris, Tionghoa
+(Sederhana), Hindi, Spanyol, Arab, Prancis, Bengali, Portugis, Rusia,
+dan Indonesia - sepuluh bahasa dengan jumlah penutur terbanyak. Dasbor,
+menu baki, pemberitahuan, peringatan, baris perintah <code>dam</code>,
+penginstal, dan panduan ini semuanya diterjemahkan. Terjemahan dibuat
+dengan bantuan mesin; laporkan masalah kata-kata sebagai issue
+GitHub.</p>
+<ul>
+<li><strong>Default:</strong> aplikasi mengikuti bahasa tampilan Windows
+Anda. Jika Windows menggunakan bahasa yang tidak ada dalam daftar,
+aplikasi menggunakan bahasa Inggris. Varian regional dipetakan ke
+bahasanya, sehingga Prancis (Kanada) menggunakan bahasa Prancis dan
+Portugis (Portugal) menggunakan bahasa Portugis.</li>
+<li><strong>Memilih bahasa:</strong> buka <strong>Pengaturan -&gt;
+Bahasa</strong> dan pilih salah satu. Perubahan langsung diterapkan ke
+dasbor yang terbuka, menu baki, dan pemberitahuan berikutnya, serta
+disimpan untuk akun Windows Anda. Pilih <strong>Bahasa tampilan
+Windows</strong> untuk kembali mengikuti Windows.</li>
+<li><strong>Kanan-ke-kiri:</strong> dalam bahasa Arab, tata letak dasbor
+dicerminkan. Bagan tetap menggunakan sumbu waktu kiri-ke-kanan, dan
+jalur file tetap kiri-ke-kanan.</li>
+<li><strong>Peringatan:</strong> layanan pengumpul menulis teks setiap
+peringatan saat memunculkan peringatan tersebut. Peringatan yang
+dimunculkan setelah Anda mengubah bahasa menggunakan bahasa baru;
+peringatan yang sudah tercatat tetap dalam bahasa saat ditulis. Jika ada
+beberapa pengguna Windows, layanan menggunakan bahasa pengguna yang
+dasbornya paling akhir dimulai atau beralih bahasa.</li>
+<li><strong>Baris perintah:</strong> <code>dam</code> menggunakan
+pilihan yang Anda simpan, atau bahasa Windows jika Anda belum memilih.
+Atur variabel lingkungan <code>DAM_LANGUAGE</code> ke kode bahasa
+(<code>en</code>, <code>zh-Hans</code>, <code>hi</code>,
+<code>es</code>, <code>ar</code>, <code>fr</code>, <code>bn</code>,
+<code>pt</code>, <code>ru</code>, <code>id</code>) untuk menggantinya
+dalam satu shell, misalnya <code>$env:DAM_LANGUAGE = 'en'</code>. Nama
+perintah, opsi, dan output JSON tidak pernah diterjemahkan.</li>
+<li><strong>Penginstal:</strong> penyiapan memilih bahasa tampilan
+Windows secara otomatis dan hanya bertanya jika tidak dapat
+mencocokkannya.</li>
+<li><strong>Angka dan tanggal</strong> mengikuti pengaturan wilayah
+Windows Anda dalam setiap bahasa.</li>
+</ul>
+<hr />
+<h2 id="settings-reference">Referensi pengaturan</h2>
+<p>Pengaturan pengumpul untuk seluruh mesin disimpan di
+<code>%ProgramData%\DiskActivityMonitor\config.json</code>. Layanan
+memantau file ini dan memuat ulang perubahan yang valid. File yang
+formatnya salah dan file yang lebih besar dari 1 MiB diabaikan, sehingga
+pengaturan terakhir yang diketahui baik tetap dipertahankan.</p>
+<table>
+<colgroup>
+<col style="width: 30%" />
+<col style="width: 40%" />
+<col style="width: 30%" />
+</colgroup>
+<thead>
+<tr>
+<th>Pengaturan</th>
+<th style="text-align: right;">Default</th>
+<th>Arti</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>sampleIntervalSeconds</code></td>
+<td style="text-align: right;"><code>5</code></td>
+<td>Interval pengambilan sampel disk fisik.</td>
+</tr>
+<tr>
+<td><code>dashboardRefreshSeconds</code></td>
+<td style="text-align: right;"><code>15</code></td>
+<td>Interval penyegaran dasbor.</td>
+</tr>
+<tr>
+<td><code>retentionDays</code></td>
+<td style="text-align: right;"><code>365</code></td>
+<td>Usia saat sampel menit dan riwayat peringatan dipangkas.</td>
+</tr>
+<tr>
+<td><code>processMinMbPerMinute</code></td>
+<td style="text-align: right;"><code>0.5</code></td>
+<td>Batas derau proses, dalam MB desimal per menit.</td>
+</tr>
+<tr>
+<td><code>ssdWarnGbPerHour</code></td>
+<td style="text-align: right;"><code>10</code></td>
+<td>Ambang batas peringatan SSD satu jam, dalam GB desimal.</td>
+</tr>
+<tr>
+<td><code>ssdWarnGbPerDay</code></td>
+<td style="text-align: right;"><code>100</code></td>
+<td>Ambang batas peringatan SSD 24 jam, dalam GB desimal.</td>
+</tr>
+<tr>
+<td><code>ssdCriticalGbPerDay</code></td>
+<td style="text-align: right;"><code>250</code></td>
+<td>Ambang batas kritis SSD 24 jam, dalam GB desimal.</td>
+</tr>
+<tr>
+<td><code>processWarnGbPerHour</code></td>
+<td style="text-align: right;"><code>5</code></td>
+<td>Ambang batas penulisan logis satu proses, dalam GB desimal.</td>
+</tr>
+<tr>
+<td><code>allProcessesWarnGbPerHour</code></td>
+<td style="text-align: right;"><code>20</code></td>
+<td>Ambang batas penulisan logis gabungan, dalam GB desimal.</td>
+</tr>
+<tr>
+<td><code>alertCooldownMinutes</code></td>
+<td style="text-align: right;"><code>5</code></td>
+<td>Interval pengulangan minimum untuk satu aturan/cakupan.</td>
+</tr>
+<tr>
+<td><code>enableControllerErrorAlerts</code></td>
+<td style="text-align: right;"><code>true</code></td>
+<td>Pantau penyedia <code>disk</code> di log System, peristiwa 11.</td>
+</tr>
+<tr>
+<td><code>controllerErrorWindowDays</code></td>
+<td style="text-align: right;"><code>14</code></td>
+<td>Rentang agregasi peristiwa 11.</td>
+</tr>
+<tr>
+<td><code>controllerErrorWarnCount</code></td>
+<td style="text-align: right;"><code>3</code></td>
+<td>Jumlah kesalahan pengontrol untuk peringatan.</td>
+</tr>
+<tr>
+<td><code>controllerErrorCriticalCount</code></td>
+<td style="text-align: right;"><code>10</code></td>
+<td>Jumlah kesalahan pengontrol untuk tingkat kritis.</td>
+</tr>
+<tr>
+<td><code>defaultSsdTbw</code></td>
+<td style="text-align: right;"><code>150</code></td>
+<td>Batas bawah perkiraan yang digunakan saat TBW tidak diketahui.</td>
+</tr>
+<tr>
+<td><code>defaultSsdTbwUpper</code></td>
+<td style="text-align: right;"><code>600</code></td>
+<td>Batas atas perkiraan yang digunakan saat TBW tidak diketahui.</td>
+</tr>
+<tr>
+<td><code>diskTbwRatings</code></td>
+<td style="text-align: right;">kosong</td>
+<td>Nilai TBW bawah/tepat per disk.</td>
+</tr>
+<tr>
+<td><code>diskTbwRatingsUpper</code></td>
+<td style="text-align: right;">kosong</td>
+<td>Nilai TBW atas per disk.</td>
+</tr>
+<tr>
+<td><code>defaultEnduranceAlert</code></td>
+<td style="text-align: right;">1 tahun / 20% / 80%</td>
+<td>Profil global: perkiraan waktu hingga batas ketahanan, sisa
+ketahanan yang dilaporkan SMART, dan penulisan seumur pakai sebagai
+porsi dari nilai TBW (<code>enableTbwConsumed</code>,
+<code>tbwConsumedPercent</code>).</td>
+</tr>
+<tr>
+<td><code>diskEnduranceAlertOverrides</code></td>
+<td style="text-align: right;">kosong</td>
+<td>Profil lengkap per disk yang menggantikan kondisi ketahanan
+global.</td>
+</tr>
+<tr>
+<td><code>diskIdentities</code></td>
+<td style="text-align: right;">kosong</td>
+<td>Ditulis saat pengaturan per drive atau drive tooltip baki disimpan:
+drive fisik milik setiap ID disk, sehingga database pemantauan baru
+memberikan ID yang sama kepada drive tersebut. Bidang yang tidak ada
+pada penyimpanan berikutnya dipertahankan dari catatan sebelumnya.</td>
+</tr>
+<tr>
+<td><code>highCoveragePercent</code></td>
+<td style="text-align: right;"><code>90</code></td>
+<td>Cakupan pemantauan minimum yang diperlukan untuk klaim laju kalender
+dan proyeksi ketahanan.</td>
+</tr>
+<tr>
+<td><code>enduranceCoverageWindowDays</code></td>
+<td style="text-align: right;"><code>7</code></td>
+<td>Rentang riwayat bergulir yang digunakan untuk memvalidasi proyeksi
+ketahanan (1-365 hari).</td>
+</tr>
+<tr>
+<td><code>trackFileTargets</code></td>
+<td style="text-align: right;"><code>true</code></td>
+<td>Sakelar utama untuk atribusi per file.</td>
+</tr>
+<tr>
+<td><code>fileTargetsPerProcessPerMinute</code></td>
+<td style="text-align: right;"><code>15</code></td>
+<td>File tersibuk yang disimpan per proses per menit.</td>
+</tr>
+<tr>
+<td><code>fileTargetMinKbPerMinute</code></td>
+<td style="text-align: right;"><code>64</code></td>
+<td>Batas ukuran minimum per file, dalam KB desimal, agar satu menit
+disimpan.</td>
+</tr>
+<tr>
+<td><code>fileTargetRetentionDays</code></td>
+<td style="text-align: right;"><code>30</code></td>
+<td>Usia saat baris per file dipangkas (1-365).</td>
+</tr>
+<tr>
+<td><code>fileTargetTrackingLimit</code></td>
+<td style="text-align: right;"><code>20000</code></td>
+<td>Jumlah file berbeda yang dilacak di memori di antara sampel.</td>
+</tr>
+<tr>
+<td><code>fileTargetPageSize</code></td>
+<td style="text-align: right;"><code>100</code></td>
+<td>Baris yang ditambahkan per halaman dalam aktivitas file semua disk
+(25-1000).</td>
+</tr>
+<tr>
+<td><code>databaseSizeWarnGb</code></td>
+<td style="text-align: right;"><code>1</code></td>
+<td>Peringatkan saat database, WAL, dan indeks secara bersama-sama
+melebihi sekian GB desimal. <code>0</code> menonaktifkan.</td>
+</tr>
+<tr>
+<td><code>databaseSizeAlertCooldownHours</code></td>
+<td style="text-align: right;"><code>12</code></td>
+<td>Jeda minimum antara peringatan ukuran database yang berulang.</td>
+</tr>
+<tr>
+<td><code>alertLanguage</code></td>
+<td style="text-align: right;">Windows</td>
+<td>Kode bahasa yang digunakan pengumpul untuk menulis teks peringatan
+baru. Dasbor mengaturnya ke bahasa yang dipilih penggunanya; kosong
+berarti bahasa tampilan Windows milik akun layanan.</td>
+</tr>
+<tr>
+<td><code>binaryExtensions</code></td>
+<td style="text-align: right;">lihat di bawah</td>
+<td>Ekstensi yang tidak pernah dibuka sebagai teks oleh pantauan
+langsung.</td>
+</tr>
+<tr>
+<td><code>tailInitialLines</code></td>
+<td style="text-align: right;"><code>200</code></td>
+<td>Baris akhir yang dimuat saat pantauan langsung dibuka.</td>
+</tr>
+<tr>
+<td><code>tailMaxLines</code></td>
+<td style="text-align: right;"><code>5000</code></td>
+<td>Jumlah baris maksimum yang disimpan pantauan langsung.</td>
+</tr>
+<tr>
+<td><code>tailMaxReadKb</code></td>
+<td style="text-align: right;"><code>512</code></td>
+<td>KiB maksimum yang didekode oleh satu pembacaan awal atau
+inkremental.</td>
+</tr>
+<tr>
+<td><code>tailMaxBufferKb</code></td>
+<td style="text-align: right;"><code>1024</code></td>
+<td>Perkiraan KiB maksimum teks UTF-16 hasil dekode yang disimpan di
+penampil.</td>
+</tr>
+<tr>
+<td><code>liveGraphRetentionMinutes</code></td>
+<td style="text-align: right;"><code>15</code></td>
+<td>Sampel disk fisik terperinci yang disimpan untuk grafik langsung
+(1-120).</td>
+</tr>
+</tbody>
+</table>
+<p><code>binaryExtensions</code> adalah daftar yang dipisahkan titik
+koma dan diisi dari default ekstensi biner, lewati, dan arsip milik
+Yagu, sehingga file executable, media, font, dokumen, database, dump,
+dan arsip semuanya dikecualikan dari pantauan langsung. Edit daftar ini
+di <strong>Pengaturan -&gt; Pantauan file langsung</strong>, tempat
+<strong>Pulihkan ekstensi default</strong> mengembalikan daftar
+bawaan.</p>
+<p>Utamakan dasbor atau CLI daripada mengedit secara manual. Jika
+mengedit JSON secara manual, pertahankan sintaks JSON yang valid dan
+pertahankan jenis numerik/boolean.</p>
+<p>Perilaku sesi dan preferensi penggunaan jaringan disimpan per
+pengguna Windows di
+<code>%LOCALAPPDATA%\DiskActivityMonitor\user-settings.json</code>.</p>
+<table>
+<colgroup>
+<col style="width: 30%" />
+<col style="width: 40%" />
+<col style="width: 30%" />
+</colgroup>
+<thead>
+<tr>
+<th>Pengaturan</th>
+<th style="text-align: right;">Default</th>
+<th>Arti</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>enableNotifications</code></td>
+<td style="text-align: right;"><code>true</code></td>
+<td>Tampilkan pemberitahuan desktop peringatan untuk pengguna ini.</td>
+</tr>
+<tr>
+<td><code>enableTbwWebLookup</code></td>
+<td style="text-align: right;"><code>true</code></td>
+<td>Aktifkan pencarian nilai TBW di web untuk pengguna ini.</td>
+</tr>
+<tr>
+<td><code>suppressTbwOnlineSetupPrompt</code></td>
+<td style="text-align: right;"><code>false</code></td>
+<td>Sembunyikan prompt startup pencarian terpandu untuk pengguna
+ini.</td>
+</tr>
+<tr>
+<td><code>webSearchProvider</code></td>
+<td style="text-align: right;"><code>serper</code></td>
+<td>Backend <code>serper</code> atau <code>google</code> milik pengguna
+ini.</td>
+</tr>
+<tr>
+<td><code>tbwLookupMethod</code></td>
+<td style="text-align: right;"><code>FoundryLocal</code></td>
+<td>Verifikasi <code>FoundryLocal</code> atau penguraian terbatas
+<code>SerperOnly</code>.</td>
+</tr>
+<tr>
+<td><code>tbwLookupModel</code></td>
+<td style="text-align: right;">otomatis</td>
+<td>Pengganti model Foundry Local per pengguna yang opsional.</td>
+</tr>
+<tr>
+<td><code>autoSuspendRules</code></td>
+<td style="text-align: right;">kosong</td>
+<td>Aturan yang diizinkan menangguhkan proses dalam sesi pengguna
+ini.</td>
+</tr>
+<tr>
+<td><code>chartColors</code></td>
+<td style="text-align: right;">kosong</td>
+<td>Pengganti warna per bagan, per disk/metrik dalam format
+<code>#RRGGBB</code>.</td>
+</tr>
+<tr>
+<td><code>collapsedPanels</code></td>
+<td style="text-align: right;">kosong</td>
+<td>ID panel dasbor/pengaturan yang diciutkan pengguna ini.</td>
+</tr>
+<tr>
+<td><code>trayDiskId</code></td>
+<td style="text-align: right;">otomatis</td>
+<td>Drive yang penulisan hari ininya ditampilkan di tooltip baki; kosong
+berarti SSD tempat Windows terinstal.</td>
+</tr>
+<tr>
+<td><code>trayDiskIdentity</code></td>
+<td style="text-align: right;">kosong</td>
+<td>Nomor seri, id unik, ukuran, dan model drive tersebut saat dipilih;
+pilihan diabaikan jika drive yang kini tercatat di bawah
+<code>trayDiskId</code> bertentangan dengannya.</td>
+</tr>
+<tr>
+<td><code>language</code></td>
+<td style="text-align: right;">Windows</td>
+<td>Kode bahasa dasbor dan CLI pengguna ini (<code>en</code>,
+<code>zh-Hans</code>, <code>hi</code>, <code>es</code>, <code>ar</code>,
+<code>fr</code>, <code>bn</code>, <code>pt</code>, <code>ru</code>,
+<code>id</code>); kosong berarti mengikuti bahasa tampilan Windows.</td>
+</tr>
+</tbody>
+</table>
+<p>Pada peluncuran pertama setelah memutakhirkan dari versi dengan
+pengaturan seluruh mesin, preferensi pemberitahuan dan pencarian online
+disalin ke file pengguna saat ini. Aturan penangguhan otomatis lama
+tidak diimpor; buat ulang aturan tersebut dengan sengaja di dasbor
+setiap pengguna.</p>
+<hr />
+<h2 id="command-line-guide">Panduan baris perintah</h2>
+<p>Gunakan skrip pembantu repositori selama pengembangan:</p>
+<div class="sourceCode" id="cb6"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> <span class="op">&lt;</span>command<span class="op">&gt;</span> <span class="op">[</span>options<span class="op">]</span></span></code></pre></div>
+<p>Build yang terinstal atau dipublikasikan dapat memanggil
+<code>dam.exe</code> secara langsung.</p>
+<h3 id="status-and-inventory">Status dan inventaris</h3>
+<div class="sourceCode" id="cb7"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> status</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> disks</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> summary <span class="op">--</span>all</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> summary <span class="op">--</span>disk <span class="dv">0</span></span></code></pre></div>
+<p><code>--disk</code> menggunakan kolom <strong>ID</strong> dari
+<code>dam disks</code>. ID tersebut tetap melekat pada drive fisik,
+sehingga setelah drive ditambahkan, dilepas, atau dinomori ulang, ID
+tersebut dapat berbeda dari nomor disk Windows drive saat ini. Drive
+yang tidak lagi tersambung dicantumkan sebagai <strong>tidak
+tersambung</strong>.</p>
+<p><code>dam status</code> juga menampilkan <strong>Pelacakan
+proses</strong>: apakah pengumpul mengaitkan I/O dengan proses melalui
+ETW atau melalui penghitung cadangan Win32, dan sejak kapan. Setelah
+sesi ETW berhenti dengan sendirinya, <strong>Gangguan terakhir</strong>
+menyatakan alasannya dan apakah ETW dimulai ulang atau pengumpul beralih
+ke penghitung cadangan.</p>
+<h3 id="process-activity">Aktivitas proses</h3>
+<div class="sourceCode" id="cb8"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> top <span class="op">--</span>minutes <span class="dv">60</span> <span class="op">--</span>count <span class="dv">15</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> <span class="cf">process</span> Code</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> trends <span class="op">--</span>range hour <span class="op">--</span>count <span class="dv">24</span> <span class="op">--</span>disk <span class="dv">0</span></span></code></pre></div>
+<p>Beri tanda kutip pada nama proses yang mengandung spasi.</p>
+<h3 id="endurance">Ketahanan</h3>
+<div class="sourceCode" id="cb9"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> endurance <span class="op">--</span>all</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> endurance <span class="op">--</span>disk <span class="dv">0</span></span></code></pre></div>
+<h3 id="alerts">Peringatan</h3>
+<div class="sourceCode" id="cb10"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Outstanding/non-dismissed alerts</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> alerts</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Include acknowledged/dismissed alerts</span></span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> alerts <span class="op">--</span>all <span class="op">--</span>count <span class="dv">100</span> <span class="op">--</span>full</span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a><span class="co"># Acknowledge/dismiss selected records</span></span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> ack <span class="dv">120</span> <span class="dv">121</span></span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a><span class="co"># Acknowledge all records</span></span>
+<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> ack <span class="op">--</span>all</span></code></pre></div>
+<p>CLI mempertahankan istilah historis <strong>konfirmasi</strong>
+(acknowledge, perintah <code>ack</code>) untuk status database yang
+digunakan oleh pengabaian di dasbor.</p>
+<h3 id="snooze">Penundaan</h3>
+<div class="sourceCode" id="cb11"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> snooze list</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> snooze <span class="cf">process</span> Code 1h</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> snooze all 30m</span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> snooze <span class="fu">clear</span> Code</span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> snooze <span class="fu">clear</span> <span class="op">--</span>global</span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> snooze <span class="fu">clear</span> <span class="op">--</span>all</span></code></pre></div>
+<p>Contoh durasi: <code>30m</code>, <code>1h</code>, <code>1d</code>,
+<code>1w</code>.</p>
+<h3 id="configuration">Konfigurasi</h3>
+<div class="sourceCode" id="cb12"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> config get</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> config get ssdWarnGbPerHour</span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> config <span class="fu">set</span> ssdWarnGbPerHour <span class="dv">20</span></span></code></pre></div>
+<p>Ubah preferensi pemberitahuan, pencarian online, dan penangguhan
+otomatis di dasbor; preferensi tersebut bukan pengaturan CLI seluruh
+mesin.</p>
+<h3 id="live-terminal-dashboard">Dasbor terminal langsung</h3>
+<div class="sourceCode" id="cb13"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> watch <span class="op">--</span>interval <span class="dv">5</span></span></code></pre></div>
+<p>Tekan <code>Ctrl+C</code> untuk berhenti memantau.</p>
+<hr />
+<h2 id="files-privacy-and-backup">File, privasi, dan pencadangan</h2>
+<h3 id="machine-wide-files">File seluruh mesin</h3>
+<p><code>%ProgramData%\DiskActivityMonitor\</code></p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>File</th>
+<th>Tujuan</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>diskactivity.db</code></td>
+<td>Database SQLite yang berisi disk, agregat per menit, peringatan,
+penundaan, dan status proses yang ditangguhkan.</td>
+</tr>
+<tr>
+<td><code>diskactivity.db-wal</code> /
+<code>diskactivity.db-shm</code></td>
+<td>File pendukung WAL SQLite yang mungkin ada saat proses sedang
+aktif.</td>
+</tr>
+<tr>
+<td><code>config.json</code></td>
+<td>Konfigurasi seluruh mesin.</td>
+</tr>
+<tr>
+<td><code>toast-error.log</code></td>
+<td>Kesalahan baki/toast yang dicatat sebisa mungkin, hanya dibuat jika
+diperlukan.</td>
+</tr>
+<tr>
+<td><code>logs\</code></td>
+<td>Direktori log aplikasi yang dicadangkan.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="per-user-files">File per pengguna</h3>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>File</th>
+<th>Tujuan</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>%LOCALAPPDATA%\DiskActivityMonitor\user-settings.json</code></td>
+<td>Preferensi pemberitahuan, pencarian, dan penangguhan otomatis per
+pengguna.</td>
+</tr>
+<tr>
+<td><code>%LOCALAPPDATA%\DiskActivityMonitor\ai-secrets.json</code></td>
+<td>Nilai kunci API yang dilindungi DPAPI dan pengidentifikasi Google
+CSE yang tidak rahasia.</td>
+</tr>
+</tbody>
+</table>
+<p>Penginstal mengunci biner layanan ke direktori Program Files yang
+diharapkan. Penginstal membuka direktori dengan handle tanpa-ikuti
+(no-follow), menolak titik reparse berdasarkan metadata handle,
+mempertahankan identitas direktori sambil menerapkan kepemilikan dan ACL
+yang dilindungi, dan memberi pengguna standar akses baca/jalankan hanya
+ke kode layanan. Penginstalan dan pencopotan instalan hanya menghentikan
+file executable baki di jalur yang persis tersebut. Permintaan Foundry
+Local hanya menerima endpoint loopback dan tidak mengikuti pengalihan
+HTTP atau menggunakan proxy sistem. Permintaan pencarian yang
+menggunakan kredensial juga menolak pengalihan sehingga header kunci API
+tidak dapat berpindah ke origin lain. Database
+<code>%ProgramData%</code> bersama dan konfigurasi mesin tetap mendukung
+penulisan dari baki/CLI dan bukan batas yang dapat mendeteksi perusakan
+di antara akun lokal yang saling tidak tepercaya: pengguna lokal lain
+dapat mengubah telemetri atau menolak layanan, tetapi tidak dapat
+mengubah kode layanan yang dilindungi atau membaca rahasia DPAPI milik
+pengguna lain. Karena itu, preferensi kontrol proses dan penggunaan
+jaringan yang sensitif terhadap keamanan hanya disimpan di file per
+pengguna.</p>
+<h3 id="backup">Pencadangan</h3>
+<p>Untuk salinan database yang konsisten:</p>
+<ol type="1">
+<li>Hentikan layanan <code>DiskActivityMonitor</code>.</li>
+<li>Keluar dari aplikasi baki.</li>
+<li>Salin seluruh direktori
+<code>%ProgramData%\DiskActivityMonitor</code>.</li>
+<li>Mulai layanan dan baki lagi.</li>
+</ol>
+<p>Cadangkan juga file pengaturan dan rahasia per pengguna jika
+preferensi tersebut perlu dipindahkan bersama akun Windows yang sama.
+Kunci yang dilindungi DPAPI umumnya tidak dapat dipindahkan ke akun
+Windows lain; masukkan ulang kunci tersebut di sana.</p>
+<hr />
+<h2 id="troubleshooting">Pemecahan masalah</h2>
+<h3 id="dashboard-says-no-disks-are-detected">Dasbor menyatakan tidak
+ada disk yang terdeteksi</h3>
+<ul>
+<li><p>Pastikan layanan sedang berjalan:</p>
+<div class="sourceCode" id="cb14"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="fu">Get-Service</span> DiskActivityMonitor</span></code></pre></div></li>
+<li><p>Buka <code>%ProgramData%\DiskActivityMonitor</code> dan pastikan
+<code>diskactivity.db</code> ada.</p></li>
+<li><p>Tunggu setidaknya satu interval pengambilan sampel.</p></li>
+<li><p>Mulai ulang layanan jika perangkat keras penyimpanan ditambahkan
+atau dilepas dan tidak muncul setelah pemindaian ulang.</p></li>
+</ul>
+<h3 id="charts-are-empty">Bagan kosong</h3>
+<p>Bucket satu menit memerlukan waktu untuk terkumpul. Tunggu beberapa
+menit, pilih disk yang diharapkan, dan gunakan Segarkan. Verifikasi
+status layanan dengan <code>dam status</code>.</p>
+<h3 id="one-drives-coverage-is-low-while-the-service-is-running">Cakupan
+satu drive rendah padahal layanan sedang berjalan</h3>
+<p>Layanan tidak dapat membaca penghitung kinerja
+<code>PhysicalDisk</code> drive tersebut selama sebagian periode,
+sehingga menit-menit tersebut tidak dihitung dalam cakupan dan laju
+tulis drive. Cari di log peristiwa Application Windows peringatan dari
+sumber <strong>DiskActivityMonitor.Service</strong> yang menyebutkan
+drive dan kesalahan penghitungnya. Jika penghitung tetap rusak,
+membangunnya ulang (<code>lodctr /R</code> dari prompt dengan hak
+administrator) dan memulai ulang layanan dapat memulihkan pembacaan.</p>
+<h3 id="process-totals-are-absent-or-unexpectedly-high">Total proses
+tidak ada atau tinggi secara tidak terduga</h3>
+<ul>
+<li>Instal/jalankan pengumpul sebagai layanan Windows untuk akses ETW
+dengan hak administrator.</li>
+<li>Jika ETW tidak tersedia, penghitung cadangan mencakup handle
+non-file seperti pipe dan perangkat.</li>
+<li>Jalankan <code>dam status</code> dan periksa <strong>Pelacakan
+proses</strong>: jika yang disebutkan adalah penghitung Win32 setelah
+peringatan <strong>Pelacakan penulisan proses beralih ke penghitung
+Win32</strong>, mulai ulang layanan untuk kembali ke ETW.</li>
+<li>Total proses adalah permintaan logis, bukan penulisan disk
+fisik.</li>
+</ul>
+<h3 id="smart-data-is-unavailable">Data SMART tidak tersedia</h3>
+<ul>
+<li>Pastikan layanan berjalan dengan hak administrator/LocalSystem.</li>
+<li>Lapisan USB, RAID, Ruang Penyimpanan, dan disk virtual dapat
+menyembunyikan data SMART.</li>
+<li>Coba sambungan penyimpanan langsung jika memungkinkan.</li>
+<li>Anggap Terbatas/Tidak tersedia sebagai bukti yang hilang, bukan
+hasil yang sehat.</li>
+</ul>
+<h3 id="controller-error-alert-names-the-wrong-volume">Peringatan
+kesalahan pengontrol menyebutkan volume yang salah</h3>
+<p>Catatan peristiwa 11 Windows mengidentifikasi <code>HarddiskN</code>.
+Nomor disk lepasan/USB dapat berubah setelah disambungkan ulang.
+Peringatan mempertahankan jalur perangkat dari peristiwa aslinya tetapi
+menampilkan pemetaan volume <strong>saat ini</strong>, dan
+<strong>Jalankan pemindaian SMART langsung</strong> memindai drive yang
+saat ini tersambung pada nomor tersebut. Verifikasi nomor disk dan
+stempel waktu peristiwa sebelum bertindak.</p>
+<h3 id="online-tbw-lookup-cannot-run">Pencarian TBW online tidak dapat
+berjalan</h3>
+<p>Periksa:</p>
+<ol type="1">
+<li><strong>Cari nilai TBW setiap SSD di web saat aplikasi
+dimulai</strong> dipilih di pengaturan dasbor pengguna ini.</li>
+<li>Penyedia yang dipilih adalah <strong>serper</strong> untuk penyiapan
+baru.</li>
+<li>Kunci Serper disimpan di penyiapan terpandu atau
+<code>SERPER_API_KEY</code> sudah diatur.</li>
+<li>Untuk <strong>Verifikasi Foundry Local</strong>, Foundry Local dan
+model yang sesuai sudah terinstal. Jika Foundry tidak ada, gunakan
+<strong>Instal Foundry Local</strong> di jendela pencarian; ini
+memerlukan Windows Package Manager (<code>winget</code>).</li>
+<li>Untuk <strong>Penguraian bukti khusus Serper</strong>, backend
+dikunci ke Serper; Foundry dan model lokal tidak diperlukan.</li>
+<li>Akses internet mengizinkan API pencarian yang dipilih.</li>
+</ol>
+<p>Jika tidak ditemukan hasil yang terverifikasi, jangan berasumsi nilai
+model terdekat berlaku. Masukkan nilai pabrikan secara manual jika
+diketahui.</p>
+<h3 id="notifications-do-not-appear">Pemberitahuan tidak muncul</h3>
+<ul>
+<li>Pastikan pemberitahuan diaktifkan di pengaturan dasbor pengguna
+ini.</li>
+<li>Periksa pengaturan pemberitahuan Windows dan Bantuan Fokus/Jangan
+Ganggu.</li>
+<li>Pastikan aplikasi baki sedang berjalan.</li>
+<li>Periksa
+<code>%ProgramData%\DiskActivityMonitor\toast-error.log</code> jika
+ada.</li>
+</ul>
+<h3 id="auto-suspend-reports-access-denied">Penangguhan otomatis
+melaporkan akses ditolak</h3>
+<p>Target kemungkinan berjalan dengan hak administrator atau di bawah
+akun lain. Jalankan baki dengan hak administrator hanya jika kontrol
+proses diperlukan dan dampak keamanannya sudah dipahami.</p>
+<h3 id="database-is-busy-or-wal-is-large">Database sibuk atau WAL
+berukuran besar</h3>
+<p>Mode WAL SQLite memungkinkan layanan dan baki berbagi data. Pengumpul
+melakukan checkpoint secara berkala dan saat dimatikan. Tutup pembaca
+dan mulai ulang layanan agar checkpoint bersih dapat dilakukan. Jangan
+hanya menghapus WAL saat proses sedang menggunakan database.</p>
+<h3 id="service-diagnostics">Diagnostik layanan</h3>
+<p>Pemeriksaan yang berguna:</p>
+<div class="sourceCode" id="cb15"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="fu">Get-Service</span> DiskActivityMonitor</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="fu">sc</span><span class="op">.</span><span class="fu">exe</span> query DiskActivityMonitor</span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> status</span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a><span class="fu">Get-WinEvent</span> <span class="op">-</span>LogName System <span class="op">-</span>MaxEvents <span class="dv">100</span> <span class="op">|</span></span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">Where-Object</span> ProviderName <span class="op">-eq</span> <span class="st">&#39;disk&#39;</span></span></code></pre></div>
+<p>Saat dijalankan secara interaktif, pengumpul menulis log terstruktur
+ke konsolnya. Sebagai Layanan Windows, pesan hosting/siklus hidup juga
+dapat diperiksa melalui Penampil Peristiwa Windows jika tersedia.</p>
+<hr />
+<h2 id="uninstall-and-reset">Copot instalan dan atur ulang</h2>
+<h3 id="packaged-uninstaller">Program pencopot instalan bawaan
+paket</h3>
+<p>Program pencopot instalan bawaan paket menanyakan apakah pengaturan
+akan dipertahankan untuk penginstalan ulang di masa mendatang. Memilih
+untuk tidak mempertahankannya akan menghapus <code>config.json</code>
+mesin dan <code>user-settings.json</code> milik akun Windows yang
+menjalankannya; riwayat pemantauan dan kunci API yang dilindungi DPAPI
+tetap ada. Penginstal berikutnya mendeteksi pengaturan mesin atau akun
+saat ini yang dipertahankan dan menanyakan apakah akan menggunakannya
+kembali. Nilai yang ada dipertahankan, sedangkan pengaturan yang
+diperkenalkan oleh versi yang lebih baru menerima default saat ini.</p>
+<h3 id="scripted-uninstall">Copot instalan dengan skrip</h3>
+<p>Jalankan dengan hak administrator:</p>
+<div class="sourceCode" id="cb16"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\scripts\uninstall<span class="op">.</span><span class="fu">ps1</span></span></code></pre></div>
+<p>Skrip ini menghapus layanan dan pintasan Startup serta menghentikan
+baki. Skrip ini sengaja membiarkan riwayat pemantauan dan
+pengaturan.</p>
+<h3 id="remove-all-data">Hapus semua data</h3>
+<p>Setelah mencopot instalan dan memastikan proses layanan/baki telah
+berhenti, hapus:</p>
+<ul>
+<li><code>%ProgramData%\DiskActivityMonitor</code></li>
+<li><code>%LOCALAPPDATA%\DiskActivityMonitor</code> untuk setiap
+pengguna yang rahasia pencariannya perlu dihapus</li>
+</ul>
+<p>Menghapus direktori data akan menghapus riwayat, peringatan,
+penundaan, konfigurasi, dan status penangguhan yang tersimpan secara
+permanen.</p>
+<hr />
+<h2 id="developer-and-release-workflows">Alur kerja pengembang dan
+rilis</h2>
+<h3 id="build-and-test">Build dan pengujian</h3>
+<div class="sourceCode" id="cb17"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>dotnet build <span class="op">.</span>\DiskActivityMonitor<span class="op">.</span><span class="fu">slnx</span> <span class="op">-</span>c Release</span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>dotnet test <span class="op">.</span>\tests\DiskActivityMonitor<span class="op">.</span><span class="fu">Tests</span>\DiskActivityMonitor<span class="op">.</span><span class="fu">Tests</span><span class="op">.</span><span class="fu">csproj</span> <span class="op">-</span>c Release</span></code></pre></div>
+<h3 id="build-installers">Build penginstal</h3>
+<p>Build x64 dan x86 dengan satu versi dan ringkasan gabungan:</p>
+<div class="sourceCode" id="cb18"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\scripts\build-all-installers<span class="op">.</span><span class="fu">ps1</span> <span class="op">-</span>Version <span class="dv">1.5</span><span class="op">.</span><span class="dv">0</span></span></code></pre></div>
+<p>Setiap eksekusi non-pratinjau terlebih dahulu membangun seluruh
+solusi lalu menjalankan seluruh rangkaian pengujian. Alur kerja berhenti
+sebelum perencanaan Git, publikasi, atau kompilasi penginstal jika salah
+satu langkah gagal.</p>
+<p>Pratinjau tanpa mengubah file:</p>
+<div class="sourceCode" id="cb19"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\scripts\build-all-installers<span class="op">.</span><span class="fu">ps1</span> <span class="op">-</span>Version <span class="dv">1.5</span><span class="op">.</span><span class="dv">0</span> <span class="op">-</span>WhatIf</span></code></pre></div>
+<p>Build arsitektur yang dipilih:</p>
+<div class="sourceCode" id="cb20"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\scripts\build-all-installers<span class="op">.</span><span class="fu">ps1</span> <span class="op">-</span>Variant x64 <span class="op">-</span>Version <span class="dv">1.5</span><span class="op">.</span><span class="dv">0</span></span></code></pre></div>
+<h3 id="commit-push-and-release">Commit, push, dan rilis</h3>
+<div class="sourceCode" id="cb21"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\scripts\build-all-installers<span class="op">.</span><span class="fu">ps1</span> <span class="op">-</span>Version <span class="dv">1.5</span><span class="op">.</span><span class="dv">0</span> <span class="op">-</span>Commit</span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\scripts\build-all-installers<span class="op">.</span><span class="fu">ps1</span> <span class="op">-</span>Push</span></code></pre></div>
+<p><code>-Commit</code> dan <code>-Push</code> mencoba membuat commit
+terfokus per area fungsional. Skrip mempertahankan perubahan apa pun
+yang sudah di-stage sebagai commit pertama, lalu mengelompokkan
+perubahan yang tersisa per file utuh. Skrip tidak pernah membuat hunk
+sebagian file secara otomatis. Kemungkinan penggantian nama atau
+ekspansi jalur lain yang ambigu disatukan dalam satu commit rilis
+sisa.</p>
+<p>Dengan <code>-Push</code>, menghilangkan <code>-Version</code> akan
+menaikkan nomor patch dari tag lokal stabil terbaru, tag origin, atau
+rilis GitHub, termasuk draf (misalnya, <code>v1.5.0</code> menjadi
+<code>v1.5.1</code>). Berikan <code>-Version</code> untuk mengganti
+pilihan tersebut. Skrip kemudian menanyakan apakah rilis GitHub harus
+berupa:</p>
+<ul>
+<li><strong>Draf:</strong> diunggah untuk ditinjau tanpa publikasi
+resmi.</li>
+<li><strong>Dipublikasikan:</strong> dipublikasikan secara resmi dan
+ditandai sebagai terbaru.</li>
+</ul>
+<p>Untuk operasi tanpa pengawasan:</p>
+<div class="sourceCode" id="cb22"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\scripts\build-all-installers<span class="op">.</span><span class="fu">ps1</span> <span class="op">-</span>Push <span class="op">-</span>ReleaseMode Draft</span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\scripts\build-all-installers<span class="op">.</span><span class="fu">ps1</span> <span class="op">-</span>Push <span class="op">-</span>ReleaseMode Published</span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\scripts\build-all-installers<span class="op">.</span><span class="fu">ps1</span> <span class="op">-</span>Push <span class="op">-</span>SkipRelease</span></code></pre></div>
+<p>Builder tingkat rendah tetap tersedia di
+<code>installer\build-installer.ps1</code> untuk pengemasan x64/x86
+secara langsung.</p>
+<h3 id="publish-the-authenticated-download-site">Memublikasikan situs
+unduhan terautentikasi</h3>
+<p>Alur kerja publikasi Azure terpisah dari GitHub Releases:</p>
+<div class="sourceCode" id="cb23"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\scripts\publish-to-azure<span class="op">.</span><span class="fu">ps1</span> <span class="op">-</span>Version <span class="dv">1.5</span><span class="op">.</span><span class="dv">0</span></span></code></pre></div>
+<p>Alur kerja ini membangun penginstal x64/x86, membuat ZIP portabel
+x64, mengunggah artefak, dan secara cermat hanya memperbarui kartu Disk
+Activity Monitor di situs statis yang sudah ada.</p>
+</body>
+</html>

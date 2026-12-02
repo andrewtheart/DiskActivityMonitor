@@ -1,0 +1,647 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Cli_AnotherCommandRunning" xml:space="preserve">
+    <value>另一个 Disk Activity Monitor CLI 命令已在运行。</value>
+    <comment>Error printed when a second dam command starts</comment>
+  </data>
+  <data name="Cli_Error" xml:space="preserve">
+    <value>错误：{0}</value>
+    <comment>CLI error line (red) printed when a command fails. {0} = the error message, for example "No disk with id '7'. Run 'dam disks'."</comment>
+  </data>
+  <data name="Cli_UnknownCommand" xml:space="preserve">
+    <value>未知命令：{0}</value>
+    <comment>CLI error when the first argument is not a dam command. {0} = the word the user typed, for example "stauts".</comment>
+  </data>
+  <data name="Cli_RunHelpForUsage" xml:space="preserve">
+    <value>运行 'dam help' 查看用法。</value>
+    <comment>CLI hint printed after an unknown command. Keep 'dam help' untranslated: it is the command to type.</comment>
+  </data>
+  <data name="Cli_NoDiskWithId" xml:space="preserve">
+    <value>没有 ID 为 '{0}' 的磁盘。请运行 'dam disks'。</value>
+    <comment>CLI error when --disk names a disk that is not known. {0} = the disk id the user typed, for example "7". Keep 'dam disks' untranslated: it is the command to type.</comment>
+  </data>
+  <data name="Cli_Usage" xml:space="preserve">
+    <value>用法：{0}</value>
+    <comment>CLI usage line (dam help and errors for missing arguments). {0} = command syntax, never translated, for example "dam process &lt;name&gt;".</comment>
+  </data>
+  <data name="Cli_UsageWithExamples" xml:space="preserve">
+    <value>用法：{0}（例如 {1}）</value>
+    <comment>CLI usage error for snooze commands that take a duration. {0} = command syntax, never translated, for example "dam snooze all &lt;duration&gt;"; {1} = example durations in the syntax the user types, never translated: "30m, 1h, 1d, 1w".</comment>
+  </data>
+  <data name="Cli_UseSubcommands" xml:space="preserve">
+    <value>可用子命令：{0}</value>
+    <comment>CLI hint after an unknown 'dam snooze' subcommand. {0} = the valid subcommands, never translated: "list | process &lt;name&gt; &lt;dur&gt; | all &lt;dur&gt; | clear &lt;name&gt;|--global|--all".</comment>
+  </data>
+  <data name="Cli_Media_Unknown" xml:space="preserve">
+    <value>未知</value>
+    <comment>'dam disks' table, Media column: the drive type could not be determined (the other values are SSD, HDD and Optane, which are not translated). Keep short.</comment>
+  </data>
+  <data name="Cli_Severity_Critical" xml:space="preserve">
+    <value>严重</value>
+    <comment>'dam alerts' list: severity tag of a critical alert, shown in a 4-character column. Use the shortest common abbreviation.</comment>
+  </data>
+  <data name="Cli_Severity_Warning" xml:space="preserve">
+    <value>警告</value>
+    <comment>'dam alerts' list: severity tag of a warning alert, shown in a 4-character column. Use the shortest common abbreviation.</comment>
+  </data>
+  <data name="Cli_Severity_Info" xml:space="preserve">
+    <value>信息</value>
+    <comment>'dam alerts' list: severity tag of an informational alert, shown in a 4-character column. Use the shortest common abbreviation.</comment>
+  </data>
+  <data name="Cli_Duration_UnknownTime" xml:space="preserve">
+    <value>未知时间</value>
+    <comment>'dam endurance': used as {0} in "~{0} at the monitored rate" when the time until the drive reaches its TBW rating cannot be computed.</comment>
+  </data>
+  <data name="Cli_Duration_Years" xml:space="preserve">
+    <value>{0:0.0} 年</value>
+    <comment>'dam endurance': time left until the drive reaches its TBW rating, used inside the Projected to TBW sentences. {0} = number of years with one decimal, always 1.0 or more, for example "3.5".</comment>
+  </data>
+  <data name="Cli_Duration_OneMonth" xml:space="preserve">
+    <value>1 个月</value>
+    <comment>'dam endurance': time left until the drive reaches its TBW rating, exactly one month. Used inside the Projected to TBW sentences.</comment>
+  </data>
+  <data name="Cli_Duration_Months" xml:space="preserve">
+    <value>{0} 个月</value>
+    <comment>'dam endurance': time left until the drive reaches its TBW rating. {0} = whole number of months from 2 to 12. Used inside the Projected to TBW sentences.</comment>
+  </data>
+  <data name="Cli_Status_Header" xml:space="preserve">
+    <value>Disk Activity Monitor — 状态</value>
+    <comment>'dam status' heading. "Disk Activity Monitor" is the product name; do not translate it.</comment>
+  </data>
+  <data name="Cli_Status_CollectorService" xml:space="preserve">
+    <value>收集器服务</value>
+    <comment>'dam status' row label: whether the Windows service that records disk activity is running. Row labels are padded so their colons line up; 17 characters or fewer keeps the alignment.</comment>
+  </data>
+  <data name="Cli_Status_Running" xml:space="preserve">
+    <value>正在运行</value>
+    <comment>'dam status' value of the Collector service and Tray app rows: the program is running.</comment>
+  </data>
+  <data name="Cli_Status_ServiceNotRunning" xml:space="preserve">
+    <value>未运行！</value>
+    <comment>'dam status' value of the Collector service row when the service is stopped. The capitals stress that this is a problem; use the language's usual emphasis.</comment>
+  </data>
+  <data name="Cli_Status_TrayAppNotRunning" xml:space="preserve">
+    <value>未运行</value>
+    <comment>'dam status' value of the Tray app row when the dashboard app is not running (not a problem).</comment>
+  </data>
+  <data name="Cli_Status_TrayApp" xml:space="preserve">
+    <value>托盘仪表板</value>
+    <comment>'dam status' row label: the dashboard app in the Windows notification area. 17 characters or fewer keeps the colons aligned.</comment>
+  </data>
+  <data name="Cli_Status_DataDirectory" xml:space="preserve">
+    <value>数据文件夹</value>
+    <comment>'dam status' row label; the value is a folder path. 17 characters or fewer keeps the colons aligned.</comment>
+  </data>
+  <data name="Cli_Status_Database" xml:space="preserve">
+    <value>监视数据库</value>
+    <comment>'dam status' row label; the value is the database size and last update time. 17 characters or fewer keeps the colons aligned.</comment>
+  </data>
+  <data name="Cli_Status_DatabaseSize" xml:space="preserve">
+    <value>{0:0.0} MB，更新于 {1}</value>
+    <comment>'dam status' Database row value. {0} = database size in megabytes, for example "12.3"; {1} = date and time it was last written, for example "12/1/2026 6:12 PM (Central Standard Time)".</comment>
+  </data>
+  <data name="Cli_Status_DatabaseNone" xml:space="preserve">
+    <value>（尚无）</value>
+    <comment>'dam status' Database row value when no database file exists yet.</comment>
+  </data>
+  <data name="Cli_Status_MonitoringSince" xml:space="preserve">
+    <value>监视开始于</value>
+    <comment>'dam status' row label; the value is the date and time of the oldest recorded sample. 17 characters or fewer keeps the colons aligned.</comment>
+  </data>
+  <data name="Cli_Status_NoSamplesYet" xml:space="preserve">
+    <value>（尚无样本）</value>
+    <comment>'dam status' Monitoring since row value when nothing has been recorded yet.</comment>
+  </data>
+  <data name="Cli_Status_Disks" xml:space="preserve">
+    <value>已记录磁盘</value>
+    <comment>'dam status' row label; the value is the number of drives. 17 characters or fewer keeps the colons aligned.</comment>
+  </data>
+  <data name="Cli_Status_DisksCount" xml:space="preserve">
+    <value>{0}（{1} 个 SSD）</value>
+    <comment>'dam status' Disks row value. {0} = number of connected drives; {1} = how many of them are SSDs. Example: "3 (2 SSD)".</comment>
+  </data>
+  <data name="Cli_Status_DisksCountWithNotConnected" xml:space="preserve">
+    <value>{0}（{1} 个 SSD），另有 {2} 个未连接</value>
+    <comment>'dam status' Disks row value when drives seen before are unplugged now. {0} = connected drives; {1} = connected SSDs; {2} = drives not connected now. Example: "3 (2 SSD), plus 1 not connected".</comment>
+  </data>
+  <data name="Cli_Status_UnackedAlerts" xml:space="preserve">
+    <value>未确认警报</value>
+    <comment>'dam status' row label: number of alerts the user has not acknowledged yet. 17 characters or fewer keeps the colons aligned.</comment>
+  </data>
+  <data name="Cli_Status_Snoozes" xml:space="preserve">
+    <value>推迟的警报</value>
+    <comment>'dam status' row label: alert snoozes in effect (alerts muted for a while). 17 characters or fewer keeps the colons aligned.</comment>
+  </data>
+  <data name="Cli_Status_SnoozesNoGlobal" xml:space="preserve">
+    <value>无全局推迟，{0} 个进程</value>
+    <comment>'dam status' Snoozes row value when alerts are not muted globally. {0} = number of processes whose alerts are snoozed, for example "2".</comment>
+  </data>
+  <data name="Cli_Status_SnoozesGlobal" xml:space="preserve">
+    <value>全局推迟至 {0}，{1} 个进程</value>
+    <comment>'dam status' Snoozes row value while all alerts are muted; the capitals are emphasis. {0} = date and time the global snooze ends, for example "12/15/2026 6:12 PM (Central Standard Time)"; {1} = number of processes whose alerts are snoozed.</comment>
+  </data>
+  <data name="Cli_Status_ProcessTracking" xml:space="preserve">
+    <value>按进程跟踪</value>
+    <comment>'dam status' row label: the method used to attribute disk writes to processes. 17 characters or fewer keeps the colons aligned.</comment>
+  </data>
+  <data name="Cli_Status_NotRecordedYet" xml:space="preserve">
+    <value>（尚未记录）</value>
+    <comment>'dam status' Process tracking row value before the collector service has reported its tracking method.</comment>
+  </data>
+  <data name="Cli_Status_ProcessTrackingSince" xml:space="preserve">
+    <value>{0}，始于 {1}</value>
+    <comment>'dam status' Process tracking row value. {0} = tracking method as recorded by the collector service, not translated, for example "ETW" or "Win32 counters"; {1} = date and time it started.</comment>
+  </data>
+  <data name="Cli_Status_LastInterruption" xml:space="preserve">
+    <value>上一次中断</value>
+    <comment>'dam status' row label; the value is a technical message from the collector service saying why process tracking was interrupted. 17 characters or fewer keeps the colons aligned.</comment>
+  </data>
+  <data name="Cli_Disks_NoneYet" xml:space="preserve">
+    <value>尚未记录任何磁盘——请启动收集器服务。</value>
+    <comment>'dam disks' message when the database holds no drives yet.</comment>
+  </data>
+  <data name="Cli_Disks_NotConnected" xml:space="preserve">
+    <value>{0}（未连接）</value>
+    <comment>'dam disks' table, Disk column, for a drive seen before but not attached now. {0} = drive letters or drive name, for example "D:" or "Samsung SSD 980".</comment>
+  </data>
+  <data name="Cli_Column_Id" xml:space="preserve">
+    <value>ID</value>
+    <comment>CLI table column header ('dam disks'): disk identifier. Narrow column; keep short.</comment>
+  </data>
+  <data name="Cli_Column_Disk" xml:space="preserve">
+    <value>磁盘</value>
+    <comment>CLI table column header ('dam disks'): drive letters or drive name.</comment>
+  </data>
+  <data name="Cli_Column_Media" xml:space="preserve">
+    <value>介质</value>
+    <comment>CLI table column header ('dam disks'): drive type (SSD, HDD, Optane).</comment>
+  </data>
+  <data name="Cli_Column_Size" xml:space="preserve">
+    <value>大小</value>
+    <comment>CLI table column header ('dam disks'): drive capacity.</comment>
+  </data>
+  <data name="Cli_Column_Wear" xml:space="preserve">
+    <value>磨损度</value>
+    <comment>CLI table column header ('dam disks'): SMART wear, the percentage of the SSD's rated life already used.</comment>
+  </data>
+  <data name="Cli_NoDisksYet" xml:space="preserve">
+    <value>尚未记录任何磁盘。</value>
+    <comment>'dam summary' and 'dam trends' message when the database holds no drives yet.</comment>
+  </data>
+  <data name="Cli_Summary_Today" xml:space="preserve">
+    <value>今天</value>
+    <comment>'dam summary' table row label: totals since local midnight. Keep short.</comment>
+  </data>
+  <data name="Cli_Summary_Last24h" xml:space="preserve">
+    <value>过去 24 小时</value>
+    <comment>'dam summary' table row label: totals for the last 24 hours. Keep short.</comment>
+  </data>
+  <data name="Cli_Summary_Last7d" xml:space="preserve">
+    <value>过去 7 天</value>
+    <comment>'dam summary' table row label: totals for the last 7 days. Keep short.</comment>
+  </data>
+  <data name="Cli_Column_Window" xml:space="preserve">
+    <value>时段</value>
+    <comment>CLI table column header ('dam summary', 'dam process'): the time window each row covers.</comment>
+  </data>
+  <data name="Cli_Column_Written" xml:space="preserve">
+    <value>写入</value>
+    <comment>CLI table column header ('dam summary', 'dam watch'): amount of data written.</comment>
+  </data>
+  <data name="Cli_Column_Read" xml:space="preserve">
+    <value>读取</value>
+    <comment>CLI table column header ('dam summary'): amount of data read (past participle).</comment>
+  </data>
+  <data name="Cli_Top_Header" xml:space="preserve">
+    <value>按逻辑文件写入请求排序的前 {0} 个进程——过去 {1} 分钟</value>
+    <comment>'dam top' heading. {0} = number of processes listed, for example "10"; {1} = window length in minutes, for example "60".</comment>
+  </data>
+  <data name="Cli_LogicalIoNote" xml:space="preserve">
+    <value>应用程序请求的文件 I/O；物理磁盘写入量和 SSD 磨损可能更低。</value>
+    <comment>Note under the 'dam top' and 'dam process' headings: the figures are what programs asked to read and write, not what reached the disk.</comment>
+  </data>
+  <data name="Cli_Top_NoActivity" xml:space="preserve">
+    <value>此时段内没有记录到进程活动。</value>
+    <comment>'dam top' message when no process read or wrote anything in the chosen time window.</comment>
+  </data>
+  <data name="Cli_Column_ProcessOrService" xml:space="preserve">
+    <value>进程/服务</value>
+    <comment>CLI table column header ('dam top'): process or Windows service name.</comment>
+  </data>
+  <data name="Cli_Column_LogicalWrites" xml:space="preserve">
+    <value>逻辑写入</value>
+    <comment>CLI table column header ('dam top', 'dam files', 'dam process'): data the program asked to write, before Windows caching.</comment>
+  </data>
+  <data name="Cli_Column_LogicalReads" xml:space="preserve">
+    <value>逻辑读取</value>
+    <comment>CLI table column header ('dam top', 'dam files'): data the program asked to read, before Windows caching.</comment>
+  </data>
+  <data name="Cli_Files_Header" xml:space="preserve">
+    <value>'{0}' 写入的文件 - 过去 {1} 分钟</value>
+    <comment>'dam files' heading. {0} = process name, for example "System"; {1} = window length in minutes, for example "60".</comment>
+  </data>
+  <data name="Cli_Files_NoRecords" xml:space="preserve">
+    <value>此时段内没有按文件记录。按文件归因需要 ETW 收集器（已安装的服务），并且需要在 config.json 中启用 trackFileTargets。</value>
+    <comment>'dam files' message when nothing was recorded per file. Keep "ETW" (a Windows technology), "trackFileTargets" (a setting name) and "config.json" (a file name) untranslated.</comment>
+  </data>
+  <data name="Cli_Column_File" xml:space="preserve">
+    <value>文件</value>
+    <comment>CLI table column header ('dam files'): file path.</comment>
+  </data>
+  <data name="Cli_Column_Kind" xml:space="preserve">
+    <value>类型</value>
+    <comment>CLI table column header ('dam files'): kind of file, for example "Paging file" or "NTFS metadata".</comment>
+  </data>
+  <data name="Cli_Files_Coverage" xml:space="preserve">
+    <value>列出的行占此进程逻辑写入的 {0:P0}。</value>
+    <comment>'dam files' note under the table. {0} = percentage including the percent sign, for example "56%".</comment>
+  </data>
+  <data name="Cli_Process_Header" xml:space="preserve">
+    <value>'{0}' — 按时段统计的逻辑文件写入请求</value>
+    <comment>'dam process' heading. {0} = process name, for example "chrome". The table below lists the 1m, 5m, 15m, 30m, 1h and 24h windows.</comment>
+  </data>
+  <data name="Cli_Trends_HeaderPerHour" xml:space="preserve">
+    <value>{0} — 每小时写入量（最近 {1} 小时）</value>
+    <comment>'dam trends' heading for the hourly chart. {0} = drive name, for example "C:  (Samsung SSD 980)"; {1} = number of hours shown, for example "24".</comment>
+  </data>
+  <data name="Cli_Trends_HeaderPerDay" xml:space="preserve">
+    <value>{0} — 每天写入量（最近 {1} 天）</value>
+    <comment>'dam trends' heading for the daily chart. {0} = drive name, for example "C:  (Samsung SSD 980)"; {1} = number of days shown, for example "30".</comment>
+  </data>
+  <data name="Cli_Trends_HeaderPerWeek" xml:space="preserve">
+    <value>{0} — 每周写入量（最近 {1} 周）</value>
+    <comment>'dam trends' heading for the weekly chart. {0} = drive name, for example "C:  (Samsung SSD 980)"; {1} = number of weeks shown, for example "12".</comment>
+  </data>
+  <data name="Cli_Endurance_NoSsdYet" xml:space="preserve">
+    <value>尚未记录任何 SSD。</value>
+    <comment>'dam endurance' message when no SSD is known.</comment>
+  </data>
+  <data name="Cli_Endurance_Header" xml:space="preserve">
+    <value>{0} — SSD 耐久度</value>
+    <comment>'dam endurance' heading for one drive. {0} = drive name, for example "C:  (Samsung SSD 980)".</comment>
+  </data>
+  <data name="Cli_Endurance_NotAnSsd" xml:space="preserve">
+    <value>不是 SSD；耐久度跟踪不适用。</value>
+    <comment>'dam endurance' message for a hard disk or a drive of unknown type.</comment>
+  </data>
+  <data name="Cli_Endurance_TbwRange" xml:space="preserve">
+    <value>{0:0.#} 到 {1:0.#} TBW</value>
+    <comment>'dam endurance' TBW row value when the rating is a range. TBW (terabytes written, the drive's rated write endurance) stays untranslated. {0} = lower bound, {1} = upper bound, for example "600 to 1200 TBW".</comment>
+  </data>
+  <data name="Cli_Endurance_TbwEstimate" xml:space="preserve">
+    <value>估计 TBW 额定值</value>
+    <comment>'dam endurance' row label when the TBW rating is assumed from the drive size, not set by the user. Row labels are padded so their colons line up; 17 characters or fewer keeps the alignment.</comment>
+  </data>
+  <data name="Cli_Endurance_TbwRating" xml:space="preserve">
+    <value>设定 TBW 额定值</value>
+    <comment>'dam endurance' row label when the user set the drive's TBW rating. 17 characters or fewer keeps the colons aligned.</comment>
+  </data>
+  <data name="Cli_Endurance_NotSet" xml:space="preserve">
+    <value>未设置</value>
+    <comment>'dam endurance' TBW row value when no TBW rating is configured.</comment>
+  </data>
+  <data name="Cli_Endurance_WearUsed" xml:space="preserve">
+    <value>已用 {0}%</value>
+    <comment>'dam endurance' SMART wear row value. {0} = percentage of the drive's rated life used, as reported by the drive, for example "5".</comment>
+  </data>
+  <data name="Cli_Endurance_WearNotReported" xml:space="preserve">
+    <value>此驱动器未报告（或收集器未以提升的权限运行）</value>
+    <comment>'dam endurance' SMART wear row value when the drive reports no wear figure. "Collector not elevated" means the collector service is not running with administrator rights.</comment>
+  </data>
+  <data name="Cli_Endurance_SmartWear" xml:space="preserve">
+    <value>SMART 报告的磨损</value>
+    <comment>'dam endurance' row label. SMART (the drive self-monitoring standard) stays untranslated. 17 characters or fewer keeps the colons aligned.</comment>
+  </data>
+  <data name="Cli_Endurance_PercentRange" xml:space="preserve">
+    <value>{0:0.###}% 到 {1:0.###}%</value>
+    <comment>'dam endurance': share of the TBW rating used when the rating is a range. {0} = share of the upper bound, {1} = share of the lower bound, for example "1.667% to 3.333%".</comment>
+  </data>
+  <data name="Cli_Endurance_LifetimeWritten" xml:space="preserve">
+    <value>已写入 {0}</value>
+    <comment>'dam endurance' Lifetime (drive) row value. {0} = total data the drive reports it has written in its life, for example "20 TB".</comment>
+  </data>
+  <data name="Cli_Endurance_LifetimeWrittenAndRead" xml:space="preserve">
+    <value>已写入 {0}，已读取 {1}</value>
+    <comment>'dam endurance' Lifetime (drive) row value. {0} = total data written, {1} = total data read, both as reported by the drive, for example "20 TB" and "30 TB".</comment>
+  </data>
+  <data name="Cli_Endurance_ShareOfAssumedTbw" xml:space="preserve">
+    <value>（占假定 TBW 的 {0}）</value>
+    <comment>'dam endurance': added after the lifetime written amount. {0} = percentage or percentage range, for example "1.667% to 3.333%". "Assumed" because the TBW rating is an estimate.</comment>
+  </data>
+  <data name="Cli_Endurance_ShareOfTbw" xml:space="preserve">
+    <value>（占 TBW 的 {0}）</value>
+    <comment>'dam endurance': added after the lifetime written amount when the user set the TBW rating. {0} = percentage or percentage range, for example "1.667% to 3.333%".</comment>
+  </data>
+  <data name="Cli_Endurance_LifetimeDrive" xml:space="preserve">
+    <value>驱动器累计</value>
+    <comment>'dam endurance' row label: totals the drive itself reports over its whole life. 17 characters or fewer keeps the colons aligned.</comment>
+  </data>
+  <data name="Cli_Endurance_NotAvailable" xml:space="preserve">
+    <value>无</value>
+    <comment>'dam endurance': shown instead of a start date when nothing has been recorded for the drive. Keep short.</comment>
+  </data>
+  <data name="Cli_Endurance_WrittenTracked" xml:space="preserve">
+    <value>已跟踪写入</value>
+    <comment>'dam endurance' row label: data written since this app started monitoring the drive. 17 characters or fewer keeps the colons aligned.</comment>
+  </data>
+  <data name="Cli_Endurance_TrackedSince" xml:space="preserve">
+    <value>{0}（自 {1} 起）</value>
+    <comment>'dam endurance' Written (tracked) row value when no TBW rating is set. {0} = data written, for example "367.67 GB"; {1} = date monitoring started, for example "11/22/2026 (Central Standard Time)", or "n/a".</comment>
+  </data>
+  <data name="Cli_Endurance_TrackedShareOfAssumedTbwSince" xml:space="preserve">
+    <value>{0}（自 {2} 起占假定 TBW 的 {1}）</value>
+    <comment>'dam endurance' Written (tracked) row value with an assumed TBW rating. {0} = data written, for example "367.67 GB"; {1} = percentage or range of the rating, for example "0.031% to 0.061%"; {2} = date monitoring started.</comment>
+  </data>
+  <data name="Cli_Endurance_TrackedShareOfTbwSince" xml:space="preserve">
+    <value>{0}（自 {2} 起占 TBW 的 {1}）</value>
+    <comment>'dam endurance' Written (tracked) row value with a user-set TBW rating. {0} = data written, for example "367.67 GB"; {1} = percentage or range of the rating, for example "0.031%"; {2} = date monitoring started.</comment>
+  </data>
+  <data name="Cli_Endurance_LowerReachedNoRecentWrites" xml:space="preserve">
+    <value>已达到下限；最近没有写入，无法预测上限</value>
+    <comment>'dam endurance' Projected to TBW value: the drive has passed the low end of its TBW range, and with no recent writes there is no estimate for the high end.</comment>
+  </data>
+  <data name="Cli_Endurance_NoRecentWrites" xml:space="preserve">
+    <value>最近没有写入，无法预测</value>
+    <comment>'dam endurance' Projected to TBW value when there were no recent writes to base an estimate on.</comment>
+  </data>
+  <data name="Cli_Endurance_LowerReachedUpperIn" xml:space="preserve">
+    <value>已达到下限；按监视的速率，约 {0} 后达到上限</value>
+    <comment>'dam endurance' Projected to TBW value. {0} = estimated time until the high end of the TBW range, for example "7 months" or "2.5 years". "~" means approximately.</comment>
+  </data>
+  <data name="Cli_Endurance_ProjectedRange" xml:space="preserve">
+    <value>按监视的速率，约 {0} 到 {1}</value>
+    <comment>'dam endurance' Projected to TBW value for a TBW range. {0} and {1} = shortest and longest estimated time, for example "16.2 years" and "32.6 years". "~" means approximately.</comment>
+  </data>
+  <data name="Cli_Endurance_Projected" xml:space="preserve">
+    <value>按监视的速率，约 {0}</value>
+    <comment>'dam endurance' Projected to TBW value. {0} = estimated time until the drive reaches its TBW rating, for example "3 months". "~" means approximately.</comment>
+  </data>
+  <data name="Cli_Endurance_MonitoredAverage" xml:space="preserve">
+    <value>监视平均值</value>
+    <comment>'dam endurance' row label: average data written per day while the app was monitoring. 17 characters or fewer keeps the colons aligned.</comment>
+  </data>
+  <data name="Cli_Endurance_PerDay" xml:space="preserve">
+    <value>{0}/天</value>
+    <comment>'dam endurance' rate per day in the average rows. {0} = amount of data, for example "94.18 GB".</comment>
+  </data>
+  <data name="Cli_Endurance_Coverage" xml:space="preserve">
+    <value>覆盖率（{0} 天） : {1:0.#}%（{2:N0}/{3:N0} 分钟）</value>
+    <comment>'dam endurance' line: how much of the recent window the collector was running. {0} = window length in days ("d" = days), for example "7"; {1} = coverage percentage, for example "43.2"; {2} = minutes monitored; {3} = minutes in the window, for example "4,352/10,080 min".</comment>
+  </data>
+  <data name="Cli_Endurance_CalendarAverage" xml:space="preserve">
+    <value>日历平均值</value>
+    <comment>'dam endurance' row label: average data written per calendar day. 17 characters or fewer keeps the colons aligned.</comment>
+  </data>
+  <data name="Cli_Endurance_ProjectedToTbw" xml:space="preserve">
+    <value>距 TBW 预计时间</value>
+    <comment>'dam endurance' row label: estimated time until the drive reaches its TBW rating. 17 characters or fewer keeps the colons aligned.</comment>
+  </data>
+  <data name="Cli_Endurance_ProjectionMayBeOptimistic" xml:space="preserve">
+    <value>{0}（不包括监视开始之前的写入；可能偏乐观）</value>
+    <comment>'dam endurance' Projected to TBW value when the drive does not report its lifetime writes. {0} = the projection, for example "~3 months at the monitored rate".</comment>
+  </data>
+  <data name="Cli_Endurance_ProjectionWithheld" xml:space="preserve">
+    <value>覆盖率低于 {0:0.#}%，暂不预测</value>
+    <comment>'dam endurance' Projected to TBW value when the collector ran too little of the recent window for a reliable estimate. {0} = required coverage percentage, for example "90".</comment>
+  </data>
+  <data name="Cli_Endurance_NoTbwRating" xml:space="preserve">
+    <value>未设置 TBW 额定值</value>
+    <comment>'dam endurance' Projected to TBW value when no TBW rating is configured.</comment>
+  </data>
+  <data name="Cli_Endurance_AlreadyReached" xml:space="preserve">
+    <value>已达到</value>
+    <comment>'dam endurance' Projected to TBW value: the drive has already written its rated TBW.</comment>
+  </data>
+  <data name="Cli_Endurance_LowerReachedUpperWithheld" xml:space="preserve">
+    <value>已达到下限；在监视覆盖率足够之前，暂不预测达到上限的时间</value>
+    <comment>'dam endurance' Projected to TBW value: the drive has passed the low end of its TBW range, and the collector ran too little of the recent window to estimate the high end.</comment>
+  </data>
+  <data name="Cli_Alerts_HeaderRecent" xml:space="preserve">
+    <value>最近的警报（最多 {0} 条）</value>
+    <comment>'dam alerts --all' heading. {0} = maximum number of alerts listed, for example "15".</comment>
+  </data>
+  <data name="Cli_Alerts_HeaderUnacknowledged" xml:space="preserve">
+    <value>未确认的警报（最多 {0} 条）</value>
+    <comment>'dam alerts' heading. {0} = maximum number of alerts listed, for example "15".</comment>
+  </data>
+  <data name="Cli_Alerts_None" xml:space="preserve">
+    <value>没有警报。</value>
+    <comment>'dam alerts' message when there are no alerts to list.</comment>
+  </data>
+  <data name="Cli_Alerts_AcknowledgedTitle" xml:space="preserve">
+    <value>[已确认] {0}</value>
+    <comment>'dam alerts' line for an alert the user already acknowledged. {0} = alert title. "[ack]" is a short marker meaning "acknowledged"; keep it short.</comment>
+  </data>
+  <data name="Cli_Alerts_FullHint" xml:space="preserve">
+    <value>（使用 --full 可显示包含各时段明细的消息）</value>
+    <comment>'dam alerts' hint under the list. Keep "--full" untranslated (option name).</comment>
+  </data>
+  <data name="Cli_Ack_AcknowledgedAll" xml:space="preserve">
+    <value>已确认所有警报。</value>
+    <comment>'dam ack --all' confirmation.</comment>
+  </data>
+  <data name="Cli_Ack_Acknowledged" xml:space="preserve">
+    <value>已确认 {0} 个警报：{1}</value>
+    <comment>'dam ack' confirmation. {0} = number of alerts; {1} = comma-separated alert numbers, for example "3, 7".</comment>
+  </data>
+  <data name="Cli_Snooze_Header" xml:space="preserve">
+    <value>生效的推迟</value>
+    <comment>'dam snooze list' heading. A snooze mutes alerts for a while.</comment>
+  </data>
+  <data name="Cli_Snooze_Global" xml:space="preserve">
+    <value>全局</value>
+    <comment>'dam snooze list' row label: the snooze that mutes every alert. Labels are padded to 7 characters so the colons line up; keep short.</comment>
+  </data>
+  <data name="Cli_Snooze_Process" xml:space="preserve">
+    <value>进程</value>
+    <comment>'dam snooze list' row label: a snooze for one process. Labels are padded to 7 characters so the colons line up; keep short.</comment>
+  </data>
+  <data name="Cli_Snooze_None" xml:space="preserve">
+    <value>无</value>
+    <comment>'dam snooze list' row value when there is no snooze of that kind.</comment>
+  </data>
+  <data name="Cli_Snooze_AllAlertsUntil" xml:space="preserve">
+    <value>所有警报推迟至 {0}</value>
+    <comment>'dam snooze list' Global row value. {0} = date and time the snooze ends, for example "12/15/2026 6:12 PM (Central Standard Time)".</comment>
+  </data>
+  <data name="Cli_Snooze_ProcessUntil" xml:space="preserve">
+    <value>{0,-24} 推迟至 {1}</value>
+    <comment>'dam snooze list' Process row value. {0} = process name, padded to 24 characters (keep ",-24"); {1} = date and time the snooze ends.</comment>
+  </data>
+  <data name="Cli_Snooze_SnoozedProcess" xml:space="preserve">
+    <value>已将 '{0}' 推迟 {1}（至 {2}）。</value>
+    <comment>'dam snooze process' confirmation. {0} = process name; {1} = duration in the syntax the user types, not translated, for example "1.5h" or "2w"; {2} = date and time the snooze ends.</comment>
+  </data>
+  <data name="Cli_Snooze_SnoozedAll" xml:space="preserve">
+    <value>已将所有警报推迟 {0}（至 {1}）。</value>
+    <comment>'dam snooze all' confirmation; the capitals are emphasis. {0} = duration in the syntax the user types, not translated, for example "1h" or "2w"; {1} = date and time the snooze ends.</comment>
+  </data>
+  <data name="Cli_Snooze_ClearedGlobal" xml:space="preserve">
+    <value>已清除全局推迟。</value>
+    <comment>'dam snooze clear --global' confirmation.</comment>
+  </data>
+  <data name="Cli_Snooze_ClearedAll" xml:space="preserve">
+    <value>已清除所有推迟。</value>
+    <comment>'dam snooze clear --all' confirmation.</comment>
+  </data>
+  <data name="Cli_Snooze_ClearedProcess" xml:space="preserve">
+    <value>已清除 '{0}' 的推迟。</value>
+    <comment>'dam snooze clear' confirmation. {0} = process name, for example "chrome".</comment>
+  </data>
+  <data name="Cli_Snooze_UnknownSubcommand" xml:space="preserve">
+    <value>未知的 snooze 子命令：{0}</value>
+    <comment>CLI error for 'dam snooze' followed by an unknown word. {0} = the word typed.</comment>
+  </data>
+  <data name="Cli_Config_UnknownKey" xml:space="preserve">
+    <value>未知的配置键：{0}</value>
+    <comment>'dam config get' error. {0} = setting name typed by the user, not translated.</comment>
+  </data>
+  <data name="Cli_Config_UnknownSettableKey" xml:space="preserve">
+    <value>未知或不可设置的配置键：{0}。运行 'dam config get' 可列出所有键。</value>
+    <comment>'dam config set' error. {0} = setting name typed by the user. Keep 'dam config get' untranslated: it is the command to type.</comment>
+  </data>
+  <data name="Cli_Config_CannotConvert" xml:space="preserve">
+    <value>无法将 '{0}' 转换为 {2} 所需的 {1} 类型。</value>
+    <comment>'dam config set' error. {0} = value typed by the user; {1} = .NET type name, not translated, for example "Double", "Int32" or "Boolean"; {2} = setting name, for example "HighCoveragePercent".</comment>
+  </data>
+  <data name="Cli_Config_Saved" xml:space="preserve">
+    <value>已设置 {0} = {1}（已保存；服务会自动重新加载）。</value>
+    <comment>'dam config set' confirmation; "Set" means the setting was changed. {0} = setting name, for example "HighCoveragePercent"; {1} = new value, for example "90".</comment>
+  </data>
+  <data name="Cli_Config_UnknownSubcommand" xml:space="preserve">
+    <value>未知的 config 子命令：{0}。请使用 'get' 或 'set'。</value>
+    <comment>CLI error for 'dam config' followed by an unknown word. {0} = the word typed. Keep 'get' and 'set' untranslated: they are the subcommands to type.</comment>
+  </data>
+  <data name="Cli_Watch_Header" xml:space="preserve">
+    <value>Disk Activity Monitor — 实时（{0}，每 {1} 秒刷新，按 Ctrl+C 退出）</value>
+    <comment>'dam watch' heading on the live, auto-refreshing screen. "Disk Activity Monitor" is the product name. {0} = current time, for example "6:12:17 PM (Central Standard Time)"; {1} = refresh interval in seconds ("s" = seconds). Keep "Ctrl+C" (the key combination).</comment>
+  </data>
+  <data name="Cli_Watch_WrittenTodayLastHour" xml:space="preserve">
+    <value>今日写入：{0}   过去 1 小时：{1}</value>
+    <comment>'dam watch' line under the drive name. {0} = data written since midnight, for example "35.06 GB"; {1} = data written in the last hour, for example "5 GB".</comment>
+  </data>
+  <data name="Cli_Column_TopProcess1h" xml:space="preserve">
+    <value>写入最多的进程（1 小时）</value>
+    <comment>CLI table column header ('dam watch'): processes that wrote the most in the last hour ("1h" = 1 hour).</comment>
+  </data>
+  <data name="Cli_Watch_UnacknowledgedAlerts" xml:space="preserve">
+    <value>{0} 个未确认的警报——请运行 'dam alerts'</value>
+    <comment>'dam watch' warning under the table. {0} = number of alerts not yet acknowledged. Keep 'dam alerts' untranslated: it is the command to type.</comment>
+  </data>
+  <data name="Cli_Help_SectionStatus" xml:space="preserve">
+    <value>状态和数据</value>
+    <comment>'dam help' section heading for the status and statistics commands.</comment>
+  </data>
+  <data name="Cli_Help_Status" xml:space="preserve">
+    <value>服务/数据库状态、磁盘、警报、推迟、进程跟踪方式</value>
+    <comment>'dam help' description of the status command. DB = database.</comment>
+  </data>
+  <data name="Cli_Help_Disks" xml:space="preserve">
+    <value>列出监视的磁盘（介质、大小、SMART 磨损度）</value>
+    <comment>'dam help' description of the disks command. SMART stays untranslated.</comment>
+  </data>
+  <data name="Cli_Help_Summary" xml:space="preserve">
+    <value>今日 / 过去 24 小时 / 过去 7 天的写入量</value>
+    <comment>'dam help' description of the summary command: data written today, in the last 24 hours and in the last 7 days.</comment>
+  </data>
+  <data name="Cli_Help_Top" xml:space="preserve">
+    <value>某时段内写入最多的进程（默认 60m、10）</value>
+    <comment>'dam help' description of the top command. "60m, 10" are the default values of --minutes (60 minutes) and --count; keep them.</comment>
+  </data>
+  <data name="Cli_Help_Process" xml:space="preserve">
+    <value>某个进程在 1m/5m/15m/30m/1h/24h 内的写入量</value>
+    <comment>'dam help' description of the process command. Keep the window labels 1m/5m/15m/30m/1h/24h untranslated (m = minutes, h = hours); the command prints them as is.</comment>
+  </data>
+  <data name="Cli_Help_Files" xml:space="preserve">
+    <value>某个进程写入的文件（可解释“System”）</value>
+    <comment>'dam help' description of the files command. "System" is the name of the Windows kernel process; keep it untranslated.</comment>
+  </data>
+  <data name="Cli_Help_Trends" xml:space="preserve">
+    <value>以条形图显示写入趋势</value>
+    <comment>'dam help' description of the trends command, which draws a text bar chart of data written per hour, day or week.</comment>
+  </data>
+  <data name="Cli_Help_Endurance" xml:space="preserve">
+    <value>SSD TBW 用量、SMART 磨损度、预测</value>
+    <comment>'dam help' description of the endurance command: how much of the SSD's rated TBW (terabytes written) is used, SMART wear, and when the rating will be reached. Keep SSD, TBW and SMART.</comment>
+  </data>
+  <data name="Cli_Help_Watch" xml:space="preserve">
+    <value>实时自动刷新的仪表板（按 Ctrl+C 退出）</value>
+    <comment>'dam help' description of the watch command. Keep "Ctrl+C" (the key combination).</comment>
+  </data>
+  <data name="Cli_Help_SectionAlerts" xml:space="preserve">
+    <value>警报</value>
+    <comment>'dam help' section heading for the alert commands.</comment>
+  </data>
+  <data name="Cli_Help_Alerts" xml:space="preserve">
+    <value>列出警报（默认只列出未确认的警报）</value>
+    <comment>'dam help' description of the alerts command. "Unacked" = not yet acknowledged.</comment>
+  </data>
+  <data name="Cli_Help_Ack" xml:space="preserve">
+    <value>按 ID 确认警报</value>
+    <comment>'dam help' description of 'dam ack &lt;id&gt;': mark the alerts with these numbers as seen.</comment>
+  </data>
+  <data name="Cli_Help_AckAll" xml:space="preserve">
+    <value>确认所有警报</value>
+    <comment>'dam help' description of 'dam ack --all'.</comment>
+  </data>
+  <data name="Cli_Help_SectionSnooze" xml:space="preserve">
+    <value>推迟</value>
+    <comment>'dam help' section heading for the snooze commands (mute alerts for a while).</comment>
+  </data>
+  <data name="Cli_Help_SnoozeList" xml:space="preserve">
+    <value>显示生效的推迟</value>
+    <comment>'dam help' description of 'dam snooze list'.</comment>
+  </data>
+  <data name="Cli_Help_SnoozeProcess" xml:space="preserve">
+    <value>推迟某个进程的警报（dur：30m, 1h, 1d, 1w）</value>
+    <comment>'dam help' description of 'dam snooze process &lt;name&gt; &lt;dur&gt;'. "dur" refers to the &lt;dur&gt; argument; keep "dur" and the example durations untranslated (they are typed as is: m = minutes, h = hours, d = days, w = weeks).</comment>
+  </data>
+  <data name="Cli_Help_SnoozeAll" xml:space="preserve">
+    <value>将所有警报推迟一段时间</value>
+    <comment>'dam help' description of 'dam snooze all &lt;dur&gt;'; the capitals are emphasis.</comment>
+  </data>
+  <data name="Cli_Help_SnoozeClear" xml:space="preserve">
+    <value>清除某个进程的推迟</value>
+    <comment>'dam help' description of 'dam snooze clear &lt;name&gt;'.</comment>
+  </data>
+  <data name="Cli_Help_SnoozeClearGlobal" xml:space="preserve">
+    <value>清除全局推迟</value>
+    <comment>'dam help' description of 'dam snooze clear --global'.</comment>
+  </data>
+  <data name="Cli_Help_SnoozeClearAll" xml:space="preserve">
+    <value>清除所有推迟</value>
+    <comment>'dam help' description of 'dam snooze clear --all'.</comment>
+  </data>
+  <data name="Cli_Help_SectionConfig" xml:space="preserve">
+    <value>配置</value>
+    <comment>'dam help' section heading for the configuration commands.</comment>
+  </data>
+  <data name="Cli_Help_ConfigGet" xml:space="preserve">
+    <value>打印所有配置或某一个键</value>
+    <comment>'dam help' description of 'dam config get [key]'. "Key" = setting name.</comment>
+  </data>
+  <data name="Cli_Help_ConfigSet" xml:space="preserve">
+    <value>更改阈值/设置（服务会实时重新加载）</value>
+    <comment>'dam help' description of 'dam config set &lt;key&gt; &lt;value&gt;'. The collector service picks up the change without restarting.</comment>
+  </data>
+  <data name="Cli_Help_Version" xml:space="preserve">
+    <value>打印版本</value>
+    <comment>'dam help' description of the version command.</comment>
+  </data>
+  <data name="Cli_Help_Help" xml:space="preserve">
+    <value>显示此帮助</value>
+    <comment>'dam help' description of the help command.</comment>
+  </data>
+</root>

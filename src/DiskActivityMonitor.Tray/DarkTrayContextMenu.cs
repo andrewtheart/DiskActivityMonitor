@@ -35,9 +35,14 @@ internal sealed class DarkTrayContextMenu : ContextMenuStrip
         Renderer = new DarkTrayMenuRenderer();
     }
 
-    /// <summary>Where item text is drawn, in item-relative coordinates.</summary>
-    internal static Rectangle GetTextRectangle(int itemWidth, int itemHeight)
-        => new(TextInsetLeft, 0, Math.Max(0, itemWidth - TextInsetLeft - TextInsetRight), itemHeight);
+    /// <summary>Where item text is drawn, in item-relative coordinates. Right-to-left menus mirror
+    /// the insets, so the text starts the same distance from the edge it reads from.</summary>
+    internal static Rectangle GetTextRectangle(int itemWidth, int itemHeight, bool rightToLeft = false)
+        => new(
+            rightToLeft ? TextInsetRight : TextInsetLeft,
+            0,
+            Math.Max(0, itemWidth - TextInsetLeft - TextInsetRight),
+            itemHeight);
 
     internal ToolStripMenuItem AddCommand(string text, EventHandler onClick)
     {
@@ -156,10 +161,13 @@ internal sealed class DarkTrayMenuRenderer : ToolStripProfessionalRenderer
             ? DarkTrayContextMenu.MenuForeground
             : Color.FromArgb(132, 138, 146);
 
-        e.TextRectangle = DarkTrayContextMenu.GetTextRectangle(e.Item.Width, e.Item.Height);
+        bool rightToLeft = e.Item.RightToLeft == RightToLeft.Yes;
+        e.TextRectangle = DarkTrayContextMenu.GetTextRectangle(e.Item.Width, e.Item.Height, rightToLeft);
         const TextFormatFlags alignment = TextFormatFlags.HorizontalCenter | TextFormatFlags.Right
             | TextFormatFlags.VerticalCenter | TextFormatFlags.Bottom;
         e.TextFormat = (e.TextFormat & ~alignment) | TextFormatFlags.VerticalCenter;
+        if (rightToLeft)
+            e.TextFormat |= TextFormatFlags.Right | TextFormatFlags.RightToLeft;
 
         base.OnRenderItemText(e);
     }

@@ -52,15 +52,15 @@ internal static class CliRunner
         }
         catch (Exception ex)
         {
-            Out.Error("Error: " + ex.Message);
+            Out.Error(CliText.F("Cli_Error", ex.Message));
             return 1;
         }
     }
 
     private static int Unknown(string cmd)
     {
-        Out.Error($"Unknown command: {cmd}");
-        Console.Error.WriteLine("Run 'dam help' for usage.");
+        Out.Error(CliText.F("Cli_UnknownCommand", cmd));
+        Console.Error.WriteLine(CliText.T("Cli_RunHelpForUsage"));
         return 2;
     }
 
@@ -85,7 +85,7 @@ internal static class CliRunner
         var id = a.Opt("disk", "d");
         if (id is not null)
             return disks.FirstOrDefault(x => string.Equals(x.DiskId, id, StringComparison.OrdinalIgnoreCase))
-                ?? throw new InvalidOperationException($"No disk with id '{id}'. Run 'dam disks'.");
+                ?? throw new InvalidOperationException(CliText.F("Cli_NoDiskWithId", id));
         return DiskInfo.PickPrimary(disks);
     }
 
@@ -94,7 +94,7 @@ internal static class CliRunner
         DiskMediaType.Ssd => "SSD",
         DiskMediaType.Scm => "Optane",
         DiskMediaType.Hdd => "HDD",
-        _ => "unknown",
+        _ => CliText.T("Cli_Media_Unknown"),
     };
 
     private static DateTime MinuteFloorUtc(DateTime nowUtc)
@@ -102,10 +102,14 @@ internal static class CliRunner
 
     private static string SevText(AlertSeverity s) => s switch
     {
-        AlertSeverity.Critical => "CRIT",
-        AlertSeverity.Warning => "WARN",
-        _ => "INFO",
+        AlertSeverity.Critical => CliText.T("Cli_Severity_Critical"),
+        AlertSeverity.Warning => CliText.T("Cli_Severity_Warning"),
+        _ => CliText.T("Cli_Severity_Info"),
     };
+
+    /// <summary>Width of the severity column in "dam alerts": 4 in English, wider when a translation needs it.</summary>
+    private static int SeverityWidth()
+        => Math.Max(4, new[] { AlertSeverity.Critical, AlertSeverity.Warning, AlertSeverity.Info }.Max(s => TextWidth.Of(SevText(s))));
 
     private static ConsoleColor SevColor(AlertSeverity s) => s switch
     {
@@ -116,11 +120,31 @@ internal static class CliRunner
 
     private static string FormatYears(double years)
     {
-        if (double.IsInfinity(years) || double.IsNaN(years) || years <= 0) return "an unknown time";
-        if (years >= 1) return $"{years:0.0} years";
+        if (double.IsInfinity(years) || double.IsNaN(years) || years <= 0) return CliText.T("Cli_Duration_UnknownTime");
+        if (years >= 1) return CliText.F("Cli_Duration_Years", years);
         int months = Math.Max(1, (int)Math.Round(years * 12));
-        return months == 1 ? "1 month" : $"{months} months";
+        return months == 1 ? CliText.T("Cli_Duration_OneMonth") : CliText.F("Cli_Duration_Months", months);
     }
+
+    /// <summary>
+    /// Labels of the "dam status" and "dam endurance" field lists. Their label column is as wide as
+    /// the widest of them in the current language (17 columns in English), so the colons line up.
+    /// </summary>
+    private static readonly string[] FieldLabelKeys =
+    [
+        "Cli_Status_CollectorService", "Cli_Status_TrayApp", "Cli_Status_DataDirectory", "Cli_Status_Database",
+        "Cli_Status_MonitoringSince", "Cli_Status_Disks", "Cli_Status_UnackedAlerts", "Cli_Status_Snoozes",
+        "Cli_Status_ProcessTracking", "Cli_Status_LastInterruption",
+        "Cli_Endurance_SmartWear", "Cli_Endurance_LifetimeDrive", "Cli_Endurance_WrittenTracked",
+        "Cli_Endurance_MonitoredAverage", "Cli_Endurance_CalendarAverage", "Cli_Endurance_ProjectedToTbw",
+    ];
+
+    internal static int FieldLabelWidth()
+        => Math.Max(17, FieldLabelKeys.Max(key => TextWidth.Of(CliText.T(key))));
+
+    /// <summary>Writes "  Label : value", padding the label so the colons of consecutive lines line up.</summary>
+    private static void Field(string label, string value)
+        => Console.WriteLine($"  {TextWidth.PadRight(label, FieldLabelWidth())} : {value}");
 
     // ---------------------------------------------------------------- commands
 
@@ -134,31 +158,33 @@ internal static class CliRunner
         var procSnoozes = repo.GetProcessSnoozes(nowUtc).Count;
         var globalUntil = repo.GetGlobalSnoozeUntil(nowUtc);
 
-        Out.Header("Disk Activity Monitor — status");
+        Out.Header(CliText.T("Cli_Status_Header"));
         var svc = IsRunning("DiskActivityMonitor.Service");
         var tray = IsRunning("DiskActivityMonitor.Tray");
-        Console.WriteLine($"  Collector service : {(svc ? "running" : "NOT running")}");
-        Console.WriteLine($"  Tray app          : {(tray ? "running" : "not running")}");
-        Console.WriteLine($"  Data directory    : {Paths.BaseDirectory}");
+        Field(CliText.T("Cli_Status_CollectorService"), svc ? CliText.T("Cli_Status_Running") : CliText.T("Cli_Status_ServiceNotRunning"));
+        Field(CliText.T("Cli_Status_TrayApp"), tray ? CliText.T("Cli_Status_Running") : CliText.T("Cli_Status_TrayAppNotRunning"));
+        Field(CliText.T("Cli_Status_DataDirectory"), Paths.BaseDirectory);
         var database = DatabaseStatusProvider();
-        if (database.Exists)
-        {
-            Console.WriteLine($"  Database          : {database.Length / ByteFormat.MB:0.0} MB, updated {LocalTimeDisplay.FormatUtcWithZone(database.LastWriteTimeUtc, "g")}");
-        }
-        else
-        {
-            Console.WriteLine("  Database          : (none yet)");
-        }
-        Console.WriteLine($"  Monitoring since  : {(earliest == default ? "(no samples yet)" : LocalTimeDisplay.FormatUtcWithZone(earliest, "g"))}");
+        Field(CliText.T("Cli_Status_Database"), database.Exists
+            ? CliText.F("Cli_Status_DatabaseSize", database.Length / ByteFormat.MB, LocalTimeDisplay.FormatUtcWithZone(database.LastWriteTimeUtc, "g"))
+            : CliText.T("Cli_Status_DatabaseNone"));
+        Field(CliText.T("Cli_Status_MonitoringSince"), earliest == default ? CliText.T("Cli_Status_NoSamplesYet") : LocalTimeDisplay.FormatUtcWithZone(earliest, "g"));
         var attachedDisks = disks.Where(d => d.IsAttached).ToList();
         int notConnected = disks.Count - attachedDisks.Count;
-        Console.WriteLine($"  Disks             : {attachedDisks.Count} ({attachedDisks.Count(d => d.IsSsd)} SSD){(notConnected > 0 ? $", plus {notConnected} not connected" : "")}");
-        Console.WriteLine($"  Unacked alerts    : {unacked}");
-        Console.WriteLine($"  Snoozes           : {(globalUntil is null ? "no global" : $"GLOBAL until {LocalTimeDisplay.FormatUtcWithZone(globalUntil.Value, "g")}")}, {procSnoozes} process(es)");
+        int attachedSsds = attachedDisks.Count(d => d.IsSsd);
+        Field(CliText.T("Cli_Status_Disks"), notConnected > 0
+            ? CliText.F("Cli_Status_DisksCountWithNotConnected", attachedDisks.Count, attachedSsds, notConnected)
+            : CliText.F("Cli_Status_DisksCount", attachedDisks.Count, attachedSsds));
+        Field(CliText.T("Cli_Status_UnackedAlerts"), $"{unacked}");
+        Field(CliText.T("Cli_Status_Snoozes"), globalUntil is null
+            ? CliText.F("Cli_Status_SnoozesNoGlobal", procSnoozes)
+            : CliText.F("Cli_Status_SnoozesGlobal", LocalTimeDisplay.FormatUtcWithZone(globalUntil.Value, "g"), procSnoozes));
         var attribution = repo.GetProcessAttribution();
-        Console.WriteLine($"  Process tracking  : {(attribution is null ? "(not recorded yet)" : $"{attribution.Mode}, since {LocalTimeDisplay.FormatUtcWithZone(attribution.SinceUtc, "g")}")}");
+        Field(CliText.T("Cli_Status_ProcessTracking"), attribution is null
+            ? CliText.T("Cli_Status_NotRecordedYet")
+            : CliText.F("Cli_Status_ProcessTrackingSince", ProcessIoReaderModes.Display(attribution.Mode), LocalTimeDisplay.FormatUtcWithZone(attribution.SinceUtc, "g")));
         if (attribution?.Interruption is string interruption)
-            Console.WriteLine($"  Last interruption : {interruption}");
+            Field(CliText.T("Cli_Status_LastInterruption"), interruption);
         return 0;
     }
 
@@ -176,18 +202,27 @@ internal static class CliRunner
     {
         var repo = OpenRepo();
         var disks = repo.GetDisks();
-        if (disks.Count == 0) { Out.Dim("No disks recorded yet — start the collector service."); return 0; }
+        if (disks.Count == 0) { Out.Dim(CliText.T("Cli_Disks_NoneYet")); return 0; }
 
-        var rows = disks.Select(d => (IReadOnlyList<string>)new[]
+        var rows = disks.Select(d =>
         {
-            d.DiskId,
-            (string.IsNullOrWhiteSpace(d.Volumes) ? (string.IsNullOrWhiteSpace(d.FriendlyName) ? d.DiskLabel : d.FriendlyName) : d.Volumes.Trim())
-                + (d.IsAttached ? "" : " (not connected)"),
-            MediaTag(d),
-            d.SizeBytes > 0 ? ByteFormat.Humanize(d.SizeBytes) : "-",
-            d.WearPercent is int w ? $"{w}%" : "-",
+            string name = string.IsNullOrWhiteSpace(d.Volumes)
+                ? (string.IsNullOrWhiteSpace(d.FriendlyName) ? d.DiskLabel : d.FriendlyName)
+                : d.Volumes.Trim();
+            return (IReadOnlyList<string>)new[]
+            {
+                d.DiskId,
+                d.IsAttached ? name : CliText.F("Cli_Disks_NotConnected", name),
+                MediaTag(d),
+                d.SizeBytes > 0 ? ByteFormat.Humanize(d.SizeBytes) : "-",
+                d.WearPercent is int w ? $"{w}%" : "-",
+            };
         }).ToList();
-        Out.Table(new[] { "ID", "Disk", "Media", "Size", "Wear" }, rows, new[] { false, false, false, true, true });
+        Out.Table(new[]
+        {
+            CliText.T("Cli_Column_Id"), CliText.T("Cli_Column_Disk"), CliText.T("Cli_Column_Media"),
+            CliText.T("Cli_Column_Size"), CliText.T("Cli_Column_Wear"),
+        }, rows, new[] { false, false, false, true, true });
         return 0;
     }
 
@@ -195,7 +230,7 @@ internal static class CliRunner
     {
         var repo = OpenRepo();
         var disks = a.Flag("all") ? repo.GetDisks() : (ResolveDisk(repo, a) is { } d ? new List<DiskInfo> { d } : new());
-        if (disks.Count == 0) { Out.Dim("No disks recorded yet."); return 0; }
+        if (disks.Count == 0) { Out.Dim(CliText.T("Cli_NoDisksYet")); return 0; }
 
         var nowUtc = DateTime.UtcNow;
         var midnightUtc = DateTime.Today.ToUniversalTime();
@@ -208,10 +243,10 @@ internal static class CliRunner
                 var t = repo.GetDiskTotals(disk.DiskId, fromUtc, nowUtc);
                 rows.Add(new[] { label, ByteFormat.Humanize(t.Write), ByteFormat.Humanize(t.Read) });
             }
-            Add("Today", midnightUtc);
-            Add("Last 24h", nowUtc.AddHours(-24));
-            Add("Last 7d", nowUtc.AddDays(-7));
-            Out.Table(new[] { "Window", "Written", "Read" }, rows, new[] { false, true, true });
+            Add(CliText.T("Cli_Summary_Today"), midnightUtc);
+            Add(CliText.T("Cli_Summary_Last24h"), nowUtc.AddHours(-24));
+            Add(CliText.T("Cli_Summary_Last7d"), nowUtc.AddDays(-7));
+            Out.Table(new[] { CliText.T("Cli_Column_Window"), CliText.T("Cli_Column_Written"), CliText.T("Cli_Column_Read") }, rows, new[] { false, true, true });
             Console.WriteLine();
         }
         return 0;
@@ -225,14 +260,14 @@ internal static class CliRunner
         var nowUtc = DateTime.UtcNow;
         var procs = repo.GetTopProcesses(nowUtc.AddMinutes(-minutes), nowUtc, count);
 
-        Out.Header($"Top {count} processes by logical file-write requests — last {minutes} min");
-        Out.Dim("Application-requested file I/O; physical disk writes and SSD wear may be lower.");
-        if (procs.Count == 0) { Out.Dim("No process activity recorded in this window."); return 0; }
+        Out.Header(CliText.F("Cli_Top_Header", count, minutes));
+        Out.Dim(CliText.T("Cli_LogicalIoNote"));
+        if (procs.Count == 0) { Out.Dim(CliText.T("Cli_Top_NoActivity")); return 0; }
         var rows = procs.Select(p => (IReadOnlyList<string>)new[]
         {
             p.ProcessName, ByteFormat.Humanize(p.WriteBytes), ByteFormat.Humanize(p.ReadBytes),
         }).ToList();
-        Out.Table(new[] { "Process / service", "Logical writes", "Logical reads" }, rows, new[] { false, true, true });
+        Out.Table(new[] { CliText.T("Cli_Column_ProcessOrService"), CliText.T("Cli_Column_LogicalWrites"), CliText.T("Cli_Column_LogicalReads") }, rows, new[] { false, true, true });
         return 0;
     }
 
@@ -243,7 +278,7 @@ internal static class CliRunner
     private static int FilesCmd(CliArgs a)
     {
         var name = a.Positional(0);
-        if (name is null) { Out.Error("Usage: dam files <process> [--minutes 60] [--count 15]"); return 2; }
+        if (name is null) { Out.Error(CliText.F("Cli_Usage", "dam files <process> [--minutes 60] [--count 15]")); return 2; }
 
         var repo = OpenRepo();
         int minutes = a.IntOpt(new[] { "minutes", "m" }, 60);
@@ -255,14 +290,13 @@ internal static class CliRunner
         long processWrite = repo.GetProcessWrite(name, start, end);
         long attributed = repo.GetFileTargetWriteTotal(name, start, end);
 
-        Out.Header($"Files written by '{name}' - last {minutes} min");
+        Out.Header(CliText.F("Cli_Files_Header", name, minutes));
         var note = FileTargetNormalizer.ExplainProcess(name);
         if (note is not null) Out.Dim(note);
 
         if (targets.Count == 0)
         {
-            Out.Dim("No per-file records in this window. Per-file attribution needs the ETW collector "
-                + "(the installed service) and trackFileTargets enabled in config.json.");
+            Out.Dim(CliText.T("Cli_Files_NoRecords"));
             return 0;
         }
 
@@ -270,28 +304,32 @@ internal static class CliRunner
         {
             t.Path, FileTargetNormalizer.Label(t.Kind), ByteFormat.Humanize(t.WriteBytes), ByteFormat.Humanize(t.ReadBytes),
         }).ToList();
-        Out.Table(new[] { "File", "Kind", "Logical writes", "Logical reads" }, rows, new[] { false, false, true, true });
+        Out.Table(new[]
+        {
+            CliText.T("Cli_Column_File"), CliText.T("Cli_Column_Kind"),
+            CliText.T("Cli_Column_LogicalWrites"), CliText.T("Cli_Column_LogicalReads"),
+        }, rows, new[] { false, false, true, true });
 
         if (processWrite > 0 && attributed > 0)
-            Out.Dim($"Listed rows cover {Math.Min(1, (double)attributed / processWrite):P0} of this process's logical writes.");
+            Out.Dim(CliText.F("Cli_Files_Coverage", Math.Min(1, (double)attributed / processWrite)));
         return 0;
     }
 
     private static int ProcessCmd(CliArgs a)
     {
         var name = a.Positional(0);
-        if (name is null) { Out.Error("Usage: dam process <name>"); return 2; }
+        if (name is null) { Out.Error(CliText.F("Cli_Usage", "dam process <name>")); return 2; }
         var repo = OpenRepo();
         var end = MinuteFloorUtc(DateTime.UtcNow);
         (string Label, int Minutes)[] windows = { ("1m", 1), ("5m", 5), ("15m", 15), ("30m", 30), ("1h", 60), ("24h", 1440) };
 
-        Out.Header($"'{name}' — logical file-write requests by window");
-        Out.Dim("Application-requested file I/O; physical disk writes and SSD wear may be lower.");
+        Out.Header(CliText.F("Cli_Process_Header", name));
+        Out.Dim(CliText.T("Cli_LogicalIoNote"));
         var rows = windows.Select(w => (IReadOnlyList<string>)new[]
         {
             w.Label, ByteFormat.Humanize(repo.GetProcessWrite(name, end.AddMinutes(-w.Minutes), end)),
         }).ToList();
-        Out.Table(new[] { "Window", "Logical writes" }, rows, new[] { false, true });
+        Out.Table(new[] { CliText.T("Cli_Column_Window"), CliText.T("Cli_Column_LogicalWrites") }, rows, new[] { false, true });
         return 0;
     }
 
@@ -299,7 +337,7 @@ internal static class CliRunner
     {
         var repo = OpenRepo();
         var disk = ResolveDisk(repo, a);
-        if (disk is null) { Out.Dim("No disks recorded yet."); return 0; }
+        if (disk is null) { Out.Dim(CliText.T("Cli_NoDisksYet")); return 0; }
 
         var range = (a.Opt("range", "r") ?? "hour").ToLowerInvariant();
         var bucket = range switch
@@ -315,7 +353,12 @@ internal static class CliRunner
         var hourly = repo.GetHourlyDiskTotals(disk.DiskId, fromUtc, DateTime.UtcNow);
         var buckets = Trends.Build(hourly, bucket, count, nowLocal);
 
-        Out.Header($"{disk.DisplayName} — writes per {bucket.ToString().ToLowerInvariant()} (last {count})");
+        Out.Header(bucket switch
+        {
+            Trends.Bucket.Day => CliText.F("Cli_Trends_HeaderPerDay", disk.DisplayName, count),
+            Trends.Bucket.Week => CliText.F("Cli_Trends_HeaderPerWeek", disk.DisplayName, count),
+            _ => CliText.F("Cli_Trends_HeaderPerHour", disk.DisplayName, count),
+        });
         Out.Dim(LocalTimeDisplay.ZoneLabel());
         double max = Math.Max(1, buckets.Max(b => (double)b.WriteBytes));
         foreach (var b in buckets)
@@ -332,13 +375,13 @@ internal static class CliRunner
         var cfg = ConfigFactory();
         var disks = a.Flag("all") ? repo.GetDisks().Where(d => d.IsSsd).ToList()
                                   : (ResolveDisk(repo, a) is { } d ? new List<DiskInfo> { d } : new());
-        if (disks.Count == 0) { Out.Dim("No SSD recorded yet."); return 0; }
+        if (disks.Count == 0) { Out.Dim(CliText.T("Cli_Endurance_NoSsdYet")); return 0; }
 
         var nowUtc = DateTime.UtcNow;
         foreach (var disk in disks)
         {
-            Out.Header($"{disk.DisplayName} — SSD endurance");
-            if (!disk.IsSsd) { Out.Dim("  Not an SSD; endurance tracking does not apply."); Console.WriteLine(); continue; }
+            Out.Header(CliText.F("Cli_Endurance_Header", disk.DisplayName));
+            if (!disk.IsSsd) { Out.Dim("  " + CliText.T("Cli_Endurance_NotAnSsd")); Console.WriteLine(); continue; }
 
             double tbwLow = cfg.EffectiveTbw(disk.DiskId);
             double? tbwHigh = cfg.EffectiveTbwUpper(disk.DiskId);
@@ -346,31 +389,44 @@ internal static class CliRunner
             bool estimatedTbw = !cfg.HasConfiguredTbw(disk.DiskId);
             double tbwLowBytes = tbwLow * 1e12;
             double tbwHighBytes = (tbwHigh ?? tbwLow) * 1e12;
-            string tbwLabel = ranged ? $"{tbwLow:0.#} to {tbwHigh:0.#} TBW" : $"{tbwLow:0.#} TBW";
+            string tbwLabel = ranged ? CliText.F("Cli_Endurance_TbwRange", tbwLow, tbwHigh) : $"{tbwLow:0.#} TBW";
             var earliest = repo.GetEarliestSample(disk.DiskId);
             long writtenObserved = earliest is null ? 0 : repo.GetDiskTotals(disk.DiskId, earliest.Value, nowUtc).Write;
             long consumed = disk.LifetimeBytesWritten ?? writtenObserved;
 
-            Console.WriteLine($"  {(estimatedTbw ? "TBW estimate" : "TBW rating"),-18}: {(tbwLowBytes > 0 ? tbwLabel : "not set")}");
+            Field(estimatedTbw ? CliText.T("Cli_Endurance_TbwEstimate") : CliText.T("Cli_Endurance_TbwRating"),
+                tbwLowBytes > 0 ? tbwLabel : CliText.T("Cli_Endurance_NotSet"));
             bool hasTbwRating = tbwLowBytes > 0;
-            string tbwName = estimatedTbw ? "assumed TBW" : "TBW";
             string wearText = disk.WearPercent is int w
-                ? $"{w}% used"
-                : "not reported by this drive (or collector not elevated)";
-            Console.WriteLine($"  SMART wear        : {wearText}");
+                ? CliText.F("Cli_Endurance_WearUsed", w)
+                : CliText.T("Cli_Endurance_WearNotReported");
+            Field(CliText.T("Cli_Endurance_SmartWear"), wearText);
             if (disk.LifetimeBytesWritten is long lifeW)
             {
-                string pctText = ranged ? $"{lifeW / tbwHighBytes * 100:0.###}% to {lifeW / tbwLowBytes * 100:0.###}%" : $"{lifeW / tbwLowBytes * 100:0.###}%";
-                string readPart = disk.LifetimeBytesRead is long lifeR ? $", {ByteFormat.Humanize(lifeR)} read" : "";
-                Console.WriteLine($"  Lifetime (drive)  : {ByteFormat.Humanize(lifeW)} written{readPart}{(hasTbwRating ? $"  ({pctText} of {tbwName})" : "")}");
+                string pctText = ranged
+                    ? CliText.F("Cli_Endurance_PercentRange", lifeW / tbwHighBytes * 100, lifeW / tbwLowBytes * 100)
+                    : $"{lifeW / tbwLowBytes * 100:0.###}%";
+                string lifetime = disk.LifetimeBytesRead is long lifeR
+                    ? CliText.F("Cli_Endurance_LifetimeWrittenAndRead", ByteFormat.Humanize(lifeW), ByteFormat.Humanize(lifeR))
+                    : CliText.F("Cli_Endurance_LifetimeWritten", ByteFormat.Humanize(lifeW));
+                if (hasTbwRating)
+                {
+                    lifetime += "  " + (estimatedTbw
+                        ? CliText.F("Cli_Endurance_ShareOfAssumedTbw", pctText)
+                        : CliText.F("Cli_Endurance_ShareOfTbw", pctText));
+                }
+                Field(CliText.T("Cli_Endurance_LifetimeDrive"), lifetime);
             }
             string trackedPct = ranged
-                ? $"{writtenObserved / tbwHighBytes * 100:0.###}% to {writtenObserved / tbwLowBytes * 100:0.###}%"
+                ? CliText.F("Cli_Endurance_PercentRange", writtenObserved / tbwHighBytes * 100, writtenObserved / tbwLowBytes * 100)
                 : $"{writtenObserved / tbwLowBytes * 100:0.###}%";
-            string since = earliest is null ? "n/a" : LocalTimeDisplay.FormatUtcWithZone(earliest.Value, "d");
-            Console.WriteLine(hasTbwRating
-                ? $"  Written (tracked) : {ByteFormat.Humanize(writtenObserved)}  ({trackedPct} of {tbwName} since {since})"
-                : $"  Written (tracked) : {ByteFormat.Humanize(writtenObserved)}  (since {since})");
+            string since = earliest is null ? CliText.T("Cli_Endurance_NotAvailable") : LocalTimeDisplay.FormatUtcWithZone(earliest.Value, "d");
+            string writtenHuman = ByteFormat.Humanize(writtenObserved);
+            Field(CliText.T("Cli_Endurance_WrittenTracked"), !hasTbwRating
+                ? CliText.F("Cli_Endurance_TrackedSince", writtenHuman, since)
+                : estimatedTbw
+                    ? CliText.F("Cli_Endurance_TrackedShareOfAssumedTbwSince", writtenHuman, trackedPct, since)
+                    : CliText.F("Cli_Endurance_TrackedShareOfTbwSince", writtenHuman, trackedPct, since));
 
             bool tbwReached = tbwHighBytes > 0 && consumed >= tbwHighBytes;
             bool lowerTbwReached = tbwLowBytes > 0 && consumed >= tbwLowBytes;
@@ -388,29 +444,31 @@ internal static class CliRunner
                 double yearsHigh = avgPerDay > 0 ? Math.Max(0, tbwHighBytes - consumed) / (avgPerDay * 365.0) : double.PositiveInfinity;
                 string projText = avgPerDay <= 0
                     ? lowerTbwReached
-                        ? "lower bound already reached; no recent writes to project the upper bound"
-                        : "no recent writes to project"
+                        ? CliText.T("Cli_Endurance_LowerReachedNoRecentWrites")
+                        : CliText.T("Cli_Endurance_NoRecentWrites")
                     : lowerTbwReached
-                        ? $"lower bound already reached; upper bound in ~{FormatYears(yearsHigh)} at the monitored rate"
+                        ? CliText.F("Cli_Endurance_LowerReachedUpperIn", FormatYears(yearsHigh))
                         : ranged
-                            ? $"~{FormatYears(yearsLow)} to {FormatYears(yearsHigh)} at the monitored rate"
-                            : $"~{FormatYears(yearsLow)} at the monitored rate";
-                Console.WriteLine($"  Monitored average : {ByteFormat.Humanize(avgPerDay)}/day");
-                Console.WriteLine($"  Coverage ({cfg.EnduranceCoverageWindowDays}d) : {recentRate.CoveragePercent:0.#}% ({recentRate.MonitoredMinutes:N0}/{recentRate.RequestedMinutes:N0} min)");
+                            ? CliText.F("Cli_Endurance_ProjectedRange", FormatYears(yearsLow), FormatYears(yearsHigh))
+                            : CliText.F("Cli_Endurance_Projected", FormatYears(yearsLow));
+                Field(CliText.T("Cli_Endurance_MonitoredAverage"), CliText.F("Cli_Endurance_PerDay", ByteFormat.Humanize(avgPerDay)));
+                Console.WriteLine("  " + CliText.F("Cli_Endurance_Coverage", cfg.EnduranceCoverageWindowDays, recentRate.CoveragePercent, recentRate.MonitoredMinutes, recentRate.RequestedMinutes));
                 if (highCoverage)
-                    Console.WriteLine($"  Calendar average  : {ByteFormat.Humanize(recentRate.CalendarBytesPerHour * 24.0)}/day");
+                    Field(CliText.T("Cli_Endurance_CalendarAverage"), CliText.F("Cli_Endurance_PerDay", ByteFormat.Humanize(recentRate.CalendarBytesPerHour * 24.0)));
                 if (!tbwReached && highCoverage && hasTbwRating)
-                    Console.WriteLine($"  Projected to TBW  : {projText}{(disk.LifetimeBytesWritten is null && avgPerDay > 0 ? " (excludes writes before monitoring began; may be optimistic)" : "")}");
+                    Field(CliText.T("Cli_Endurance_ProjectedToTbw"), disk.LifetimeBytesWritten is null && avgPerDay > 0
+                        ? CliText.F("Cli_Endurance_ProjectionMayBeOptimistic", projText)
+                        : projText);
                 else if (!tbwReached && !lowerTbwReached && hasTbwRating)
-                    Console.WriteLine($"  Projected to TBW  : withheld below {cfg.HighCoveragePercent:0.#}% coverage");
+                    Field(CliText.T("Cli_Endurance_ProjectedToTbw"), CliText.F("Cli_Endurance_ProjectionWithheld", cfg.HighCoveragePercent));
             }
             // A crossing already behind the drive is known without history or coverage.
             if (!hasTbwRating)
-                Console.WriteLine("  Projected to TBW  : no TBW rating set");
+                Field(CliText.T("Cli_Endurance_ProjectedToTbw"), CliText.T("Cli_Endurance_NoTbwRating"));
             else if (tbwReached)
-                Console.WriteLine("  Projected to TBW  : already reached");
+                Field(CliText.T("Cli_Endurance_ProjectedToTbw"), CliText.T("Cli_Endurance_AlreadyReached"));
             else if (lowerTbwReached && !highCoverage)
-                Console.WriteLine("  Projected to TBW  : lower bound already reached; upper-bound time withheld until monitoring coverage is sufficient");
+                Field(CliText.T("Cli_Endurance_ProjectedToTbw"), CliText.T("Cli_Endurance_LowerReachedUpperWithheld"));
             Console.WriteLine();
         }
         return 0;
@@ -423,19 +481,19 @@ internal static class CliRunner
         int count = a.IntOpt(new[] { "count", "n" }, 15);
         var alerts = repo.GetRecentAlerts(count, unacknowledgedOnly: !all);
 
-        Out.Header(all ? $"Recent alerts (last {count})" : $"Unacknowledged alerts (last {count})");
-        if (alerts.Count == 0) { Out.Dim("No alerts."); return 0; }
+        Out.Header(all ? CliText.F("Cli_Alerts_HeaderRecent", count) : CliText.F("Cli_Alerts_HeaderUnacknowledged", count));
+        if (alerts.Count == 0) { Out.Dim(CliText.T("Cli_Alerts_None")); return 0; }
         bool full = a.Flag("full");
         foreach (var al in alerts)
         {
             var prev = Console.ForegroundColor;
             Console.ForegroundColor = SevColor(al.Severity);
-            Console.Write($"  #{al.Id,-4} {LocalTimeDisplay.FormatUtcWithZone(al.TimestampUtc, "MMM d h:mm tt")}  {SevText(al.Severity),-4} ");
+            Console.Write($"  #{al.Id,-4} {LocalTimeDisplay.FormatUtcWithZone(al.TimestampUtc, "MMM d h:mm tt")}  {TextWidth.PadRight(SevText(al.Severity), SeverityWidth())} ");
             Console.ForegroundColor = prev;
-            Console.WriteLine($"{(al.Acknowledged ? "[ack] " : "")}{al.Title}");
+            Console.WriteLine(al.Acknowledged ? CliText.F("Cli_Alerts_AcknowledgedTitle", al.Title) : al.Title);
             if (full) Out.Dim($"        {al.Message}");
         }
-        if (!full) Out.Dim("  (use --full to show messages with the per-window breakdown)");
+        if (!full) Out.Dim("  " + CliText.T("Cli_Alerts_FullHint"));
         return 0;
     }
 
@@ -445,13 +503,13 @@ internal static class CliRunner
         if (a.Flag("all"))
         {
             repo.AcknowledgeAlerts();
-            Console.WriteLine("Acknowledged all alerts.");
+            Console.WriteLine(CliText.T("Cli_Ack_AcknowledgedAll"));
             return 0;
         }
         var ids = a.Positionals.Select(p => long.TryParse(p, out var v) ? v : -1).Where(v => v > 0).ToList();
-        if (ids.Count == 0) { Out.Error("Usage: dam ack <id> [<id>...]  |  dam ack --all"); return 2; }
+        if (ids.Count == 0) { Out.Error(CliText.F("Cli_Usage", "dam ack <id> [<id>...]  |  dam ack --all")); return 2; }
         repo.AcknowledgeAlerts(ids);
-        Console.WriteLine($"Acknowledged {ids.Count} alert(s): {string.Join(", ", ids)}");
+        Console.WriteLine(CliText.F("Cli_Ack_Acknowledged", ids.Count, string.Join(", ", ids)));
         return 0;
     }
 
@@ -461,59 +519,66 @@ internal static class CliRunner
         var nowUtc = DateTime.UtcNow;
         var sub = (a.Positional(0) ?? "list").ToLowerInvariant();
 
+        // "  Global : ..." and "  Process: ..." share a label column, 7 characters wide in English.
+        int snoozeLabelWidth = Math.Max(7, Math.Max(
+            TextWidth.Of(CliText.T("Cli_Snooze_Global")), TextWidth.Of(CliText.T("Cli_Snooze_Process"))));
+        void SnoozeField(string label, string value) => Console.WriteLine($"  {TextWidth.PadRight(label, snoozeLabelWidth)}: {value}");
+
         switch (sub)
         {
             case "list":
                 var g = repo.GetGlobalSnoozeUntil(nowUtc);
-                Out.Header("Active snoozes");
-                Console.WriteLine($"  Global : {(g is null ? "none" : $"all alerts until {LocalTimeDisplay.FormatUtcWithZone(g.Value, "g")}")}");
+                Out.Header(CliText.T("Cli_Snooze_Header"));
+                SnoozeField(CliText.T("Cli_Snooze_Global"), g is null
+                    ? CliText.T("Cli_Snooze_None")
+                    : CliText.F("Cli_Snooze_AllAlertsUntil", LocalTimeDisplay.FormatUtcWithZone(g.Value, "g")));
                 var ps = repo.GetProcessSnoozes(nowUtc);
-                if (ps.Count == 0) Console.WriteLine("  Process: none");
+                if (ps.Count == 0) SnoozeField(CliText.T("Cli_Snooze_Process"), CliText.T("Cli_Snooze_None"));
                 else foreach (var (name, until) in ps)
-                    Console.WriteLine($"  Process: {name,-24} until {LocalTimeDisplay.FormatUtcWithZone(until, "g")}");
+                    SnoozeField(CliText.T("Cli_Snooze_Process"), CliText.F("Cli_Snooze_ProcessUntil", name, LocalTimeDisplay.FormatUtcWithZone(until, "g")));
                 return 0;
 
             case "process" or "proc":
             {
                 var name = a.Positional(1);
                 var dur = Duration.Parse(a.Positional(2));
-                if (name is null || dur is null) { Out.Error("Usage: dam snooze process <name> <duration>  (e.g. 30m, 1h, 1d, 1w)"); return 2; }
+                if (name is null || dur is null) { Out.Error(CliText.F("Cli_UsageWithExamples", "dam snooze process <name> <duration>", "30m, 1h, 1d, 1w")); return 2; }
                 repo.SnoozeProcess(name, nowUtc + dur.Value);
                 repo.AcknowledgeProcessAlerts(name);
-                Console.WriteLine($"Snoozed '{name}' for {Duration.Humanize(dur.Value)} (until {LocalTimeDisplay.FormatUtcWithZone(nowUtc + dur.Value, "g")}).");
+                Console.WriteLine(CliText.F("Cli_Snooze_SnoozedProcess", name, Duration.Humanize(dur.Value), LocalTimeDisplay.FormatUtcWithZone(nowUtc + dur.Value, "g")));
                 return 0;
             }
 
             case "all":
             {
                 var dur = Duration.Parse(a.Positional(1));
-                if (dur is null) { Out.Error("Usage: dam snooze all <duration>  (e.g. 30m, 1h, 1d, 1w)"); return 2; }
+                if (dur is null) { Out.Error(CliText.F("Cli_UsageWithExamples", "dam snooze all <duration>", "30m, 1h, 1d, 1w")); return 2; }
                 repo.SnoozeAllAlerts(nowUtc + dur.Value);
                 repo.AcknowledgeAlerts();
-                Console.WriteLine($"Snoozed ALL alerts for {Duration.Humanize(dur.Value)} (until {LocalTimeDisplay.FormatUtcWithZone(nowUtc + dur.Value, "g")}).");
+                Console.WriteLine(CliText.F("Cli_Snooze_SnoozedAll", Duration.Humanize(dur.Value), LocalTimeDisplay.FormatUtcWithZone(nowUtc + dur.Value, "g")));
                 return 0;
             }
 
             case "clear":
             {
-                if (a.Flag("global")) { repo.ClearGlobalSnooze(); Console.WriteLine("Cleared global snooze."); return 0; }
+                if (a.Flag("global")) { repo.ClearGlobalSnooze(); Console.WriteLine(CliText.T("Cli_Snooze_ClearedGlobal")); return 0; }
                 if (a.Flag("all"))
                 {
                     repo.ClearGlobalSnooze();
                     foreach (var (name, _) in repo.GetProcessSnoozes(nowUtc)) repo.ClearProcessSnooze(name);
-                    Console.WriteLine("Cleared all snoozes.");
+                    Console.WriteLine(CliText.T("Cli_Snooze_ClearedAll"));
                     return 0;
                 }
                 var target = a.Positional(1);
-                if (target is null) { Out.Error("Usage: dam snooze clear <name> | --global | --all"); return 2; }
+                if (target is null) { Out.Error(CliText.F("Cli_Usage", "dam snooze clear <name> | --global | --all")); return 2; }
                 repo.ClearProcessSnooze(target);
-                Console.WriteLine($"Cleared snooze for '{target}'.");
+                Console.WriteLine(CliText.F("Cli_Snooze_ClearedProcess", target));
                 return 0;
             }
 
             default:
-                Out.Error($"Unknown snooze subcommand: {sub}");
-                Console.Error.WriteLine("Use: list | process <name> <dur> | all <dur> | clear <name>|--global|--all");
+                Out.Error(CliText.F("Cli_Snooze_UnknownSubcommand", sub));
+                Console.Error.WriteLine(CliText.F("Cli_UseSubcommands", "list | process <name> <dur> | all <dur> | clear <name>|--global|--all"));
                 return 2;
         }
     }
@@ -533,7 +598,7 @@ internal static class CliRunner
                 return 0;
             }
             var prop = FindScalarProp(key);
-            if (prop is null) { Out.Error($"Unknown config key: {key}"); return 2; }
+            if (prop is null) { Out.Error(CliText.F("Cli_Config_UnknownKey", key)); return 2; }
             Console.WriteLine($"{prop.Name} = {prop.GetValue(cfg)}");
             return 0;
         }
@@ -542,18 +607,18 @@ internal static class CliRunner
         {
             var key = a.Positional(1);
             var val = a.Positional(2);
-            if (key is null || val is null) { Out.Error("Usage: dam config set <key> <value>"); return 2; }
+            if (key is null || val is null) { Out.Error(CliText.F("Cli_Usage", "dam config set <key> <value>")); return 2; }
             var prop = FindScalarProp(key);
-            if (prop is null) { Out.Error($"Unknown or non-settable config key: {key}. Run 'dam config get' to list keys."); return 2; }
+            if (prop is null) { Out.Error(CliText.F("Cli_Config_UnknownSettableKey", key)); return 2; }
             object converted;
             try { converted = ConvertValue(prop.PropertyType, val); }
-            catch { Out.Error($"Cannot convert '{val}' to {prop.PropertyType.Name} for {prop.Name}."); return 2; }
+            catch { Out.Error(CliText.F("Cli_Config_CannotConvert", val, prop.PropertyType.Name, prop.Name)); return 2; }
             store.Update(config => prop.SetValue(config, converted));
-            Console.WriteLine($"Set {prop.Name} = {converted}  (saved; the service reloads automatically).");
+            Console.WriteLine(CliText.F("Cli_Config_Saved", prop.Name, converted));
             return 0;
         }
 
-        Out.Error($"Unknown config subcommand: {sub}. Use 'get' or 'set'.");
+        Out.Error(CliText.F("Cli_Config_UnknownSubcommand", sub));
         return 2;
     }
 
@@ -588,7 +653,7 @@ internal static class CliRunner
             {
                 WatchClear();
                 var nowUtc = DateTime.UtcNow;
-                Out.Header($"Disk Activity Monitor — live  ({LocalTimeDisplay.FormatUtcWithZone(nowUtc, "h:mm:ss tt")}, every {interval}s, Ctrl+C to exit)");
+                Out.Header(CliText.F("Cli_Watch_Header", LocalTimeDisplay.FormatUtcWithZone(nowUtc, "h:mm:ss tt"), interval));
                 Console.WriteLine();
 
                 var disk = DiskInfo.PickPrimary(repo.GetDisks());
@@ -597,16 +662,16 @@ internal static class CliRunner
                     var today = repo.GetDiskTotals(disk.DiskId, DateTime.Today.ToUniversalTime(), nowUtc).Write;
                     var hour = repo.GetDiskTotals(disk.DiskId, nowUtc.AddHours(-1), nowUtc).Write;
                     Console.WriteLine($"{disk.DisplayName}");
-                    Console.WriteLine($"  written today: {ByteFormat.Humanize(today)}   last hour: {ByteFormat.Humanize(hour)}");
+                    Console.WriteLine("  " + CliText.F("Cli_Watch_WrittenTodayLastHour", ByteFormat.Humanize(today), ByteFormat.Humanize(hour)));
                     Console.WriteLine();
                 }
 
                 var procs = repo.GetTopProcesses(nowUtc.AddMinutes(-60), nowUtc, 8);
                 var rows = procs.Select(p => (IReadOnlyList<string>)new[] { p.ProcessName, ByteFormat.Humanize(p.WriteBytes) }).ToList();
-                Out.Table(new[] { "Top process (1h)", "Written" }, rows, new[] { false, true });
+                Out.Table(new[] { CliText.T("Cli_Column_TopProcess1h"), CliText.T("Cli_Column_Written") }, rows, new[] { false, true });
 
                 var unacked = repo.GetRecentAlerts(500, unacknowledgedOnly: true).Count;
-                if (unacked > 0) { Console.WriteLine(); Out.Error($"  {unacked} unacknowledged alert(s) — run 'dam alerts'"); }
+                if (unacked > 0) { Console.WriteLine(); Out.Error("  " + CliText.F("Cli_Watch_UnacknowledgedAlerts", unacked)); }
             }
             catch { /* transient DB lock — try again next tick */ }
 
@@ -630,38 +695,42 @@ internal static class CliRunner
     private static void PrintUsage()
     {
         Out.Header("dam — Disk Activity Monitor CLI");
-        Console.WriteLine(@"
-Usage: dam <command> [options]
-
-Status & data
-  status                       Service/DB status, disks, alerts, snoozes, process tracking mode
-  disks                        List monitored disks (media, size, SMART wear)
-  summary [--disk ID] [--all]  Writes today / last 24h / last 7d
-  top [--minutes N] [--count N]  Top processes by writes in a window (default 60m, 10)
-  process <name>               Writes for a process across 1m/5m/15m/30m/1h/24h
-  files <name> [--minutes N] [--count N]  Files a process wrote to (explains ""System"")
-  trends [--range hour|day|week] [--count N] [--disk ID]   Write trend with bars
-  endurance [--disk ID] [--all]  SSD TBW usage, SMART wear, projection
-  watch [--interval N]         Live auto-refreshing dashboard (Ctrl+C to exit)
-
-Alerts
-  alerts [--all] [--count N] [--full]   List alerts (unacked by default)
-  ack <id> [<id>...]           Acknowledge alerts by id
-  ack --all                    Acknowledge all alerts
-
-Snooze
-  snooze list                  Show active snoozes
-  snooze process <name> <dur>  Snooze a process (dur: 30m, 1h, 1d, 1w)
-  snooze all <dur>             Snooze ALL alerts for a duration
-  snooze clear <name>          Clear a process snooze
-  snooze clear --global        Clear the global snooze
-  snooze clear --all           Clear every snooze
-
-Config
-  config get [key]             Print all config, or one key
-  config set <key> <value>     Change a threshold/setting (service reloads live)
-
-  version                      Print version
-  help                         Show this help");
+        Console.WriteLine();
+        Console.WriteLine(CliText.F("Cli_Usage", "dam <command> [options]"));
+        Console.WriteLine();
+        Console.WriteLine(CliText.T("Cli_Help_SectionStatus"));
+        HelpLine("status", CliText.T("Cli_Help_Status"));
+        HelpLine("disks", CliText.T("Cli_Help_Disks"));
+        HelpLine("summary [--disk ID] [--all]", CliText.T("Cli_Help_Summary"));
+        HelpLine("top [--minutes N] [--count N]", CliText.T("Cli_Help_Top"));
+        HelpLine("process <name>", CliText.T("Cli_Help_Process"));
+        HelpLine("files <name> [--minutes N] [--count N]", CliText.T("Cli_Help_Files"));
+        HelpLine("trends [--range hour|day|week] [--count N] [--disk ID]", CliText.T("Cli_Help_Trends"), gap: 3);
+        HelpLine("endurance [--disk ID] [--all]", CliText.T("Cli_Help_Endurance"));
+        HelpLine("watch [--interval N]", CliText.T("Cli_Help_Watch"));
+        Console.WriteLine();
+        Console.WriteLine(CliText.T("Cli_Help_SectionAlerts"));
+        HelpLine("alerts [--all] [--count N] [--full]", CliText.T("Cli_Help_Alerts"), gap: 3);
+        HelpLine("ack <id> [<id>...]", CliText.T("Cli_Help_Ack"));
+        HelpLine("ack --all", CliText.T("Cli_Help_AckAll"));
+        Console.WriteLine();
+        Console.WriteLine(CliText.T("Cli_Help_SectionSnooze"));
+        HelpLine("snooze list", CliText.T("Cli_Help_SnoozeList"));
+        HelpLine("snooze process <name> <dur>", CliText.T("Cli_Help_SnoozeProcess"));
+        HelpLine("snooze all <dur>", CliText.T("Cli_Help_SnoozeAll"));
+        HelpLine("snooze clear <name>", CliText.T("Cli_Help_SnoozeClear"));
+        HelpLine("snooze clear --global", CliText.T("Cli_Help_SnoozeClearGlobal"));
+        HelpLine("snooze clear --all", CliText.T("Cli_Help_SnoozeClearAll"));
+        Console.WriteLine();
+        Console.WriteLine(CliText.T("Cli_Help_SectionConfig"));
+        HelpLine("config get [key]", CliText.T("Cli_Help_ConfigGet"));
+        HelpLine("config set <key> <value>", CliText.T("Cli_Help_ConfigSet"));
+        Console.WriteLine();
+        HelpLine("version", CliText.T("Cli_Help_Version"));
+        HelpLine("help", CliText.T("Cli_Help_Help"));
     }
+
+    /// <summary>Writes one help row: the command syntax (never translated) in a 27-character column, then its description.</summary>
+    private static void HelpLine(string syntax, string description, int gap = 2)
+        => Console.WriteLine($"  {syntax.PadRight(27)}{new string(' ', gap)}{description}");
 }

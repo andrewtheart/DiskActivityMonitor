@@ -3,7 +3,9 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:ctl="clr-namespace:DiskActivityMonitor.Tray.Controls"
         xmlns:wv2="clr-namespace:Microsoft.Web.WebView2.Wpf;assembly=Microsoft.Web.WebView2.Wpf"
+        xmlns:l="clr-namespace:DiskActivityMonitor.Tray.Localization"
         Title="Disk Activity Monitor" Height="720" Width="940"
+        FlowDirection="{Binding FlowDirection, Source={x:Static l:Loc.Instance}}"
         MinHeight="560" MinWidth="760"
         WindowStartupLocation="CenterScreen"
         WindowStyle="None"
@@ -150,7 +152,7 @@
             </Grid.ColumnDefinitions>
             <Button Grid.Column="1" Style="{StaticResource CloseButton}" Height="30" VerticalAlignment="Top"
                     WindowChrome.IsHitTestVisibleInChrome="True"
-                    Content="&#x2715;" ToolTip="Close" Click="Close_Click" />
+                    Content="&#x2715;" ToolTip="{l:Loc Ui_Close}" Click="Close_Click" />
         </Grid>
 
         <!-- Body -->
@@ -171,26 +173,26 @@
             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                 <Image x:Name="HeaderAppIcon" Width="42" Height="42" Margin="0,0,11,0"
                        Source="/DiskActivityMonitor.Tray;component/Assets/app-icon.png"
-                       Stretch="Uniform" AutomationProperties.Name="Disk Activity Monitor icon" />
+                       Stretch="Uniform" AutomationProperties.Name="{l:Loc Ui_DiskActivityMonitorIcon}" />
                 <StackPanel VerticalAlignment="Center">
                     <TextBlock Text="Disk Activity Monitor" Style="{StaticResource H1}" />
                     <TextBlock x:Name="SubtitleText" Style="{StaticResource Caption}"
-                               Text="Tracking SSD write volume to protect drive endurance" Margin="0,2,0,0" />
+                               Text="{l:Loc Ui_TrackingSSDWriteVolumeToProtectDrive}" Margin="0,2,0,0" />
                 </StackPanel>
             </StackPanel>
             <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                <TextBlock Text="Disk" Style="{StaticResource Caption}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                <TextBlock Text="{l:Loc Ui_Disk}" Style="{StaticResource Caption}" VerticalAlignment="Center" Margin="0,0,8,0" />
                 <ComboBox x:Name="DiskSelector" Width="280" DisplayMemberPath="Display"
                           SelectionChanged="DiskSelector_SelectionChanged" />
-                <Button Content="Refresh" Style="{StaticResource ToolButton}" Margin="10,0,0,0" Click="Refresh_Click" />
+                <Button Content="{l:Loc Ui_Refresh}" Style="{StaticResource ToolButton}" Margin="10,0,0,0" Click="Refresh_Click" />
                 <Button x:Name="HelpButton" Style="{StaticResource ToolButton}" Margin="8,0,0,0"
-                        Click="Help_Click" ToolTip="Help and troubleshooting" Padding="6"
-                        AutomationProperties.Name="Help and troubleshooting">
+                        Click="Help_Click" ToolTip="{l:Loc Ui_HelpAndTroubleshooting}" Padding="6"
+                        AutomationProperties.Name="{l:Loc Ui_HelpAndTroubleshooting}">
                     <TextBlock Text="?" FontSize="16" FontWeight="Bold" Width="16"
                                TextAlignment="Center" Foreground="{StaticResource TextPrimary}" />
                 </Button>
                 <Button x:Name="GearButton" Style="{StaticResource ToolButton}" Margin="8,0,0,0" Click="Gear_Click"
-                        ToolTip="Settings" Padding="6">
+                        ToolTip="{l:Loc Ui_Settings}" Padding="6">
                     <Viewbox Width="16" Height="16">
                         <Path Fill="{StaticResource TextPrimary}"
                               Data="M19.14,12.94c0.04-0.3,0.06-0.61,0.06-0.94c0-0.32-0.02-0.64-0.07-0.94l2.03-1.58c0.18-0.14,0.23-0.41,0.12-0.61l-1.92-3.32c-0.12-0.22-0.37-0.29-0.59-0.22l-2.39,0.96c-0.5-0.38-1.03-0.7-1.62-0.94L14.4,2.81c-0.04-0.24-0.24-0.41-0.48-0.41h-3.84c-0.24,0-0.43,0.17-0.47,0.41L9.25,5.35C8.66,5.59,8.12,5.92,7.63,6.29L5.24,5.33c-0.22-0.08-0.47,0-0.59,0.22L2.74,8.87C2.62,9.08,2.66,9.34,2.86,9.48l2.03,1.58C4.84,11.36,4.8,11.69,4.8,12s0.02,0.64,0.07,0.94l-2.03,1.58c-0.18,0.14-0.23,0.41-0.12,0.61l1.92,3.32c0.12,0.22,0.37,0.29,0.59,0.22l2.39-0.96c0.5,0.38,1.03,0.7,1.62,0.94l0.36,2.54c0.05,0.24,0.24,0.41,0.48,0.41h3.84c0.24,0,0.44-0.17,0.47-0.41l0.36-2.54c0.59-0.24,1.13-0.56,1.62-0.94l2.39,0.96c0.22,0.08,0.47,0,0.59-0.22l1.92-3.32c0.12-0.22,0.07-0.47-0.12-0.61L19.14,12.94z M12,15.6c-1.98,0-3.6-1.62-3.6-3.6s1.62-3.6,3.6-3.6s3.6,1.62,3.6,3.6S13.98,15.6,12,15.6z" />
@@ -206,13 +208,13 @@
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
             <StackPanel>
-                <TextBlock Text="Settings" Style="{StaticResource H1}" />
+                <TextBlock Text="{l:Loc Ui_Settings}" Style="{StaticResource H1}" />
                 <TextBlock Style="{StaticResource Caption}" Margin="0,2,0,0"
-                           Text="Thresholds, auto-suspend rules, and per-drive endurance." />
+                           Text="{l:Loc Ui_ThresholdsAutoSuspendRulesAndPerDrive}" />
             </StackPanel>
             <Button Grid.Column="1" Style="{StaticResource ToolButton}" VerticalAlignment="Center"
-                    Click="Gear_Click" Content="&#x2190;  Dashboard" ToolTip="Back to dashboard"
-                    AutomationProperties.Name="Back to dashboard" />
+                    Click="Gear_Click" Content="{l:Loc Ui_Dashboard}" ToolTip="{l:Loc Ui_BackToDashboard}"
+                    AutomationProperties.Name="{l:Loc Ui_BackToDashboard}" />
         </Grid>
 
         <Border x:Name="HeaderSeparator" Grid.Row="2" Height="1" Background="#3A4048" Margin="0,0,0,12" />
@@ -232,34 +234,34 @@
 
                     <Border Style="{StaticResource Card}" Grid.Column="0" Margin="0,0,7,0" Tag="summary-today">
                         <StackPanel>
-                            <TextBlock Text="WRITTEN TODAY" Style="{StaticResource Caption}" />
+                            <TextBlock Text="{l:Loc Ui_WRITTENTODAY}" Style="{StaticResource Caption}" />
                             <TextBlock x:Name="TodayMetric" Style="{StaticResource Metric}" Text="-" Margin="0,4,0,0" />
-                            <TextBlock x:Name="TodayReadSub" Style="{StaticResource Caption}" Text="read -" Margin="0,2,0,0" />
+                            <TextBlock x:Name="TodayReadSub" Style="{StaticResource Caption}" Text="{l:Loc Ui_Read}" Margin="0,2,0,0" />
                         </StackPanel>
                     </Border>
 
                     <Border Style="{StaticResource Card}" Grid.Column="1" Margin="7,0,7,0" Tag="summary-24h">
                         <StackPanel>
-                            <TextBlock Text="LAST 24 HOURS" Style="{StaticResource Caption}" />
+                            <TextBlock Text="{l:Loc Ui_LAST24HOURS}" Style="{StaticResource Caption}" />
                             <TextBlock x:Name="Day24Metric" Style="{StaticResource Metric}" Text="-" Margin="0,4,0,0" />
-                            <TextBlock x:Name="Day24ReadSub" Style="{StaticResource Caption}" Text="read -" Margin="0,2,0,0" />
+                            <TextBlock x:Name="Day24ReadSub" Style="{StaticResource Caption}" Text="{l:Loc Ui_Read}" Margin="0,2,0,0" />
                         </StackPanel>
                     </Border>
 
                     <Border Style="{StaticResource Card}" Grid.Column="2" Margin="7,0,7,0" Tag="summary-7d">
                         <StackPanel>
-                            <TextBlock Text="LAST 7 DAYS" Style="{StaticResource Caption}" />
+                            <TextBlock Text="{l:Loc Ui_LAST7DAYS}" Style="{StaticResource Caption}" />
                             <TextBlock x:Name="Week7Metric" Style="{StaticResource Metric}" Text="-" Margin="0,4,0,0" />
-                            <TextBlock x:Name="Week7AvgSub" Style="{StaticResource Caption}" Text="avg -/day" Margin="0,2,0,0" />
+                            <TextBlock x:Name="Week7AvgSub" Style="{StaticResource Caption}" Text="{l:Loc Ui_AvgDay}" Margin="0,2,0,0" />
                         </StackPanel>
                     </Border>
 
                     <Border Style="{StaticResource Card}" Grid.Column="3" Margin="7,0,0,0" Tag="summary-endurance">
                         <StackPanel>
-                            <TextBlock Text="SSD ENDURANCE" Style="{StaticResource Caption}" />
+                            <TextBlock Text="{l:Loc Ui_SSDENDURANCE}" Style="{StaticResource Caption}" />
                             <TextBlock x:Name="WearMetric" Style="{StaticResource Metric}" Text="-" Margin="0,4,0,0" />
                             <TextBlock x:Name="WearSub" Style="{StaticResource Caption}" TextWrapping="Wrap"
-                                       Text="Projected time to the TBW rating at the current write rate." Margin="0,2,0,0" />
+                                       Text="{l:Loc Ui_ProjectedTimeToTheTBWRatingAt}" Margin="0,2,0,0" />
                         </StackPanel>
                     </Border>
                 </Grid>
@@ -270,12 +272,12 @@
                         <!-- Header: title + rated-TBW badge -->
                         <Grid>
                             <StackPanel>
-                                <TextBlock Style="{StaticResource H2}" Text="SSD endurance" />
+                                <TextBlock Style="{StaticResource H2}" Text="{l:Loc Ui_SSDENDURANCE}" />
                                 <TextBlock x:Name="EnduranceDiskText" Style="{StaticResource Caption}" Margin="0,2,0,0" Text="" />
                             </StackPanel>
                             <Button x:Name="EnduranceRatedBadge" HorizontalAlignment="Right" VerticalAlignment="Top"
                                     Background="#2A2E34" BorderThickness="0" Padding="11,4" Cursor="Hand"
-                                    ToolTip="Click to change this drive's TBW rating; right-click for lookup options"
+                                    ToolTip="{l:Loc Ui_ClickToChangeThisDriveSTBW}"
                                     Click="EditRatedTbw_Click">
                                 <Button.Template>
                                     <ControlTemplate TargetType="Button">
@@ -302,8 +304,8 @@
                                                                Foreground="{StaticResource Accent}" FontSize="15"
                                                                Margin="0,0,9,0" VerticalAlignment="Center" />
                                                     <StackPanel>
-                                                        <TextBlock Text="Change rated TBW" FontWeight="SemiBold" />
-                                                        <TextBlock Text="Enter one value or a range"
+                                                        <TextBlock Text="{l:Loc Ui_ChangeRatedTBW}" FontWeight="SemiBold" />
+                                                        <TextBlock Text="{l:Loc Ui_EnterOneValueOrARange}"
                                                                    Style="{StaticResource Caption}" />
                                                     </StackPanel>
                                                 </StackPanel>
@@ -317,8 +319,8 @@
                                                                Foreground="{StaticResource Accent}" FontSize="15"
                                                                Margin="0,0,9,0" VerticalAlignment="Center" />
                                                     <StackPanel>
-                                                        <TextBlock Text="Look up rated TBW" FontWeight="SemiBold" />
-                                                        <TextBlock Text="Search the web with the local model"
+                                                        <TextBlock Text="{l:Loc Ui_LookUpRatedTBW}" FontWeight="SemiBold" />
+                                                        <TextBlock Text="{l:Loc Ui_SearchTheWebWithTheLocalModel}"
                                                                    Style="{StaticResource Caption}" />
                                                     </StackPanel>
                                                 </StackPanel>
@@ -326,7 +328,7 @@
                                         </MenuItem>
                                     </ContextMenu>
                                 </Button.ContextMenu>
-                                <TextBlock x:Name="EnduranceRatedText" Text="150 to 600 TBW estimated"
+                                <TextBlock x:Name="EnduranceRatedText" Text="{l:Loc Ui_N150To600TBWEstimated}"
                                            Foreground="{StaticResource TextSecondary}" FontSize="12" />
                             </Button>
                         </Grid>
@@ -340,7 +342,7 @@
                             </Grid.ColumnDefinitions>
 
                             <StackPanel Grid.Column="0">
-                                <TextBlock Text="DRIVE LIFE USED" Style="{StaticResource Caption}" />
+                                <TextBlock Text="{l:Loc Ui_DRIVELIFEUSED}" Style="{StaticResource Caption}" />
                                 <TextBlock x:Name="SmartWearValue" Style="{StaticResource Metric}" Text="-" Margin="0,4,0,10" />
                                 <Grid Height="8">
                                     <Border Background="#15181B" CornerRadius="4"
@@ -361,17 +363,17 @@
                                     </Grid>
                                 </Grid>
                                 <TextBlock x:Name="SmartWearText" Style="{StaticResource Caption}" TextWrapping="Wrap"
-                                           Margin="0,7,0,0" Text="from the drive's SMART data" />
+                                           Margin="0,7,0,0" Text="{l:Loc Ui_FromTheDriveSSMARTData}" />
                                 <TextBlock x:Name="SmartWearLifeText" Foreground="{StaticResource TextPrimary}"
                                            FontSize="13" FontWeight="SemiBold" TextWrapping="Wrap"
                                            Margin="0,8,0,0" Text="" />
                             </StackPanel>
 
                             <StackPanel Grid.Column="2">
-                                <TextBlock Text="TIME TO TBW RATING" Style="{StaticResource Caption}" />
+                                <TextBlock Text="{l:Loc Ui_TIMETOTBWRATING}" Style="{StaticResource Caption}" />
                                 <TextBlock x:Name="EnduranceProjValue" Style="{StaticResource Metric}" Text="-" Margin="0,4,0,10" />
                                 <TextBlock x:Name="EnduranceProjSub" Style="{StaticResource Caption}" TextWrapping="Wrap"
-                                           Text="at the current write rate" />
+                                           Text="{l:Loc Ui_AtTheCurrentWriteRate}" />
                             </StackPanel>
                         </Grid>
 
@@ -384,19 +386,19 @@
                                     <ColumnDefinition Width="*" />
                                     <ColumnDefinition Width="*" />
                                 </Grid.ColumnDefinitions>
-                                <TextBlock Grid.Column="0" Text="Avg while monitored" VerticalAlignment="Center" Margin="0,0,18,0"
+                                <TextBlock Grid.Column="0" Text="{l:Loc Ui_AvgWhileMonitored}" VerticalAlignment="Center" Margin="0,0,18,0"
                                            Foreground="{StaticResource TextSecondary}" />
                                 <StackPanel Grid.Column="1">
                                     <TextBlock x:Name="EnduranceAvgHour" Style="{StaticResource H2}" Text="-" />
-                                    <TextBlock Text="per hour" Style="{StaticResource Caption}" Margin="0,1,0,0" />
+                                    <TextBlock Text="{l:Loc Ui_PerHour}" Style="{StaticResource Caption}" Margin="0,1,0,0" />
                                 </StackPanel>
                                 <StackPanel Grid.Column="2">
                                     <TextBlock x:Name="EnduranceAvgDay" Style="{StaticResource H2}" Text="-" />
-                                    <TextBlock Text="per day" Style="{StaticResource Caption}" Margin="0,1,0,0" />
+                                    <TextBlock Text="{l:Loc Ui_PerDay}" Style="{StaticResource Caption}" Margin="0,1,0,0" />
                                 </StackPanel>
                                 <StackPanel Grid.Column="3">
                                     <TextBlock x:Name="EnduranceAvgWeek" Style="{StaticResource H2}" Text="-" />
-                                    <TextBlock Text="per week" Style="{StaticResource Caption}" Margin="0,1,0,0" />
+                                    <TextBlock Text="{l:Loc Ui_PerWeek}" Style="{StaticResource Caption}" Margin="0,1,0,0" />
                                 </StackPanel>
                             </Grid>
                         </Border>
@@ -416,9 +418,9 @@
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
                             <StackPanel>
-                                <TextBlock Style="{StaticResource H2}" Text="Live disk activity" />
+                                <TextBlock Style="{StaticResource H2}" Text="{l:Loc Ui_LiveDiskActivity}" />
                                 <TextBlock x:Name="LiveDiskCaption" Style="{StaticResource Caption}"
-                                           Margin="0,2,0,0" Text="Physical read/write throughput from granular collector samples" />
+                                           Margin="0,2,0,0" Text="{l:Loc Ui_PhysicalReadWriteThroughputFromGranularCollector}" />
                             </StackPanel>
                             <ItemsControl x:Name="LiveDiskLegend" Grid.Column="1" MaxWidth="620"
                                           HorizontalAlignment="Right" VerticalAlignment="Center">
@@ -447,7 +449,7 @@
                                                PreviewMouseWheel="LiveDiskChart_MouseWheel" Focusable="True">
                                 <ctl:LiveDiskChart.ContextMenu>
                                     <ContextMenu>
-                                        <MenuItem Header="Configure chart" Tag="live" Click="ConfigureChart_Click" />
+                                        <MenuItem Header="{l:Loc Ui_ConfigureChart}" Tag="live" Click="ConfigureChart_Click" />
                                     </ContextMenu>
                                 </ctl:LiveDiskChart.ContextMenu>
                             </ctl:LiveDiskChart>
@@ -464,30 +466,30 @@
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
                             <StackPanel>
-                                <TextBlock x:Name="TrendTitle" Style="{StaticResource H2}" Text="Total written over time" />
+                                <TextBlock x:Name="TrendTitle" Style="{StaticResource H2}" Text="{l:Loc Ui_TotalWrittenOverTime}" />
                                 <TextBlock x:Name="TrendCaption" Style="{StaticResource Caption}" TextWrapping="Wrap"
-                                           Text="Cumulative physical writes recorded by this app" Margin="0,2,0,0" />
+                                           Text="{l:Loc Ui_CumulativePhysicalWritesRecordedByThisApp}" Margin="0,2,0,0" />
                                 <TextBlock x:Name="TrendTimeZoneText" Style="{StaticResource Caption}" Margin="0,2,0,0" />
                             </StackPanel>
                             <WrapPanel Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Top">
-                                <ToggleButton x:Name="Btn1h" Style="{StaticResource ToggleTool}" Content="1h" Click="Range_Click" />
-                                <ToggleButton x:Name="Btn24h" Style="{StaticResource ToggleTool}" Content="24h" Margin="6,0,0,0" Click="Range_Click" />
-                                <ToggleButton x:Name="Btn7d" Style="{StaticResource ToggleTool}" Content="7d" Margin="6,0,0,0" Click="Range_Click" />
-                                <ToggleButton x:Name="Btn30d" Style="{StaticResource ToggleTool}" Content="30d" Margin="6,0,0,0" Click="Range_Click" />
-                                <ToggleButton x:Name="BtnCustom" Style="{StaticResource ToggleTool}" Content="Custom" Margin="6,0,0,0" Click="Range_Click" />
+                                <ToggleButton x:Name="Btn1h" Style="{StaticResource ToggleTool}" Content="{l:Loc Ui_N1h}" Click="Range_Click" />
+                                <ToggleButton x:Name="Btn24h" Style="{StaticResource ToggleTool}" Content="{l:Loc Ui_N24h}" Margin="6,0,0,0" Click="Range_Click" />
+                                <ToggleButton x:Name="Btn7d" Style="{StaticResource ToggleTool}" Content="{l:Loc Ui_N7d}" Margin="6,0,0,0" Click="Range_Click" />
+                                <ToggleButton x:Name="Btn30d" Style="{StaticResource ToggleTool}" Content="{l:Loc Ui_N30d}" Margin="6,0,0,0" Click="Range_Click" />
+                                <ToggleButton x:Name="BtnCustom" Style="{StaticResource ToggleTool}" Content="{l:Loc Ui_Custom}" Margin="6,0,0,0" Click="Range_Click" />
                             </WrapPanel>
                         </Grid>
                         <StackPanel x:Name="TrendCustomRangePanel" Orientation="Horizontal" HorizontalAlignment="Right"
                                     Margin="0,12,0,0" Visibility="Collapsed">
-                            <TextBlock Text="From" Style="{StaticResource Caption}" VerticalAlignment="Center" Margin="0,0,6,0" />
+                            <TextBlock Text="{l:Loc Ui_From}" Style="{StaticResource Caption}" VerticalAlignment="Center" Margin="0,0,6,0" />
                             <DatePicker x:Name="TrendStartDate" Width="132" Height="28" SelectedDateFormat="Short"
                                         Background="#2A2E34" Foreground="{StaticResource TextPrimary}"
                                         BorderBrush="{StaticResource CardBorder}" />
-                            <TextBlock Text="Through" Style="{StaticResource Caption}" VerticalAlignment="Center" Margin="10,0,6,0" />
+                            <TextBlock Text="{l:Loc Ui_Through}" Style="{StaticResource Caption}" VerticalAlignment="Center" Margin="10,0,6,0" />
                             <DatePicker x:Name="TrendEndDate" Width="132" Height="28" SelectedDateFormat="Short"
                                         Background="#2A2E34" Foreground="{StaticResource TextPrimary}"
                                         BorderBrush="{StaticResource CardBorder}" />
-                            <Button x:Name="TrendApplyCustomButton" Style="{StaticResource ToolButton}" Content="Apply"
+                            <Button x:Name="TrendApplyCustomButton" Style="{StaticResource ToolButton}" Content="{l:Loc Ui_Apply}"
                                     Margin="8,0,0,0" Padding="12,4" Click="CustomTrendApply_Click" />
                         </StackPanel>
                         <TextBlock x:Name="TrendCustomError" Foreground="{StaticResource Critical}" FontSize="11.5"
@@ -505,7 +507,7 @@
                                                PreviewMouseWheel="TotalWrittenChart_MouseWheel" Focusable="True">
                             <ctl:TotalWrittenChart.ContextMenu>
                                 <ContextMenu>
-                                    <MenuItem Header="Configure chart" Tag="total" Click="ConfigureChart_Click" />
+                                    <MenuItem Header="{l:Loc Ui_ConfigureChart}" Tag="total" Click="ConfigureChart_Click" />
                                 </ContextMenu>
                             </ctl:TotalWrittenChart.ContextMenu>
                         </ctl:TotalWrittenChart>
@@ -521,15 +523,15 @@
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
                             <StackPanel>
-                                <TextBlock Style="{StaticResource H2}" Text="Disk throughput (MB/s)" />
+                                <TextBlock Style="{StaticResource H2}" Text="{l:Loc Ui_DiskThroughputMBS}" />
                                 <TextBlock Style="{StaticResource Caption}" Margin="0,2,0,0"
-                                           Text="Average, median and busiest-minute I/O rate over the selected period" />
+                                           Text="{l:Loc Ui_AverageMedianAndBusiestMinuteIO}" />
                             </StackPanel>
                             <StackPanel Grid.Column="1" Orientation="Horizontal">
-                                <ToggleButton x:Name="TpBtn1h" Style="{StaticResource ToggleTool}" Content="1h" Click="ThroughputRange_Click" />
-                                <ToggleButton x:Name="TpBtn24h" Style="{StaticResource ToggleTool}" Content="24h" Margin="6,0,0,0" Click="ThroughputRange_Click" />
-                                <ToggleButton x:Name="TpBtn7d" Style="{StaticResource ToggleTool}" Content="7d" Margin="6,0,0,0" Click="ThroughputRange_Click" />
-                                <ToggleButton x:Name="TpBtn30d" Style="{StaticResource ToggleTool}" Content="30d" Margin="6,0,0,0" Click="ThroughputRange_Click" />
+                                <ToggleButton x:Name="TpBtn1h" Style="{StaticResource ToggleTool}" Content="{l:Loc Ui_N1h}" Click="ThroughputRange_Click" />
+                                <ToggleButton x:Name="TpBtn24h" Style="{StaticResource ToggleTool}" Content="{l:Loc Ui_N24h}" Margin="6,0,0,0" Click="ThroughputRange_Click" />
+                                <ToggleButton x:Name="TpBtn7d" Style="{StaticResource ToggleTool}" Content="{l:Loc Ui_N7d}" Margin="6,0,0,0" Click="ThroughputRange_Click" />
+                                <ToggleButton x:Name="TpBtn30d" Style="{StaticResource ToggleTool}" Content="{l:Loc Ui_N30d}" Margin="6,0,0,0" Click="ThroughputRange_Click" />
                             </StackPanel>
                         </Grid>
 
@@ -540,26 +542,26 @@
                                 <ColumnDefinition Width="*" />
                             </Grid.ColumnDefinitions>
                             <StackPanel Grid.Column="0">
-                                <TextBlock Text="AVERAGE" Style="{StaticResource Caption}" />
+                                <TextBlock Text="{l:Loc Ui_AVERAGE}" Style="{StaticResource Caption}" />
                                 <TextBlock x:Name="ThroughputAvg" Style="{StaticResource Metric}" Text="-" Margin="0,4,0,0" />
                                 <TextBlock Text="MB/s" Style="{StaticResource Caption}" />
                             </StackPanel>
                             <StackPanel Grid.Column="1">
-                                <TextBlock Text="MEDIAN" Style="{StaticResource Caption}" />
+                                <TextBlock Text="{l:Loc Ui_MEDIAN}" Style="{StaticResource Caption}" />
                                 <TextBlock x:Name="ThroughputMedian" Style="{StaticResource Metric}" Text="-" Margin="0,4,0,0" />
                                 <TextBlock Text="MB/s" Style="{StaticResource Caption}" />
                             </StackPanel>
                             <StackPanel Grid.Column="2">
-                                <TextBlock Text="PEAK" Style="{StaticResource Caption}" />
+                                <TextBlock Text="{l:Loc Ui_PEAK}" Style="{StaticResource Caption}" />
                                 <TextBlock x:Name="ThroughputPeak" Style="{StaticResource Metric}" Text="-" Margin="0,4,0,0" />
-                                <TextBlock Text="MB/s &#183; busiest minute" Style="{StaticResource Caption}" />
+                                <TextBlock Text="{l:Loc Ui_MBSBusiestMinute}" Style="{StaticResource Caption}" />
                             </StackPanel>
                         </Grid>
 
                         <ctl:BarChart x:Name="ThroughputChart" Height="150" Margin="0,16,0,0">
                             <ctl:BarChart.ContextMenu>
                                 <ContextMenu>
-                                    <MenuItem Header="Configure chart" Tag="throughput" Click="ConfigureChart_Click" />
+                                    <MenuItem Header="{l:Loc Ui_ConfigureChart}" Tag="throughput" Click="ConfigureChart_Click" />
                                 </ContextMenu>
                             </ctl:BarChart.ContextMenu>
                         </ctl:BarChart>
@@ -582,12 +584,12 @@
                                     <ColumnDefinition Width="*" />
                                     <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
-                                <TextBlock Style="{StaticResource H2}" Text="Top application write requests" VerticalAlignment="Center" />
+                                <TextBlock Style="{StaticResource H2}" Text="{l:Loc Ui_TopApplicationWriteRequests}" VerticalAlignment="Center" />
                                 <StackPanel Grid.Column="1" Orientation="Horizontal">
-                                    <Button x:Name="ShowAllFilesButton" Content="All files"
+                                    <Button x:Name="ShowAllFilesButton" Content="{l:Loc Ui_AllFiles}"
                                         Style="{StaticResource ToolButton}" Padding="8,3"
-                                        ToolTip="Browse files written across one or more disks"
-                                        AutomationProperties.Name="Browse file activity across disks"
+                                        ToolTip="{l:Loc Ui_BrowseFilesWrittenAcrossOneOrMore}"
+                                        AutomationProperties.Name="{l:Loc Ui_BrowseFileActivityAcrossDisks}"
                                         Click="ShowAllFileTargets_Click" />
                                     <ComboBox x:Name="ProcessRangeSelector" Width="150" Margin="8,0,0,0"
                                           DisplayMemberPath="Label"
@@ -595,7 +597,7 @@
                                 </StackPanel>
                             </Grid>
                             <TextBlock Style="{StaticResource Caption}" TextWrapping="Wrap"
-                                       Text="Logical file-write bytes requested by each process - useful for finding culprits, but not physical disk writes or SSD wear. svchost shows its hosted service when known. Click the info icon to see which files a process wrote."
+                                       Text="{l:Loc Ui_LogicalFileWriteBytesRequestedByEach}"
                                        Margin="0,2,0,10" />
                             <ItemsControl x:Name="ProcessList">
                                 <ItemsControl.ItemTemplate>
@@ -624,7 +626,7 @@
                                             <Button x:Name="ProcessInfoButton" Grid.Column="3" Width="22" Height="22"
                                                     Margin="5,0,-2,0" Padding="0" Background="Transparent"
                                                     BorderThickness="0" Cursor="Hand"
-                                                    ToolTip="Show files written by this process"
+                                                    ToolTip="{l:Loc Ui_ShowFilesWrittenByThisProcess}"
                                                     AutomationProperties.Name="{Binding AutomationName}"
                                                     Click="ProcessInfo_Open">
                                                 <TextBlock Text="&#xE946;" FontFamily="Segoe MDL2 Assets" FontSize="13"
@@ -636,7 +638,7 @@
                                 </ItemsControl.ItemTemplate>
                             </ItemsControl>
                             <TextBlock x:Name="ProcessEmpty" Style="{StaticResource Caption}"
-                                       Text="No significant process writes recorded yet." Visibility="Collapsed" />
+                                       Text="{l:Loc Ui_NoSignificantProcessWritesRecordedYet}" Visibility="Collapsed" />
                         </StackPanel>
                     </Border>
 
@@ -647,7 +649,7 @@
                                     <ColumnDefinition Width="*" />
                                     <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
-                                <TextBlock Style="{StaticResource H2}" Text="Alert center" VerticalAlignment="Center" />
+                                <TextBlock Style="{StaticResource H2}" Text="{l:Loc Ui_AlertCenter}" VerticalAlignment="Center" />
                                 <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
                                     <Border Width="124" Height="28" Margin="0,0,9,0" Background="#15181B"
                                             BorderBrush="{StaticResource CardBorder}" BorderThickness="1" CornerRadius="5">
@@ -664,23 +666,23 @@
                                             <TextBox x:Name="AlertSearchBox" Grid.Column="1" Background="Transparent"
                                                      Foreground="{StaticResource TextPrimary}" CaretBrush="{StaticResource TextPrimary}"
                                                      BorderThickness="0" Padding="0" FontSize="11.5"
-                                                     VerticalContentAlignment="Center" ToolTip="Filter alerts by keyword"
-                                                     AutomationProperties.Name="Filter alerts by keyword" />
+                                                     VerticalContentAlignment="Center" ToolTip="{l:Loc Ui_FilterAlertsByKeyword}"
+                                                     AutomationProperties.Name="{l:Loc Ui_FilterAlertsByKeyword}" />
                                             <Button x:Name="AlertSearchClearButton" Grid.Column="2"
                                                     Style="{StaticResource ToolButton}" Content="&#x2715;"
                                                     FontFamily="Segoe UI" FontSize="10" Padding="0"
                                                     Width="22" Height="22" Background="Transparent" BorderThickness="0"
-                                                    Visibility="Collapsed" ToolTip="Clear alert search"
-                                                    AutomationProperties.Name="Clear alert search"
+                                                    Visibility="Collapsed" ToolTip="{l:Loc Ui_ClearAlertSearch}"
+                                                    AutomationProperties.Name="{l:Loc Ui_ClearAlertSearch}"
                                                     Click="AlertSearchClear_Click" />
                                         </Grid>
                                     </Border>
-                                    <TextBlock Style="{StaticResource Caption}" Text="Last hour" VerticalAlignment="Center"
+                                    <TextBlock Style="{StaticResource Caption}" Text="{l:Loc Ui_LastHour}" VerticalAlignment="Center"
                                                Foreground="{StaticResource TextSecondary}" Margin="0,0,7,0" />
-                                    <Button x:Name="ShowAllAlertsButton" Content="All alerts" Click="ShowAllAlerts_Click"
+                                    <Button x:Name="ShowAllAlertsButton" Content="{l:Loc Ui_AllAlerts}" Click="ShowAllAlerts_Click"
                                             Style="{StaticResource ToolButton}" Padding="7,2" Background="Transparent"
                                             BorderThickness="0" Foreground="{StaticResource Accent}"
-                                            AutomationProperties.Name="All alerts including dismissed" />
+                                            AutomationProperties.Name="{l:Loc Ui_AllAlertsIncludingDismissed}" />
                                 </StackPanel>
                             </Grid>
                             <ItemsControl x:Name="AlertList" Margin="0,10,0,0">
@@ -697,14 +699,14 @@
                                                                            Foreground="{StaticResource Accent}" FontSize="15"
                                                                            Margin="0,0,9,0" VerticalAlignment="Center" />
                                                                 <StackPanel>
-                                                                    <TextBlock Text="Run live SMART scan" FontWeight="SemiBold" />
-                                                                    <TextBlock Text="Read-only drive health check" Style="{StaticResource Caption}" />
+                                                                    <TextBlock Text="{l:Loc Ui_RunLiveSMARTScan}" FontWeight="SemiBold" />
+                                                                    <TextBlock Text="{l:Loc Ui_ReadOnlyDriveHealthCheck}" Style="{StaticResource Caption}" />
                                                                 </StackPanel>
                                                             </StackPanel>
                                                         </MenuItem.Header>
                                                     </MenuItem>
                                                     <Separator Visibility="{Binding SmartActionVisibility}" />
-                                                    <MenuItem Header="Dismiss from Alert center" Click="DismissAlert_Click"
+                                                    <MenuItem Header="{l:Loc Ui_DismissFromAlertCenter}" Click="DismissAlert_Click"
                                                               CommandParameter="{Binding}" />
                                                 </ContextMenu>
                                             </Border.ContextMenu>
@@ -726,21 +728,21 @@
                                                                    TextTrimming="CharacterEllipsis" Margin="0,0,8,0" />
                                                         <TextBlock Grid.Column="1" Text="{Binding TimeText}" VerticalAlignment="Center"
                                                                    Foreground="{StaticResource TextSecondary}" FontSize="11" />
-                                                        <Button Grid.Column="2" Content="Snooze" Style="{StaticResource ToolButton}"
+                                                        <Button Grid.Column="2" Content="{l:Loc Ui_Snooze}" Style="{StaticResource ToolButton}"
                                                             Padding="7,2" Margin="7,-3,0,-3"
                                                             Visibility="{Binding SnoozeVisibility}"
                                                             CommandParameter="{Binding}" Click="SnoozeEnduranceAlert_Click"
-                                                            ToolTip="Temporarily suppress this disk's endurance warning"
-                                                            AutomationProperties.Name="Snooze endurance warning" />
+                                                            ToolTip="{l:Loc Ui_TemporarilySuppressThisDiskSEnduranceWarning}"
+                                                            AutomationProperties.Name="{l:Loc Ui_SnoozeEnduranceWarning}" />
                                                         <Button x:Name="AlertDismissButton" Grid.Column="3"
                                                             Style="{StaticResource AlertDismissButton}" Content="&#x2715;"
-                                                                Margin="6,-3,-4,-3" ToolTip="Dismiss from Alert center"
-                                                                AutomationProperties.Name="Dismiss alert"
+                                                                Margin="6,-3,-4,-3" ToolTip="{l:Loc Ui_DismissFromAlertCenter}"
+                                                                AutomationProperties.Name="{l:Loc Ui_DismissAlert}"
                                                                 CommandParameter="{Binding}" Click="DismissAlert_Click" />
                                                     </Grid>
                                                     <TextBlock Text="{Binding Message}" TextWrapping="Wrap"
                                                                Foreground="{StaticResource TextSecondary}" FontSize="11.5" Margin="0,2,0,0" />
-                                                    <TextBlock Text="Right-click for live SMART scan" Visibility="{Binding SmartActionVisibility}"
+                                                    <TextBlock Text="{l:Loc Ui_RightClickForLiveSMARTScan}" Visibility="{Binding SmartActionVisibility}"
                                                                Foreground="{StaticResource Accent}" FontSize="10.5" Margin="0,5,0,0" />
                                                 </StackPanel>
                                             </Grid>
@@ -749,7 +751,7 @@
                                 </ItemsControl.ItemTemplate>
                             </ItemsControl>
                             <TextBlock x:Name="AlertEmpty" Style="{StaticResource Caption}"
-                                       Text="No visible alerts in the last hour. Dismissed alerts remain available under All alerts." />
+                                       Text="{l:Loc Ui_NoVisibleAlertsInTheLastHour}" />
                         </StackPanel>
                     </Border>
                 </Grid>
@@ -762,15 +764,15 @@
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
-                            <TextBlock Style="{StaticResource H2}" Text="Suspended processes" VerticalAlignment="Center" />
-                            <Button x:Name="ResumeAllSuspendedButton" Grid.Column="1" Content="Resume all"
+                            <TextBlock Style="{StaticResource H2}" Text="{l:Loc Ui_SuspendedProcesses}" VerticalAlignment="Center" />
+                            <Button x:Name="ResumeAllSuspendedButton" Grid.Column="1" Content="{l:Loc Ui_ResumeAll}"
                                     Style="{StaticResource ToolButton}" Padding="9,3" Visibility="Collapsed"
-                                    ToolTip="Resume every process suspended by Disk Activity Monitor"
-                                    AutomationProperties.Name="Resume all suspended processes"
+                                    ToolTip="{l:Loc Ui_ResumeEveryProcessSuspendedByDiskActivity}"
+                                    AutomationProperties.Name="{l:Loc Ui_ResumeAllSuspendedProcesses}"
                                     Click="ResumeAllSuspended_Click" />
                         </Grid>
                         <TextBlock Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,2,0,10"
-                                   Text="Processes Disk Activity Monitor suspended - by an auto-suspend rule or by you from an alert. Each stays listed here until it is resumed; timed suspensions resume themselves when the interval ends." />
+                                   Text="{l:Loc Ui_ProcessesDiskActivityMonitorSuspendedByAn}" />
                         <ItemsControl x:Name="SuspendedProcessList">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
@@ -793,7 +795,7 @@
                                                 <TextBlock Text="{Binding Detail}" Style="{StaticResource Caption}"
                                                            TextWrapping="Wrap" Margin="0,3,0,0" />
                                             </StackPanel>
-                                            <Button Grid.Column="1" Content="Resume" Style="{StaticResource ToolButton}"
+                                            <Button Grid.Column="1" Content="{l:Loc Ui_Resume}" Style="{StaticResource ToolButton}"
                                                     Padding="12,3" Margin="10,0,0,0" VerticalAlignment="Center"
                                                     CommandParameter="{Binding}" Click="ResumeSuspendedProcess_Click"
                                                     AutomationProperties.Name="{Binding ResumeAutomationName}" />
@@ -803,7 +805,7 @@
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
                         <TextBlock x:Name="SuspendedProcessEmpty" Style="{StaticResource Caption}"
-                                   Text="No processes are suspended by Disk Activity Monitor." />
+                                   Text="{l:Loc Ui_NoProcessesAreSuspendedByDiskActivity}" />
                         <TextBlock x:Name="SuspendedProcessStatus" Style="{StaticResource Caption}"
                                    Foreground="{StaticResource Accent}" TextWrapping="Wrap"
                                    Visibility="Collapsed" Margin="0,8,0,0" />
@@ -815,27 +817,27 @@
                 <!-- Auto-suspend rules -->
                 <Border Style="{StaticResource Card}" Margin="0,0,0,14" Tag="auto-suspend">
                     <StackPanel>
-                        <TextBlock Style="{StaticResource H2}" Text="Auto-suspend rules" />
+                        <TextBlock Style="{StaticResource H2}" Text="{l:Loc Ui_AutoSuspendRules}" />
                         <TextBlock Style="{StaticResource Caption}" Margin="0,2,0,12" TextWrapping="Wrap"
-                                   Text="Suspend a process when it writes more than its limit in a rolling hour. New rules ask for confirmation first; tick Auto to suspend without asking." />
+                                   Text="{l:Loc Ui_SuspendAProcessWhenItWritesMore}" />
                         <WrapPanel Margin="0,0,0,10">
                             <StackPanel Margin="0,0,16,8">
-                                <TextBlock Style="{StaticResource FieldLabel}" Text="Add a seen process" />
+                                <TextBlock Style="{StaticResource FieldLabel}" Text="{l:Loc Ui_AddASeenProcess}" />
                                 <StackPanel Orientation="Horizontal">
                                     <ComboBox x:Name="ProcessPickList" Width="200" />
-                                    <Button Content="Add" Style="{StaticResource ToolButton}" Margin="8,0,0,0" Click="AddSeenRule_Click" />
+                                    <Button Content="{l:Loc Ui_Add}" Style="{StaticResource ToolButton}" Margin="8,0,0,0" Click="AddSeenRule_Click" />
                                 </StackPanel>
                             </StackPanel>
                             <StackPanel Margin="0,0,16,8">
-                                <TextBlock Style="{StaticResource FieldLabel}" Text="Or pick an executable on disk" />
-                                <Button Content="Browse for .exe..." Style="{StaticResource ToolButton}" Click="BrowseExe_Click" />
+                                <TextBlock Style="{StaticResource FieldLabel}" Text="{l:Loc Ui_OrPickAnExecutableOnDisk}" />
+                                <Button Content="{l:Loc Ui_BrowseForExe}" Style="{StaticResource ToolButton}" Click="BrowseExe_Click" />
                             </StackPanel>
                             <StackPanel Margin="0,0,16,8">
-                                <TextBlock Style="{StaticResource FieldLabel}" Text="Suspend for (minutes, 0 = until resumed)" />
+                                <TextBlock Style="{StaticResource FieldLabel}" Text="{l:Loc Ui_SuspendForMinutes0UntilResumed}" />
                                 <TextBox x:Name="TxtSuspendMinutes" Width="130" HorizontalAlignment="Left"
                                          Style="{StaticResource DarkTextBox}"
-                                         AutomationProperties.Name="Default suspension minutes"
-                                         ToolTip="Interval pre-selected on suspend notifications. The app resumes the process automatically when it elapses." />
+                                         AutomationProperties.Name="{l:Loc Ui_DefaultSuspensionMinutes}"
+                                         ToolTip="{l:Loc Ui_IntervalPreSelectedOnSuspendNotificationsThe}" />
                             </StackPanel>
                         </WrapPanel>
 
@@ -854,25 +856,25 @@
                                             <TextBlock Grid.Column="0" Text="{Binding ProcessName}" VerticalAlignment="Center"
                                                        TextTrimming="CharacterEllipsis" ToolTip="{Binding ExecutablePath}" />
                                             <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="8,0,0,0">
-                                                <TextBlock Text="limit" Foreground="{StaticResource TextSecondary}" VerticalAlignment="Center" Margin="0,0,6,0" />
+                                                <TextBlock Text="{l:Loc Ui_Limit}" Foreground="{StaticResource TextSecondary}" VerticalAlignment="Center" Margin="0,0,6,0" />
                                                 <TextBox Text="{Binding ThresholdText, Mode=TwoWay}" Width="56" Style="{StaticResource DarkTextBox}" />
                                                 <TextBlock Text="GB/h" Foreground="{StaticResource TextSecondary}" VerticalAlignment="Center" Margin="6,0,0,0" />
                                             </StackPanel>
-                                            <CheckBox Grid.Column="2" Content="Auto (skip prompt)" IsChecked="{Binding IsAuto, Mode=TwoWay}"
+                                            <CheckBox Grid.Column="2" Content="{l:Loc Ui_AutoSkipPrompt}" IsChecked="{Binding IsAuto, Mode=TwoWay}"
                                                       IsEnabled="{Binding CanAuto}"
                                                       Foreground="{StaticResource TextPrimary}" VerticalAlignment="Center" Margin="16,0,0,0" />
-                                            <CheckBox Grid.Column="3" Content="Enabled" IsChecked="{Binding Enabled, Mode=TwoWay}"
+                                            <CheckBox Grid.Column="3" Content="{l:Loc Ui_Enabled}" IsChecked="{Binding Enabled, Mode=TwoWay}"
                                                       Foreground="{StaticResource TextPrimary}" VerticalAlignment="Center" Margin="16,0,0,0" />
                                             <Button Grid.Column="4" Style="{StaticResource DismissButton}" Content="&#x2715;"
-                                                    ToolTip="Remove this rule" VerticalAlignment="Center" Margin="12,0,0,0" Click="RemoveRule_Click" />
+                                                    ToolTip="{l:Loc Ui_RemoveThisRule}" VerticalAlignment="Center" Margin="12,0,0,0" Click="RemoveRule_Click" />
                                         </Grid>
                                     </Border>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
-                        <TextBlock x:Name="SuspendRuleEmpty" Style="{StaticResource Caption}" Text="No auto-suspend rules yet." />
+                        <TextBlock x:Name="SuspendRuleEmpty" Style="{StaticResource Caption}" Text="{l:Loc Ui_NoAutoSuspendRulesYet}" />
 
-                        <TextBlock x:Name="SuspendedHeader" Style="{StaticResource FieldLabel}" Text="Currently suspended"
+                        <TextBlock x:Name="SuspendedHeader" Style="{StaticResource FieldLabel}" Text="{l:Loc Ui_CurrentlySuspended}"
                                    Margin="0,14,0,4" Visibility="Collapsed" />
                         <ItemsControl x:Name="SuspendedList">
                             <ItemsControl.ItemTemplate>
@@ -884,7 +886,7 @@
                                                 <ColumnDefinition Width="Auto" />
                                             </Grid.ColumnDefinitions>
                                             <TextBlock Grid.Column="0" VerticalAlignment="Center" Text="{Binding Display}" />
-                                            <Button Grid.Column="1" Content="Resume" Style="{StaticResource ToolButton}" Click="ResumeProc_Click" />
+                                            <Button Grid.Column="1" Content="{l:Loc Ui_Resume}" Style="{StaticResource ToolButton}" Click="ResumeProc_Click" />
                                         </Grid>
                                     </Border>
                                 </DataTemplate>
@@ -892,7 +894,7 @@
                         </ItemsControl>
 
                         <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
-                            <Button Content="Save rules" Style="{StaticResource ToolButton}" Click="SaveRules_Click" />
+                            <Button Content="{l:Loc Ui_SaveRules}" Style="{StaticResource ToolButton}" Click="SaveRules_Click" />
                             <TextBlock x:Name="SuspendStatus" Style="{StaticResource Caption}" VerticalAlignment="Center" Margin="12,0,0,0" />
                         </StackPanel>
                     </StackPanel>
@@ -901,66 +903,78 @@
                 <!-- Settings -->
                 <Border Style="{StaticResource Card}" Margin="0,0,0,4" Tag="settings">
                     <StackPanel>
-                        <TextBlock Style="{StaticResource H2}" Text="Settings &amp; thresholds" />
+                        <TextBlock Style="{StaticResource H2}" Text="{l:Loc Ui_SettingsThresholds}" />
                         <TextBlock Style="{StaticResource Caption}" Margin="0,2,0,12" TextWrapping="Wrap"
-                                   Text="Sizes use decimal units, like drive capacities and TBW ratings (1 GB = 1,000,000,000 bytes); the live-tail limits are KiB (1,024 bytes). Controller-error thresholds are Windows event counts." />
+                                   Text="{l:Loc Ui_SizesUseDecimalUnitsLikeDriveCapacities}" />
+                        <!-- Language: applies and saves as soon as it is picked, independent of Save settings. -->
                         <Border Style="{StaticResource SettingsSection}">
                             <StackPanel>
-                                <TextBlock Style="{StaticResource H2}" Text="Write activity alerts" />
+                                <TextBlock Style="{StaticResource H2}" Text="{l:Loc Language_Title}" />
+                                <TextBlock Style="{StaticResource Caption}" Margin="0,3,0,10" TextWrapping="Wrap"
+                                           Text="{l:Loc Language_Description}" />
+                                <ComboBox x:Name="LanguageSelector" Width="380" HorizontalAlignment="Left"
+                                          DisplayMemberPath="Display"
+                                          AutomationProperties.Name="{l:Loc Language_Title}"
+                                          SelectionChanged="LanguageSelector_SelectionChanged" />
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource SettingsSection}">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource H2}" Text="{l:Loc Ui_WriteActivityAlerts}" />
                                 <TextBlock Style="{StaticResource Caption}" Margin="0,3,0,12" TextWrapping="Wrap"
-                                           Text="Physical-drive and process thresholds. Set a write-volume threshold to 0 to disable that rule." />
+                                           Text="{l:Loc Ui_PhysicalDriveAndProcessThresholdsSetA}" />
                                 <UniformGrid Columns="3">
                                     <StackPanel Style="{StaticResource SettingsField}">
-                                        <TextBlock Style="{StaticResource FieldLabel}" Text="SSD warning · rolling hour" />
+                                        <TextBlock Style="{StaticResource FieldLabel}" Text="{l:Loc Ui_SSDWarningRollingHour}" />
                                         <DockPanel LastChildFill="False">
                                             <TextBox x:Name="TxtWarnHour" Style="{StaticResource DarkTextBox}" />
                                             <TextBlock Text="GB" Style="{StaticResource Caption}" Margin="8,0,0,0" VerticalAlignment="Center" />
                                         </DockPanel>
                                     </StackPanel>
                                     <StackPanel Style="{StaticResource SettingsField}">
-                                        <TextBlock Style="{StaticResource FieldLabel}" Text="SSD warning · rolling day" />
+                                        <TextBlock Style="{StaticResource FieldLabel}" Text="{l:Loc Ui_SSDWarningRollingDay}" />
                                         <DockPanel LastChildFill="False">
                                             <TextBox x:Name="TxtWarnDay" Style="{StaticResource DarkTextBox}" />
                                             <TextBlock Text="GB" Style="{StaticResource Caption}" Margin="8,0,0,0" VerticalAlignment="Center" />
                                         </DockPanel>
                                     </StackPanel>
                                     <StackPanel Style="{StaticResource SettingsField}">
-                                        <TextBlock Style="{StaticResource FieldLabel}" Text="SSD critical · rolling day" />
+                                        <TextBlock Style="{StaticResource FieldLabel}" Text="{l:Loc Ui_SSDCriticalRollingDay}" />
                                         <DockPanel LastChildFill="False">
                                             <TextBox x:Name="TxtCritDay" Style="{StaticResource DarkTextBox}" />
                                             <TextBlock Text="GB" Style="{StaticResource Caption}" Margin="8,0,0,0" VerticalAlignment="Center" />
                                         </DockPanel>
                                     </StackPanel>
                                     <StackPanel Style="{StaticResource SettingsField}">
-                                        <TextBlock Style="{StaticResource FieldLabel}" Text="One process · rolling hour" />
+                                        <TextBlock Style="{StaticResource FieldLabel}" Text="{l:Loc Ui_OneProcessRollingHour}" />
                                         <DockPanel LastChildFill="False">
                                             <TextBox x:Name="TxtProcHour" Style="{StaticResource DarkTextBox}" />
                                             <TextBlock Text="GB" Style="{StaticResource Caption}" Margin="8,0,0,0" VerticalAlignment="Center" />
                                         </DockPanel>
                                     </StackPanel>
                                     <StackPanel Style="{StaticResource SettingsField}">
-                                        <TextBlock Style="{StaticResource FieldLabel}" Text="All processes · rolling hour" />
+                                        <TextBlock Style="{StaticResource FieldLabel}" Text="{l:Loc Ui_AllProcessesRollingHour}" />
                                         <DockPanel LastChildFill="False">
                                             <TextBox x:Name="TxtAllProcHour" Style="{StaticResource DarkTextBox}" />
                                             <TextBlock Text="GB" Style="{StaticResource Caption}" Margin="8,0,0,0" VerticalAlignment="Center" />
                                         </DockPanel>
                                     </StackPanel>
                                     <StackPanel Style="{StaticResource SettingsField}">
-                                        <TextBlock Style="{StaticResource FieldLabel}" Text="Repeat alert after" />
+                                        <TextBlock Style="{StaticResource FieldLabel}" Text="{l:Loc Ui_RepeatAlertAfter}" />
                                         <DockPanel LastChildFill="False">
                                             <TextBox x:Name="TxtCooldown" Style="{StaticResource DarkTextBox}" />
-                                            <TextBlock Text="min" Style="{StaticResource Caption}" Margin="8,0,0,0" VerticalAlignment="Center" />
+                                            <TextBlock Text="{l:Loc Ui_Min}" Style="{StaticResource Caption}" Margin="8,0,0,0" VerticalAlignment="Center" />
                                         </DockPanel>
                                     </StackPanel>
                                 </UniformGrid>
-                                <CheckBox x:Name="ChkNotify" Content="Show Windows desktop notifications"
+                                <CheckBox x:Name="ChkNotify" Content="{l:Loc Ui_ShowWindowsDesktopNotifications}"
                                           Foreground="{StaticResource TextPrimary}" Margin="0,2,0,0" />
                                 <StackPanel Margin="0,14,0,0">
-                                    <TextBlock Style="{StaticResource FieldLabel}" Text="Drive shown in the tray icon tooltip" />
+                                    <TextBlock Style="{StaticResource FieldLabel}" Text="{l:Loc Ui_DriveShownInTheTrayIconTooltip}" />
                                     <ComboBox x:Name="TrayDiskSelector" Width="380" HorizontalAlignment="Left"
                                               DisplayMemberPath="Display"
-                                              AutomationProperties.Name="Drive shown in the tray icon tooltip"
-                                              ToolTip="Automatic shows the SSD that holds Windows. A chosen drive that is not connected falls back to Automatic." />
+                                              AutomationProperties.Name="{l:Loc Ui_DriveShownInTheTrayIconTooltip}"
+                                              ToolTip="{l:Loc Ui_AutomaticShowsTheSSDThatHoldsWindows}" />
                                 </StackPanel>
                             </StackPanel>
                         </Border>
@@ -973,51 +987,51 @@
                                         <ColumnDefinition Width="Auto" />
                                     </Grid.ColumnDefinitions>
                                     <StackPanel>
-                                        <TextBlock Style="{StaticResource H2}" Text="Drive endurance alerts" />
+                                        <TextBlock Style="{StaticResource H2}" Text="{l:Loc Ui_DriveEnduranceAlerts}" />
                                         <TextBlock x:Name="EnduranceAlertScopeText" Style="{StaticResource Caption}"
                                                    Margin="0,3,0,0" TextWrapping="Wrap" />
                                     </StackPanel>
                                     <CheckBox x:Name="ChkEnduranceAlertOverride" Grid.Column="1"
-                                              Content="Override defaults for this disk"
+                                              Content="{l:Loc Ui_OverrideDefaultsForThisDisk}"
                                               Foreground="{StaticResource TextPrimary}" VerticalAlignment="Center"
                                               Checked="EnduranceAlertOverride_Changed"
                                               Unchecked="EnduranceAlertOverride_Changed" />
                                 </Grid>
                                 <UniformGrid Columns="2" Margin="0,14,0,0">
                                     <StackPanel Style="{StaticResource SettingsField}">
-                                        <CheckBox x:Name="ChkEnduranceLife" Content="Projected time to the endurance limit falls below"
+                                        <CheckBox x:Name="ChkEnduranceLife" Content="{l:Loc Ui_ProjectedTimeToTheEnduranceLimitFalls}"
                                                   Foreground="{StaticResource TextPrimary}" />
                                         <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
                                             <TextBox x:Name="TxtEnduranceLifeValue" Style="{StaticResource DarkTextBox}" />
                                             <ComboBox x:Name="EnduranceLifeUnitSelector" Width="120" Margin="8,0,0,0">
-                                                <ComboBoxItem Content="days" Tag="Days" />
-                                                <ComboBoxItem Content="months" Tag="Months" />
-                                                <ComboBoxItem Content="years" Tag="Years" />
+                                                <ComboBoxItem Content="{l:Loc Ui_Days}" Tag="Days" />
+                                                <ComboBoxItem Content="{l:Loc Ui_Months}" Tag="Months" />
+                                                <ComboBoxItem Content="{l:Loc Ui_Years}" Tag="Years" />
                                             </ComboBox>
                                         </StackPanel>
                                     </StackPanel>
                                     <StackPanel Style="{StaticResource SettingsField}">
-                                        <CheckBox x:Name="ChkEndurancePercent" Content="SMART-reported endurance remaining falls below"
+                                        <CheckBox x:Name="ChkEndurancePercent" Content="{l:Loc Ui_SMARTReportedEnduranceRemainingFallsBelow}"
                                                   Foreground="{StaticResource TextPrimary}" />
                                         <DockPanel LastChildFill="False" Margin="0,8,0,0">
                                             <TextBox x:Name="TxtEnduranceRemainingPercent" Style="{StaticResource DarkTextBox}" />
-                                            <TextBlock Text="% remaining" Style="{StaticResource Caption}"
+                                            <TextBlock Text="{l:Loc Ui_Remaining}" Style="{StaticResource Caption}"
                                                        Margin="8,0,0,0" VerticalAlignment="Center" />
                                         </DockPanel>
                                     </StackPanel>
                                     <StackPanel Style="{StaticResource SettingsField}">
-                                        <CheckBox x:Name="ChkEnduranceTbw" Content="Lifetime writes reach"
+                                        <CheckBox x:Name="ChkEnduranceTbw" Content="{l:Loc Ui_LifetimeWritesReach}"
                                                   Foreground="{StaticResource TextPrimary}" />
                                         <DockPanel LastChildFill="False" Margin="0,8,0,0">
                                             <TextBox x:Name="TxtEnduranceTbwPercent" Style="{StaticResource DarkTextBox}"
-                                                     ToolTip="1 to 1000% of the TBW rating's lower bound." />
-                                            <TextBlock Text="% of the TBW rating" Style="{StaticResource Caption}"
+                                                     ToolTip="{l:Loc Ui_N1To1000OfTheTBWRating}" />
+                                            <TextBlock Text="{l:Loc Ui_OfTheTBWRating}" Style="{StaticResource Caption}"
                                                        Margin="8,0,0,0" VerticalAlignment="Center" />
                                         </DockPanel>
                                     </StackPanel>
                                 </UniformGrid>
                                 <TextBlock Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,0,0,8"
-                                           Text="SMART wear is the drive's own measurement and is used whenever the drive reports it. The lifetime-writes check uses this drive's configured TBW rating, and uses the assumed default range only when the drive reports no SMART wear. The endurance limit for projections is the configured rating; otherwise 100% SMART wear when it can be extrapolated (wear above 0% with a lifetime-write counter, or wear already at 100%); otherwise the assumed default range." />
+                                           Text="{l:Loc Ui_SMARTWearIsTheDriveSOwn}" />
                                 <TextBlock x:Name="EnduranceAlertInheritanceText" Style="{StaticResource Caption}"
                                            TextWrapping="Wrap" Margin="0,0,0,2" />
                             </StackPanel>
@@ -1025,45 +1039,45 @@
 
                         <Border Style="{StaticResource SettingsSection}">
                             <StackPanel>
-                                <TextBlock Style="{StaticResource H2}" Text="Collection and controller health" />
+                                <TextBlock Style="{StaticResource H2}" Text="{l:Loc Ui_CollectionAndControllerHealth}" />
                                 <UniformGrid Columns="3" Margin="0,12,0,0">
                                     <StackPanel Style="{StaticResource SettingsField}">
-                                        <TextBlock Style="{StaticResource FieldLabel}" Text="Counter sample interval" />
-                                        <DockPanel LastChildFill="False"><TextBox x:Name="TxtInterval" Style="{StaticResource DarkTextBox}" /><TextBlock Text="sec" Style="{StaticResource Caption}" Margin="8,0,0,0" VerticalAlignment="Center" /></DockPanel>
+                                        <TextBlock Style="{StaticResource FieldLabel}" Text="{l:Loc Ui_CounterSampleInterval}" />
+                                        <DockPanel LastChildFill="False"><TextBox x:Name="TxtInterval" Style="{StaticResource DarkTextBox}" /><TextBlock Text="{l:Loc Ui_Sec}" Style="{StaticResource Caption}" Margin="8,0,0,0" VerticalAlignment="Center" /></DockPanel>
                                     </StackPanel>
                                     <StackPanel Style="{StaticResource SettingsField}">
-                                        <TextBlock Style="{StaticResource FieldLabel}" Text="Dashboard refresh" />
-                                        <DockPanel LastChildFill="False"><TextBox x:Name="TxtRefresh" Style="{StaticResource DarkTextBox}" /><TextBlock Text="sec" Style="{StaticResource Caption}" Margin="8,0,0,0" VerticalAlignment="Center" /></DockPanel>
+                                        <TextBlock Style="{StaticResource FieldLabel}" Text="{l:Loc Ui_DashboardRefresh}" />
+                                        <DockPanel LastChildFill="False"><TextBox x:Name="TxtRefresh" Style="{StaticResource DarkTextBox}" /><TextBlock Text="{l:Loc Ui_Sec}" Style="{StaticResource Caption}" Margin="8,0,0,0" VerticalAlignment="Center" /></DockPanel>
                                     </StackPanel>
                                     <StackPanel Style="{StaticResource SettingsField}">
-                                        <TextBlock Style="{StaticResource FieldLabel}" Text="Live graph history" />
-                                        <DockPanel LastChildFill="False"><TextBox x:Name="TxtLiveGraphRetention" Style="{StaticResource DarkTextBox}" /><TextBlock Text="min" Style="{StaticResource Caption}" Margin="8,0,0,0" VerticalAlignment="Center" /></DockPanel>
+                                        <TextBlock Style="{StaticResource FieldLabel}" Text="{l:Loc Ui_LiveGraphHistory}" />
+                                        <DockPanel LastChildFill="False"><TextBox x:Name="TxtLiveGraphRetention" Style="{StaticResource DarkTextBox}" /><TextBlock Text="{l:Loc Ui_Min}" Style="{StaticResource Caption}" Margin="8,0,0,0" VerticalAlignment="Center" /></DockPanel>
                                     </StackPanel>
                                     <StackPanel Style="{StaticResource SettingsField}">
-                                        <TextBlock Style="{StaticResource FieldLabel}" Text="High coverage requirement" />
-                                        <DockPanel LastChildFill="False"><TextBox x:Name="TxtHighCoveragePercent" Style="{StaticResource DarkTextBox}" ToolTip="Calendar-rate and endurance projections require this monitoring coverage." /><TextBlock Text="%" Style="{StaticResource Caption}" Margin="8,0,0,0" VerticalAlignment="Center" /></DockPanel>
+                                        <TextBlock Style="{StaticResource FieldLabel}" Text="{l:Loc Ui_HighCoverageRequirement}" />
+                                        <DockPanel LastChildFill="False"><TextBox x:Name="TxtHighCoveragePercent" Style="{StaticResource DarkTextBox}" ToolTip="{l:Loc Ui_CalendarRateAndEnduranceProjectionsRequireThis}" /><TextBlock Text="%" Style="{StaticResource Caption}" Margin="8,0,0,0" VerticalAlignment="Center" /></DockPanel>
                                     </StackPanel>
                                     <StackPanel Style="{StaticResource SettingsField}">
-                                        <TextBlock Style="{StaticResource FieldLabel}" Text="Endurance coverage window (1-365)" />
-                                        <DockPanel LastChildFill="False"><TextBox x:Name="TxtEnduranceCoverageWindowDays" Style="{StaticResource DarkTextBox}" ToolTip="Rolling history window used to validate endurance projections." /><TextBlock Text="days" Style="{StaticResource Caption}" Margin="8,0,0,0" VerticalAlignment="Center" /></DockPanel>
+                                        <TextBlock Style="{StaticResource FieldLabel}" Text="{l:Loc Ui_EnduranceCoverageWindow1365}" />
+                                        <DockPanel LastChildFill="False"><TextBox x:Name="TxtEnduranceCoverageWindowDays" Style="{StaticResource DarkTextBox}" ToolTip="{l:Loc Ui_RollingHistoryWindowUsedToValidateEndurance}" /><TextBlock Text="{l:Loc Ui_Days}" Style="{StaticResource Caption}" Margin="8,0,0,0" VerticalAlignment="Center" /></DockPanel>
                                     </StackPanel>
                                     <StackPanel Style="{StaticResource SettingsField}">
-                                        <TextBlock Style="{StaticResource FieldLabel}" Text="Controller event window" />
-                                        <DockPanel LastChildFill="False"><TextBox x:Name="TxtControllerWindow" Style="{StaticResource DarkTextBox}" /><TextBlock Text="days" Style="{StaticResource Caption}" Margin="8,0,0,0" VerticalAlignment="Center" /></DockPanel>
+                                        <TextBlock Style="{StaticResource FieldLabel}" Text="{l:Loc Ui_ControllerEventWindow}" />
+                                        <DockPanel LastChildFill="False"><TextBox x:Name="TxtControllerWindow" Style="{StaticResource DarkTextBox}" /><TextBlock Text="{l:Loc Ui_Days}" Style="{StaticResource Caption}" Margin="8,0,0,0" VerticalAlignment="Center" /></DockPanel>
                                     </StackPanel>
                                     <StackPanel Style="{StaticResource SettingsField}">
-                                        <TextBlock Style="{StaticResource FieldLabel}" Text="Controller warning / critical" />
+                                        <TextBlock Style="{StaticResource FieldLabel}" Text="{l:Loc Ui_ControllerWarningCritical}" />
                                         <StackPanel Orientation="Horizontal"><TextBox x:Name="TxtControllerWarn" Style="{StaticResource DarkTextBox}" Width="72" /><TextBlock Text="/" Margin="8,0" VerticalAlignment="Center" Foreground="{StaticResource TextSecondary}" /><TextBox x:Name="TxtControllerCritical" Style="{StaticResource DarkTextBox}" Width="72" /></StackPanel>
                                     </StackPanel>
                                 </UniformGrid>
-                                <CheckBox x:Name="ChkControllerErrors" Content="Monitor Windows Disk event 11 controller errors"
+                                <CheckBox x:Name="ChkControllerErrors" Content="{l:Loc Ui_MonitorWindowsDiskEvent11ControllerErrors}"
                                           Foreground="{StaticResource TextPrimary}" />
                             </StackPanel>
                         </Border>
 
                         <Border x:Name="TbwSettingsSection" Style="{StaticResource SettingsSection}">
                             <StackPanel>
-                                <TextBlock Style="{StaticResource H2}" Text="Per-drive TBW rating" />
+                                <TextBlock Style="{StaticResource H2}" Text="{l:Loc Ui_PerDriveTBWRating}" />
                                 <TextBlock x:Name="TbwLabel" Style="{StaticResource Caption}" Margin="0,3,0,12" />
                                 <Grid>
                                     <Grid.ColumnDefinitions>
@@ -1072,18 +1086,18 @@
                                         <ColumnDefinition Width="Auto" />
                                     </Grid.ColumnDefinitions>
                                     <StackPanel>
-                                        <RadioButton x:Name="RadTbwSingle" GroupName="TbwRatingMode" Content="Single rating"
+                                        <RadioButton x:Name="RadTbwSingle" GroupName="TbwRatingMode" Content="{l:Loc Ui_SingleRating}"
                                                      Foreground="{StaticResource TextPrimary}" Checked="TbwMode_Checked" />
-                                        <RadioButton x:Name="RadTbwRange" GroupName="TbwRatingMode" Content="Rating range"
+                                        <RadioButton x:Name="RadTbwRange" GroupName="TbwRatingMode" Content="{l:Loc Ui_RatingRange}"
                                                      Foreground="{StaticResource TextPrimary}" Margin="0,8,0,0"
                                                      Checked="TbwMode_Checked" />
                                     </StackPanel>
                                     <StackPanel x:Name="TbwLowerPanel" Grid.Column="1" Margin="28,0,0,0">
-                                        <TextBlock x:Name="TbwLowerLabel" Style="{StaticResource FieldLabel}" Text="TBW rating" />
+                                        <TextBlock x:Name="TbwLowerLabel" Style="{StaticResource FieldLabel}" Text="{l:Loc Ui_TBWRating}" />
                                         <DockPanel LastChildFill="False"><TextBox x:Name="TxtTbw" Style="{StaticResource DarkTextBox}" /><TextBlock Text="TB" Style="{StaticResource Caption}" Margin="8,0,0,0" VerticalAlignment="Center" /></DockPanel>
                                     </StackPanel>
                                     <StackPanel x:Name="TbwUpperPanel" Grid.Column="2" Margin="28,0,0,0" Visibility="Collapsed">
-                                        <TextBlock Style="{StaticResource FieldLabel}" Text="Maximum TBW" />
+                                        <TextBlock Style="{StaticResource FieldLabel}" Text="{l:Loc Ui_MaximumTBW}" />
                                         <DockPanel LastChildFill="False"><TextBox x:Name="TxtTbwUpper" Style="{StaticResource DarkTextBox}" /><TextBlock Text="TB" Style="{StaticResource Caption}" Margin="8,0,0,0" VerticalAlignment="Center" /></DockPanel>
                                     </StackPanel>
                                 </Grid>
@@ -1094,28 +1108,28 @@
                         <Border Style="{StaticResource SettingsSection}">
                             <StackPanel>
                                 <CheckBox x:Name="ChkTrackFileTargets" Foreground="{StaticResource TextPrimary}"
-                                          Content="Record which files each process writes" />
+                                          Content="{l:Loc Ui_RecordWhichFilesEachProcessWrites}" />
                                 <TextBlock Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,5,0,0"
-                                           Text="Lets you click a process in the dashboard to see the individual files behind its writes - the only way to explain the kernel &quot;System&quot; process, which writes on behalf of the whole machine. Needs the ETW collector (the installed service)." />
+                                           Text="{l:Loc Ui_LetsYouClickAProcessInThe}" />
                                 <WrapPanel Margin="0,10,0,0">
                                     <StackPanel Margin="0,0,24,10">
-                                        <TextBlock Style="{StaticResource FieldLabel}" Text="Files kept per process / minute" />
+                                        <TextBlock Style="{StaticResource FieldLabel}" Text="{l:Loc Ui_FilesKeptPerProcessMinute}" />
                                         <TextBox x:Name="TxtFileTargetsPerProcess" Width="150" Style="{StaticResource DarkTextBox}" />
                                     </StackPanel>
                                     <StackPanel Margin="0,0,24,10">
-                                        <TextBlock Style="{StaticResource FieldLabel}" Text="Minimum per file (KB/min)" />
+                                        <TextBlock Style="{StaticResource FieldLabel}" Text="{l:Loc Ui_MinimumPerFileKBMin}" />
                                         <TextBox x:Name="TxtFileTargetMinKb" Width="150" Style="{StaticResource DarkTextBox}" />
                                     </StackPanel>
                                     <StackPanel Margin="0,0,24,10">
-                                        <TextBlock Style="{StaticResource FieldLabel}" Text="File history (days)" />
+                                        <TextBlock Style="{StaticResource FieldLabel}" Text="{l:Loc Ui_FileHistoryDays}" />
                                         <TextBox x:Name="TxtFileTargetRetention" Width="120" Style="{StaticResource DarkTextBox}" />
                                     </StackPanel>
                                     <StackPanel Margin="0,0,24,10">
-                                        <TextBlock Style="{StaticResource FieldLabel}" Text="Files tracked in memory" />
+                                        <TextBlock Style="{StaticResource FieldLabel}" Text="{l:Loc Ui_FilesTrackedInMemory}" />
                                         <TextBox x:Name="TxtFileTargetTrackingLimit" Width="150" Style="{StaticResource DarkTextBox}" />
                                     </StackPanel>
                                     <StackPanel Margin="0,0,24,10">
-                                        <TextBlock Style="{StaticResource FieldLabel}" Text="Rows loaded per page (25-1000)" />
+                                        <TextBlock Style="{StaticResource FieldLabel}" Text="{l:Loc Ui_RowsLoadedPerPage251000}" />
                                         <TextBox x:Name="TxtFileTargetPageSize" Width="150" Style="{StaticResource DarkTextBox}" />
                                     </StackPanel>
                                 </WrapPanel>
@@ -1125,24 +1139,24 @@
                         <!-- Database growth: warn before the monitoring history fills the disk -->
                         <Border Style="{StaticResource SettingsSection}">
                             <StackPanel>
-                                <TextBlock Text="Database size" FontWeight="SemiBold" />
+                                <TextBlock Text="{l:Loc Ui_DatabaseSize}" FontWeight="SemiBold" />
                                 <TextBlock Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,5,0,0"
-                                           Text="Disk Activity Monitor warns you when its own database grows past this size and offers to compact it. Compaction rebuilds the file and returns space freed by expired history without losing data. When the window is minimised or in the tray, the warning arrives as a Windows notification." />
+                                           Text="{l:Loc Ui_DiskActivityMonitorWarnsYouWhenIts}" />
                                 <WrapPanel Margin="0,10,0,0">
                                     <StackPanel Margin="0,0,24,10">
-                                        <TextBlock Style="{StaticResource FieldLabel}" Text="Warn above (GB)" />
+                                        <TextBlock Style="{StaticResource FieldLabel}" Text="{l:Loc Ui_WarnAboveGB}" />
                                         <TextBox x:Name="TxtDatabaseSizeWarnGb" Width="120" Style="{StaticResource DarkTextBox}"
-                                                 ToolTip="Set to 0 to disable the database size warning entirely." />
+                                                 ToolTip="{l:Loc Ui_SetTo0ToDisableTheDatabase}" />
                                     </StackPanel>
                                     <StackPanel Margin="0,0,24,10">
-                                        <TextBlock Style="{StaticResource FieldLabel}" Text="Repeat warning after (hours)" />
+                                        <TextBlock Style="{StaticResource FieldLabel}" Text="{l:Loc Ui_RepeatWarningAfterHours}" />
                                         <TextBox x:Name="TxtDatabaseSizeCooldown" Width="150" Style="{StaticResource DarkTextBox}" />
                                     </StackPanel>
                                     <StackPanel Margin="0,0,24,10" VerticalAlignment="Bottom">
                                         <TextBlock x:Name="TxtDatabaseSizeCurrent" Style="{StaticResource Caption}"
                                                    Margin="0,0,0,6" />
-                                        <Button Content="Compact database now" Style="{StaticResource ToolButton}"
-                                                AutomationProperties.Name="Compact the monitoring database now"
+                                        <Button Content="{l:Loc Ui_CompactDatabaseNow}" Style="{StaticResource ToolButton}"
+                                                AutomationProperties.Name="{l:Loc Ui_CompactTheMonitoringDatabaseNow}"
                                                 Click="DatabaseCompactFromSettings_Click" />
                                     </StackPanel>
                                 </WrapPanel>
@@ -1152,36 +1166,36 @@
                         <!-- Live tail: which files the eye icon will open as text -->
                         <Border Style="{StaticResource SettingsSection}">
                             <StackPanel>
-                                <TextBlock Text="Live file tail" FontWeight="SemiBold" />
+                                <TextBlock Text="{l:Loc Ui_LiveFileTail}" FontWeight="SemiBold" />
                                 <TextBlock Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,5,0,0"
-                                           Text="The eye icon in a per-file breakdown streams a file's new lines as they are written. Files whose extension appears below are treated as binary and are never opened as text. Separate entries with semicolons." />
+                                           Text="{l:Loc Ui_TheEyeIconInAPerFile}" />
                                 <TextBox x:Name="TxtBinaryExtensions" Style="{StaticResource DarkTextBox}"
                                          Margin="0,10,0,0" Width="Auto" HorizontalAlignment="Stretch"
                                          AcceptsReturn="True" TextWrapping="Wrap" MinHeight="64" MaxHeight="120"
                                          VerticalScrollBarVisibility="Auto"
-                                         AutomationProperties.Name="Binary file extensions excluded from live tail" />
+                                         AutomationProperties.Name="{l:Loc Ui_BinaryFileExtensionsExcludedFromLiveTail}" />
                                 <WrapPanel Margin="0,10,0,0">
                                     <StackPanel Margin="0,0,24,10">
-                                        <TextBlock Style="{StaticResource FieldLabel}" Text="Lines shown on open" />
+                                        <TextBlock Style="{StaticResource FieldLabel}" Text="{l:Loc Ui_LinesShownOnOpen}" />
                                         <TextBox x:Name="TxtTailInitialLines" Width="130" Style="{StaticResource DarkTextBox}" />
                                     </StackPanel>
                                     <StackPanel Margin="0,0,24,10">
-                                        <TextBlock Style="{StaticResource FieldLabel}" Text="Maximum lines buffered" />
+                                        <TextBlock Style="{StaticResource FieldLabel}" Text="{l:Loc Ui_MaximumLinesBuffered}" />
                                         <TextBox x:Name="TxtTailMaxLines" Width="150" Style="{StaticResource DarkTextBox}" />
                                     </StackPanel>
                                     <StackPanel Margin="0,0,24,10">
-                                        <TextBlock Style="{StaticResource FieldLabel}" Text="Maximum decoded per poll (KiB)" />
+                                        <TextBlock Style="{StaticResource FieldLabel}" Text="{l:Loc Ui_MaximumDecodedPerPollKiB}" />
                                         <TextBox x:Name="TxtTailMaxReadKb" Width="180" Style="{StaticResource DarkTextBox}"
-                                                 ToolTip="Bounds memory and UI work per read. Total file size does not need to be limited because tailing seeks to the end." />
+                                                 ToolTip="{l:Loc Ui_BoundsMemoryAndUIWorkPerRead}" />
                                     </StackPanel>
                                     <StackPanel Margin="0,0,24,10">
-                                        <TextBlock Style="{StaticResource FieldLabel}" Text="Maximum displayed text (KiB)" />
+                                        <TextBlock Style="{StaticResource FieldLabel}" Text="{l:Loc Ui_MaximumDisplayedTextKiB}" />
                                         <TextBox x:Name="TxtTailMaxBufferKb" Width="180" Style="{StaticResource DarkTextBox}"
-                                                 ToolTip="Bounds retained decoded text even when a file contains extremely long minified lines." />
+                                                 ToolTip="{l:Loc Ui_BoundsRetainedDecodedTextEvenWhenA}" />
                                     </StackPanel>
                                     <StackPanel Margin="0,0,24,10" VerticalAlignment="Bottom">
-                                        <Button Content="Restore default extensions" Style="{StaticResource ToolButton}"
-                                                AutomationProperties.Name="Restore the default binary extension list"
+                                        <Button Content="{l:Loc Ui_RestoreDefaultExtensions}" Style="{StaticResource ToolButton}"
+                                                AutomationProperties.Name="{l:Loc Ui_RestoreTheDefaultBinaryExtensionList}"
                                                 Click="RestoreBinaryExtensions_Click" />
                                     </StackPanel>
                                 </WrapPanel>
@@ -1192,40 +1206,40 @@
                         <Border Style="{StaticResource SettingsSection}">
                             <StackPanel>
                                 <CheckBox x:Name="ChkTbwLookup" Foreground="{StaticResource TextPrimary}"
-                                          Content="Search the web for each SSD's rated TBW on startup" />
+                                          Content="{l:Loc Ui_SearchTheWebForEachSSDS}" />
                                 <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
-                                    <TextBlock Style="{StaticResource FieldLabel}" Text="Evidence analysis" Margin="0,0,14,0" />
+                                    <TextBlock Style="{StaticResource FieldLabel}" Text="{l:Loc Ui_EvidenceAnalysis}" Margin="0,0,14,0" />
                                     <RadioButton x:Name="RadTbwLookupFoundry" GroupName="TbwLookupMode"
-                                            Content="Foundry Local verification" Foreground="{StaticResource TextPrimary}"
+                                            Content="{l:Loc Ui_FoundryLocalVerification}" Foreground="{StaticResource TextPrimary}"
                                             Checked="TbwLookupMethod_Checked" />
                                     <RadioButton x:Name="RadTbwLookupSerperOnly" GroupName="TbwLookupMode"
-                                                 Content="Serper-only evidence parsing" Foreground="{StaticResource TextPrimary}"
+                                                 Content="{l:Loc Ui_SerperOnlyEvidenceParsing}" Foreground="{StaticResource TextPrimary}"
                                             Margin="18,0,0,0" Checked="TbwLookupMethod_Checked" />
                                 </StackPanel>
                                     <TextBlock x:Name="TbwLookupMethodHint" Style="{StaticResource Caption}"
                                          TextWrapping="Wrap" Margin="0,5,0,0"
-                                         Text="Foundry verifies search evidence with an on-device model before candidates are shown." />
-                                <Button Content="Guided Serper setup..." Style="{StaticResource ToolButton}"
+                                         Text="{l:Loc Ui_FoundryVerifiesSearchEvidenceWithAnOn}" />
+                                <Button Content="{l:Loc Ui_GuidedSerperSetup}" Style="{StaticResource ToolButton}"
                                     HorizontalAlignment="Left" Margin="0,10,0,0"
                                     Click="TbwSetupShowFromSettings_Click" />
                                 <WrapPanel Margin="0,10,0,0">
                                     <StackPanel Margin="0,0,24,10">
-                                        <TextBlock Style="{StaticResource FieldLabel}" Text="Search backend" />
+                                        <TextBlock Style="{StaticResource FieldLabel}" Text="{l:Loc Ui_SearchBackend}" />
                                         <ComboBox x:Name="TbwProviderSelector" Width="150">
                                             <ComboBoxItem Content="google" />
                                             <ComboBoxItem Content="serper" />
                                         </ComboBox>
                                     </StackPanel>
                                     <StackPanel Margin="0,0,24,10">
-                                        <TextBlock Style="{StaticResource FieldLabel}" Text="Google API key" />
+                                        <TextBlock Style="{StaticResource FieldLabel}" Text="{l:Loc Ui_GoogleAPIKey}" />
                                         <TextBox x:Name="TxtGoogleKey" Width="230" Style="{StaticResource DarkTextBox}" />
                                     </StackPanel>
                                     <StackPanel Margin="0,0,24,10">
-                                        <TextBlock Style="{StaticResource FieldLabel}" Text="Google engine id (cx)" />
+                                        <TextBlock Style="{StaticResource FieldLabel}" Text="{l:Loc Ui_GoogleEngineIdCx}" />
                                         <TextBox x:Name="TxtGoogleCx" Width="180" Style="{StaticResource DarkTextBox}" />
                                     </StackPanel>
                                     <StackPanel Margin="0,0,24,10">
-                                        <TextBlock Style="{StaticResource FieldLabel}" Text="Serper.dev API key" />
+                                        <TextBlock Style="{StaticResource FieldLabel}" Text="{l:Loc Ui_SerperDevAPIKey}" />
                                         <PasswordBox x:Name="TxtSerperKey" Width="230" Height="32"
                                                      Background="#15181B" Foreground="{StaticResource TextPrimary}"
                                                      BorderBrush="{StaticResource CardBorder}" BorderThickness="1"
@@ -1233,33 +1247,33 @@
                                     </StackPanel>
                                 </WrapPanel>
                                 <TextBlock Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,2,0,0"
-                                           Text="Keys are stored per-user, not in the shared config. Google Custom Search JSON API now accepts existing customers only; new setups should use a Serper key from serper.dev." />
+                                           Text="{l:Loc Ui_KeysAreStoredPerUserNotIn}" />
                             </StackPanel>
                         </Border>
 
                         <!-- Application updates -->
                         <Border Style="{StaticResource SettingsSection}">
                             <StackPanel>
-                                <TextBlock Style="{StaticResource H2}" Text="Updates" />
+                                <TextBlock Style="{StaticResource H2}" Text="{l:Loc Ui_Updates}" />
                                 <TextBlock Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,3,0,10"
-                                           Text="Checks the official GitHub release and accepts only the installer for this Windows architecture with matching size and SHA-256 metadata." />
+                                           Text="{l:Loc Ui_ChecksTheOfficialGitHubReleaseAndAccepts}" />
                                 <WrapPanel>
                                     <StackPanel Margin="0,0,24,10">
-                                        <TextBlock Style="{StaticResource FieldLabel}" Text="Check for updates" />
+                                        <TextBlock Style="{StaticResource FieldLabel}" Text="{l:Loc Ui_CheckForUpdates}" />
                                         <ComboBox x:Name="AppUpdateModeSelector" Width="210">
-                                            <ComboBoxItem Content="Ask me on startup" Tag="Prompt" />
-                                            <ComboBoxItem Content="Automatic" Tag="Automatic" />
-                                            <ComboBoxItem Content="Only when I ask" Tag="Manual" />
-                                            <ComboBoxItem Content="Off" Tag="Off" />
+                                            <ComboBoxItem Content="{l:Loc Ui_AskMeOnStartup}" Tag="Prompt" />
+                                            <ComboBoxItem Content="{l:Loc Ui_Automatic}" Tag="Automatic" />
+                                            <ComboBoxItem Content="{l:Loc Ui_OnlyWhenIAsk}" Tag="Manual" />
+                                            <ComboBoxItem Content="{l:Loc Ui_Off}" Tag="Off" />
                                         </ComboBox>
                                     </StackPanel>
                                     <StackPanel Margin="0,0,24,10">
-                                        <TextBlock Style="{StaticResource FieldLabel}" Text="Maximum installer size (MB)" />
+                                        <TextBlock Style="{StaticResource FieldLabel}" Text="{l:Loc Ui_MaximumInstallerSizeMB}" />
                                         <TextBox x:Name="TxtMaxInstallerSizeMb" Width="150"
                                                  Style="{StaticResource DarkTextBox}"
-                                                 AutomationProperties.Name="Maximum update installer size in megabytes" />
+                                                 AutomationProperties.Name="{l:Loc Ui_MaximumUpdateInstallerSizeInMegabytes}" />
                                     </StackPanel>
-                                    <Button Content="Check now" Style="{StaticResource ToolButton}"
+                                    <Button Content="{l:Loc Ui_CheckNow}" Style="{StaticResource ToolButton}"
                                             Margin="0,20,0,10" VerticalAlignment="Top"
                                             Click="CheckForUpdates_Click" />
                                 </WrapPanel>
@@ -1270,7 +1284,7 @@
                         </Border>
 
                         <StackPanel Orientation="Horizontal" Margin="0,16,0,0" HorizontalAlignment="Right">
-                            <Button Content="Save settings" Style="{StaticResource ToolButton}" Padding="16,7" Click="Save_Click" />
+                            <Button Content="{l:Loc Ui_SaveSettings}" Style="{StaticResource ToolButton}" Padding="16,7" Click="Save_Click" />
                             <TextBlock x:Name="SaveStatus" Style="{StaticResource Caption}" VerticalAlignment="Center" Margin="12,0,0,0" />
                         </StackPanel>
                     </StackPanel>
@@ -1299,12 +1313,12 @@
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
                         <StackPanel>
-                            <TextBlock x:Name="ChartConfigTitle" Style="{StaticResource H2}" Text="Configure chart" />
+                            <TextBlock x:Name="ChartConfigTitle" Style="{StaticResource H2}" Text="{l:Loc Ui_ConfigureChart}" />
                             <TextBlock Style="{StaticResource Caption}" Margin="0,3,0,0"
-                                       Text="Choose a color for each visible metric." />
+                                       Text="{l:Loc Ui_ChooseAColorForEachVisibleMetric}" />
                         </StackPanel>
                         <Button Grid.Column="1" Style="{StaticResource DismissButton}" Width="30" Height="30"
-                                Content="&#x2715;" ToolTip="Close" AutomationProperties.Name="Close chart configuration"
+                                Content="&#x2715;" ToolTip="{l:Loc Ui_Close}" AutomationProperties.Name="{l:Loc Ui_CloseChartConfiguration}"
                                 Click="ChartConfigClose_Click" />
                     </Grid>
 
@@ -1326,7 +1340,7 @@
                                                  AutomationProperties.Name="{Binding Label}" />
                                         <Button Grid.Column="2" Width="30" Height="26" Margin="10,0,0,0"
                                                 Background="{Binding PreviewBrush}" BorderBrush="#68717C"
-                                                BorderThickness="1" ToolTip="Choose color"
+                                                BorderThickness="1" ToolTip="{l:Loc Ui_ChooseColor}"
                                                 AutomationProperties.Name="{Binding ChooseAutomationName}"
                                                 Click="ChartColorChoose_Click" />
                                     </Grid>
@@ -1342,15 +1356,15 @@
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
                         <StackPanel>
-                            <Button Content="Reset defaults" Style="{StaticResource ToolButton}"
+                            <Button Content="{l:Loc Ui_ResetDefaults}" Style="{StaticResource ToolButton}"
                                     HorizontalAlignment="Left" Click="ChartConfigReset_Click" />
                             <TextBlock x:Name="ChartConfigError" Style="{StaticResource Caption}"
                                        Foreground="{StaticResource Critical}" Margin="0,6,0,0"
                                        Visibility="Collapsed" />
                         </StackPanel>
-                        <Button Grid.Column="1" Content="Cancel" Style="{StaticResource ToolButton}"
+                        <Button Grid.Column="1" Content="{l:Loc Ui_Cancel}" Style="{StaticResource ToolButton}"
                                 Margin="10,0,0,0" VerticalAlignment="Top" Click="ChartConfigClose_Click" />
-                        <Button Grid.Column="2" Content="Save" Style="{StaticResource ToolButton}"
+                        <Button Grid.Column="2" Content="{l:Loc Ui_Save}" Style="{StaticResource ToolButton}"
                                 Margin="8,0,0,0" VerticalAlignment="Top" Click="ChartConfigSave_Click" />
                     </Grid>
                 </Grid>
@@ -1386,13 +1400,13 @@
                                        HorizontalAlignment="Center" VerticalAlignment="Center" />
                         </Border>
                         <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
-                            <TextBlock Text="Disk Activity Monitor Help" FontSize="19" FontWeight="SemiBold" />
-                            <TextBlock Text="Usage, settings, diagnostics, CLI, and troubleshooting"
+                            <TextBlock Text="{l:Loc Ui_DiskActivityMonitorHelp}" FontSize="19" FontWeight="SemiBold" />
+                            <TextBlock Text="{l:Loc Ui_UsageSettingsDiagnosticsCLIAndTroubleshooting}"
                                        Style="{StaticResource Caption}" Margin="0,3,0,0" />
                         </StackPanel>
                         <Button Grid.Column="2" Style="{StaticResource DismissButton}" Width="30" Height="30"
-                                FontSize="14" Content="&#x2715;" ToolTip="Close help (Esc)"
-                                AutomationProperties.Name="Close help" Click="HelpClose_Click" />
+                                FontSize="14" Content="&#x2715;" ToolTip="{l:Loc Ui_CloseHelpEsc}"
+                                AutomationProperties.Name="{l:Loc Ui_CloseHelp}" Click="HelpClose_Click" />
                     </Grid>
 
                     <Border Grid.Row="1" Margin="20,0,20,0" Background="#15181B"
@@ -1406,7 +1420,7 @@
                                         VerticalAlignment="Center">
                                 <ProgressBar Width="220" Height="5" IsIndeterminate="True"
                                              Foreground="{StaticResource Accent}" Background="#252A31" />
-                                <TextBlock Text="Loading compiled help..." Style="{StaticResource Caption}"
+                                <TextBlock Text="{l:Loc Ui_LoadingCompiledHelp}" Style="{StaticResource Caption}"
                                            HorizontalAlignment="Center" Margin="0,12,0,0" />
                             </StackPanel>
 
@@ -1416,7 +1430,7 @@
                                     <RowDefinition Height="*" />
                                 </Grid.RowDefinitions>
                                 <StackPanel>
-                                    <TextBlock Text="Help could not be rendered" FontSize="16" FontWeight="SemiBold" />
+                                    <TextBlock Text="{l:Loc Ui_HelpCouldNotBeRendered}" FontSize="16" FontWeight="SemiBold" />
                                     <TextBlock x:Name="HelpFallbackMessage" Style="{StaticResource Caption}"
                                                TextWrapping="Wrap" Margin="0,5,0,12" />
                                 </StackPanel>
@@ -1434,9 +1448,9 @@
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
-                        <TextBlock Text="Press Esc to close. External links open in your default browser."
+                        <TextBlock Text="{l:Loc Ui_PressEscToCloseExternalLinksOpen}"
                                    Style="{StaticResource Caption}" VerticalAlignment="Center" />
-                        <Button Grid.Column="1" Content="Close" Style="{StaticResource ToolButton}"
+                        <Button Grid.Column="1" Content="{l:Loc Ui_Close}" Style="{StaticResource ToolButton}"
                                 Margin="12,0,0,0" Click="HelpClose_Click" />
                     </Grid>
                 </Grid>
@@ -1471,13 +1485,13 @@
                                        Foreground="#64A7FF" HorizontalAlignment="Center" VerticalAlignment="Center" />
                         </Border>
                         <StackPanel Grid.Column="1" Margin="13,0,0,0" VerticalAlignment="Center">
-                            <TextBlock Text="All alerts" FontSize="19" FontWeight="SemiBold" />
-                            <TextBlock Text="Complete history, including alerts dismissed from the main Alert center"
+                            <TextBlock Text="{l:Loc Ui_AllAlerts}" FontSize="19" FontWeight="SemiBold" />
+                            <TextBlock Text="{l:Loc Ui_CompleteHistoryIncludingAlertsDismissedFromThe}"
                                        Style="{StaticResource Caption}" Margin="0,3,0,0" />
                         </StackPanel>
                         <Button Grid.Column="2" Style="{StaticResource DismissButton}" Width="30" Height="30"
-                                FontSize="14" Content="&#x2715;" ToolTip="Close"
-                                AutomationProperties.Name="Close all alerts" Click="AlertHistoryClose_Click" />
+                                FontSize="14" Content="&#x2715;" ToolTip="{l:Loc Ui_Close}"
+                                AutomationProperties.Name="{l:Loc Ui_CloseAllAlerts}" Click="AlertHistoryClose_Click" />
                     </Grid>
 
                     <Border Grid.Row="1" Margin="22,0,22,12" Background="#171A1F" CornerRadius="8" Padding="11,8">
@@ -1486,7 +1500,7 @@
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
-                            <TextBlock Text="Dismissed alerts remain stored and can be restored here."
+                            <TextBlock Text="{l:Loc Ui_DismissedAlertsRemainStoredAndCanBe}"
                                        Style="{StaticResource Caption}" VerticalAlignment="Center" />
                             <TextBlock x:Name="AlertHistorySummary" Grid.Column="1" Style="{StaticResource Caption}"
                                        Foreground="{StaticResource TextPrimary}" VerticalAlignment="Center" />
@@ -1542,10 +1556,10 @@
                                                            FontSize="10.5" FontWeight="SemiBold" Margin="0,6,0,0" />
                                             </StackPanel>
                                             <StackPanel Grid.Column="2" VerticalAlignment="Center">
-                                                <Button Content="Dismiss" Style="{StaticResource ToolButton}" Padding="9,4"
+                                                <Button Content="{l:Loc Ui_Dismiss}" Style="{StaticResource ToolButton}" Padding="9,4"
                                                         Visibility="{Binding DismissVisibility}" CommandParameter="{Binding}"
                                                         Click="DismissHistoryAlert_Click" />
-                                                <Button Content="Restore" Style="{StaticResource ToolButton}" Padding="9,4"
+                                                <Button Content="{l:Loc Ui_Restore}" Style="{StaticResource ToolButton}" Padding="9,4"
                                                         Foreground="{StaticResource Accent}" Visibility="{Binding RestoreVisibility}"
                                                         CommandParameter="{Binding}" Click="RestoreHistoryAlert_Click" />
                                             </StackPanel>
@@ -1554,7 +1568,7 @@
                                 </DataTemplate>
                             </ListBox.ItemTemplate>
                         </ListBox>
-                        <TextBlock x:Name="AlertHistoryEmpty" Text="No alerts have been recorded yet."
+                        <TextBlock x:Name="AlertHistoryEmpty" Text="{l:Loc Ui_NoAlertsHaveBeenRecordedYet}"
                                    Style="{StaticResource Caption}" HorizontalAlignment="Center"
                                    VerticalAlignment="Center" Visibility="Collapsed" />
                     </Grid>
@@ -1564,9 +1578,9 @@
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
-                        <TextBlock Text="Dismissal hides an occurrence; a future alert for the same condition can still appear."
+                        <TextBlock Text="{l:Loc Ui_DismissalHidesAnOccurrenceAFutureAlert}"
                                    Style="{StaticResource Caption}" TextWrapping="Wrap" VerticalAlignment="Center" />
-                        <Button Grid.Column="1" Content="Close" Style="{StaticResource ToolButton}"
+                        <Button Grid.Column="1" Content="{l:Loc Ui_Close}" Style="{StaticResource ToolButton}"
                                 Margin="14,0,0,0" Click="AlertHistoryClose_Click" />
                     </Grid>
                 </Grid>
@@ -1626,25 +1640,25 @@
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
                         <StackPanel>
-                            <TextBlock Text="Change rated TBW" FontSize="19" FontWeight="SemiBold" />
+                            <TextBlock Text="{l:Loc Ui_ChangeRatedTBW}" FontSize="19" FontWeight="SemiBold" />
                             <TextBlock x:Name="TbwEditTargetText" Style="{StaticResource Caption}"
                                        Margin="0,3,0,0" TextWrapping="Wrap" />
                         </StackPanel>
                         <Button Grid.Column="1" Style="{StaticResource DismissButton}" Width="30" Height="30"
-                            FontSize="14" Content="&#x2715;" ToolTip="Cancel"
+                            FontSize="14" Content="&#x2715;" ToolTip="{l:Loc Ui_Cancel}"
                             Click="TbwEditClose_Click" />
                     </Grid>
 
                     <StackPanel Grid.Row="1" Margin="22,0,22,18">
                         <Border Background="#171A1F" CornerRadius="8" Padding="13,10" Margin="0,0,0,16">
                             <StackPanel>
-                                <TextBlock Text="CURRENT RATING" Style="{StaticResource Caption}" />
+                                <TextBlock Text="{l:Loc Ui_CURRENTRATING}" Style="{StaticResource Caption}" />
                                 <TextBlock x:Name="TbwEditCurrentText" Margin="0,3,0,0"
                                            FontSize="14" FontWeight="SemiBold" />
                             </StackPanel>
                         </Border>
 
-                        <TextBlock Text="How should this drive's manufacturer endurance be represented?"
+                        <TextBlock Text="{l:Loc Ui_HowShouldThisDriveSManufacturerEndurance}"
                                    Foreground="{StaticResource TextPrimary}" TextWrapping="Wrap" />
                         <Grid Margin="0,10,0,8">
                             <Grid.ColumnDefinitions>
@@ -1653,10 +1667,10 @@
                                 <ColumnDefinition Width="*" />
                             </Grid.ColumnDefinitions>
                             <RadioButton x:Name="TbwEditSingle" Grid.Column="0" GroupName="TbwEditMode"
-                                         Style="{StaticResource TbwEditModeOption}" Content="Single value"
+                                         Style="{StaticResource TbwEditModeOption}" Content="{l:Loc Ui_SingleValue}"
                                          Checked="TbwEditMode_Checked" />
                             <RadioButton x:Name="TbwEditRange" Grid.Column="2" GroupName="TbwEditMode"
-                                         Style="{StaticResource TbwEditModeOption}" Content="Value range"
+                                         Style="{StaticResource TbwEditModeOption}" Content="{l:Loc Ui_ValueRange}"
                                          Checked="TbwEditMode_Checked" />
                         </Grid>
                         <TextBlock x:Name="TbwEditModeHint" Style="{StaticResource Caption}"
@@ -1670,13 +1684,13 @@
                             </Grid.ColumnDefinitions>
                             <StackPanel Grid.Column="0">
                                 <TextBlock x:Name="TbwEditLowerLabel" Style="{StaticResource FieldLabel}"
-                                           Text="Rated TBW (TB)" />
+                                           Text="{l:Loc Ui_RatedTBWTB}" />
                                 <TextBox x:Name="TbwEditLowerText" Style="{StaticResource DarkTextBox}"
                                          Width="Auto" HorizontalAlignment="Stretch"
                                          TextChanged="TbwEditValues_TextChanged" />
                             </StackPanel>
                             <StackPanel x:Name="TbwEditUpperPanel" Grid.Column="2" Visibility="Collapsed">
-                                <TextBlock Style="{StaticResource FieldLabel}" Text="Maximum TBW (TB)" />
+                                <TextBlock Style="{StaticResource FieldLabel}" Text="{l:Loc Ui_MaximumTBWTB}" />
                                 <TextBox x:Name="TbwEditUpperText" Style="{StaticResource DarkTextBox}"
                                          Width="Auto" HorizontalAlignment="Stretch"
                                          TextChanged="TbwEditValues_TextChanged" />
@@ -1685,7 +1699,7 @@
 
                         <Border Background="#171A1F" CornerRadius="8" Padding="13,10" Margin="0,15,0,0">
                             <StackPanel>
-                                <TextBlock Text="AFTER SAVING" Style="{StaticResource Caption}" />
+                                <TextBlock Text="{l:Loc Ui_AFTERSAVING}" Style="{StaticResource Caption}" />
                                 <TextBlock x:Name="TbwEditPreviewText" Margin="0,3,0,0"
                                            Foreground="{StaticResource TextPrimary}" TextWrapping="Wrap" />
                             </StackPanel>
@@ -1700,11 +1714,11 @@
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
                         <TextBlock Style="{StaticResource Caption}" VerticalAlignment="Center"
-                                   Text="This changes only the selected drive." />
+                                   Text="{l:Loc Ui_ThisChangesOnlyTheSelectedDrive}" />
                         <StackPanel Grid.Column="1" Orientation="Horizontal">
-                            <Button Content="Cancel" Style="{StaticResource ToolButton}"
+                            <Button Content="{l:Loc Ui_Cancel}" Style="{StaticResource ToolButton}"
                                 Click="TbwEditClose_Click" />
-                            <Button x:Name="TbwEditSaveButton" Content="Save rating"
+                            <Button x:Name="TbwEditSaveButton" Content="{l:Loc Ui_SaveRating}"
                                 Style="{StaticResource ToolButton}" Margin="8,0,0,0"
                                 IsDefault="True" Click="TbwEditSave_Click" />
                         </StackPanel>
@@ -1740,21 +1754,21 @@
                                        Foreground="#64A7FF" HorizontalAlignment="Center" VerticalAlignment="Center" />
                         </Border>
                         <StackPanel Grid.Column="1" Margin="13,0,0,0" VerticalAlignment="Center">
-                            <TextBlock Text="Online rated-TBW lookup" FontSize="19" FontWeight="SemiBold" />
-                            <TextBlock Text="Optional setup" Style="{StaticResource Caption}" Margin="0,3,0,0" />
+                            <TextBlock Text="{l:Loc Ui_OnlineRatedTBWLookup}" FontSize="19" FontWeight="SemiBold" />
+                            <TextBlock Text="{l:Loc Ui_OptionalSetup}" Style="{StaticResource Caption}" Margin="0,3,0,0" />
                         </StackPanel>
                         <Button Grid.Column="2" Style="{StaticResource DismissButton}" Width="30" Height="30"
-                                FontSize="14" Content="&#x2715;" ToolTip="Not now" Click="TbwSetupNotNow_Click" />
+                                FontSize="14" Content="&#x2715;" ToolTip="{l:Loc Ui_NotNow}" Click="TbwSetupNotNow_Click" />
                     </Grid>
 
                     <Grid Grid.Row="1" Margin="22,0,22,0">
                         <!-- Step 1: consent -->
                         <StackPanel x:Name="TbwSetupIntroPanel">
-                            <TextBlock Text="Would you like to configure online TBW lookups?"
+                            <TextBlock Text="{l:Loc Ui_WouldYouLikeToConfigureOnlineTBW}"
                                        FontSize="17" FontWeight="SemiBold" TextWrapping="Wrap" />
                             <TextBlock Margin="0,7,0,0" Foreground="{StaticResource TextSecondary}"
                                        FontSize="12" TextWrapping="Wrap"
-                                       Text="Disk Activity Monitor can search for your SSD model's published endurance rating, then verify the evidence with a local on-device model." />
+                                       Text="{l:Loc Ui_DiskActivityMonitorCanSearchForYour}" />
 
                             <Grid Margin="0,18,0,0">
                                 <Grid.ColumnDefinitions>
@@ -1764,17 +1778,17 @@
                                 </Grid.ColumnDefinitions>
                                 <Border Grid.Column="0" Background="#171A1F" CornerRadius="8" Padding="13">
                                     <StackPanel>
-                                        <TextBlock Text="ONLINE SEARCH" Style="{StaticResource Caption}" />
+                                        <TextBlock Text="{l:Loc Ui_ONLINESEARCH}" Style="{StaticResource Caption}" />
                                         <TextBlock Text="Serper" FontSize="15" FontWeight="SemiBold" Margin="0,4,0,0" />
-                                        <TextBlock Text="Only the drive model and search terms are sent to Serper."
+                                        <TextBlock Text="{l:Loc Ui_OnlyTheDriveModelAndSearchTerms}"
                                                    Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,3,0,0" />
                                     </StackPanel>
                                 </Border>
                                 <Border Grid.Column="2" Background="#171A1F" CornerRadius="8" Padding="13">
                                     <StackPanel>
-                                        <TextBlock Text="LOCAL ANALYSIS" Style="{StaticResource Caption}" />
+                                        <TextBlock Text="{l:Loc Ui_LOCALANALYSIS}" Style="{StaticResource Caption}" />
                                         <TextBlock Text="Foundry Local" FontSize="15" FontWeight="SemiBold" Margin="0,4,0,0" />
-                                        <TextBlock Text="Search evidence is analyzed on this computer; unsupported values are rejected."
+                                        <TextBlock Text="{l:Loc Ui_SearchEvidenceIsAnalyzedOnThisComputer}"
                                                    Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,3,0,0" />
                                     </StackPanel>
                                 </Border>
@@ -1782,16 +1796,16 @@
 
                             <Border Background="#202933" CornerRadius="8" Padding="13" Margin="0,14,0,0">
                                 <TextBlock Foreground="{StaticResource TextSecondary}" FontSize="11.5" TextWrapping="Wrap"
-                                           Text="Serper offers free starter credits and does not require a credit card for signup. The API key will be encrypted for your Windows account using DPAPI." />
+                                           Text="{l:Loc Ui_SerperOffersFreeStarterCreditsAndDoes}" />
                             </Border>
                         </StackPanel>
 
                         <!-- Step 2: Serper key -->
                         <StackPanel x:Name="TbwSetupKeyPanel" Visibility="Collapsed">
-                            <TextBlock Text="Connect Serper" FontSize="17" FontWeight="SemiBold" />
+                            <TextBlock Text="{l:Loc Ui_ConnectSerper}" FontSize="17" FontWeight="SemiBold" />
                             <TextBlock Margin="0,6,0,0" Foreground="{StaticResource TextSecondary}"
                                        FontSize="12" TextWrapping="Wrap"
-                                       Text="Create a free Serper account, open API keys, and copy the default key. Then paste it below." />
+                                       Text="{l:Loc Ui_CreateAFreeSerperAccountOpenAPI}" />
 
                             <Border Background="#171A1F" CornerRadius="8" Padding="14" Margin="0,16,0,0">
                                 <Grid>
@@ -1805,11 +1819,11 @@
                                                    Foreground="#64A7FF" FontWeight="Bold" />
                                     </Border>
                                     <StackPanel Grid.Column="1" Margin="8,0,12,0">
-                                        <TextBlock Text="Create or sign in to Serper" FontWeight="SemiBold" />
-                                        <TextBlock Text="No credit card is required for the free starter account."
+                                        <TextBlock Text="{l:Loc Ui_CreateOrSignInToSerper}" FontWeight="SemiBold" />
+                                        <TextBlock Text="{l:Loc Ui_NoCreditCardIsRequiredForThe}"
                                                    Style="{StaticResource Caption}" Margin="0,2,0,0" />
                                     </StackPanel>
-                                    <Button Grid.Column="2" Content="Open Serper signup" Style="{StaticResource ToolButton}"
+                                    <Button Grid.Column="2" Content="{l:Loc Ui_OpenSerperSignup}" Style="{StaticResource ToolButton}"
                                             Click="TbwSetupOpenSerper_Click" />
                                 </Grid>
                             </Border>
@@ -1825,27 +1839,27 @@
                                                    Foreground="#64A7FF" FontWeight="Bold" />
                                     </Border>
                                     <StackPanel Grid.Column="1" Margin="8,0,0,0">
-                                        <TextBlock Text="Paste your API key" FontWeight="SemiBold" />
+                                        <TextBlock Text="{l:Loc Ui_PasteYourAPIKey}" FontWeight="SemiBold" />
                                         <Grid Margin="0,8,0,0">
                                             <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="*" />
                                                 <ColumnDefinition Width="Auto" />
                                             </Grid.ColumnDefinitions>
                                             <PasswordBox x:Name="TbwSetupSerperKey" Grid.Column="0" Height="34"
-                                                         AutomationProperties.Name="Serper API key"
+                                                         AutomationProperties.Name="{l:Loc Ui_SerperAPIKey}"
                                                          Background="#111418" Foreground="{StaticResource TextPrimary}"
                                                          BorderBrush="{StaticResource CardBorder}" BorderThickness="1"
                                                          Padding="9,6" PasswordChar="&#x25CF;" />
                                             <TextBox x:Name="TbwSetupSerperKeyReveal" Grid.Column="0" Height="34"
-                                                     AutomationProperties.Name="Visible Serper API key"
+                                                     AutomationProperties.Name="{l:Loc Ui_VisibleSerperAPIKey}"
                                                      Background="#111418" Foreground="{StaticResource TextPrimary}"
                                                      BorderBrush="{StaticResource CardBorder}" BorderThickness="1"
                                                      Padding="9,6" Visibility="Collapsed" />
                                             <ToggleButton x:Name="TbwSetupSerperKeyRevealButton" Grid.Column="1"
                                                           Width="36" Height="34" Margin="7,0,0,0" Padding="0"
                                                           Style="{StaticResource ToggleTool}"
-                                                          AutomationProperties.Name="Show API key"
-                                                          ToolTip="Show API key"
+                                                          AutomationProperties.Name="{l:Loc Ui_ShowAPIKey}"
+                                                          ToolTip="{l:Loc Ui_ShowAPIKey}"
                                                           Checked="TbwSetupRevealKey_Checked"
                                                           Unchecked="TbwSetupRevealKey_Unchecked">
                                                 <TextBlock x:Name="TbwSetupSerperKeyRevealGlyph" Text="&#xE890;"
@@ -1867,17 +1881,17 @@
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
-                        <CheckBox x:Name="TbwSetupDontShowAgain" Content="Don't show this again"
+                        <CheckBox x:Name="TbwSetupDontShowAgain" Content="{l:Loc Ui_DonTShowThisAgain}"
                                   Foreground="{StaticResource TextSecondary}" VerticalAlignment="Center" />
                         <StackPanel x:Name="TbwSetupIntroButtons" Grid.Column="1" Orientation="Horizontal">
-                            <Button Content="Not now" Style="{StaticResource ToolButton}" Click="TbwSetupNotNow_Click" />
-                            <Button Content="Configure" Style="{StaticResource ToolButton}" Margin="8,0,0,0"
+                            <Button Content="{l:Loc Ui_NotNow}" Style="{StaticResource ToolButton}" Click="TbwSetupNotNow_Click" />
+                            <Button Content="{l:Loc Ui_Configure}" Style="{StaticResource ToolButton}" Margin="8,0,0,0"
                                     Background="{StaticResource Accent}" BorderBrush="{StaticResource Accent}"
                                     Click="TbwSetupConfigure_Click" />
                         </StackPanel>
                         <StackPanel x:Name="TbwSetupKeyButtons" Grid.Column="1" Orientation="Horizontal" Visibility="Collapsed">
-                            <Button Content="Back" Style="{StaticResource ToolButton}" Click="TbwSetupBack_Click" />
-                            <Button Content="Save &amp; enable" Style="{StaticResource ToolButton}" Margin="8,0,0,0"
+                            <Button Content="{l:Loc Ui_Back}" Style="{StaticResource ToolButton}" Click="TbwSetupBack_Click" />
+                            <Button Content="{l:Loc Ui_SaveEnable}" Style="{StaticResource ToolButton}" Margin="8,0,0,0"
                                     Background="{StaticResource Accent}" BorderBrush="{StaticResource Accent}"
                                     Click="TbwSetupSave_Click" />
                         </StackPanel>
@@ -1914,12 +1928,12 @@
                                        Foreground="#64A7FF" HorizontalAlignment="Center" VerticalAlignment="Center" />
                         </Border>
                         <StackPanel Grid.Column="1" Margin="13,0,0,0" VerticalAlignment="Center">
-                            <TextBlock Text="Rated TBW lookup" FontSize="19" FontWeight="SemiBold" />
+                            <TextBlock Text="{l:Loc Ui_RatedTBWLookup}" FontSize="19" FontWeight="SemiBold" />
                             <TextBlock x:Name="TbwLookupTargetText" Style="{StaticResource Caption}"
                                        TextTrimming="CharacterEllipsis" Margin="0,3,0,0" />
                         </StackPanel>
                         <Button Grid.Column="2" Style="{StaticResource DismissButton}" Width="30" Height="30"
-                                FontSize="14" Content="&#x2715;" ToolTip="Close" Click="TbwLookupClose_Click" />
+                                FontSize="14" Content="&#x2715;" ToolTip="{l:Loc Ui_Close}" Click="TbwLookupClose_Click" />
                     </Grid>
 
                     <ScrollViewer Grid.Row="1" Margin="22,0,16,0" VerticalScrollBarVisibility="Auto">
@@ -1939,7 +1953,7 @@
                                                    VerticalAlignment="Center" />
                                     </Border>
                                     <StackPanel Grid.Column="1" Margin="12,0,12,0" VerticalAlignment="Center">
-                                        <TextBlock x:Name="TbwLookupHeadline" Text="Preparing lookup"
+                                        <TextBlock x:Name="TbwLookupHeadline" Text="{l:Loc Ui_PreparingLookup}"
                                                    FontSize="15" FontWeight="SemiBold" />
                                         <TextBlock x:Name="TbwLookupStatus" Foreground="{StaticResource TextSecondary}"
                                                    FontSize="11.5" TextWrapping="Wrap" Margin="0,3,0,0" />
@@ -1963,17 +1977,17 @@
                                 </Grid.ColumnDefinitions>
                                 <Border Grid.Column="0" Background="#171A1F" CornerRadius="8" Padding="12">
                                     <StackPanel>
-                                        <TextBlock Text="WEB EVIDENCE" Style="{StaticResource Caption}" />
-                                        <TextBlock Text="Serper search" FontSize="14" FontWeight="SemiBold" Margin="0,4,0,0" />
-                                        <TextBlock Text="Finds exact-model specifications and endurance references."
+                                        <TextBlock Text="{l:Loc Ui_WEBEVIDENCE}" Style="{StaticResource Caption}" />
+                                        <TextBlock Text="{l:Loc Ui_SerperSearch}" FontSize="14" FontWeight="SemiBold" Margin="0,4,0,0" />
+                                        <TextBlock Text="{l:Loc Ui_FindsExactModelSpecificationsAndEnduranceReferences}"
                                                    Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,2,0,0" />
                                     </StackPanel>
                                 </Border>
                                 <Border Grid.Column="2" Background="#171A1F" CornerRadius="8" Padding="12">
                                     <StackPanel>
-                                        <TextBlock x:Name="TbwLookupAnalysisHeading" Text="LOCAL VERIFICATION" Style="{StaticResource Caption}" />
-                                        <TextBlock x:Name="TbwLookupAnalysisTitle" Text="On-device model" FontSize="14" FontWeight="SemiBold" Margin="0,4,0,0" />
-                                        <TextBlock x:Name="TbwLookupAnalysisText" Text="Extracts candidates; unsupported values are rejected."
+                                        <TextBlock x:Name="TbwLookupAnalysisHeading" Text="{l:Loc Ui_LOCALVERIFICATION}" Style="{StaticResource Caption}" />
+                                        <TextBlock x:Name="TbwLookupAnalysisTitle" Text="{l:Loc Ui_OnDeviceModel}" FontSize="14" FontWeight="SemiBold" Margin="0,4,0,0" />
+                                        <TextBlock x:Name="TbwLookupAnalysisText" Text="{l:Loc Ui_ExtractsCandidatesUnsupportedValuesAreRejected}"
                                                    Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,2,0,0" />
                                     </StackPanel>
                                 </Border>
@@ -1991,15 +2005,15 @@
                         </Grid.ColumnDefinitions>
                         <TextBlock x:Name="TbwLookupFooterText" Style="{StaticResource Caption}"
                                    VerticalAlignment="Center" TextWrapping="Wrap"
-                                   Text="Nothing changes until you explicitly apply a candidate." />
+                                   Text="{l:Loc Ui_NothingChangesUntilYouExplicitlyApplyA}" />
                         <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="14,0,0,0">
-                            <Button x:Name="TbwLookupRawResultsButton" Content="Raw results"
+                            <Button x:Name="TbwLookupRawResultsButton" Content="{l:Loc Ui_RawResults}"
                                 Style="{StaticResource ToolButton}" Visibility="Collapsed"
                                 Click="TbwLookupRawResults_Click" />
-                            <Button x:Name="TbwLookupAgainButton" Content="Search again"
+                            <Button x:Name="TbwLookupAgainButton" Content="{l:Loc Ui_SearchAgain}"
                                 Style="{StaticResource ToolButton}" Visibility="Collapsed" Margin="8,0,0,0"
                                     Click="TbwLookupAgain_Click" />
-                            <Button Content="Close" Style="{StaticResource ToolButton}" Margin="8,0,0,0"
+                            <Button Content="{l:Loc Ui_Close}" Style="{StaticResource ToolButton}" Margin="8,0,0,0"
                                     Click="TbwLookupClose_Click" />
                         </StackPanel>
                     </Grid>
@@ -2031,12 +2045,12 @@
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
                         <StackPanel>
-                            <TextBlock Text="Lookup raw results" FontSize="19" FontWeight="SemiBold" />
-                            <TextBlock Text="Exact provider response bodies, formatted for inspection"
+                            <TextBlock Text="{l:Loc Ui_LookupRawResults}" FontSize="19" FontWeight="SemiBold" />
+                            <TextBlock Text="{l:Loc Ui_ExactProviderResponseBodiesFormattedForInspection}"
                                        Style="{StaticResource Caption}" Margin="0,3,0,0" />
                         </StackPanel>
                         <Button Grid.Column="1" Style="{StaticResource DismissButton}" Width="30" Height="30"
-                                FontSize="14" Content="&#x2715;" ToolTip="Close raw results"
+                                FontSize="14" Content="&#x2715;" ToolTip="{l:Loc Ui_CloseRawResults}"
                                 Click="TbwRawResultsClose_Click" />
                     </Grid>
 
@@ -2071,7 +2085,7 @@
                             </Style>
                         </TabControl.Resources>
 
-                        <TabItem x:Name="TbwRawSearchTab" Header="Serper response">
+                        <TabItem x:Name="TbwRawSearchTab" Header="{l:Loc Ui_SerperResponse}">
                             <Grid Background="#171A1F">
                                 <Grid.RowDefinitions>
                                     <RowDefinition Height="Auto" />
@@ -2089,7 +2103,7 @@
                             </Grid>
                         </TabItem>
 
-                        <TabItem x:Name="TbwRawModelTab" Header="Model response">
+                        <TabItem x:Name="TbwRawModelTab" Header="{l:Loc Ui_ModelResponse}">
                             <Grid Background="#171A1F">
                                 <Grid.RowDefinitions>
                                     <RowDefinition Height="Auto" />
@@ -2115,8 +2129,8 @@
                         </Grid.ColumnDefinitions>
                         <TextBlock Style="{StaticResource Caption}" VerticalAlignment="Center"
                                    TextWrapping="Wrap"
-                                   Text="API keys are never included. Model reasoning appears only when the local API returned it; hidden reasoning is not reconstructed." />
-                        <Button Grid.Column="1" Content="Close" Style="{StaticResource ToolButton}"
+                                   Text="{l:Loc Ui_APIKeysAreNeverIncludedModelReasoning}" />
+                        <Button Grid.Column="1" Content="{l:Loc Ui_Close}" Style="{StaticResource ToolButton}"
                                 Margin="14,0,0,0" Click="TbwRawResultsClose_Click" />
                     </Grid>
                 </Grid>
@@ -2151,12 +2165,12 @@
                                        Foreground="#64A7FF" HorizontalAlignment="Center" VerticalAlignment="Center" />
                         </Border>
                         <StackPanel Grid.Column="1" Margin="13,0,0,0" VerticalAlignment="Center">
-                            <TextBlock Text="Live SMART scan" FontSize="19" FontWeight="SemiBold" />
+                            <TextBlock Text="{l:Loc Ui_LiveSMARTScan}" FontSize="19" FontWeight="SemiBold" />
                             <TextBlock x:Name="SmartScanTargetText" Style="{StaticResource Caption}"
                                        TextTrimming="CharacterEllipsis" Margin="0,3,0,0" />
                         </StackPanel>
                         <Button Grid.Column="2" Style="{StaticResource DismissButton}" Width="30" Height="30"
-                                FontSize="14" Content="&#x2715;" ToolTip="Close" Click="SmartScanClose_Click" />
+                                FontSize="14" Content="&#x2715;" ToolTip="{l:Loc Ui_Close}" Click="SmartScanClose_Click" />
                     </Grid>
 
                     <!-- Progress state -->
@@ -2168,15 +2182,15 @@
                                            Foreground="{StaticResource Accent}" HorizontalAlignment="Center"
                                            VerticalAlignment="Center" />
                             </Border>
-                            <TextBlock Text="Reading drive health telemetry" FontSize="16" FontWeight="SemiBold"
+                            <TextBlock Text="{l:Loc Ui_ReadingDriveHealthTelemetry}" FontSize="16" FontWeight="SemiBold"
                                        HorizontalAlignment="Center" Margin="0,18,0,0" />
                             <TextBlock x:Name="SmartScanProgressText" Style="{StaticResource Caption}"
-                                       Text="Preparing scan..." HorizontalAlignment="Center" Margin="0,6,0,14" />
+                                       Text="{l:Loc Ui_PreparingScan}" HorizontalAlignment="Center" Margin="0,6,0,14" />
                             <ProgressBar Height="5" IsIndeterminate="True" Foreground="{StaticResource Accent}"
                                          Background="#15181B" BorderThickness="0" />
                             <TextBlock Style="{StaticResource Caption}" TextAlignment="Center" TextWrapping="Wrap"
                                        Margin="24,16,24,0"
-                                       Text="This is a read-only scan. It queries Windows health, storage reliability counters and direct NVMe SMART telemetry when the hardware exposes them." />
+                                       Text="{l:Loc Ui_ThisIsAReadOnlyScanIt}" />
                         </StackPanel>
                     </Grid>
 
@@ -2212,28 +2226,28 @@
                                 </Grid.ColumnDefinitions>
                                 <Border Grid.Column="0" Background="#171A1F" CornerRadius="8" Padding="11" Margin="0,0,5,0">
                                     <StackPanel>
-                                        <TextBlock Text="WINDOWS HEALTH" Style="{StaticResource Caption}" />
+                                        <TextBlock Text="{l:Loc Ui_WINDOWSHEALTH}" Style="{StaticResource Caption}" />
                                         <TextBlock x:Name="SmartScanWindowsValue" FontSize="16" FontWeight="SemiBold" Margin="0,5,0,0" />
                                         <TextBlock x:Name="SmartScanWindowsSub" Style="{StaticResource Caption}" TextTrimming="CharacterEllipsis" />
                                     </StackPanel>
                                 </Border>
                                 <Border Grid.Column="1" Background="#171A1F" CornerRadius="8" Padding="11" Margin="5,0">
                                     <StackPanel>
-                                        <TextBlock Text="SMART ACCESS" Style="{StaticResource Caption}" />
+                                        <TextBlock Text="{l:Loc Ui_SMARTACCESS}" Style="{StaticResource Caption}" />
                                         <TextBlock x:Name="SmartScanTelemetryValue" FontSize="16" FontWeight="SemiBold" Margin="0,5,0,0" />
                                         <TextBlock x:Name="SmartScanTelemetrySub" Style="{StaticResource Caption}" TextTrimming="CharacterEllipsis" />
                                     </StackPanel>
                                 </Border>
                                 <Border Grid.Column="2" Background="#171A1F" CornerRadius="8" Padding="11" Margin="5,0">
                                     <StackPanel>
-                                        <TextBlock Text="CONNECTION" Style="{StaticResource Caption}" />
+                                        <TextBlock Text="{l:Loc Ui_CONNECTION}" Style="{StaticResource Caption}" />
                                         <TextBlock x:Name="SmartScanConnectionValue" FontSize="16" FontWeight="SemiBold" Margin="0,5,0,0" />
                                         <TextBlock x:Name="SmartScanConnectionSub" Style="{StaticResource Caption}" TextTrimming="CharacterEllipsis" />
                                     </StackPanel>
                                 </Border>
                                 <Border Grid.Column="3" Background="#171A1F" CornerRadius="8" Padding="11" Margin="5,0,0,0">
                                     <StackPanel>
-                                        <TextBlock Text="TEMPERATURE" Style="{StaticResource Caption}" />
+                                        <TextBlock Text="{l:Loc Ui_TEMPERATURE}" Style="{StaticResource Caption}" />
                                         <TextBlock x:Name="SmartScanTempValue" FontSize="16" FontWeight="SemiBold" Margin="0,5,0,0" />
                                         <TextBlock x:Name="SmartScanTempSub" Style="{StaticResource Caption}" TextTrimming="CharacterEllipsis" />
                                     </StackPanel>
@@ -2254,22 +2268,22 @@
                                         <RowDefinition Height="Auto" />
                                         <RowDefinition Height="Auto" />
                                     </Grid.RowDefinitions>
-                                    <TextBlock Grid.Row="0" Text="Model" Style="{StaticResource Caption}" />
+                                    <TextBlock Grid.Row="0" Text="{l:Loc Ui_Model}" Style="{StaticResource Caption}" />
                                     <TextBlock Grid.Row="0" Grid.Column="1" x:Name="SmartScanModelValue" TextTrimming="CharacterEllipsis" />
-                                    <TextBlock Grid.Row="0" Grid.Column="2" Text="Firmware" Style="{StaticResource Caption}" />
+                                    <TextBlock Grid.Row="0" Grid.Column="2" Text="{l:Loc Ui_Firmware}" Style="{StaticResource Caption}" />
                                     <TextBlock Grid.Row="0" Grid.Column="3" x:Name="SmartScanFirmwareValue" TextTrimming="CharacterEllipsis" />
-                                    <TextBlock Grid.Row="1" Text="Serial" Style="{StaticResource Caption}" Margin="0,7,0,0" />
+                                    <TextBlock Grid.Row="1" Text="{l:Loc Ui_Serial}" Style="{StaticResource Caption}" Margin="0,7,0,0" />
                                     <TextBlock Grid.Row="1" Grid.Column="1" x:Name="SmartScanSerialValue" Margin="0,7,0,0" TextTrimming="CharacterEllipsis" />
-                                    <TextBlock Grid.Row="1" Grid.Column="2" Text="Device path" Style="{StaticResource Caption}" Margin="0,7,0,0" />
+                                    <TextBlock Grid.Row="1" Grid.Column="2" Text="{l:Loc Ui_DevicePath}" Style="{StaticResource Caption}" Margin="0,7,0,0" />
                                     <TextBlock Grid.Row="1" Grid.Column="3" x:Name="SmartScanPathValue" Margin="0,7,0,0" TextTrimming="CharacterEllipsis" />
-                                    <TextBlock Grid.Row="2" Text="Lifetime I/O" Style="{StaticResource Caption}" Margin="0,7,0,0" />
+                                    <TextBlock Grid.Row="2" Text="{l:Loc Ui_LifetimeIO}" Style="{StaticResource Caption}" Margin="0,7,0,0" />
                                     <TextBlock Grid.Row="2" Grid.Column="1" x:Name="SmartScanLifetimeValue" Margin="0,7,0,0" TextTrimming="CharacterEllipsis" />
-                                    <TextBlock Grid.Row="2" Grid.Column="2" Text="Scanned" Style="{StaticResource Caption}" Margin="0,7,0,0" />
+                                    <TextBlock Grid.Row="2" Grid.Column="2" Text="{l:Loc Ui_Scanned}" Style="{StaticResource Caption}" Margin="0,7,0,0" />
                                     <TextBlock Grid.Row="2" Grid.Column="3" x:Name="SmartScanTimeValue" Margin="0,7,0,0" />
                                 </Grid>
                             </Border>
 
-                            <TextBlock Text="SCAN FINDINGS" Style="{StaticResource Caption}" Margin="2,14,0,7" />
+                            <TextBlock Text="{l:Loc Ui_SCANFINDINGS}" Style="{StaticResource Caption}" Margin="2,14,0,7" />
                             <ItemsControl x:Name="SmartScanFindings">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate>
@@ -2295,11 +2309,11 @@
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
                         <TextBlock Style="{StaticResource Caption}" VerticalAlignment="Center" TextWrapping="Wrap"
-                                   Text="Read-only diagnostic. No destructive test or write command is sent to the drive." />
+                                   Text="{l:Loc Ui_ReadOnlyDiagnosticNoDestructiveTestOr}" />
                         <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="14,0,0,0">
-                            <Button x:Name="SmartScanAgainButton" Content="Scan again" Style="{StaticResource ToolButton}"
+                            <Button x:Name="SmartScanAgainButton" Content="{l:Loc Ui_ScanAgain}" Style="{StaticResource ToolButton}"
                                     Visibility="Collapsed" Click="SmartScanAgain_Click" />
-                            <Button Content="Close" Style="{StaticResource ToolButton}" Margin="8,0,0,0"
+                            <Button Content="{l:Loc Ui_Close}" Style="{StaticResource ToolButton}" Margin="8,0,0,0"
                                     Click="SmartScanClose_Click" />
                         </StackPanel>
                     </Grid>
@@ -2323,27 +2337,27 @@
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
                         <StackPanel>
-                            <TextBlock FontSize="21" FontWeight="SemiBold" Text="Application updates" />
+                            <TextBlock FontSize="21" FontWeight="SemiBold" Text="{l:Loc Ui_ApplicationUpdates}" />
                             <TextBlock Style="{StaticResource Caption}" Margin="0,4,0,0"
-                                       Text="Choose when Disk Activity Monitor may contact GitHub." />
+                                       Text="{l:Loc Ui_ChooseWhenDiskActivityMonitorMayContact}" />
                         </StackPanel>
                         <Button Grid.Column="1" Style="{StaticResource DismissButton}" Width="30" Height="30"
-                                FontSize="14" Content="&#x2715;" ToolTip="Decide later"
-                                AutomationProperties.Name="Decide about update checks later"
+                                FontSize="14" Content="&#x2715;" ToolTip="{l:Loc Ui_DecideLater}"
+                                AutomationProperties.Name="{l:Loc Ui_DecideAboutUpdateChecksLater}"
                                 Click="AppUpdateConsentClose_Click" />
                     </Grid>
                     <TextBlock TextWrapping="Wrap" Foreground="{StaticResource TextSecondary}"
-                               Text="Update checks read the public latest-release metadata from the official Disk Activity Monitor GitHub repository. No release information is requested until you make a choice." />
+                               Text="{l:Loc Ui_UpdateChecksReadThePublicLatestRelease}" />
                     <Border Background="#15181B" CornerRadius="8" Padding="13" Margin="0,16,0,0">
                         <TextBlock Style="{StaticResource Caption}" TextWrapping="Wrap"
-                                   Text="Downloads are never installed silently. The app selects only your architecture, verifies the GitHub size and SHA-256 digest, then asks again before launching the installer." />
+                                   Text="{l:Loc Ui_DownloadsAreNeverInstalledSilentlyTheApp}" />
                     </Border>
                     <WrapPanel HorizontalAlignment="Right" Margin="0,20,0,0">
-                        <Button Content="Off" Style="{StaticResource ToolButton}"
+                        <Button Content="{l:Loc Ui_Off}" Style="{StaticResource ToolButton}"
                                 Margin="0,0,8,0" Click="AppUpdateConsentOff_Click" />
-                        <Button Content="Only when I ask" Style="{StaticResource ToolButton}"
+                        <Button Content="{l:Loc Ui_OnlyWhenIAsk}" Style="{StaticResource ToolButton}"
                                 Margin="0,0,8,0" Click="AppUpdateConsentManual_Click" />
-                        <Button Content="Automatic" Style="{StaticResource ToolButton}"
+                        <Button Content="{l:Loc Ui_Automatic}" Style="{StaticResource ToolButton}"
                                 Click="AppUpdateConsentAutomatic_Click" />
                     </WrapPanel>
                 </StackPanel>
@@ -2379,12 +2393,12 @@
                         </Border>
                         <StackPanel Grid.Column="1" Margin="13,0,0,0" VerticalAlignment="Center">
                             <TextBlock x:Name="AppUpdateTitle" FontSize="19" FontWeight="SemiBold"
-                                       Text="Application update" TextWrapping="Wrap" />
-                            <TextBlock Text="Official GitHub release" Style="{StaticResource Caption}" Margin="0,3,0,0" />
+                                       Text="{l:Loc Ui_ApplicationUpdate}" TextWrapping="Wrap" />
+                            <TextBlock Text="{l:Loc Ui_OfficialGitHubRelease}" Style="{StaticResource Caption}" Margin="0,3,0,0" />
                         </StackPanel>
                         <Button Grid.Column="2" Style="{StaticResource DismissButton}" Width="30" Height="30"
-                                FontSize="14" Content="&#x2715;" ToolTip="Close"
-                                AutomationProperties.Name="Close application update"
+                                FontSize="14" Content="&#x2715;" ToolTip="{l:Loc Ui_Close}"
+                                AutomationProperties.Name="{l:Loc Ui_CloseApplicationUpdate}"
                                 Click="AppUpdateClose_Click" />
                     </Grid>
 
@@ -2395,7 +2409,7 @@
                             <Border x:Name="AppUpdateNotesPanel" Background="#15181B" CornerRadius="8"
                                     Padding="13" Margin="0,14,0,0" Visibility="Collapsed">
                                 <StackPanel>
-                                    <TextBlock Style="{StaticResource FieldLabel}" Text="Release notes" />
+                                    <TextBlock Style="{StaticResource FieldLabel}" Text="{l:Loc Ui_ReleaseNotes}" />
                                     <ctl:MarkdownViewer x:Name="AppUpdateNotes" Margin="0,6,0,0" />
                                 </StackPanel>
                             </Border>
@@ -2405,7 +2419,7 @@
                                        Foreground="{StaticResource Accent}" TextWrapping="Wrap"
                                        Margin="0,8,0,0" Visibility="Collapsed" />
                             <TextBlock Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,14,0,0"
-                                       Text="Disk Activity Monitor verifies the installer again immediately before launch. Installation still requires your Windows approval." />
+                                       Text="{l:Loc Ui_DiskActivityMonitorVerifiesTheInstallerAgain}" />
                         </StackPanel>
                     </ScrollViewer>
 
@@ -2415,21 +2429,21 @@
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
                         <WrapPanel VerticalAlignment="Center">
-                            <Button x:Name="AppUpdateOpenReleaseButton" Content="Open release"
+                            <Button x:Name="AppUpdateOpenReleaseButton" Content="{l:Loc Ui_OpenRelease}"
                                     Style="{StaticResource ToolButton}" Visibility="Collapsed"
                                     Click="AppUpdateOpenRelease_Click" />
-                            <Button x:Name="AppUpdateOpenFolderButton" Content="Open folder"
+                            <Button x:Name="AppUpdateOpenFolderButton" Content="{l:Loc Ui_OpenFolder}"
                                     Style="{StaticResource ToolButton}" Margin="8,0,0,0"
                                     Visibility="Collapsed" Click="AppUpdateOpenFolder_Click" />
                         </WrapPanel>
                         <WrapPanel Grid.Column="1" Margin="14,0,0,0">
-                            <Button x:Name="AppUpdateSkipButton" Content="Skip this version"
+                            <Button x:Name="AppUpdateSkipButton" Content="{l:Loc Ui_SkipThisVersion}"
                                     Style="{StaticResource ToolButton}" Margin="0,0,8,0"
                                     Visibility="Collapsed" Click="AppUpdateSkip_Click" />
-                            <Button x:Name="AppUpdateLaterButton" Content="Later"
+                            <Button x:Name="AppUpdateLaterButton" Content="{l:Loc Ui_Later}"
                                     Style="{StaticResource ToolButton}" Margin="0,0,8,0"
                                     Click="AppUpdateClose_Click" />
-                            <Button x:Name="AppUpdatePrimaryButton" Content="Download update"
+                            <Button x:Name="AppUpdatePrimaryButton" Content="{l:Loc Ui_DownloadUpdate}"
                                     Style="{StaticResource ToolButton}" Visibility="Collapsed"
                                     Click="AppUpdatePrimary_Click" />
                         </WrapPanel>
@@ -2475,12 +2489,12 @@
                         </StackPanel>
                         <ToggleButton x:Name="BtnFileTargetsAnalytics" Grid.Column="2" IsChecked="True"
                                       Style="{StaticResource ToggleTool}" Margin="0,0,8,0"
-                                      Content="Analytics" ToolTip="Show or hide the analytics charts"
-                                      AutomationProperties.Name="Toggle analytics charts"
+                                      Content="{l:Loc Ui_Analytics}" ToolTip="{l:Loc Ui_ShowOrHideTheAnalyticsCharts}"
+                                      AutomationProperties.Name="{l:Loc Ui_ToggleAnalyticsCharts}"
                                       Click="FileTargetsAnalyticsToggle_Click" />
                         <Button Grid.Column="3" Style="{StaticResource DismissButton}" Width="30" Height="30"
-                                FontSize="14" Content="&#x2715;" ToolTip="Close"
-                                AutomationProperties.Name="Close file breakdown"
+                                FontSize="14" Content="&#x2715;" ToolTip="{l:Loc Ui_Close}"
+                                AutomationProperties.Name="{l:Loc Ui_CloseFileBreakdown}"
                                 Click="FileTargetsClose_Click" />
                     </Grid>
 
@@ -2496,14 +2510,14 @@
                                             <ColumnDefinition Width="Auto" />
                                         </Grid.ColumnDefinitions>
                                         <StackPanel>
-                                            <TextBlock Text="Disks" FontWeight="SemiBold" FontSize="12" />
-                                            <TextBlock Text="Choose one or more disks; every disk is included when this view opens."
+                                            <TextBlock Text="{l:Loc Ui_Disks}" FontWeight="SemiBold" FontSize="12" />
+                                            <TextBlock Text="{l:Loc Ui_ChooseOneOrMoreDisksEveryDisk}"
                                                        Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,2,12,0" />
                                         </StackPanel>
                                         <Button x:Name="FileTargetsSelectAllDisksButton" Grid.Column="1"
-                                                Content="Select all" Style="{StaticResource ToolButton}"
+                                                Content="{l:Loc Ui_SelectAll}" Style="{StaticResource ToolButton}"
                                                 Padding="8,3" VerticalAlignment="Center"
-                                                AutomationProperties.Name="Select all disks in file activity"
+                                                AutomationProperties.Name="{l:Loc Ui_SelectAllDisksInFileActivity}"
                                                 Click="FileTargetsSelectAllDisks_Click" />
                                     </Grid>
                                     <ItemsControl x:Name="FileTargetsDiskFilterList" Margin="0,9,0,0">
@@ -2545,7 +2559,7 @@
                                         </Grid.ColumnDefinitions>
 
                                         <StackPanel Grid.Column="0" Margin="0,0,9,0">
-                                            <TextBlock Text="Share of writes by process" FontWeight="SemiBold"
+                                            <TextBlock Text="{l:Loc Ui_ShareOfWritesByProcess}" FontWeight="SemiBold"
                                                        FontSize="12" Margin="0,0,0,2" />
                                             <TextBlock x:Name="FileTargetsPieCaption" Style="{StaticResource Caption}"
                                                        TextWrapping="Wrap" Margin="0,0,0,6" />
@@ -2553,7 +2567,7 @@
                                         </StackPanel>
 
                                         <StackPanel Grid.Column="1" Margin="9,0,0,0">
-                                            <TextBlock Text="Write volume over time" FontWeight="SemiBold"
+                                            <TextBlock Text="{l:Loc Ui_WriteVolumeOverTime}" FontWeight="SemiBold"
                                                        FontSize="12" Margin="0,0,0,2" />
                                             <TextBlock x:Name="FileTargetsTimelineCaption" Style="{StaticResource Caption}"
                                                        TextWrapping="Wrap" Margin="0,0,0,6" />
@@ -2561,7 +2575,7 @@
                                         </StackPanel>
                                     </Grid>
 
-                                    <TextBlock Text="Bytes written by file type" FontWeight="SemiBold"
+                                    <TextBlock Text="{l:Loc Ui_BytesWrittenByFileType}" FontWeight="SemiBold"
                                                FontSize="12" Margin="0,14,0,2" />
                                     <TextBlock x:Name="FileTargetsTypesCaption" Style="{StaticResource Caption}"
                                                TextWrapping="Wrap" Margin="0,0,0,7" />
@@ -2593,7 +2607,7 @@
                                     </ItemsControl>
                                     <TextBlock x:Name="FileTargetsTypesEmpty" Style="{StaticResource Caption}"
                                                TextWrapping="Wrap" Visibility="Collapsed"
-                                               Text="No per-file records in this window, so file types cannot be summarised." />
+                                               Text="{l:Loc Ui_NoPerFileRecordsInThisWindow}" />
                                 </StackPanel>
                             </Border>
 
@@ -2603,7 +2617,7 @@
                                         <Border Background="#15181B" CornerRadius="6" Padding="11,8" Margin="0,0,0,7">
                                             <Border.ContextMenu>
                                                 <ContextMenu DataContext="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource Self}}">
-                                                    <MenuItem Header="Copy full path" Click="FileTargetCopyPath_Click" />
+                                                    <MenuItem Header="{l:Loc Ui_CopyFullPath}" Click="FileTargetCopyPath_Click" />
                                                 </ContextMenu>
                                             </Border.ContextMenu>
                                             <StackPanel>
@@ -2632,7 +2646,7 @@
                                                                VerticalAlignment="Center" FontWeight="SemiBold" />
                                                     <StackPanel Grid.Column="2" Orientation="Horizontal" Margin="10,0,0,0">
                                                         <Button Style="{StaticResource RowActionButton}"
-                                                                ToolTip="Copy full path"
+                                                                ToolTip="{l:Loc Ui_CopyFullPath}"
                                                                 AutomationProperties.Name="{Binding CopyAutomationName}"
                                                                 Click="FileTargetCopyPath_Click">
                                                             <TextBlock Text="&#xE8C8;" FontFamily="Segoe MDL2 Assets" FontSize="13" />
@@ -2646,26 +2660,26 @@
                                                         </Button>
                                                         <Button Style="{StaticResource RowActionButton}"
                                                                 IsEnabled="{Binding CanOpenContainingFolder}"
-                                                                ToolTip="Open containing folder"
+                                                                ToolTip="{l:Loc Ui_OpenContainingFolder}"
                                                                 AutomationProperties.Name="{Binding FolderAutomationName}"
                                                                 Click="FileTargetOpenFolder_Click">
                                                             <TextBlock Text="&#xE8B7;" FontFamily="Segoe MDL2 Assets" FontSize="13" />
                                                         </Button>
                                                         <Button Style="{StaticResource RowActionButton}"
-                                                                ToolTip="Find which processes have this file open"
+                                                                ToolTip="{l:Loc Ui_FindWhichProcessesHaveThisFileOpen}"
                                                                 AutomationProperties.Name="{Binding TraceAutomationName}"
                                                                 Click="FileTargetTrace_Click">
                                                             <TextBlock Text="&#xE72E;" FontFamily="Segoe MDL2 Assets" FontSize="13" />
                                                         </Button>
                                                         <Button Style="{StaticResource RowDeleteButton}"
-                                                                ToolTip="Delete this file"
+                                                                ToolTip="{l:Loc Ui_DeleteThisFile}"
                                                                 AutomationProperties.Name="{Binding DeleteAutomationName}"
                                                                 Click="FileTargetDelete_Click">
                                                             <TextBlock Text="&#xE74D;" FontFamily="Segoe MDL2 Assets" FontSize="13" />
                                                         </Button>
                                                     </StackPanel>
                                                 </Grid>
-                                                <TextBlock Text="{Binding Path}" ToolTip="{Binding Path}"
+                                                <TextBlock Text="{Binding DisplayPath}" ToolTip="{Binding DisplayPath}" FlowDirection="LeftToRight"
                                                            Style="{StaticResource Caption}" TextTrimming="CharacterEllipsis"
                                                            Margin="0,3,0,0" />
                                                 <Grid Margin="0,6,0,0">
@@ -2703,16 +2717,16 @@
                         </Grid.ColumnDefinitions>
                         <TextBlock x:Name="FileTargetsFooter" Style="{StaticResource Caption}" VerticalAlignment="Center"
                                    TextWrapping="Wrap" />
-                        <Button x:Name="BtnFileTargetsShowMore" Grid.Column="1" Content="Show more"
+                        <Button x:Name="BtnFileTargetsShowMore" Grid.Column="1" Content="{l:Loc Ui_ShowMore}"
                                 Style="{StaticResource ToolButton}" Margin="14,0,0,0"
-                                Visibility="Collapsed" AutomationProperties.Name="Show more file activity rows"
+                                Visibility="Collapsed" AutomationProperties.Name="{l:Loc Ui_ShowMoreFileActivityRows}"
                                 Click="FileTargetsShowMore_Click" />
-                        <Button x:Name="BtnTraceProcess" Grid.Column="2" Content="Trace open handles"
+                        <Button x:Name="BtnTraceProcess" Grid.Column="2" Content="{l:Loc Ui_TraceOpenHandles}"
                                 Style="{StaticResource ToolButton}" Margin="14,0,0,0"
-                                ToolTip="List every file and object this process currently has open (Sysinternals Handle)"
-                                AutomationProperties.Name="Trace open handles for this process"
+                                ToolTip="{l:Loc Ui_ListEveryFileAndObjectThisProcess}"
+                                AutomationProperties.Name="{l:Loc Ui_TraceOpenHandlesForThisProcess}"
                                 Click="TraceProcessHandles_Click" />
-                        <Button Grid.Column="3" Content="Close" Style="{StaticResource ToolButton}" Margin="8,0,0,0"
+                        <Button Grid.Column="3" Content="{l:Loc Ui_Close}" Style="{StaticResource ToolButton}" Margin="8,0,0,0"
                                 Click="FileTargetsClose_Click" />
                     </Grid>
                 </Grid>
@@ -2754,8 +2768,8 @@
                                        TextTrimming="CharacterEllipsis" Margin="0,3,0,0" />
                         </StackPanel>
                         <Button Grid.Column="2" Style="{StaticResource DismissButton}" Width="30" Height="30"
-                                FontSize="14" Content="&#x2715;" ToolTip="Close"
-                                AutomationProperties.Name="Close handle trace"
+                                FontSize="14" Content="&#x2715;" ToolTip="{l:Loc Ui_Close}"
+                                AutomationProperties.Name="{l:Loc Ui_CloseHandleTrace}"
                                 Click="HandleTraceClose_Click" />
                     </Grid>
 
@@ -2764,16 +2778,16 @@
                         <Border x:Name="HandleInstallPrompt" CornerRadius="10" Padding="14"
                                 Background="#232B38" Visibility="Collapsed">
                             <StackPanel>
-                                <TextBlock Text="Sysinternals Handle is required" FontWeight="SemiBold"
+                                <TextBlock Text="{l:Loc Ui_SysinternalsHandleIsRequired}" FontWeight="SemiBold"
                                            Margin="0,0,0,5" />
                                 <TextBlock x:Name="HandleInstallText" TextWrapping="Wrap" FontSize="11.5"
                                            Foreground="{StaticResource TextSecondary}" />
                                 <WrapPanel Margin="0,12,0,0">
-                                    <Button x:Name="BtnHandleDownload" Content="Download Handle"
+                                    <Button x:Name="BtnHandleDownload" Content="{l:Loc Ui_DownloadHandle}"
                                             Style="{StaticResource ToolButton}" Margin="0,0,8,0"
-                                            AutomationProperties.Name="Download Sysinternals Handle"
+                                            AutomationProperties.Name="{l:Loc Ui_DownloadSysinternalsHandle}"
                                             Click="HandleDownload_Click" />
-                                    <Button Content="Not now" Style="{StaticResource ToolButton}"
+                                    <Button Content="{l:Loc Ui_NotNow}" Style="{StaticResource ToolButton}"
                                             Click="HandleTraceClose_Click" />
                                 </WrapPanel>
                             </StackPanel>
@@ -2828,11 +2842,11 @@
                         </Grid.ColumnDefinitions>
                         <TextBlock x:Name="HandleTraceFooter" Style="{StaticResource Caption}"
                                    VerticalAlignment="Center" TextWrapping="Wrap" />
-                        <Button x:Name="BtnHandleCopy" Grid.Column="1" Content="Copy output"
+                        <Button x:Name="BtnHandleCopy" Grid.Column="1" Content="{l:Loc Ui_CopyOutput}"
                                 Style="{StaticResource ToolButton}" Margin="14,0,0,0"
-                                AutomationProperties.Name="Copy handle output to clipboard"
+                                AutomationProperties.Name="{l:Loc Ui_CopyHandleOutputToClipboard}"
                                 Click="HandleTraceCopy_Click" />
-                        <Button Grid.Column="2" Content="Close" Style="{StaticResource ToolButton}" Margin="8,0,0,0"
+                        <Button Grid.Column="2" Content="{l:Loc Ui_Close}" Style="{StaticResource ToolButton}" Margin="8,0,0,0"
                                 Click="HandleTraceClose_Click" />
                     </Grid>
                 </Grid>
@@ -2870,12 +2884,12 @@
                         <StackPanel Grid.Column="1" Margin="13,0,0,0" VerticalAlignment="Center">
                             <TextBlock x:Name="FileTailTitle" FontSize="19" FontWeight="SemiBold"
                                        TextTrimming="CharacterEllipsis" />
-                            <TextBlock x:Name="FileTailPath" Style="{StaticResource Caption}"
+                            <TextBlock x:Name="FileTailPath" FlowDirection="LeftToRight" Style="{StaticResource Caption}"
                                        TextTrimming="CharacterEllipsis" Margin="0,3,0,0" />
                         </StackPanel>
                         <Button Grid.Column="2" Style="{StaticResource DismissButton}" Width="30" Height="30"
-                                FontSize="14" Content="&#x2715;" ToolTip="Close"
-                                AutomationProperties.Name="Close live tail"
+                                FontSize="14" Content="&#x2715;" ToolTip="{l:Loc Ui_Close}"
+                                AutomationProperties.Name="{l:Loc Ui_CloseLiveTail}"
                                 Click="FileTailClose_Click" />
                     </Grid>
 
@@ -2895,12 +2909,12 @@
                                    VerticalAlignment="Center" TextWrapping="Wrap" />
                         <CheckBox x:Name="ChkFileTailFollow" Grid.Column="1" IsChecked="True" Margin="14,0,10,0"
                                   VerticalAlignment="Center" Foreground="{StaticResource TextSecondary}"
-                                  Content="Follow" ToolTip="Keep scrolling to the newest line" />
-                        <Button x:Name="BtnFileTailPause" Grid.Column="2" Content="Pause"
+                                  Content="{l:Loc Ui_Follow}" ToolTip="{l:Loc Ui_KeepScrollingToTheNewestLine}" />
+                        <Button x:Name="BtnFileTailPause" Grid.Column="2" Content="{l:Loc Ui_Pause}"
                                 Style="{StaticResource ToolButton}" Margin="0,0,8,0"
-                                AutomationProperties.Name="Pause or resume the live tail"
+                                AutomationProperties.Name="{l:Loc Ui_PauseOrResumeTheLiveTail}"
                                 Click="FileTailPause_Click" />
-                        <Button Grid.Column="3" Content="Close" Style="{StaticResource ToolButton}"
+                        <Button Grid.Column="3" Content="{l:Loc Ui_Close}" Style="{StaticResource ToolButton}"
                                 Click="FileTailClose_Click" />
                     </Grid>
                 </Grid>
@@ -2938,7 +2952,7 @@
                     </Grid>
 
                     <Border Background="#15181B" CornerRadius="8" Padding="12">
-                        <TextBlock x:Name="FileDeletePath" TextWrapping="Wrap" FontSize="11.5"
+                        <TextBlock x:Name="FileDeletePath" FlowDirection="LeftToRight" TextWrapping="Wrap" FontSize="11.5"
                                    FontFamily="Cascadia Mono, Consolas, Courier New"
                                    Foreground="{StaticResource TextSecondary}" />
                     </Border>
@@ -2970,15 +2984,15 @@
                     </Border>
 
                     <WrapPanel HorizontalAlignment="Right" Margin="0,20,0,0">
-                        <Button x:Name="BtnFileDeleteDiagnose" Content="Find what is locking it"
+                        <Button x:Name="BtnFileDeleteDiagnose" Content="{l:Loc Ui_FindWhatIsLockingIt}"
                                 Style="{StaticResource ToolButton}" Margin="0,0,8,0" Visibility="Collapsed"
-                                AutomationProperties.Name="Find which process is locking this file"
+                                AutomationProperties.Name="{l:Loc Ui_FindWhichProcessIsLockingThisFile}"
                                 Click="FileDeleteDiagnose_Click" />
-                        <Button x:Name="BtnFileDeleteCancel" Content="Cancel" Style="{StaticResource ToolButton}"
+                        <Button x:Name="BtnFileDeleteCancel" Content="{l:Loc Ui_Cancel}" Style="{StaticResource ToolButton}"
                                 Margin="0,0,8,0" Click="FileDeleteCancel_Click" />
-                        <Button x:Name="BtnFileDeleteConfirm" Content="Delete file"
+                        <Button x:Name="BtnFileDeleteConfirm" Content="{l:Loc Ui_DeleteFile}"
                                 Style="{StaticResource ToolButton}"
-                                AutomationProperties.Name="Confirm deleting this file"
+                                AutomationProperties.Name="{l:Loc Ui_ConfirmDeletingThisFile}"
                                 Click="FileDeleteConfirm_Click" />
                     </WrapPanel>
                 </StackPanel>
@@ -3008,7 +3022,7 @@
                         </Border>
                         <StackPanel Grid.Column="1" Margin="13,0,0,0">
                             <TextBlock x:Name="DatabaseSizeTitle" FontSize="19" FontWeight="SemiBold"
-                                       TextWrapping="Wrap" Text="The monitoring database is large" />
+                                       TextWrapping="Wrap" Text="{l:Loc Ui_TheMonitoringDatabaseIsLarge}" />
                             <TextBlock x:Name="DatabaseSizeMessage" Style="{StaticResource Caption}"
                                        TextWrapping="Wrap" Margin="0,5,0,0" />
                         </StackPanel>
@@ -3020,14 +3034,14 @@
                     </Border>
 
                     <WrapPanel HorizontalAlignment="Right" Margin="0,20,0,0">
-                        <Button x:Name="BtnDatabaseSizeSettings" Content="Change threshold"
+                        <Button x:Name="BtnDatabaseSizeSettings" Content="{l:Loc Ui_ChangeThreshold}"
                                 Style="{StaticResource ToolButton}" Margin="0,0,8,0"
                                 Click="DatabaseSizeSettings_Click" />
-                        <Button x:Name="BtnDatabaseSizeLater" Content="Not now" Style="{StaticResource ToolButton}"
+                        <Button x:Name="BtnDatabaseSizeLater" Content="{l:Loc Ui_NotNow}" Style="{StaticResource ToolButton}"
                                 Margin="0,0,8,0" Click="DatabaseSizeClose_Click" />
-                        <Button x:Name="BtnDatabaseCompact" Content="Compact now"
+                        <Button x:Name="BtnDatabaseCompact" Content="{l:Loc Ui_CompactNow}"
                                 Style="{StaticResource ToolButton}"
-                                AutomationProperties.Name="Compact the monitoring database now"
+                                AutomationProperties.Name="{l:Loc Ui_CompactTheMonitoringDatabaseNow}"
                                 Click="DatabaseCompact_Click" />
                     </WrapPanel>
                 </StackPanel>

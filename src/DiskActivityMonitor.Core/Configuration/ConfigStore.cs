@@ -146,6 +146,7 @@ public sealed class ConfigStore : IDisposable
         FileTargetPageSize = Math.Clamp(source.FileTargetPageSize, 25, 1000),
         DatabaseSizeWarnGb = source.DatabaseSizeWarnGb,
         DatabaseSizeAlertCooldownHours = source.DatabaseSizeAlertCooldownHours,
+        AlertLanguage = Localization.AppLanguages.Find(source.AlertLanguage)?.Code,
         BinaryExtensions = source.BinaryExtensions,
         TailInitialLines = source.TailInitialLines,
         TailMaxLines = source.TailMaxLines,

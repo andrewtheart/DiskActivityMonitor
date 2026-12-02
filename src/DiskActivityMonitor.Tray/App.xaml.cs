@@ -88,11 +88,13 @@ public partial class App : System.Windows.Application
     private static void ShowWarningBox(string title, string body)
         => System.Windows.MessageBox.Show(
             body,
-            $"Disk Activity Monitor - {title}",
+            Loc.F("App_WarningBoxTitle", title),
             System.Windows.MessageBoxButton.OK,
             System.Windows.MessageBoxImage.Warning,
             System.Windows.MessageBoxResult.OK,
-            System.Windows.MessageBoxOptions.DefaultDesktopOnly);
+            Loc.Instance.Language.IsRightToLeft
+                ? System.Windows.MessageBoxOptions.DefaultDesktopOnly | System.Windows.MessageBoxOptions.RtlReading | System.Windows.MessageBoxOptions.RightAlign
+                : System.Windows.MessageBoxOptions.DefaultDesktopOnly);
 
     [ExcludeFromCodeCoverage]
     protected override void OnStartup(StartupEventArgs e)
@@ -110,6 +112,9 @@ public partial class App : System.Windows.Application
         _repo = RepositoryFactory();
         _repo.EnsureSchema(); // harmless if the service already created it; lets the UI run standalone.
 
+        if (toastActivated && UserSettingsFactory is { } activationSettings)
+            ApplySavedLanguage(activationSettings(), config: null);
+
         // Handle toast button clicks (snooze/dismiss). Windows may start a dedicated process to
         // service the click; that process writes to the shared DB and then exits without a tray.
         ToastActivationSubscriber(OnToastActivated);
@@ -123,6 +128,7 @@ public partial class App : System.Windows.Application
         var config = ConfigFactory();
         config.StartWatching();
         var userSettings = UserSettingsFactory();
+        ApplySavedLanguage(userSettings, config);
 
         _tray = TrayFactory(_repo, config, userSettings);
         _tray.Initialize();
@@ -132,6 +138,22 @@ public partial class App : System.Windows.Application
         // Allow a shortcut / "open" action to launch straight into the dashboard.
         if (args.Any(a => string.Equals(a, "--show", StringComparison.OrdinalIgnoreCase)))
             DashboardOpener(_tray);
+    }
+
+    /// <summary>
+    /// Shows the UI in the user's saved language before any window, menu or notification text is
+    /// built, and (with <paramref name="config"/>) asks the collector to write alerts in it too.
+    /// </summary>
+    internal static void ApplySavedLanguage(UserSettingsStore settings, ConfigStore? config)
+    {
+        try
+        {
+            new LanguagePreferences(settings, config).ApplySaved();
+        }
+        catch
+        {
+            // A broken settings file must not stop the tray; it stays in the Windows language.
+        }
     }
 
     internal void StartToastActivationTimeout()

@@ -19,6 +19,13 @@ public sealed class AlertEngine
     internal Action? AfterProcessRanking { get; set; }
 
     /// <summary>
+    /// Writes alert text in the language the tray user chose (<see cref="AppConfig.AlertLanguage"/>),
+    /// or in the service's own Windows display language when none is set, until disposed.
+    /// </summary>
+    private static UiCultureScope EnterAlertLanguage(AppConfig cfg)
+        => UiCultureScope.Enter(AppLanguages.Find(cfg.AlertLanguage));
+
+    /// <summary>
     /// Checks all rules at <paramref name="nowUtc"/> and returns the alerts that were newly
     /// raised (already persisted). Returns an empty list when nothing tripped or everything
     /// is still in cooldown.
@@ -29,6 +36,7 @@ public sealed class AlertEngine
         DateTime nowUtc,
         double highCoveragePercent = 90)
     {
+        using var language = EnterAlertLanguage(cfg);
         var raised = new List<AlertRecord>();
         var diskList = disks.ToList();
 
@@ -49,8 +57,8 @@ public sealed class AlertEngine
                 value: hourWrite,
                 thresholdBytes: cfg.SsdWarnGbPerHour * ByteFormat.GB,
                 severity: AlertSeverity.Warning,
-                title: $"High SSD write rate on {disk.DisplayName}",
-                buildMessage: (v, t) => $"{ByteFormat.Humanize(v)} written in the last hour (threshold {ByteFormat.Humanize(t)}).");
+                title: CoreText.F("Alert_HighSsdWriteRateTitle", disk.DisplayName),
+                buildMessage: (v, t) => CoreText.F("Alert_HighSsdWriteRateMessage", ByteFormat.Humanize(v), ByteFormat.Humanize(t)));
 
             // Rolling 24-hour write volume - critical takes precedence over warning.
             var dayWrite = _repo.GetDiskTotals(disk.DiskId, nowUtc.AddHours(-24), nowUtc).Write;
@@ -63,8 +71,8 @@ public sealed class AlertEngine
                     value: dayWrite,
                     thresholdBytes: critThreshold,
                     severity: AlertSeverity.Critical,
-                    title: $"Very high daily SSD writes on {disk.DisplayName}",
-                    buildMessage: (v, t) => $"{ByteFormat.Humanize(v)} written in 24h (critical threshold {ByteFormat.Humanize(t)}). Sustained activity at this level shortens SSD life.");
+                    title: CoreText.F("Alert_VeryHighDailySsdWritesTitle", disk.DisplayName),
+                    buildMessage: (v, t) => CoreText.F("Alert_VeryHighDailySsdWritesMessage", ByteFormat.Humanize(v), ByteFormat.Humanize(t)));
             }
             else
             {
@@ -73,8 +81,8 @@ public sealed class AlertEngine
                     value: dayWrite,
                     thresholdBytes: warnThreshold,
                     severity: AlertSeverity.Warning,
-                    title: $"Elevated daily SSD writes on {disk.DisplayName}",
-                    buildMessage: (v, t) => $"{ByteFormat.Humanize(v)} written in the last 24 hours (threshold {ByteFormat.Humanize(t)}).");
+                    title: CoreText.F("Alert_ElevatedDailySsdWritesTitle", disk.DisplayName),
+                    buildMessage: (v, t) => CoreText.F("Alert_ElevatedDailySsdWritesMessage", ByteFormat.Humanize(v), ByteFormat.Humanize(t)));
             }
 
         }
@@ -100,9 +108,13 @@ public sealed class AlertEngine
                 value: p.WriteBytes,
                 thresholdBytes: procThreshold,
                 severity: AlertSeverity.Warning,
-                title: $"Process '{p.ProcessName}' is requesting heavy file writes",
-                buildMessage: (v, t) =>
-                    $"{p.ProcessName} logical file-write requests \u2014 {FormatBreakdown(nowUtc, (f, to) => _repo.GetProcessWrite(p.ProcessName, f, to))} (threshold {ByteFormat.Humanize(t)}/h). Physical disk writes may be lower. {PhysicalDiskWrites()}");
+                title: CoreText.F("Alert_ProcessHeavyWritesTitle", p.ProcessName),
+                buildMessage: (v, t) => CoreText.F(
+                    "Alert_ProcessHeavyWritesMessage",
+                    p.ProcessName,
+                    FormatBreakdown(nowUtc, (f, to) => _repo.GetProcessWrite(p.ProcessName, f, to)),
+                    ByteFormat.Humanize(t),
+                    PhysicalDiskWrites()));
         }
 
         // Combined: all processes together in the last hour.
@@ -112,9 +124,12 @@ public sealed class AlertEngine
             value: allHourWrite,
             thresholdBytes: cfg.AllProcessesWarnGbPerHour * ByteFormat.GB,
             severity: AlertSeverity.Warning,
-            title: "All processes combined are requesting heavy file writes",
-            buildMessage: (v, t) =>
-                $"All processes combined logical file-write requests \u2014 {FormatBreakdown(nowUtc, (f, to) => _repo.GetAllProcessesWrite(f, to))} (threshold {ByteFormat.Humanize(t)}/h). Physical disk writes may be lower. {PhysicalDiskWrites()}");
+            title: CoreText.T("Alert_AllProcessesHeavyWritesTitle"),
+            buildMessage: (v, t) => CoreText.F(
+                "Alert_AllProcessesHeavyWritesMessage",
+                FormatBreakdown(nowUtc, (f, to) => _repo.GetAllProcessesWrite(f, to)),
+                ByteFormat.Humanize(t),
+                PhysicalDiskWrites()));
 
         return raised;
     }
@@ -134,6 +149,7 @@ public sealed class AlertEngine
         if (!cfg.EnableControllerErrorAlerts || cfg.ControllerErrorWarnCount <= 0 || _repo.IsGlobalSnoozeActive(nowUtc))
             return raised;
 
+        using var language = EnterAlertLanguage(cfg);
         var cooldown = TimeSpan.FromMinutes(Math.Max(1, cfg.AlertCooldownMinutes));
         int windowDays = Math.Clamp(cfg.ControllerErrorWindowDays, 1, 365);
         int warnCount = Math.Max(1, cfg.ControllerErrorWarnCount);
@@ -156,16 +172,19 @@ public sealed class AlertEngine
                 ? disk.Volumes.Trim()
                 : $"Harddisk{error.DiskId}";
             string mapping = disk is null
-                ? "The physical disk is not currently present, so no volume mapping is available."
-                : $"That device number currently maps to {disk.DisplayName}.";
+                ? CoreText.T("Alert_ControllerDiskNotPresent")
+                : CoreText.F("Alert_ControllerDiskMapsTo", disk.DisplayName);
             string latest = LocalTimeDisplay.FormatUtcWithZone(error.LatestUtc, "MMM d, yyyy h:mm tt");
-            string countWord = error.Count == 1 ? "error" : "errors";
 
             Emit(raised, cooldown, nowUtc,
                 ruleKey: $"disk-controller:{error.DiskId}",
                 severity: severity,
-                title: $"{(critical ? "Repeated" : "Storage")} controller errors on {target}",
-                message: $"Windows logged {error.Count} Disk event 11 controller {countWord} for {error.DevicePath} in the last {windowDays} days; latest {latest}. {mapping} A drive may still report Healthy/Online while USB/SATA cable, port, power, enclosure, or controller instability causes intermittent read failures. Back up important data and inspect or change the connection.",
+                title: critical
+                    ? CoreText.F("Alert_ControllerErrorsRepeatedTitle", target)
+                    : CoreText.F("Alert_ControllerErrorsStorageTitle", target),
+                message: error.Count == 1
+                    ? CoreText.F("Alert_ControllerErrorsMessageOne", error.Count, error.DevicePath, windowDays, latest, mapping)
+                    : CoreText.F("Alert_ControllerErrorsMessageMany", error.Count, error.DevicePath, windowDays, latest, mapping),
                 value: error.Count,
                 threshold: threshold);
         }
@@ -173,11 +192,8 @@ public sealed class AlertEngine
         return raised;
     }
 
-    // Rolling windows shown in process write-volume alert messages.
-    private static readonly (string Label, int Minutes)[] BreakdownWindows =
-    {
-        ("1m", 1), ("5m", 5), ("15m", 15), ("30m", 30), ("1h", 60),
-    };
+    // Rolling windows, in minutes, shown in process write-volume alert messages.
+    private static readonly int[] BreakdownWindowMinutes = { 1, 5, 15, 30, 60 };
 
     /// <summary>Rule key of the alert raised when per-process attribution falls back to Win32 counters.</summary>
     public const string ProcessAttributionRuleKey = "process-attribution";
@@ -195,13 +211,18 @@ public sealed class AlertEngine
         if (_repo.IsGlobalSnoozeActive(nowUtc))
             return null;
 
+        using var language = EnterAlertLanguage(cfg);
         const string format = "MMM d, h:mm:ss tt";
         var raised = new List<AlertRecord>();
         Emit(raised, TimeSpan.FromMinutes(Math.Max(1, cfg.AlertCooldownMinutes)), nowUtc,
             ruleKey: ProcessAttributionRuleKey,
             severity: AlertSeverity.Warning,
-            title: "Process write tracking switched to Win32 counters",
-            message: $"The ETW kernel file-I/O session that attributes writes to processes stopped at {LocalTimeDisplay.FormatUtcWithZone(stoppedUtc, format)} ({reason}), and the collector could not keep it running. Since {LocalTimeDisplay.FormatUtcWithZone(switchedUtc, format)}, process totals come from Win32 process I/O counters: they also count pipe and device I/O, so they read higher, and per-file breakdowns are unavailable. Process I/O between those two times was not recorded. Restart the DiskActivityMonitor service to return to ETW.",
+            title: CoreText.T("Alert_ProcessAttributionFallbackTitle"),
+            message: CoreText.F(
+                "Alert_ProcessAttributionFallbackMessage",
+                LocalTimeDisplay.FormatUtcWithZone(stoppedUtc, format),
+                reason,
+                LocalTimeDisplay.FormatUtcWithZone(switchedUtc, format)),
             value: 1,
             threshold: 1);
         return raised.FirstOrDefault();
@@ -217,10 +238,10 @@ public sealed class AlertEngine
             .ToList();
 
         if (writes.Count == 0)
-            return "No per-drive physical writes were recorded in the last completed hour.";
+            return CoreText.T("Alert_NoPhysicalWritesLastHour");
 
         string summary = string.Join("; ", writes.Select(x => $"{x.Disk.DisplayName}: {ByteFormat.Humanize(x.Write)}"));
-        return $"Physical writes by drive (all processes, last hour): {summary}. Process requests cannot be assigned to one drive exactly.";
+        return CoreText.F("Alert_PhysicalWritesByDrive", summary);
     }
 
     /// <summary>Formats write totals across the recent rolling windows, e.g. "1m: 0.8 GB, 5m: 4.1 GB, ...".</summary>
@@ -229,7 +250,13 @@ public sealed class AlertEngine
         // Writes are bucketed per minute and the current partial minute isn't flushed yet, so
         // align the windows to the last completed minute; otherwise the 1-minute window reads 0.
         var end = new DateTime(nowUtc.Year, nowUtc.Month, nowUtc.Day, nowUtc.Hour, nowUtc.Minute, 0, DateTimeKind.Utc);
-        return string.Join(", ", BreakdownWindows.Select(w => $"{w.Label}: {ByteFormat.Humanize(windowWrite(end.AddMinutes(-w.Minutes), end))}"));
+        return string.Join(", ", BreakdownWindowMinutes.Select(minutes =>
+        {
+            string written = ByteFormat.Humanize(windowWrite(end.AddMinutes(-minutes), end));
+            return minutes % 60 == 0
+                ? CoreText.F("Alert_BreakdownHours", minutes / 60, written)
+                : CoreText.F("Alert_BreakdownMinutes", minutes, written);
+        }));
     }
 
     private void TryRaise(
@@ -304,10 +331,12 @@ public sealed class AlertEngine
         double? tbwHigh = config.EffectiveTbwUpper(disk.DiskId);
         double tbwLowBytes = tbwLow * ByteFormat.TB;
         double tbwHighBytes = (tbwHigh ?? tbwLow) * ByteFormat.TB;
-        string tbwLabel = tbwHigh is double high ? $"{tbwLow:0.#} to {high:0.#} TBW" : $"{tbwLow:0.#} TBW";
+        string tbwLabel = tbwHigh is double high
+            ? CoreText.F("Alert_TbwRangeLabel", tbwLow, high)
+            : CoreText.F("Alert_TbwLabel", tbwLow);
         string ratingText = ratingConfigured
-            ? $"this drive's configured {tbwLabel} rating"
-            : $"the assumed {tbwLabel} default rating";
+            ? CoreText.F("Alert_ConfiguredRating", tbwLabel)
+            : CoreText.F("Alert_AssumedDefaultRating", tbwLabel);
         int? smartWear = disk.WearPercent;
         long? lifetimeWritten = disk.LifetimeBytesWritten;
 
@@ -316,7 +345,7 @@ public sealed class AlertEngine
             double remaining = Math.Clamp(100.0 - wear, 0, 100);
             if (remaining <= threshold.RemainingPercent)
             {
-                reasons.Add($"The drive's SMART data reports {wear}% of its endurance used ({remaining:0.##}% remaining); the warning threshold is {threshold.RemainingPercent:0.##}% remaining.");
+                reasons.Add(CoreText.F("Alert_SmartWearReason", wear, remaining, threshold.RemainingPercent));
                 alertValue = remaining;
                 alertThreshold = threshold.RemainingPercent;
                 smartEvidence = true;
@@ -334,13 +363,15 @@ public sealed class AlertEngine
             if (usedOfLower >= threshold.TbwConsumedPercent)
             {
                 string share = tbwHigh.HasValue
-                    ? $"{written / tbwHighBytes * 100.0:0.##}% to {usedOfLower:0.##}%"
-                    : $"{usedOfLower:0.##}%";
-                string basis = tbwHigh.HasValue ? "of the rating's lower bound" : "of the rating";
+                    ? CoreText.F("Alert_TbwShareRange", written / tbwHighBytes * 100.0, usedOfLower)
+                    : CoreText.F("Alert_TbwShare", usedOfLower);
                 string caveat = ratingConfigured
                     ? ""
-                    : " This drive reports no SMART wear and has no configured TBW rating, so this is only an estimate.";
-                reasons.Add($"Lifetime writes of {ByteFormat.Humanize(written)} are {share} of {ratingText}; the warning threshold is {threshold.TbwConsumedPercent:0.##}% {basis}.{caveat}");
+                    : " " + CoreText.T("Alert_TbwEstimateCaveat");
+                string reason = tbwHigh.HasValue
+                    ? CoreText.F("Alert_TbwConsumedReasonLowerBound", ByteFormat.Humanize(written), share, ratingText, threshold.TbwConsumedPercent)
+                    : CoreText.F("Alert_TbwConsumedReason", ByteFormat.Humanize(written), share, ratingText, threshold.TbwConsumedPercent);
+                reasons.Add(reason + caveat);
                 alertValue = usedOfLower;
                 alertThreshold = threshold.TbwConsumedPercent;
                 configuredRatingEvidence |= ratingConfigured;
@@ -385,7 +416,7 @@ public sealed class AlertEngine
                     if (limitReached)
                     {
                         daysLow = daysHigh = 0;
-                        description = $"The drive's SMART wear has already reached {w}%.";
+                        description = CoreText.F("Alert_SmartWearReached", w);
                     }
                     else
                     {
@@ -393,38 +424,38 @@ public sealed class AlertEngine
                         double lifetime = lifetimeWritten!.Value;
                         daysLow = Math.Max(0, lifetime * (100.0 / (w + 1) - 1)) / avgPerDay;
                         daysHigh = Math.Max(0, lifetime * (100.0 / w - 1)) / avgPerDay;
-                        description = $"At {rate}/day, the drive's SMART wear reaches 100% in {FormatSpan(daysLow, daysHigh)}, extrapolated from {w}% used after {ByteFormat.Humanize(lifetime)} written.";
+                        description = CoreText.F("Alert_SmartWearProjection", rate, FormatSpan(daysLow, daysHigh), w, ByteFormat.Humanize(lifetime));
                     }
                 }
                 else if (limitReached)
                 {
                     daysLow = daysHigh = 0;
-                    description = $"Lifetime writes have already passed {ratingText}.";
+                    description = CoreText.F("Alert_LifetimePassedRating", ratingText);
                 }
                 else if (lowerBoundReached)
                 {
                     daysLow = 0;
                     daysHigh = avgPerDay > 0 ? (tbwHighBytes - consumed!.Value) / avgPerDay : double.NaN;
                     description = avgPerDay > 0
-                        ? $"Lifetime writes have passed the lower bound of {ratingText}; at {rate}/day the upper bound is reached in {FormatRemainingTime(daysHigh)}."
+                        ? CoreText.F("Alert_LowerBoundPassedProjection", ratingText, rate, FormatRemainingTime(daysHigh))
                         : highCoverage
-                            ? $"Lifetime writes have passed the lower bound of {ratingText}; no writes were recorded recently, so the time to its upper bound cannot be projected."
-                            : $"Lifetime writes have passed the lower bound of {ratingText}; the time to its upper bound needs more monitoring coverage.";
+                            ? CoreText.F("Alert_LowerBoundPassedNoWrites", ratingText)
+                            : CoreText.F("Alert_LowerBoundPassedNeedsCoverage", ratingText);
                 }
                 else
                 {
                     double used = consumed ?? 0;
                     daysLow = (tbwLowBytes - used) / avgPerDay;
                     daysHigh = (tbwHighBytes - used) / avgPerDay;
-                    description = $"At {rate}/day, {ratingText} is reached in {FormatSpan(daysLow, daysHigh)}.";
+                    description = CoreText.F("Alert_RatingProjection", rate, ratingText, FormatSpan(daysLow, daysHigh));
                 }
 
                 if (daysLow <= threshold.RemainingLifeDays)
                 {
                     bool upperPending = !limitReached && avgPerDay > 0;
-                    reasons.Add($"{description} The projected-time warning threshold is {FormatRemainingTime(threshold.RemainingLifeDays)}."
+                    reasons.Add(description + " " + CoreText.F("Alert_ProjectedTimeThreshold", FormatRemainingTime(threshold.RemainingLifeDays))
                         + (lifetimeWritten is null && upperPending
-                            ? " Writes made before monitoring began are unknown, so the actual time may be shorter."
+                            ? " " + CoreText.T("Alert_EarlierWritesUnknown")
                             : ""));
                     alertValue = daysLow;
                     alertThreshold = threshold.RemainingLifeDays;
@@ -439,12 +470,12 @@ public sealed class AlertEngine
             return;
 
         if (smartWear is int reported && !smartMentioned)
-            reasons.Insert(1, $"The drive's SMART data reports {reported}% of its endurance used.");
+            reasons.Insert(1, CoreText.F("Alert_SmartWearUsed", reported));
         reasons.Add(smartEvidence
-            ? "Back up important data and plan drive replacement."
+            ? CoreText.T("Alert_AdvicePlanReplacement")
             : configuredRatingEvidence
-                ? "Drives often keep working past their rated TBW; back up important data and watch the drive's SMART health."
-                : "Back up important data, and set this drive's rated TBW in Settings (or use Look up rated TBW) for an accurate estimate.");
+                ? CoreText.T("Alert_AdviceWatchSmartHealth")
+                : CoreText.T("Alert_AdviceSetRatedTbw"));
 
         Emit(
             raised,
@@ -452,7 +483,7 @@ public sealed class AlertEngine
             nowUtc,
             ruleKey: $"endurance-health:{disk.DiskId}",
             severity: AlertSeverity.Warning,
-            title: $"Endurance warning for {disk.DisplayName}",
+            title: CoreText.F("Alert_EnduranceWarningTitle", disk.DisplayName),
             message: string.Join(" ", reasons),
             value: alertValue,
             threshold: alertThreshold);
@@ -460,17 +491,17 @@ public sealed class AlertEngine
 
     internal static string FormatRemainingTime(double days)
     {
-        if (!double.IsFinite(days) || days < 0) return "an unknown time";
-        if (days < 2) return $"{Math.Max(0, days):0.#} days";
-        if (days < 60) return $"{days:0} days";
-        if (days < 730) return $"{days / (365.25 / 12.0):0.#} months";
-        return $"{days / 365.25:0.#} years";
+        if (!double.IsFinite(days) || days < 0) return CoreText.T("Alert_UnknownTime");
+        if (days < 2) return CoreText.F("Alert_DaysFraction", Math.Max(0, days));
+        if (days < 60) return CoreText.F("Alert_Days", days);
+        if (days < 730) return CoreText.F("Alert_Months", days / (365.25 / 12.0));
+        return CoreText.F("Alert_Years", days / 365.25);
     }
 
     private static string FormatSpan(double daysLow, double daysHigh)
     {
         string low = FormatRemainingTime(daysLow);
         string high = FormatRemainingTime(daysHigh);
-        return high == low ? low : $"{low} to {high}";
+        return high == low ? low : CoreText.F("Alert_TimeRange", low, high);
     }
 }

@@ -17,6 +17,7 @@ For architecture and contributor-oriented details, see [README.md](README.md). F
 - [Live SMART scan](#live-smart-scan)
 - [Top application write requests](#top-application-write-requests)
 - [Auto-suspend rules](#auto-suspend-rules)
+- [Language](#language)
 - [Settings reference](#settings-reference)
 - [Command-line guide](#command-line-guide)
 - [Files, privacy, and backup](#files-privacy-and-backup)
@@ -792,6 +793,20 @@ suspension toasts carry a **Resume** action.
 
 ---
 
+## Language
+
+Disk Activity Monitor is available in English, Chinese (Simplified), Hindi, Spanish, Arabic, French, Bengali, Portuguese, Russian, and Indonesian - the ten most spoken languages by total speakers. The dashboard, tray menu, notifications, alerts, the `dam` command line, the installer, and this guide are all translated. The translations were produced with machine assistance; report wording problems as GitHub issues.
+
+- **Default:** the app follows your Windows display language. If Windows uses a language that is not in the list, the app uses English. Regional variants map to their language, so French (Canada) uses French and Portuguese (Portugal) uses Portuguese.
+- **Choose a language:** open **Settings -> Language** and pick one. The change applies immediately to the open dashboard, the tray menu, and later notifications, and it is saved for your Windows account. Pick **Windows display language** to follow Windows again.
+- **Right-to-left:** in Arabic the dashboard layout is mirrored. Charts keep a left-to-right time axis, and file paths stay left-to-right.
+- **Alerts:** the collector service writes each alert's text when it raises the alert. Alerts raised after you change the language use the new language; alerts already recorded keep the language they were written in. With several Windows users, the service uses the language of whichever user's dashboard most recently started or switched language.
+- **Command line:** `dam` uses your saved choice, or Windows' language when you have not chosen one. Set the `DAM_LANGUAGE` environment variable to a language code (`en`, `zh-Hans`, `hi`, `es`, `ar`, `fr`, `bn`, `pt`, `ru`, `id`) to override it for one shell, for example `$env:DAM_LANGUAGE = 'en'`. Command names, options, and JSON output are never translated.
+- **Installer:** setup picks the Windows display language automatically and asks only when it cannot match it.
+- **Numbers and dates** follow your Windows region settings in every language.
+
+---
+
 ## Settings reference
 
 Machine-wide collector settings are stored in `%ProgramData%\DiskActivityMonitor\config.json`. The service watches this file and reloads valid changes. Malformed files and files larger than 1 MiB are ignored, preserving the last known-good settings.
@@ -829,6 +844,7 @@ Machine-wide collector settings are stored in `%ProgramData%\DiskActivityMonitor
 | `fileTargetPageSize` | `100` | Rows appended per page in all-disk file activity (25-1000). |
 | `databaseSizeWarnGb` | `1` | Warn when the database, WAL, and index together exceed this many decimal GB. `0` disables. |
 | `databaseSizeAlertCooldownHours` | `12` | Minimum gap between repeat database-size warnings. |
+| `alertLanguage` | Windows | Language code the collector writes new alert text in. The dashboard sets it to the language its user chose; empty means the service account's Windows display language. |
 | `binaryExtensions` | see below | Extensions never opened as text by the live tail. |
 | `tailInitialLines` | `200` | Trailing lines seeded when a live tail opens. |
 | `tailMaxLines` | `5000` | Maximum lines the live tail retains. |
@@ -858,6 +874,7 @@ Session behavior and network-use preferences are stored per Windows user in `%LO
 | `collapsedPanels` | empty | IDs of dashboard/settings panels this user collapsed. |
 | `trayDiskId` | automatic | Drive whose writes today the tray tooltip shows; empty means the SSD that holds Windows. |
 | `trayDiskIdentity` | empty | Serial, unique id, size and model of that drive when it was chosen; the choice is ignored if the drive now recorded under `trayDiskId` contradicts it. |
+| `language` | Windows | This user's dashboard and CLI language code (`en`, `zh-Hans`, `hi`, `es`, `ar`, `fr`, `bn`, `pt`, `ru`, `id`); empty follows the Windows display language. |
 
 On the first launch after upgrading from a machine-wide settings version, notification and online-lookup preferences are copied to the current user's file. Legacy auto-suspend rules are not imported; recreate them deliberately in each user's dashboard.
 

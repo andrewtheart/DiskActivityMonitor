@@ -1,0 +1,2397 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="bn" xml:lang="bn">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Disk Activity Monitor সহায়তা</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid #1a1a1a;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #15181b;
+      --surface: #1e2228;
+      --surface-2: #252a31;
+      --border: #343b45;
+      --text: #e6e9ed;
+      --muted: #a8afb9;
+      --accent: #64a7ff;
+      --toc-width: 280px;
+    }
+
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      box-sizing: border-box;
+      font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+      line-height: 1.6;
+      margin: 0;
+      max-width: 1260px;
+      padding: 24px 42px 80px calc(var(--toc-width) + 34px);
+      text-rendering: optimizeLegibility;
+    }
+
+    h1, h2, h3, h4 {
+      color: #fff;
+      font-family: "Segoe UI Variable Display", "Segoe UI Semibold", "Segoe UI", sans-serif;
+      line-height: 1.25;
+      scroll-margin-top: 18px;
+    }
+    h1 { font-size: 30px; margin-top: 0; }
+    h2 { border-bottom: 1px solid var(--border); font-size: 22px; margin-top: 42px; padding-bottom: 8px; }
+    h3 { font-size: 17px; margin-top: 28px; }
+    a { color: var(--accent); }
+    strong { color: #fff; }
+    blockquote {
+      background: var(--surface);
+      border-left: 4px solid var(--accent);
+      margin: 18px 0;
+      padding: 10px 16px;
+    }
+    code {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      color: #d9e8ff;
+      font-family: "Cascadia Mono", Consolas, monospace;
+      font-size: .9em;
+      padding: 1px 5px;
+    }
+    pre {
+      background: #111418;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: auto;
+      padding: 14px 16px;
+    }
+    pre code { background: none; border: 0; padding: 0; }
+    table { border-collapse: collapse; display: block; max-width: 100%; overflow-x: auto; }
+    th, td { border: 1px solid var(--border); padding: 7px 10px; text-align: left; vertical-align: top; }
+    th { background: var(--surface-2); color: #fff; }
+    tr:nth-child(even) { background: rgba(255,255,255,.025); }
+    hr { border: 0; border-top: 1px solid var(--border); margin: 34px 0; }
+
+    #TOC {
+      background: #111418;
+      border-right: 1px solid var(--border);
+      bottom: 0;
+      box-sizing: border-box;
+      font-size: 13px;
+      left: 0;
+      overflow: auto;
+      padding: 18px 12px 32px;
+      position: fixed;
+      top: 0;
+      width: var(--toc-width);
+    }
+    #toc-brand {
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 10px;
+      padding: 2px 9px 14px;
+    }
+    .toc-brand-title { color: #fff; display: block; font-size: 16px; font-weight: 700; }
+    .toc-brand-sub { color: var(--muted); display: block; font-size: 11px; margin-top: 3px; }
+    #TOC ul { list-style: none; margin: 0; padding: 0; }
+    #TOC ul ul { border-left: 1px solid rgba(255,255,255,.1); margin-left: 9px; padding-left: 12px; }
+    #TOC a {
+      border-radius: 5px;
+      color: #cbd1da;
+      display: block;
+      padding: 5px 8px;
+      text-decoration: none;
+    }
+    #TOC a:hover, #TOC a.active { background: rgba(100,167,255,.16); color: #fff; }
+    #TOC > ul > li > a { font-weight: 650; }
+
+    /* Right-to-left help (pandoc sets dir="rtl" on <html> for Arabic): mirror the fixed contents rail. */
+    [dir="rtl"] body { padding: 24px calc(var(--toc-width) + 34px) 80px 42px; }
+    [dir="rtl"] #TOC { border-left: 1px solid var(--border); border-right: 0; left: auto; right: 0; }
+    [dir="rtl"] #TOC ul ul { border-left: 0; border-right: 1px solid rgba(255,255,255,.1); margin-left: 0; margin-right: 9px; padding-left: 0; padding-right: 12px; }
+    [dir="rtl"] blockquote { border-left: 0; border-right: 4px solid var(--accent); }
+    [dir="rtl"] th, [dir="rtl"] td { text-align: right; }
+    [dir="rtl"] pre, [dir="rtl"] code { direction: ltr; unicode-bidi: isolate; }
+
+    @media (max-width: 800px) {
+      :root { --toc-width: 220px; }
+      body { padding-left: calc(var(--toc-width) + 22px); padding-right: 22px; }
+      [dir="rtl"] body { padding-left: 22px; padding-right: calc(var(--toc-width) + 22px); }
+    }
+  </style>
+  <script>
+    (function () {
+      function initializeHelpNavigation() {
+        var toc = document.getElementById("TOC");
+        if (!toc) return;
+
+        var brand = document.createElement("div");
+        brand.id = "toc-brand";
+        var subtitles = {
+          "en": "Help &amp; troubleshooting",
+          "zh-Hans": "帮助与故障排除",
+          "hi": "सहायता और समस्या निवारण",
+          "es": "Ayuda y solución de problemas",
+          "ar": "المساعدة واستكشاف الأخطاء وإصلاحها",
+          "fr": "Aide et dépannage",
+          "bn": "সহায়তা ও সমস্যা সমাধান",
+          "pt": "Ajuda e solução de problemas",
+          "ru": "Справка и устранение неполадок",
+          "id": "Bantuan &amp; pemecahan masalah"
+        };
+        var lang = document.documentElement.getAttribute("lang") || "en";
+        var subtitle = subtitles[lang] || subtitles[lang.split("-")[0]] || subtitles.en;
+        brand.innerHTML = '<span class="toc-brand-title">Disk Activity Monitor</span><span class="toc-brand-sub">' + subtitle + '</span>';
+        toc.insertBefore(brand, toc.firstChild);
+
+        var links = {};
+        toc.querySelectorAll('a[href^="#"]').forEach(function (link) {
+          try { links[decodeURIComponent(link.getAttribute("href").slice(1))] = link; } catch (_) {}
+        });
+        var headings = document.querySelectorAll("h2[id], h3[id]");
+        if (!headings.length || typeof IntersectionObserver === "undefined") return;
+        var active = null;
+        var observer = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (!entry.isIntersecting) return;
+            var link = links[entry.target.id];
+            if (!link) return;
+            if (active) active.classList.remove("active");
+            link.classList.add("active");
+            active = link;
+            link.scrollIntoView({ block: "nearest" });
+          });
+        }, { rootMargin: "0px 0px -76% 0px" });
+        headings.forEach(function (heading) { observer.observe(heading); });
+      }
+
+      if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initializeHelpNavigation);
+      else initializeHelpNavigation();
+    })();
+  </script>
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#disk-activity-monitor-help-guide"
+id="toc-disk-activity-monitor-help-guide">Disk Activity Monitor সহায়তা
+নির্দেশিকা</a>
+<ul>
+<li><a href="#contents" id="toc-contents">সূচিপত্র</a></li>
+<li><a href="#what-disk-activity-monitor-measures"
+id="toc-what-disk-activity-monitor-measures">Disk Activity Monitor কী
+পরিমাপ করে</a>
+<ul>
+<li><a href="#units" id="toc-units">একক</a></li>
+</ul></li>
+<li><a href="#install-and-start" id="toc-install-and-start">ইনস্টল ও চালু
+করা</a>
+<ul>
+<li><a href="#recommended-self-contained-installer"
+id="toc-recommended-self-contained-installer">প্রস্তাবিত: স্বয়ংসম্পূর্ণ
+ইনস্টলার</a></li>
+<li><a href="#reinstalling-or-upgrading"
+id="toc-reinstalling-or-upgrading">পুনরায় ইনস্টল বা আপগ্রেড করা</a></li>
+<li><a href="#development-launch" id="toc-development-launch">ডেভেলপমেন্ট
+লঞ্চ</a></li>
+<li><a href="#scripted-service-installation"
+id="toc-scripted-service-installation">স্ক্রিপ্টের মাধ্যমে সার্ভিস
+ইনস্টলেশন</a></li>
+</ul></li>
+<li><a href="#dashboard-tour" id="toc-dashboard-tour">ড্যাশবোর্ড
+পরিচিতি</a>
+<ul>
+<li><a href="#header" id="toc-header">হেডার</a></li>
+<li><a href="#summary-cards" id="toc-summary-cards">সারাংশ কার্ড</a></li>
+<li><a href="#ssd-endurance-panel" id="toc-ssd-endurance-panel">SSD
+সহনক্ষমতা প্যানেল</a></li>
+<li><a href="#trend-chart" id="toc-trend-chart">প্রবণতা চার্ট</a></li>
+<li><a href="#throughput" id="toc-throughput">থ্রুপুট</a></li>
+<li><a href="#chart-appearance-and-collapsible-panels"
+id="toc-chart-appearance-and-collapsible-panels">চার্টের চেহারা ও গুটিয়ে
+রাখা যায় এমন প্যানেল</a></li>
+<li><a href="#processes-and-alert-center"
+id="toc-processes-and-alert-center">প্রসেস ও অ্যালার্ট সেন্টার</a></li>
+<li><a href="#tray-behavior" id="toc-tray-behavior">ট্রে-এর আচরণ</a></li>
+</ul></li>
+<li><a href="#ssd-endurance-and-drive-life-used"
+id="toc-ssd-endurance-and-drive-life-used">SSD সহনক্ষমতা ও ব্যবহৃত ড্রাইভ
+আয়ু</a>
+<ul>
+<li><a href="#rated-tbw" id="toc-rated-tbw">রেটেড TBW</a></li>
+<li><a href="#drive-life-used-precision"
+id="toc-drive-life-used-precision">ব্যবহৃত ড্রাইভ আয়ুর নির্ভুলতা</a></li>
+<li><a href="#projection-caveats" id="toc-projection-caveats">আনুমানিক
+হিসাবের সীমাবদ্ধতা</a></li>
+<li><a href="#endurance-alerts" id="toc-endurance-alerts">সহনক্ষমতা
+অ্যালার্ট</a></li>
+</ul></li>
+<li><a href="#rated-tbw-lookup" id="toc-rated-tbw-lookup">রেটেড TBW
+অনুসন্ধান</a>
+<ul>
+<li><a href="#guided-setup" id="toc-guided-setup">নির্দেশিত
+সেটআপ</a></li>
+<li><a href="#choose-an-analysis-method"
+id="toc-choose-an-analysis-method">একটি বিশ্লেষণ পদ্ধতি বেছে নিন</a></li>
+<li><a href="#install-foundry-local-in-app"
+id="toc-install-foundry-local-in-app">অ্যাপের ভেতর থেকে Foundry Local
+ইনস্টল করুন</a></li>
+<li><a href="#privacy-and-data-flow"
+id="toc-privacy-and-data-flow">গোপনীয়তা ও ডেটা প্রবাহ</a></li>
+<li><a href="#api-key-storage" id="toc-api-key-storage">API কী
+সংরক্ষণ</a></li>
+<li><a href="#run-a-lookup" id="toc-run-a-lookup">একটি অনুসন্ধান
+চালান</a></li>
+</ul></li>
+<li><a href="#alerts-dismissal-and-snoozing"
+id="toc-alerts-dismissal-and-snoozing">অ্যালার্ট, খারিজ করা ও স্নুজ করা</a>
+<ul>
+<li><a href="#alert-types" id="toc-alert-types">অ্যালার্টের ধরন</a></li>
+<li><a href="#alert-center" id="toc-alert-center">অ্যালার্ট
+সেন্টার</a></li>
+<li><a href="#dismiss-an-alert" id="toc-dismiss-an-alert">একটি অ্যালার্ট
+খারিজ করুন</a></li>
+<li><a href="#view-or-restore-dismissed-alerts"
+id="toc-view-or-restore-dismissed-alerts">খারিজ করা অ্যালার্ট দেখুন বা
+পুনরুদ্ধার করুন</a></li>
+<li><a href="#snooze-versus-dismiss" id="toc-snooze-versus-dismiss">স্নুজ
+করা বনাম খারিজ করা</a></li>
+<li><a href="#tray-icon" id="toc-tray-icon">ট্রে আইকন</a></li>
+</ul></li>
+<li><a href="#live-smart-scan" id="toc-live-smart-scan">লাইভ SMART
+স্ক্যান</a>
+<ul>
+<li><a href="#usb-raid-and-virtual-disk-limitations"
+id="toc-usb-raid-and-virtual-disk-limitations">USB, RAID ও ভার্চুয়াল
+ডিস্কের সীমাবদ্ধতা</a></li>
+</ul></li>
+<li><a href="#top-application-write-requests"
+id="toc-top-application-write-requests">সর্বাধিক লেখার অনুরোধকারী
+অ্যাপ্লিকেশন</a>
+<ul>
+<li><a href="#why-so-much-is-attributed-to-system"
+id="toc-why-so-much-is-attributed-to-system">কেন এত বেশি লেখা
+“System”-এর নামে দেখানো হয়</a></li>
+<li><a href="#which-files-a-process-wrote"
+id="toc-which-files-a-process-wrote">কোনো প্রসেস কোন ফাইলগুলো
+লিখেছে</a></li>
+<li><a href="#file-activity-across-disks"
+id="toc-file-activity-across-disks">সব ডিস্কে ফাইল কার্যকলাপ</a></li>
+<li><a href="#analytics-in-the-per-file-breakdown"
+id="toc-analytics-in-the-per-file-breakdown">প্রতি-ফাইল বিবরণে
+বিশ্লেষণ</a></li>
+<li><a href="#row-actions" id="toc-row-actions">সারির অ্যাকশন</a></li>
+<li><a href="#sysinternals-handle"
+id="toc-sysinternals-handle">Sysinternals Handle</a></li>
+<li><a href="#live-tail-settings" id="toc-live-tail-settings">লাইভ টেইল
+সেটিংস</a></li>
+<li><a href="#database-size-and-compaction"
+id="toc-database-size-and-compaction">ডেটাবেসের আকার ও সংকোচন</a></li>
+</ul></li>
+<li><a href="#auto-suspend-rules" id="toc-auto-suspend-rules">স্বয়ংক্রিয়
+স্থগিতকরণ নিয়ম</a>
+<ul>
+<li><a href="#create-a-rule" id="toc-create-a-rule">একটি নিয়ম তৈরি
+করুন</a></li>
+<li><a href="#suspend-from-an-alert"
+id="toc-suspend-from-an-alert">অ্যালার্ট থেকে স্থগিত করুন</a></li>
+<li><a href="#resume-a-process" id="toc-resume-a-process">একটি প্রসেস
+পুনরায় চালু করুন</a></li>
+<li><a href="#safety-notes" id="toc-safety-notes">নিরাপত্তা-সংক্রান্ত
+নোট</a></li>
+</ul></li>
+<li><a href="#language" id="toc-language">ভাষা</a></li>
+<li><a href="#settings-reference" id="toc-settings-reference">সেটিংসের
+বিবরণ</a></li>
+<li><a href="#command-line-guide" id="toc-command-line-guide">কমান্ড-লাইন
+নির্দেশিকা</a>
+<ul>
+<li><a href="#status-and-inventory" id="toc-status-and-inventory">অবস্থা
+ও তালিকা</a></li>
+<li><a href="#process-activity" id="toc-process-activity">প্রসেসের
+কার্যকলাপ</a></li>
+<li><a href="#endurance" id="toc-endurance">সহনক্ষমতা</a></li>
+<li><a href="#alerts" id="toc-alerts">অ্যালার্ট</a></li>
+<li><a href="#snooze" id="toc-snooze">স্নুজ</a></li>
+<li><a href="#configuration" id="toc-configuration">কনফিগারেশন</a></li>
+<li><a href="#live-terminal-dashboard"
+id="toc-live-terminal-dashboard">লাইভ টার্মিনাল ড্যাশবোর্ড</a></li>
+</ul></li>
+<li><a href="#files-privacy-and-backup"
+id="toc-files-privacy-and-backup">ফাইল, গোপনীয়তা ও ব্যাকআপ</a>
+<ul>
+<li><a href="#machine-wide-files" id="toc-machine-wide-files">মেশিন-জুড়ে
+প্রযোজ্য ফাইল</a></li>
+<li><a href="#per-user-files" id="toc-per-user-files">ব্যবহারকারীভিত্তিক
+ফাইল</a></li>
+<li><a href="#backup" id="toc-backup">ব্যাকআপ</a></li>
+</ul></li>
+<li><a href="#troubleshooting" id="toc-troubleshooting">সমস্যা সমাধান</a>
+<ul>
+<li><a href="#dashboard-says-no-disks-are-detected"
+id="toc-dashboard-says-no-disks-are-detected">ড্যাশবোর্ড জানায় কোনো ডিস্ক
+শনাক্ত হয়নি</a></li>
+<li><a href="#charts-are-empty" id="toc-charts-are-empty">চার্ট
+খালি</a></li>
+<li><a href="#one-drives-coverage-is-low-while-the-service-is-running"
+id="toc-one-drives-coverage-is-low-while-the-service-is-running">সার্ভিস
+চলা সত্ত্বেও একটি ড্রাইভের কভারেজ কম</a></li>
+<li><a href="#process-totals-are-absent-or-unexpectedly-high"
+id="toc-process-totals-are-absent-or-unexpectedly-high">প্রসেসের মোট
+হিসাব নেই বা অপ্রত্যাশিতভাবে বেশি</a></li>
+<li><a href="#smart-data-is-unavailable"
+id="toc-smart-data-is-unavailable">SMART ডেটা উপলব্ধ নয়</a></li>
+<li><a href="#controller-error-alert-names-the-wrong-volume"
+id="toc-controller-error-alert-names-the-wrong-volume">কন্ট্রোলার ত্রুটির
+অ্যালার্টে ভুল ভলিউমের নাম</a></li>
+<li><a href="#online-tbw-lookup-cannot-run"
+id="toc-online-tbw-lookup-cannot-run">অনলাইন TBW অনুসন্ধান চালানো যাচ্ছে
+না</a></li>
+<li><a href="#notifications-do-not-appear"
+id="toc-notifications-do-not-appear">নোটিফিকেশন দেখা যাচ্ছে না</a></li>
+<li><a href="#auto-suspend-reports-access-denied"
+id="toc-auto-suspend-reports-access-denied">স্বয়ংক্রিয় স্থগিতকরণ অ্যাক্সেস
+অস্বীকৃত জানায়</a></li>
+<li><a href="#database-is-busy-or-wal-is-large"
+id="toc-database-is-busy-or-wal-is-large">ডেটাবেস ব্যস্ত বা WAL
+বড়</a></li>
+<li><a href="#service-diagnostics" id="toc-service-diagnostics">সার্ভিস
+ডায়াগনস্টিক</a></li>
+</ul></li>
+<li><a href="#uninstall-and-reset" id="toc-uninstall-and-reset">আনইনস্টল
+ও রিসেট</a>
+<ul>
+<li><a href="#packaged-uninstaller"
+id="toc-packaged-uninstaller">প্যাকেজকৃত আনইনস্টলার</a></li>
+<li><a href="#scripted-uninstall" id="toc-scripted-uninstall">স্ক্রিপ্টের
+মাধ্যমে আনইনস্টল</a></li>
+<li><a href="#remove-all-data" id="toc-remove-all-data">সব ডেটা
+সরান</a></li>
+</ul></li>
+<li><a href="#developer-and-release-workflows"
+id="toc-developer-and-release-workflows">ডেভেলপার ও রিলিজ ওয়ার্কফ্লো</a>
+<ul>
+<li><a href="#build-and-test" id="toc-build-and-test">বিল্ড ও
+টেস্ট</a></li>
+<li><a href="#build-installers" id="toc-build-installers">ইনস্টলার
+বিল্ড</a></li>
+<li><a href="#commit-push-and-release"
+id="toc-commit-push-and-release">কমিট, পুশ ও রিলিজ</a></li>
+<li><a href="#publish-the-authenticated-download-site"
+id="toc-publish-the-authenticated-download-site">প্রমাণীকৃত ডাউনলোড সাইট
+প্রকাশ</a></li>
+</ul></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="disk-activity-monitor-help-guide">Disk Activity Monitor সহায়তা
+নির্দেশিকা</h1>
+<p>এই নির্দেশিকায় ইনস্টলেশন, প্রতিদিনের ব্যবহার, অ্যালার্ট, ড্রাইভের স্বাস্থ্য
+নির্ণয়, রেটেড TBW অনুসন্ধান, কমান্ড-লাইন ইন্টারফেস, রক্ষণাবেক্ষণ, সমস্যা সমাধান
+এবং রিলিজ বিল্ড নিয়ে আলোচনা করা হয়েছে।</p>
+<p>ট্রে ড্যাশবোর্ডে এই নির্দেশিকাটি একটি মোডালে খুলতে উপরের
+<strong>?</strong> বোতামটি নির্বাচন করুন। বিল্ড প্রক্রিয়া এই Markdown উৎসকে
+একটি স্টাইল করা, নেভিগেশনযোগ্য <code>HELP.html</code>-এ রূপান্তর করে; বাহ্যিক
+লিঙ্কগুলো ডিফল্ট ব্রাউজারে খোলে, এবং <code>Esc</code> চাপলে মোডালটি বন্ধ
+হয়।</p>
+<p>আর্কিটেকচার ও অবদানকারীদের উপযোগী বিস্তারিত তথ্যের জন্য <a
+href="README.md">README.md</a> দেখুন। ইনস্টলার-সংক্রান্ত নোটের জন্য <a
+href="installer/README.md">installer/README.md</a> দেখুন।</p>
+<h2 id="contents">সূচিপত্র</h2>
+<ul>
+<li><a href="#what-disk-activity-monitor-measures">Disk Activity Monitor
+কী পরিমাপ করে</a></li>
+<li><a href="#install-and-start">ইনস্টল ও চালু করা</a></li>
+<li><a href="#dashboard-tour">ড্যাশবোর্ড পরিচিতি</a></li>
+<li><a href="#ssd-endurance-and-drive-life-used">SSD সহনক্ষমতা ও ব্যবহৃত
+ড্রাইভ আয়ু</a></li>
+<li><a href="#rated-tbw-lookup">রেটেড TBW অনুসন্ধান</a></li>
+<li><a href="#alerts-dismissal-and-snoozing">অ্যালার্ট, খারিজ করা ও স্নুজ
+করা</a></li>
+<li><a href="#live-smart-scan">লাইভ SMART স্ক্যান</a></li>
+<li><a href="#top-application-write-requests">সর্বাধিক লেখার অনুরোধকারী
+অ্যাপ্লিকেশন</a></li>
+<li><a href="#auto-suspend-rules">স্বয়ংক্রিয় স্থগিতকরণ নিয়ম</a></li>
+<li><a href="#language">ভাষা</a></li>
+<li><a href="#settings-reference">সেটিংসের বিবরণ</a></li>
+<li><a href="#command-line-guide">কমান্ড-লাইন নির্দেশিকা</a></li>
+<li><a href="#files-privacy-and-backup">ফাইল, গোপনীয়তা ও ব্যাকআপ</a></li>
+<li><a href="#troubleshooting">সমস্যা সমাধান</a></li>
+<li><a href="#uninstall-and-reset">আনইনস্টল ও রিসেট</a></li>
+<li><a href="#developer-and-release-workflows">ডেভেলপার ও রিলিজ
+ওয়ার্কফ্লো</a></li>
+</ul>
+<hr />
+<h2 id="what-disk-activity-monitor-measures">Disk Activity Monitor কী
+পরিমাপ করে</h2>
+<p>Disk Activity Monitor একাধিক Windows ডেটা উৎস একত্র করে:</p>
+<ul>
+<li><strong>ফিজিক্যাল ডিস্কের পারফরম্যান্স কাউন্টার</strong> প্রতিটি ডিস্কে
+প্রকৃতপক্ষে পৌঁছানো পড়া/লেখার ট্র্যাফিক জানায়।</li>
+<li><strong>কার্নেল ETW FileIO ইভেন্ট</strong> লজিক্যাল ফাইল-I/O অনুরোধগুলোকে
+সংশ্লিষ্ট প্রসেসের সঙ্গে যুক্ত করে।</li>
+<li><strong>Windows স্টোরেজ/WMI ডেটা</strong> ডিস্ক, মিডিয়ার ধরন, ভলিউম
+ম্যাপিং, স্বাস্থ্য ও নির্ভরযোগ্যতার তথ্য শনাক্ত করে।</li>
+<li><strong>SMART/NVMe টেলিমেট্রি</strong> সমর্থিত হলে আজীবন লেখা, ক্ষয়,
+তাপমাত্রা, স্পেয়ার ধারণক্ষমতা, মিডিয়া ত্রুটি, অনিরাপদ শাটডাউন ও সংশ্লিষ্ট
+অন্যান্য ফিল্ড সরবরাহ করে।</li>
+<li><strong>Windows System লগের Disk ইভেন্ট 11</strong> বারবার ঘটা
+কন্ট্রোলার-পাথ ত্রুটি প্রকাশ করে, যা ক্যাবল, পোর্ট, পাওয়ার, এনক্লোজার বা
+কন্ট্রোলারের অস্থিরতা নির্দেশ করতে পারে।</li>
+</ul>
+<p>দেখতে একই রকম দুটি সংখ্যার অর্থ আলাদা:</p>
+<ol type="1">
+<li><strong>প্রতি-ডিস্ক লেখা</strong> হলো ফিজিক্যাল ডিভাইসের ট্র্যাফিক, এবং
+SSD সহনক্ষমতা ট্র্যাক করার জন্য এটিই প্রামাণিক ইনপুট।</li>
+<li><strong>প্রতি-প্রসেস লেখা</strong> হলো সফটওয়্যারের করা লজিক্যাল
+ফাইল-লেখার অনুরোধ। ক্যাশিং, একাধিক লেখা একত্র করা, ওভাররাইট হওয়া ডেটা এবং
+একাধিক ডিস্কের কার্যকলাপের কারণে এই মোটগুলো ফিজিক্যাল ডিস্কের লেখা থেকে ভিন্ন
+হতে পারে।</li>
+</ol>
+<p>কালেক্টর নমুনাগুলোকে এক মিনিটের SQLite বাকেটে একত্র করে। এরপর ড্যাশবোর্ড
+সেই বাকেটগুলোকে ঘণ্টাভিত্তিক, দৈনিক ও সাপ্তাহিক ভিউতে রূপান্তর করে।</p>
+<h3 id="units">একক</h3>
+<p>প্রতিটি ডেটার আকার ও ট্রান্সফার হারে দশমিক SI একক ব্যবহার করা হয়, যা
+ড্রাইভের ধারণক্ষমতা ও নির্মাতার TBW রেটিংয়ের রীতির সঙ্গে মেলে: 1 KB = 1,000
+বাইট, 1 MB = 1,000,000 বাইট, 1 GB = 10^9 বাইট, এবং 1 TB = 10^12 বাইট।
+তাই আজীবন লেখাকে সরাসরি TBW রেটিংয়ের সঙ্গে তুলনা করা যায়। লেখার অ্যালার্টের
+থ্রেশহোল্ড, প্রসেসের নয়েজ ফ্লোর, প্রতি-ফাইল ফ্লোর, ডেটাবেসের আকারের সতর্কতা এবং
+ইনস্টলারের সর্বোচ্চ আকারের মতো আকার-সংক্রান্ত সেটিংসেও একই একক ব্যবহার করা হয়।
+একমাত্র ব্যতিক্রম হলো লাইভ টেইলের দুটি মেমোরি সীমা, যেগুলো KiB-তে লেবেল করা
+(1 KiB = 1,024 বাইট)।</p>
+<p>1.4.18-এর আগের সংস্করণগুলো দশমিক লেবেল দিয়ে বাইনারি পরিমাণ দেখাত, ফলে
+একই আজীবন লেখা TB-তে প্রায় 9% কম দেখাত, এবং <code>10</code> GB থ্রেশহোল্ডের
+প্রকৃত অর্থ ছিল দশমিক হিসেবে 10.74 GB। বিদ্যমান সেটিংসের থ্রেশহোল্ড মানগুলো
+যেভাবে লেখা হয়েছিল সেভাবেই রাখা হয় এবং এখন সেগুলো দেখানো দশমিক পরিমাণই
+বোঝায়।</p>
+<hr />
+<h2 id="install-and-start">ইনস্টল ও চালু করা</h2>
+<h3 id="recommended-self-contained-installer">প্রস্তাবিত: স্বয়ংসম্পূর্ণ
+ইনস্টলার</h3>
+<p><a
+href="https://github.com/andrewtheart/DiskActivityMonitor/releases/latest">সর্বশেষ
+GitHub রিলিজ</a> থেকে উপযুক্ত ইনস্টলারটি ডাউনলোড করুন:</p>
+<ul>
+<li>সাধারণ 64-বিট Windows পিসির জন্য
+<code>DiskActivityMonitor-Setup-&lt;version&gt;-x64.exe</code>।</li>
+<li>32-বিট Windows-এর জন্য
+<code>DiskActivityMonitor-Setup-&lt;version&gt;-x86.exe</code>।</li>
+</ul>
+<p>ইনস্টলারটি স্বয়ংসম্পূর্ণ; লক্ষ্য কম্পিউটারে আলাদাভাবে ইনস্টল করা .NET
+রানটাইমের প্রয়োজন নেই। এটি যা ইনস্টল করে:</p>
+<ul>
+<li><code>DiskActivityMonitor</code> Windows সার্ভিস, যা LocalSystem
+হিসেবে চলে এবং স্বয়ংক্রিয়ভাবে শুরু হয়।</li>
+<li>ট্রে ড্যাশবোর্ড।</li>
+<li>স্টার্ট মেনু এবং ঐচ্ছিকভাবে সাইন-ইনের সময় স্বয়ংক্রিয় চালু হওয়ার
+ব্যবস্থা।</li>
+</ul>
+<h3 id="reinstalling-or-upgrading">পুনরায় ইনস্টল বা আপগ্রেড করা</h3>
+<p>সেটআপ চলমান ট্রে বন্ধ করে, বিদ্যমান সার্ভিস থামিয়ে তার নিবন্ধন বাতিল করে,
+Windows প্রকৃতপক্ষে নিবন্ধনটি সরিয়ে না দেওয়া পর্যন্ত অপেক্ষা করে, ফাইলগুলো
+প্রতিস্থাপন করে এবং সার্ভিসটি আবার নিবন্ধন করে। সার্ভিসের নিবন্ধন বাতিলের পরে
+ইনস্টলেশন মাঝপথে বন্ধ হয়ে গেলে, ডিস্কে তখনও যে সার্ভিস বাইনারি থাকে তা থেকে
+সেটআপ নিবন্ধনটি পুনরুদ্ধার করে।</p>
+<p>আগের ডেটা থাকলে আপনাকে দুটি প্রশ্ন করা হয়। দুটিতেই একই দুটি বোতাম থাকে: বাঁ
+দিকে <strong>বিদ্যমান ডেটা মুছুন</strong> এবং ডান দিকে <strong>বিদ্যমান ডেটা
+রাখুন</strong>, আর ডিফল্ট হিসেবে রাখার বোতামটিতে ফোকাস থাকে।</p>
+<ol type="1">
+<li><strong>সেটিংস</strong> - আপনার বিদ্যমান থ্রেশহোল্ড, পছন্দ ও API
+ক্রেডেনশিয়াল রাখুন, অথবা ডিফল্ট মান দিয়ে শুরু করুন।</li>
+<li><strong>ডেটাবেস</strong> - আপনার পর্যবেক্ষণের ইতিহাস রাখুন অথবা একটি
+নতুন, খালি ডেটাবেস দিয়ে শুরু করুন। প্রম্পটে ডেটাবেসের পাথ, এর আকার, কখন সংগ্রহ
+শুরু হয়েছিল এবং কখন সর্বশেষ আপডেট হয়েছিল তা দেখানো হয়। মুছে ফেলা বেছে নিলে
+বিদ্যমান <code>diskactivity.db</code> এবং এর
+<code>-wal</code>/<code>-shm</code> জার্নাল ফাইলগুলোর নাম একই ফোল্ডারে
+<code>diskactivity-replaced-&lt;timestamp&gt;.db</code> করে দেওয়া হয়,
+ফলে প্রকৃতপক্ষে কিছুই মুছে যায় না এবং আপনি নিজেই আর্কাইভটি সরাতে বা আবার
+পরীক্ষা করতে পারেন।</li>
+</ol>
+<p>সেটআপ <code>/SUPPRESSMSGBOXES</code> দিয়ে চালানো হলে দুটি প্রম্পটই এড়িয়ে
+যাওয়া হয়, এবং সেক্ষেত্রে ডিফল্ট (সেটিংস রাখা, ডেটাবেস রাখা) প্রযোজ্য হয়।</p>
+<h3 id="development-launch">ডেভেলপমেন্ট লঞ্চ</h3>
+<p>রিপোজিটরির রুট থেকে:</p>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\run<span class="op">.</span><span class="fu">ps1</span></span></code></pre></div>
+<p>আগে জোর করে বিল্ড করতে:</p>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\run<span class="op">.</span><span class="fu">ps1</span> <span class="op">-</span>Build</span></code></pre></div>
+<p>অথবা সার্ভিস ও ট্রে-এর ডেভেলপমেন্ট প্রসেস আলাদাভাবে চালু করুন:</p>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\scripts\run-dev<span class="op">.</span><span class="fu">ps1</span></span></code></pre></div>
+<p>ডেভেলপমেন্টের জন্য প্রশাসক অধিকার ছাড়া কালেক্টর চালানো সমর্থিত, তবে
+ETW-ভিত্তিক প্রসেস অ্যাট্রিবিউশন এবং কিছু SMART/নির্ভরযোগ্যতার ডেটা অনুপলব্ধ
+থাকতে পারে। তখন কালেক্টর তুলনামূলক কম নির্দিষ্ট Win32 প্রসেস I/O কাউন্টারে ফিরে
+যায়।</p>
+<h3 id="scripted-service-installation">স্ক্রিপ্টের মাধ্যমে সার্ভিস
+ইনস্টলেশন</h3>
+<p>রিপোজিটরির রুটে প্রশাসক অধিকারসহ খোলা একটি PowerShell প্রম্পট থেকে:</p>
+<div class="sourceCode" id="cb4"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\scripts\install<span class="op">.</span><span class="fu">ps1</span></span></code></pre></div>
+<p>এটি রিপোজিটরির <code>publish</code> ডিরেক্টরিতে স্টেজিং ফাইল প্রকাশ করে,
+চালানোর যোগ্য ফাইলগুলো ACL-সুরক্ষিত
+<code>%ProgramFiles%\Disk Activity Monitor Dev</code> ডিরেক্টরিতে কপি
+করে, সেই সুরক্ষিত পাথ থেকে সার্ভিসটি নতুন করে তৈরি করে, সেটি চালু করে, একটি
+স্টার্টআপ শর্টকাট যোগ করে এবং ড্যাশবোর্ড খোলে।</p>
+<hr />
+<h2 id="dashboard-tour">ড্যাশবোর্ড পরিচিতি</h2>
+<h3 id="header">হেডার</h3>
+<ul>
+<li><strong>ডিস্ক নির্বাচক:</strong> একটি ফিজিক্যাল ডিস্ক অথবা <strong>সব
+ডিস্ক</strong> বেছে নেয়। কালেক্টর বর্তমানে যে ড্রাইভগুলো দেখতে পাচ্ছে সেগুলো
+প্রথমে তালিকাভুক্ত হয়, এবং সেগুলোর মধ্যে SSD আগে থাকে। প্রথমবার খোলার সময়,
+Windows যে SSD-তে আছে এমন একটি SSD থাকলে ড্যাশবোর্ড সেটিই নির্বাচন করে।
+সব-ডিস্ক মোডে সারাংশ, প্রবণতা ও থ্রুপুটের মানগুলো যোগ করা হয়; লাইভ গ্রাফে
+প্রতিটি ডিস্কের পড়া/লেখার সিরিজ আলাদা থাকে। SMART ক্ষয়, TBW শতাংশ এবং TBW
+পর্যন্ত সময় প্রতিটি ড্রাইভের জন্য আলাদা থাকে, কারণ স্বাস্থ্য-সংক্রান্ত এই মানগুলো
+নিরাপদে একত্র করা যায় না।</li>
+<li><strong>প্রতিস্থাপিত বা বিচ্ছিন্ন করা ড্রাইভ:</strong> ইতিহাস, আজীবন মোট
+এবং প্রতি-ড্রাইভ TBW ও অ্যালার্ট সেটিংস ফিজিক্যাল ড্রাইভের সঙ্গে যুক্ত থাকে, যা
+Windows-এর জানানো শনাক্তকারী দিয়ে চেনা হয়; এগুলো Windows ডিস্ক নম্বরের সঙ্গে
+যুক্ত নয়, কারণ পুনরায় সংযোগ বা রিস্টার্টের পরে সেই নম্বর বদলে যেতে পারে। যে
+ড্রাইভ আর সংযুক্ত নেই সেটি তার ইতিহাস ধরে রাখে এবং <strong>সংযুক্ত
+নেই</strong> হিসেবে তালিকাভুক্ত হয়; অন্য কোনো ড্রাইভ তার পুরোনো ডিস্ক নম্বর
+পেলে সেটি নিজস্ব ইতিহাস ও সেটিংস নিয়ে শুরু হয়।</li>
+<li><strong>রিফ্রেশ করুন:</strong> বর্তমান ডেটা সঙ্গে সঙ্গে আবার পড়ে।</li>
+<li><strong>সেটিংস:</strong> ড্যাশবোর্ড ও সম্পাদনযোগ্য কনফিগারেশনের মধ্যে
+পরিবর্তন করে।</li>
+</ul>
+<h3 id="summary-cards">সারাংশ কার্ড</h3>
+<p>কার্ডগুলোতে দেখানো হয়:</p>
+<ul>
+<li>আজকের লেখা।</li>
+<li>গত 24 ঘণ্টার লেখা।</li>
+<li>গত সাত দিনের লেখা।</li>
+<li>সাম্প্রতিক লেখার হারে কনফিগার করা TBW রেটিং পর্যন্ত আনুমানিক সময়।</li>
+</ul>
+<h3 id="ssd-endurance-panel">SSD সহনক্ষমতা প্যানেল</h3>
+<p>এই প্যানেলে দেখানো হয়:</p>
+<ul>
+<li>রেটেড TBW অথবা কনফিগার করা রেটিং পরিসর।</li>
+<li>ব্যবহৃত ড্রাইভ আয়ু।</li>
+<li>ড্রাইভ জানালে আজীবন লিখিত/পঠিত বাইট।</li>
+<li>TBW রেটিং পর্যন্ত সময়।</li>
+<li>প্রতি ঘণ্টা, দিন ও সপ্তাহে সাম্প্রতিক গড় লেখা।</li>
+</ul>
+<h3 id="trend-chart">প্রবণতা চার্ট</h3>
+<p><strong>সময়ের সাথে মোট লেখা</strong> রেখাটি দেখাতে পারে:</p>
+<ul>
+<li><strong>1ঘ:</strong> গত এক ঘণ্টা।</li>
+<li><strong>24ঘ:</strong> গত এক দিন।</li>
+<li><strong>7দি:</strong> গত এক সপ্তাহ।</li>
+<li><strong>30দি:</strong> গত এক মাস।</li>
+<li><strong>কাস্টম:</strong> আপনার বেছে নেওয়া শুরুর তারিখ ও শেষ তারিখ। শেষ
+তারিখটি অন্তর্ভুক্ত থাকে; আজকের তারিখ বেছে নিলে রেখাটি বর্তমান সময়ে শেষ
+হয়।</li>
+</ul>
+<p>কার্ডটি পরিসরজুড়ে পরম বৃদ্ধি এবং প্রতি ঘণ্টা, দিন বা সপ্তাহের গড় হার জানায়।
+চার্ট স্বয়ংক্রিয়ভাবে মিনিট, ঘণ্টা বা দিন-স্কেলের বিন্দু বেছে নেয়, যাতে দীর্ঘ
+পরিসরও পাঠযোগ্য থাকে। ছোট বা বড় সময়সীমায় যেতে চার্টের ওপর পয়েন্টার রেখে
+মাউস-হুইল বা টাচপ্যাডের স্ক্রোল জেসচার ব্যবহার করুন। লাইভ কার্যকলাপ গ্রাফও তার
+কনফিগার করা সংরক্ষণকালের মধ্যে একই জেসচার সমর্থন করে। কোনো রেখার শীর্ষবিন্দুর
+ওপর হোভার করলে তার সঠিক স্থানীয় টাইমস্ট্যাম্প ও সাংখ্যিক মান দেখা যায়। বার ও
+ডোনাট অংশগুলোও একইভাবে সঠিক মানের টুলটিপ দেখায়।</p>
+<p>ডিস্ক SMART/NVMe-এর মাধ্যমে আজীবন লিখিত বাইট জানালে, রেখার বর্তমান
+প্রান্তটি ড্রাইভের সেই মানের সঙ্গে মিলিয়ে রাখা হয়। আগের মানগুলো কালেক্টরের
+রেকর্ড করা ফিজিক্যাল লেখা বিয়োগ করে পুনর্গঠন করা হয়। আজীবন লেখা অনুপলব্ধ থাকলে
+রেখাটি পর্যবেক্ষণ শুরুর পর থেকে রেকর্ড করা ক্রমযোজিত ফিজিক্যাল লেখার মোট দেখায়।
+যে সময়ে সার্ভিস বা কম্পিউটার বন্ধ ছিল সেই সময়ের তথ্য অজানা; চার্ট কোনো লেখা
+বানিয়ে দেখায় না বা সেই ফাঁকজুড়ে লেখা ছড়িয়েও দেয় না।</p>
+<h3 id="throughput">থ্রুপুট</h3>
+<p>থ্রুপুট কার্ড 1 ঘণ্টা, 24 ঘণ্টা, 7 দিন বা 30 দিনের জন্য গড়, মধ্যমা ও সবচেয়ে
+ব্যস্ত মিনিটের MB/s দেখায়।</p>
+<p>গড় ও মধ্যমা শুধু সেই মিনিটগুলো ব্যবহার করে, যখন কালেক্টর প্রকৃতপক্ষে পর্যবেক্ষণ
+করছিল এবং নির্বাচিত প্রতিটি ডিস্কের কাউন্টার পড়েছিল। ডিস্ক কার্যকলাপহীন কোনো
+পর্যবেক্ষিত মিনিট শূন্য হিসেবে গণ্য হয়; কিন্তু সার্ভিস বা কম্পিউটার বন্ধ থাকার
+কারণে, অথবা নির্বাচিত কোনো ডিস্কের কাউন্টার পড়া না যাওয়ার কারণে বাদ পড়া
+মিনিট গণ্য হয় না। কার্ডটি নির্বাচিত সময়কালের পর্যবেক্ষণ কভারেজ দেখায়। কভারেজ
+কনফিগার করা উচ্চ-কভারেজ থ্রেশহোল্ডে পৌঁছালে এটি একটি ক্যালেন্ডার-সময়ের গড়ও
+দেখায়। সেই থ্রেশহোল্ডের নিচে, অনুপস্থিত সময়কে নিষ্ক্রিয় হিসেবে ধরে নেওয়ার বদলে
+ক্যালেন্ডার গড় দেখানো হয় না।</p>
+<h3 id="chart-appearance-and-collapsible-panels">চার্টের চেহারা ও গুটিয়ে
+রাখা যায় এমন প্যানেল</h3>
+<p>ড্যাশবোর্ডের কোনো গ্রাফের দৃশ্যমান সিরিজের রং সম্পাদনা করতে সেটিতে
+রাইট-ক্লিক করে <strong>চার্ট কনফিগার করুন</strong> বেছে নিন। লাইভ গ্রাফে
+নির্বাচিত প্রতিটি ডিস্কের জন্য একটি পড়ার ও একটি লেখার রং থাকে; সমষ্টিগত
+মেট্রিকগুলোর নিজস্ব রং থাকে। ছয় অঙ্কের একটি হেক্স রং লিখুন অথবা Windows-এর রং
+বাছাইকারী ব্যবহার করুন। এই পরিবর্তনগুলো বর্তমান Windows ব্যবহারকারীর জন্য
+সংরক্ষিত হয়।</p>
+<p>ড্যাশবোর্ড ও সেটিংসের প্রতিটি শীর্ষ-স্তরের কার্ডের উপরের ডান কোণে একটি ছোট
+শেভরন থাকে। কোনো কার্ড গুটিয়ে নিলে তার শিরোনাম দৃশ্যমান থাকে এবং বর্তমান
+Windows ব্যবহারকারীর জন্য অবস্থাটি মনে রাখা হয়।</p>
+<h3 id="processes-and-alert-center">প্রসেস ও অ্যালার্ট সেন্টার</h3>
+<ul>
+<li><strong>সর্বাধিক লেখার অনুরোধকারী অ্যাপ্লিকেশন</strong> নির্বাচিত
+সময়সীমার জন্য প্রসেস-স্তরের লজিক্যাল লেখার ক্রম সাজায়।</li>
+<li><strong>অ্যালার্ট সেন্টার</strong> গত এক ঘণ্টার খারিজ না করা অ্যালার্টগুলো
+দেখায়।</li>
+<li><strong>অ্যালার্ট অনুসন্ধান করুন</strong> শিরোনাম বা বার্তা অনুযায়ী অ্যালার্ট
+সেন্টারের দৃশ্যমান সারিগুলো ফিল্টার করে; মিল খোঁজার সময় ইংরেজি বড়-ছোট হাতের
+অক্ষরের পার্থক্য ধরা হয় না।</li>
+<li><strong>সব অ্যালার্ট</strong> খারিজ করা রেকর্ডসহ সংরক্ষিত সম্পূর্ণ অ্যালার্ট
+ইতিহাস খোলে।</li>
+</ul>
+<h3 id="tray-behavior">ট্রে-এর আচরণ</h3>
+<p>ড্যাশবোর্ড বন্ধ করলে সেটি শুধু লুকিয়ে যায়; সংগ্রহ চলতে থাকে। এটি আবার খুলতে
+ট্রে আইকন ব্যবহার করুন। ট্রে মেনুতে রয়েছে:</p>
+<ul>
+<li>ড্যাশবোর্ড খুলুন।</li>
+<li>ডেটা ফোল্ডার খুলুন।</li>
+<li>প্রস্থান।</li>
+</ul>
+<p>ট্রে থেকে প্রস্থান করলে Windows সার্ভিস বন্ধ হয় না।</p>
+<hr />
+<h2 id="ssd-endurance-and-drive-life-used">SSD সহনক্ষমতা ও ব্যবহৃত ড্রাইভ
+আয়ু</h2>
+<h3 id="rated-tbw">রেটেড TBW</h3>
+<p>TBW মানে <strong>terabytes written</strong> বা লিখিত টেরাবাইট, যা
+নির্মাতার দেওয়া লেখার সহনক্ষমতার রেটিং। সম্ভব হলে প্রতিটি SSD-এর জন্য একটি
+রেটিং কনফিগার করুন। রেটিং অজানা থাকলে ড্যাশবোর্ড একটি রক্ষণশীল
+<strong>আনুমানিক 150 থেকে 600 TBW</strong> ব্যবহার করে এবং সেটি লেবেলে
+উল্লেখ করে।</p>
+<p>একটি রেটিং হতে পারে:</p>
+<ul>
+<li>একটি একক মান, যেমন <code>600 TBW</code>।</li>
+<li>সঠিক মডেল বা ধারণক্ষমতা অনিশ্চিত হলে একটি নিম্ন/ঊর্ধ্ব পরিসর।</li>
+</ul>
+<p>সেটিংসে স্পষ্ট <strong>একক রেটিং</strong> / <strong>রেটিং
+পরিসর</strong> বিকল্প রয়েছে। পরিসর মোডে সর্বোচ্চ মান অবশ্যই সর্বনিম্ন মানের
+চেয়ে বেশি হতে হবে। ড্যাশবোর্ডে পরিসর সবসময় নিম্ন থেকে উচ্চ ক্রমে দেখানো হয়,
+যেমন <code>Drive Life Used: 3% to 10%</code>।</p>
+<h3 id="drive-life-used-precision">ব্যবহৃত ড্রাইভ আয়ুর নির্ভুলতা</h3>
+<p>আজীবন লেখার টেলিমেট্রি এবং TBW রেটিং দুটোই উপলব্ধ থাকলে ব্যবহৃত ড্রাইভ আয়ু
+এভাবে হিসাব করা হয়:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">ব্যবহৃত ড্রাইভ আয়ু</mtext><mo>=</mo><mfrac><mtext mathvariant="normal">আজীবন লিখিত বাইট</mtext><mtext mathvariant="normal">বাইটে রেটেড TBW</mtext></mfrac><mo>×</mo><mn>100</mn></mrow><annotation encoding="application/x-tex">
+\text{ব্যবহৃত ড্রাইভ আয়ু} = \frac{\text{আজীবন লিখিত বাইট}}{\text{বাইটে রেটেড TBW}} \times 100
+</annotation></semantics></math></p>
+<p>ড্যাশবোর্ড সর্বোচ্চ দুই দশমিক স্থান পর্যন্ত দেখায়। উদাহরণস্বরূপ, এটি
+<code>~10.38%</code> দেখাতে পারে।</p>
+<p>অনেক ড্রাইভ তাদের নিজস্ব SMART ক্ষয় ফিল্ড শুধু একটি পূর্ণসংখ্যা হিসেবে জানায়।
+এই ড্রাইভের TBW রেটিং কনফিগার করা থাকলে, নির্ভুল আজীবন লেখা/TBW হিসাবটি
+প্রধান মান হিসেবে দেখানো হয় এবং পূর্ণ-শতাংশের SMART মানটি সহায়ক প্রসঙ্গ
+হিসেবে দেখানো হয়। রেটিং যখন শুধু অনুমিত ডিফল্ট পরিসর, তখন বরং ড্রাইভের নিজস্ব
+SMART ক্ষয়টিই প্রধান মান হয়, এবং অনুমিত পরিসরের কত অংশ ব্যবহৃত হয়েছে তা প্রসঙ্গ
+হিসেবে দেখানো হয়, কারণ একটি সাধারণ রেটিং এই নির্দিষ্ট ড্রাইভ সম্পর্কে কোনো
+প্রমাণ নয়। আজীবন লেখা অনুপলব্ধ থাকলে ড্যাশবোর্ড ড্রাইভের পূর্ণ-শতাংশের SMART ক্ষয়
+মান ব্যবহার করে; SMART ক্ষয় অনুপলব্ধ থাকলে, যে রেটিং কার্যকর আছে তার সাপেক্ষে
+আজীবন লেখা ব্যবহার করে।</p>
+<h3 id="projection-caveats">আনুমানিক হিসাবের সীমাবদ্ধতা</h3>
+<p>TBW পর্যন্ত আনুমানিক বছরের মানটি পর্যবেক্ষিত সময়ের সাম্প্রতিক গড় হার ব্যবহার
+করে এবং শুধু তখনই দেখানো হয় যখন সাম্প্রতিক পর্যবেক্ষণ কভারেজ কনফিগার করা
+উচ্চ-কভারেজ থ্রেশহোল্ডে পৌঁছায়। এর ফলে দীর্ঘ সময় সার্ভিস বন্ধ থাকলেও ড্রাইভের আয়ু
+কৃত্রিমভাবে দীর্ঘ দেখায় না। এটি কোনো ব্যর্থতার পূর্বাভাস বা ওয়ারেন্টির হিসাব নয়।
+কাজের ধরন বদলালে আনুমানিক হিসাব উল্লেখযোগ্যভাবে বদলে যেতে পারে।</p>
+<p>কোনো ড্রাইভের কভারেজে শুধু সেই মিনিটগুলো গণ্য হয় যখন সেই ড্রাইভের নিজস্ব
+পারফরম্যান্স কাউন্টার পড়া হয়েছিল। কালেক্টর চলতে থাকা অবস্থায় Windows কোনো
+একটি ড্রাইভের রিডিং দেওয়া বন্ধ করলে, সেই মিনিটগুলো ওই ড্রাইভের জন্য নিষ্ক্রিয়
+নয় বরং অনুপস্থিত হিসেবে গণ্য হয়: এগুলো তার কভারেজ কমায়, এবং তার লেখার হার শুধু
+পরিমাপ করা মিনিটগুলো থেকে হিসাব করা হয়। সংযুক্ত কিন্তু নিষ্ক্রিয় ড্রাইভের কভারেজ
+পূর্ণ থাকে, কারণ এর কাউন্টারগুলো বৈধ শূন্য রিডিং দেয়। বিচ্ছিন্ন ড্রাইভ পড়ার কথা
+নয়, তাই এর অনুপস্থিতি কভারেজ কমায় না। কোনো ড্রাইভ পরপর দুই মিনিট পরিমাপ করা
+না গেলে সার্ভিস ড্রাইভটির নাম ও কাউন্টারের ত্রুটি উল্লেখ করে একটি সতর্কতা লগ
+করে, এবং রিডিং আবার শুরু হলে আরেকটি সতর্কতা লগ করে।</p>
+<p>কনফিগার করা <strong>সহনক্ষমতা কভারেজ উইন্ডো</strong>-এর জন্য যথেষ্ট
+ইতিহাস জমা হলে, সাম্প্রতিক কভারেজ হলো ততগুলো দিনজুড়ে একটি চলমান মান (ডিফল্ট
+7, 1 থেকে 365 পর্যন্ত কনফিগারযোগ্য)। প্রতিটি নতুন পর্যবেক্ষিত মিনিট ঠিক এক
+কভারেজ উইন্ডো আগের মিনিটটিকে হিসাব থেকে সরিয়ে দেয়। তাই পর্যবেক্ষণ সক্রিয়
+থাকা অবস্থায় একটি পর্যবেক্ষিত মিনিট আরেকটি পর্যবেক্ষিত মিনিটকে প্রতিস্থাপন করলে
+কভারেজ অপরিবর্তিত থাকতে পারে; কোনো পুরোনো অনুপস্থিত মিনিট উইন্ডো থেকে বেরিয়ে
+গেলে কভারেজ বাড়ে। এই আচরণ যাতে স্পষ্ট বোঝা যায়, সেজন্য ড্যাশবোর্ড শতাংশ এবং
+পর্যবেক্ষিত/অনুরোধ করা মিনিটের সংখ্যা দুটোই দেখায়।</p>
+<h3 id="endurance-alerts">সহনক্ষমতা অ্যালার্ট</h3>
+<p>ডিফল্ট প্রোফাইল প্রতিটি SSD-তে প্রযোজ্য এবং এতে তিনটি শর্ত রয়েছে, যেগুলো
+আলাদাভাবে সক্ষম করা যায়:</p>
+<ul>
+<li><strong>সহনক্ষমতার সীমা পর্যন্ত আনুমানিক সময়</strong> <strong>1
+বছর</strong>-এর কম হয়ে যায়।</li>
+<li><strong>SMART-এর জানানো অবশিষ্ট সহনক্ষমতা</strong> <strong>20% বা তার
+কম</strong>-এ নেমে আসে। এটি শুধু ড্রাইভের নিজস্ব SMART/NVMe ক্ষয় মান ব্যবহার
+করে।</li>
+<li><strong>আজীবন লেখা TBW রেটিংয়ের 80%-এ পৌঁছায়</strong> (গ্রহণযোগ্য পরিসর
+1-1000%)। কনফিগার করা রেটিং পরিসরের ক্ষেত্রে শতাংশটি নিম্নসীমার সাপেক্ষে
+পরিমাপ করা হয়। 1.4.18-এর আগের কোনো সংস্করণে সংরক্ষিত সেটিংস, যখন
+অবশিষ্ট-শতাংশের শর্তটি TBW ব্যবহারও অন্তর্ভুক্ত করত, সেই পছন্দটিই বজায় রাখে:
+অবশিষ্ট-শতাংশের শর্তটি সক্ষম থাকলেই কেবল এই শর্তটি সক্ষম হয়, এবং এর মান হয়
+<code>100 - remaining%</code> (উদাহরণস্বরূপ, 5% অবশিষ্ট থাকলে তা TBW-এর 95%
+হয়)।</li>
+</ul>
+<p>প্রতিটি শর্ত উপলব্ধ সবচেয়ে নির্দিষ্ট প্রমাণ ব্যবহার করে:</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>শর্ত</th>
+<th>উৎস, অগ্রাধিকারের ক্রমে</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SMART-এর জানানো অবশিষ্ট সহনক্ষমতা</td>
+<td>শুধু ড্রাইভের SMART ক্ষয়। যেসব ড্রাইভ ক্ষয় জানায় না সেগুলো কখনো এটি ট্রিগার
+করে না।</td>
+</tr>
+<tr>
+<td>আজীবন লেখা বনাম TBW</td>
+<td>এই ড্রাইভের কনফিগার করা রেটিং। ড্রাইভ কোনো SMART ক্ষয় না জানালেই কেবল
+অনুমিত ডিফল্ট পরিসর ব্যবহার করা হয়।</td>
+</tr>
+<tr>
+<td>সহনক্ষমতার সীমা পর্যন্ত আনুমানিক সময়</td>
+<td>এই ড্রাইভের কনফিগার করা রেটিং; তা না থাকলে ড্রাইভের ক্ষয়ের হার থেকে
+এক্সট্রাপোলেট করা 100% SMART ক্ষয়; তাও না থাকলে অনুমিত ডিফল্ট পরিসর।</td>
+</tr>
+</tbody>
+</table>
+<p>NVMe ড্রাইভগুলো রেটেড সহনক্ষমতা অতিক্রম করার পরেও 100%-এর বেশি ক্ষয় গুনতে
+থাকে (255% পর্যন্ত), এবং সেই মানগুলো রাখা হয়: যে ড্রাইভ 115% ব্যবহৃত জানায় তার
+অবশিষ্ট 0%।</p>
+<p>SMART এক্সট্রাপোলেশনে আজীবন লেখাকে জানানো ক্ষয় দিয়ে ভাগ করা হয়। ড্রাইভগুলো
+পূর্ণ শতাংশে জানায় বলে আনুমানিক হিসাবটি <code>w%</code> ও <code>w+1%</code>
+ব্যবহৃতের মধ্যে একটি পরিসর হিসেবে দেখানো হয়, এবং ছোট প্রান্তটি থ্রেশহোল্ডের
+সঙ্গে তুলনা করা হয়।</p>
+<p>প্রতিটি নোটিফিকেশনে যে পরিমাপের কারণে সেটি ট্রিগার হয়েছে তার নাম থাকে,
+TBW রেটিং কনফিগার করা নাকি অনুমিত তা বলা থাকে, এবং ড্রাইভ SMART ক্ষয় জানালে
+তাও অন্তর্ভুক্ত থাকে; এটি প্রথম কারণের ঠিক পরেই রাখা হয়, যাতে Windows কোনো
+দীর্ঘ নোটিফিকেশন ছোট করে দিলেও এটি বাদ না পড়ে। শুধু SMART ক্ষয়, অর্থাৎ
+ড্রাইভের নিজের করা ক্ষয়ের পরিমাপ, থেকেই ড্রাইভ প্রতিস্থাপনের পরিকল্পনা করার
+পরামর্শ দেওয়া হয়। কনফিগার করা TBW রেটিং আয়ুর শেষ বিন্দু নয়, বরং লেখার একটি
+বাজেট, তাই TBW-ভিত্তিক নোটিফিকেশন এর বদলে ব্যাকআপ নেওয়া ও SMART স্বাস্থ্যের
+দিকে নজর রাখার পরামর্শ দেয়। একমাত্র প্রমাণ যখন একটি অনুমিত TBW রেটিং, তখন
+নোটিফিকেশন ড্রাইভের রেটেড TBW সেট করার (অথবা <strong>রেটেড TBW অনুসন্ধান
+করুন</strong> ব্যবহারের) পরামর্শ দেয়।</p>
+<p>আজীবন লেখা ইতিমধ্যে কোনো TBW লক্ষ্য অতিক্রম করলে নোটিফিকেশন ও ড্যাশবোর্ড
+অবশিষ্ট সময়ের পূর্বাভাস দেওয়ার বদলে সেটিই জানায় (“পৌঁছে গেছে”, অথবা পরিসরের
+ক্ষেত্রে “নিম্নসীমায় পৌঁছেছে”)। লক্ষ্য অতিক্রম করা একটি জানা তথ্য, তাই লেখার
+হারের ভিত্তিতে আনুমানিক হিসাবের জন্য যথেষ্ট পর্যবেক্ষণ কভারেজ হওয়ার আগেও এটি
+জানানো হয়; একইভাবে, কোনো প্রতি-ড্রাইভ TBW রেটিং কনফিগার করা না থাকলে, যে
+ড্রাইভের SMART ক্ষয় ইতিমধ্যে 100% বা তার বেশি, সেটি আজীবন-লেখার কাউন্টার
+ছাড়াই আনুমানিক-সময়ের শর্তটি ট্রিগার করে। TBW রেটিংয়ে পৌঁছানো মানেই আয়ুর শেষ
+নয়; ড্রাইভের নিজস্ব পরিমাপের জন্য SMART ক্ষয় দেখুন। পুরোপুরি পর্যবেক্ষিত যে
+ড্রাইভে সম্প্রতি কিছুই লেখা হয়নি, তার আনুমানিক হিসাবের জন্য কোনো লেখার হার
+নেই, এবং ড্যাশবোর্ড, CLI ও নোটিফিকেশন আরও পর্যবেক্ষণ কভারেজ চাওয়ার বদলে
+সেটিই জানায়। কার্যকর TBW রেটিং 0 হলে (উদাহরণস্বরূপ, কোনো প্রতি-ড্রাইভ রেটিং
+ছাড়া <code>defaultSsdTbw</code> 0-তে সেট করা থাকলে), TBW শতাংশ ও TBW
+পর্যন্ত সময় দেখানো হয় না এবং শুধু SMART-ভিত্তিক শর্তগুলোই ট্রিগার হতে পারে।</p>
+<p>সময়ের মান <strong>দিন</strong>, <strong>মাস</strong> বা
+<strong>বছর</strong>-এ দেওয়া যায়। ডিফল্ট প্রোফাইল সম্পাদনা করতে সেটিংস
+খোলার আগে <strong>সব ডিস্ক</strong> নির্বাচন করুন। শুধু একটি ড্রাইভের জন্য
+আলাদা শর্ত নির্ধারণ করতে একটি ডিস্ক নির্বাচন করে <strong>এই ডিস্কের জন্য ডিফল্ট
+ওভাররাইড করুন</strong> সক্ষম করুন। ওভাররাইড সরিয়ে দিলে ড্রাইভটি সঙ্গে সঙ্গে
+সার্বিক প্রোফাইলে ফিরে যায়।</p>
+<p>TBW-ভিত্তিক আনুমানিক হিসাবে, ড্রাইভ আজীবন লেখা জানালে সেটি বিয়োগ করা হয়,
+অন্যথায় পর্যবেক্ষণ শুরুর পর থেকে পর্যবেক্ষিত লেখা বিয়োগ করা হয়। সেক্ষেত্রে
+পর্যবেক্ষণ শুরুর আগের লেখা অজানা থাকে, তাই ড্যাশবোর্ড,
+<code>dam endurance</code> কমান্ড এবং নোটিফিকেশন সবগুলোই জানায় যে আনুমানিক
+হিসাবটি বাস্তবের চেয়ে আশাবাদী হতে পারে। আনুমানিক হিসাব শুধু পর্যাপ্ত পর্যবেক্ষণ
+কভারেজ থাকলেই মূল্যায়ন করা হয়। কোনো শর্ত অতিক্রম হলে অ্যালার্ট সেন্টারে একটি
+সারি এবং একটি নেটিভ Windows নোটিফিকেশন তৈরি হয়। দুই জায়গাতেই একই 5 মিনিট,
+30 মিনিট, 1 ঘণ্টা, 1 দিন ও 1 সপ্তাহের স্নুজ বিকল্প থাকে। এই স্নুজ শুধু সেই ডিস্কের
+সহনক্ষমতা নিয়মে প্রযোজ্য; অন্যান্য ডিস্ক ও অন্যান্য ধরনের অ্যালার্ট স্বাভাবিকভাবে
+চলতে থাকে।</p>
+<hr />
+<h2 id="rated-tbw-lookup">রেটেড TBW অনুসন্ধান</h2>
+<h3 id="guided-setup">নির্দেশিত সেটআপ</h3>
+<p>কোনো Serper কী কনফিগার করা না থাকলে, ট্রে স্বাভাবিকভাবে চালু হওয়ার সময়
+ঐচ্ছিক অনলাইন অনুসন্ধান সেটআপের প্রস্তাব দেয়:</p>
+<ul>
+<li><strong>কনফিগার করুন:</strong> Serper সেটআপের ধাপটি খোলে।</li>
+<li><strong>এখন নয়:</strong> প্রম্পটটি বন্ধ করে; পরের বার চালু হওয়ার সময় এটি
+আবার আসে।</li>
+<li><strong>এটি আর দেখাবেন না:</strong> স্টার্টআপের প্রম্পটটি আর দেখায়
+না।</li>
+</ul>
+<p>আপনি যেকোনো সময় সেটিংস থেকে নির্দেশিত সেটআপ আবার খুলতে পারেন।</p>
+<h3 id="choose-an-analysis-method">একটি বিশ্লেষণ পদ্ধতি বেছে নিন</h3>
+<p>সেটিংসে দুটি আলাদা বিকল্প রয়েছে:</p>
+<ul>
+<li><strong>Foundry Local যাচাই:</strong> দাবিগুলো বের করতে ডিভাইসে চলা
+একটি মডেল ব্যবহার করে, তারপর প্রতিটি দাবি উৎসের প্রমাণের সঙ্গে মিলিয়ে যাচাই
+করে।</li>
+<li><strong>শুধু Serper প্রমাণ পার্সিং:</strong> একটি সীমিত মোড, যা কখনো
+Foundry ইনস্টল বা চালু করে না। এটি নির্ধারিত নিয়মে শুধু সেই TBW মানগুলো গ্রহণ
+করে, যেগুলো Serper-এর শিরোনাম/স্নিপেটে অনুরোধ করা মডেলের ধারণক্ষমতার সঙ্গে
+স্পষ্টভাবে যুক্ত।</li>
+</ul>
+<p>উভয় মোডেই ড্রাইভের রেটিং পরিবর্তনের আগে স্পষ্টভাবে <strong>একক মান প্রয়োগ
+করুন</strong> বা <strong>পরিসর প্রয়োগ করুন</strong> নির্বাচন করতে হয়।
+উৎস-সমর্থিত একাধিক মান পরস্পরের সঙ্গে না মিললে পূর্ণ পরিসর প্রয়োগ করলে সেই
+অনিশ্চয়তা বজায় থাকে।</p>
+<h3 id="install-foundry-local-in-app">অ্যাপের ভেতর থেকে Foundry Local
+ইনস্টল করুন</h3>
+<p>অনুসন্ধান মোডাল যখন জানায় যে Foundry Local নেই, তখন <strong>Foundry
+Local ইনস্টল করুন</strong> নির্বাচন করুন। অ্যাপটি তখন:</p>
+<ol type="1">
+<li><code>winget</code> উৎস থেকে হুবহু অফিসিয়াল
+<code>Microsoft.FoundryLocal</code> প্যাকেজটি ইনস্টল করতে Windows Package
+Manager ব্যবহার করে।</li>
+<li><code>foundry --version</code> দিয়ে ইনস্টলেশন যাচাই করে।</li>
+<li>ডিভাইসে চলার উপযোগী একটি সামঞ্জস্যপূর্ণ মডেল আছে কি না পরীক্ষা করে।</li>
+<li>মডেলটি তখনও প্রয়োজন হলে আলাদা মডেল ডাউনলোডের প্রস্তাব দেয়, তারপর
+অনুসন্ধানটি আবার চালিয়ে যায়।</li>
+</ol>
+<p>আপনি বোতামটি নির্বাচন করার পরেই কেবল ইনস্টলেশন শুরু হয়। আপনার অনুরোধ করা
+সেই ইনস্টলেশনের জন্য প্যাকেজ ও উৎসের চুক্তিগুলো গ্রহণ করা হয়, এবং Windows
+অনুমোদন চাইতে পারে। <code>winget</code> অনুপলব্ধ হলে Microsoft Store থেকে
+<strong>App Installer</strong> ইনস্টল বা আপডেট করে আবার চেষ্টা করুন।
+Foundry Local-এর জন্য Microsoft-এর বর্তমান পূর্বশর্তগুলোর মধ্যে রয়েছে Windows
+11 সংস্করণ 24H2 বা তার পরবর্তী সংস্করণ এবং DirectX 12-সক্ষম GPU হার্ডওয়্যার;
+অসমর্থিত সিস্টেমে মোডালেই প্যাকেজ-ম্যানেজারের ত্রুটি দেখানো হয়।</p>
+<h3 id="privacy-and-data-flow">গোপনীয়তা ও ডেটা প্রবাহ</h3>
+<p>Foundry অনুসন্ধান দুটি ধাপে হয়:</p>
+<ol type="1">
+<li><strong>Serper ওয়েব অনুসন্ধান:</strong> ড্রাইভের মডেল ও অনুসন্ধানের
+শব্দগুলো Serper-এ পাঠায়।</li>
+<li><strong>Foundry Local যাচাই:</strong> ফেরত আসা প্রমাণ কম্পিউটারেই
+স্থানীয়ভাবে বিশ্লেষণ করে।</li>
+</ol>
+<p>যেসব সম্ভাব্য মান উৎসের টেক্সটে স্পষ্টভাবে সমর্থিত নয় বা অনুরোধ করা ড্রাইভের
+ধারণক্ষমতার সঙ্গে মেলে না, অ্যাপটি সেগুলো বাতিল করে।</p>
+<p>শুধু-Serper মোড একই ওয়েব অনুসন্ধান করে, কিন্তু ধাপ 2-এর বদলে নির্ধারিত নিয়মে
+পার্সিং করে। এটিকে স্পষ্টভাবে সীমিত মোড হিসেবে লেবেল করা হয় এবং এটি লোকাল
+AI দিয়ে যাচাইয়ের দাবি করে না।</p>
+<h3 id="api-key-storage">API কী সংরক্ষণ</h3>
+<p>Google ও Serper API কী প্রতিটি Windows ব্যবহারকারীর জন্য আলাদাভাবে এখানে
+সংরক্ষিত হয়:</p>
+<p><code>%LOCALAPPDATA%\DiskActivityMonitor\ai-secrets.json</code></p>
+<p>কীগুলো <code>CurrentUser</code> স্কোপসহ Windows DPAPI ব্যবহার করে
+এনক্রিপ্ট করা হয়। একটি Windows অ্যাকাউন্টের জন্য এনক্রিপ্ট করা কী অন্য কোনো
+অ্যাকাউন্ট ডিক্রিপ্ট করতে পারে না। লোড করার সময় পুরোনো প্লেইনটেক্সট কী ফিল্ডগুলো
+সুরক্ষিত ফিল্ডে স্থানান্তর করা হয়।</p>
+<p>এনভায়রনমেন্ট ভেরিয়েবলের বিকল্পও সমর্থিত:</p>
+<ul>
+<li><code>SERPER_API_KEY</code></li>
+<li><code>GOOGLE_API_KEY</code></li>
+<li><code>GOOGLE_CSE_ID</code></li>
+</ul>
+<p>নতুন ব্যবহারকারীদের জন্য Serper হলো ডিফল্ট ও প্রস্তাবিত প্রোভাইডার। Google
+Custom Search শুধু বিদ্যমান/পুরোনো শর্তে থাকা গ্রাহকদের জন্য উপলব্ধ থাকছে।</p>
+<h3 id="run-a-lookup">একটি অনুসন্ধান চালান</h3>
+<ol type="1">
+<li>SSD-টি নির্বাচন করুন।</li>
+<li><strong>TBW রেটেড/আনুমানিক</strong> পিলটিতে রাইট-ক্লিক করুন।</li>
+<li><strong>রেটেড TBW অনুসন্ধান করুন</strong> বেছে নিন।</li>
+<li>উৎসগুলো, উৎস-সম্মতি এবং সম্ভাব্য মানগুলো পর্যালোচনা করুন।</li>
+<li>একটি মানের জন্য <strong>একক মান প্রয়োগ করুন</strong> অথবা পরস্পরবিরোধী
+সমর্থিত মানগুলো ধরে রাখতে <strong>পরিসর প্রয়োগ করুন</strong> নির্বাচন
+করুন।</li>
+</ol>
+<p>কোনো সম্ভাব্য মান স্পষ্টভাবে প্রয়োগ না করা পর্যন্ত কিছুই পরিবর্তন হয় না।</p>
+<hr />
+<h2 id="alerts-dismissal-and-snoozing">অ্যালার্ট, খারিজ করা ও স্নুজ করা</h2>
+<h3 id="alert-types">অ্যালার্টের ধরন</h3>
+<p>কালেক্টর নিচের ক্ষেত্রগুলোতে অ্যালার্ট তৈরি করতে পারে:</p>
+<ul>
+<li>এক ঘণ্টায় SSD-তে বেশি লেখা।</li>
+<li>24 ঘণ্টায় SSD-তে বেশি বা গুরুতর মাত্রার লেখা।</li>
+<li>এক ঘণ্টায় প্রসেস-স্তরে বেশি লেখা।</li>
+<li>সব প্রসেস মিলিয়ে বেশি লেখা।</li>
+<li>SMART-এর জানানো অবশিষ্ট সহনক্ষমতা, TBW রেটিংয়ের একটি নির্দিষ্ট অংশে
+পৌঁছানো আজীবন লেখা, অথবা সহনক্ষমতার সীমায় পৌঁছানোর আনুমানিক সময় কনফিগার করা
+থ্রেশহোল্ডের নিচে নেমে যাওয়া।</li>
+<li>Windows-এর Disk ইভেন্ট 11-এ বারবার ঘটা কন্ট্রোলার ত্রুটি।</li>
+</ul>
+<p>কুলডাউন একই নিয়ম ও পরিসর থেকে অবিরাম অ্যালার্ট তৈরি হওয়া ঠেকায়।</p>
+<h3 id="alert-center">অ্যালার্ট সেন্টার</h3>
+<p>মূল অ্যালার্ট সেন্টার গত এক ঘণ্টার খারিজ না করা ঘটনাগুলোর জন্য প্রতিটি নিয়মে
+একটি করে গোষ্ঠীবদ্ধ সারি দেখায়। পুনরাবৃত্তিগুলো একটি সংখ্যা দিয়ে সংক্ষেপে দেখানো
+হয়।</p>
+<h3 id="dismiss-an-alert">একটি অ্যালার্ট খারিজ করুন</h3>
+<p>যেকোনো একটি ব্যবহার করুন:</p>
+<ul>
+<li>সারির <strong>x</strong> বোতাম।</li>
+<li>রাইট-ক্লিক করে <strong>অ্যালার্ট সেন্টার থেকে খারিজ করুন</strong> বেছে
+নিন।</li>
+</ul>
+<p>একটি সারি একাধিক পুনরাবৃত্ত ঘটনার প্রতিনিধিত্ব করতে পারে বলে সারিটি খারিজ
+করলে সেই সারির অন্তর্ভুক্ত প্রতিটি ঘটনা খারিজ হয়ে যায়। রিস্টার্টের পরেও খারিজ
+করা অবস্থা বজায় থাকে।</p>
+<p>খারিজ করলে অ্যালার্টের নিয়মটি অক্ষম <strong>হয় না</strong>। ভবিষ্যতে একই
+ঘটনা ঘটলে অ্যালার্ট আবার দেখা দিতে পারে।</p>
+<h3 id="view-or-restore-dismissed-alerts">খারিজ করা অ্যালার্ট দেখুন বা
+পুনরুদ্ধার করুন</h3>
+<ol type="1">
+<li>অ্যালার্ট সেন্টারের উপরের ডান দিকে <strong>সব অ্যালার্ট</strong> নির্বাচন
+করুন।</li>
+<li><strong>খারিজ করা</strong> চিহ্নিত একটি রেকর্ড খুঁজুন।</li>
+<li>ঘটনাটিকে আবার মূল অ্যালার্ট সেন্টারে দেখানোর যোগ্য করতে <strong>পুনরুদ্ধার
+করুন</strong> নির্বাচন করুন (যদি এটি এখনও এক ঘণ্টার সময়সীমার মধ্যে
+থাকে)।</li>
+</ol>
+<p>স্বাভাবিক সংরক্ষণ-মেয়াদ অনুযায়ী ছাঁটাই না হওয়া পর্যন্ত খারিজ করা রেকর্ডগুলো
+সংরক্ষিত থাকে।</p>
+<h3 id="snooze-versus-dismiss">স্নুজ করা বনাম খারিজ করা</h3>
+<ul>
+<li><strong>খারিজ করুন</strong> রেকর্ড করা অ্যালার্টের ঘটনাগুলো লুকিয়ে
+রাখে।</li>
+<li><strong>প্রসেস স্নুজ করুন</strong> বেছে নেওয়া সময় পর্যন্ত একটি প্রসেসের নতুন
+অ্যালার্ট বন্ধ রাখে। প্রতি-প্রসেস অ্যালার্ট গত এক ঘণ্টার স্নুজ না করা তিনটি সবচেয়ে
+বেশি লেখা প্রসেস পরীক্ষা করে, তাই কোনো স্নুজ করা প্রসেস কখনও থ্রেশহোল্ড
+অতিক্রমকারী অন্য কোনো প্রসেসকে আড়াল করে না।</li>
+<li><strong>সহনক্ষমতা সতর্কতা স্নুজ করুন</strong> বেছে নেওয়া সময় পর্যন্ত শুধু সেই
+ডিস্কের সহনক্ষমতার নিয়মটি বন্ধ রাখে।</li>
+<li><strong>সব অ্যালার্ট স্নুজ করুন</strong> বেছে নেওয়া সময় পর্যন্ত নতুন
+অ্যালার্টের সব মূল্যায়ন বন্ধ রাখে।</li>
+</ul>
+<p>কোনো নোটিফিকেশন পর্যালোচনা করা হয়ে গেলে খারিজ করুন। কোনো পরিচিত কাজের
+চাপ প্রত্যাশিত থাকলে এবং সাময়িকভাবে নতুন অ্যালার্ট না চাইলে স্নুজ করুন।</p>
+<h3 id="tray-icon">ট্রে আইকন</h3>
+<p>ট্রে আইকনটি সাম্প্রতিক এক ঘণ্টার সময়সীমায় খারিজ না করা সবচেয়ে গুরুতর
+অ্যালার্টটি প্রতিফলিত করে:</p>
+<ul>
+<li>সবুজ: দৃশ্যমান কোনো সতর্কতা/গুরুতর অ্যালার্ট নেই।</li>
+<li>অ্যাম্বার: সতর্কতা।</li>
+<li>লাল: গুরুতর।</li>
+</ul>
+<p>আইকনের ওপর পয়েন্টার রাখলে একটি ড্রাইভে আজ কতটা লেখা হয়েছে তা দেখা যায়।
+ড্রাইভটি <strong>সেটিংস -&gt; লেখার কার্যকলাপের অ্যালার্ট -&gt; ট্রে আইকনের
+টুলটিপে দেখানো ড্রাইভ</strong> থেকে বেছে নিন। <strong>স্বয়ংক্রিয়</strong>
+বেছে নিলে যে SSD-তে Windows আছে সেটি নেওয়া হয়; এমন SSD না থাকলে প্রথম
+সংযুক্ত SSD; কোনো SSD না থাকলে যে ড্রাইভে Windows আছে সেটি। বেছে নেওয়া
+ড্রাইভ সংযুক্ত না থাকলে সেটি ফিরে না আসা পর্যন্ত “স্বয়ংক্রিয়” ব্যবহার করা হয়। যে
+ড্রাইভ সিরিয়াল নম্বর বা অনন্য শনাক্তকারী কোনোটিই জানায় না, সেটি খুলে ফেলার
+পরে আর চেনা যায় না, তাই আবার সংযুক্ত করার পরে সেটি পুনরায় বেছে নিন।
+পর্যবেক্ষণ ডেটাবেস রিসেট করা হলে এবং আপনার পছন্দ অনুযায়ী রেকর্ড করা ড্রাইভটি
+অন্য কোনো ড্রাইভ বলে দেখা গেলে, টুলটিপ আবার “স্বয়ংক্রিয়”-তে ফিরে যায়।</p>
+<p>SSD/HDD লেবেলটি Windows-এর জানানো মিডিয়ার ধরন থেকে আসে। পুরোনো ড্রাইভ
+প্রায়ই কোনো মিডিয়ার ধরন জানায় না; তখন মনিটর ড্রাইভের ঘূর্ণন হার ব্যবহার করে,
+তারপর ড্রাইভকে জিজ্ঞাসা করে তার সিক পেনাল্টি আছে কি না (শুধু ঘূর্ণায়মান ডিস্কেরই
+থাকে)। কোনো উত্তর না পেলে, Windows যে ড্রাইভকে অজানা গতিতে ঘূর্ণায়মান বলে
+জানায় সেটিকে HDD এবং NVMe ড্রাইভকে SSD ধরা হয়। অন্যথায় ড্রাইভটিকে SSD বলে
+অনুমান না করে <strong>অজানা মিডিয়া</strong> হিসেবে দেখানো হয়। হার্ড ডিস্কের
+মতোই, অজানা মিডিয়ার ড্রাইভগুলোর জন্য SSD-তে লেখার পরিমাণ বা সহনক্ষমতার কোনো
+অ্যালার্ট তৈরি হয় না, এমনকি সেগুলোর জন্য অ্যালার্ট সেটিং সংরক্ষিত থাকলেও।</p>
+<hr />
+<h2 id="live-smart-scan">লাইভ SMART স্ক্যান</h2>
+<p>কন্ট্রোলার-ত্রুটির অ্যালার্টে <strong>লাইভ SMART স্ক্যান চালান</strong> নামে
+একটি কনটেক্সট অ্যাকশন আছে।</p>
+<p>স্ক্যানটি শুধু-পঠন। এটি নিচের উৎসগুলো থেকে পাওয়া প্রমাণ একত্র করে:</p>
+<ul>
+<li><code>MSFT_PhysicalDisk</code>-এর স্বাস্থ্য অবস্থা, অপারেশনাল অবস্থা ও
+অপারেশনাল বিবরণ।</li>
+<li><code>MSFT_StorageReliabilityCounter</code>-এর ত্রুটি কাউন্টার এবং
+ড্রাইভের রেটেড সর্বোচ্চ অপারেটিং তাপমাত্রা। Windows এগুলো শুধু প্রশাসক অধিকারসহ
+চলা প্রসেসকে দেয়, তাই প্রশাসক অধিকার ছাড়া চলা ড্যাশবোর্ড এগুলো বাদ দেয়।</li>
+<li><code>Win32_DiskDrive</code>-এর পরিচয়/অবস্থা।</li>
+<li>উপলব্ধ থাকলে সরাসরি NVMe SMART/Health লগ পেজ <code>0x02</code>।</li>
+<li>অ্যালার্টে প্রতিনিধিত্ব করা কন্ট্রোলার-ত্রুটির সংখ্যা।</li>
+</ul>
+<p>Windows-এর জানানো মান ও সরাসরি SMART টেলিমেট্রি আলাদাভাবে দেখানো হয়,
+প্রতিটির সঙ্গে তার উৎসের লেবেল থাকে, যাতে দুটির মধ্যে অমিল হলে আপনি তা বুঝতে
+পারেন; ড্রাইভ থেকে মাপা শূন্য মান শূন্য হিসেবেই দেখানো হয়। কোনো উৎস যে মান
+জানায়নি, সেটিকে সুস্থ ধরে না নিয়ে <strong>জানানো হয়নি</strong> হিসেবে
+দেখানো হয়, আর যে ডিস্ক কোনো উৎসই খুঁজে পায় না সেটিকে অনুপলব্ধ হিসেবে জানানো
+হয়। Windows-এর স্বাস্থ্য তথ্য ডিস্কের স্থানীয় ডিস্ক নম্বর দিয়ে মেলানো হয়, এবং
+মিলটি অস্পষ্ট হলে <strong>জানানো হয়নি</strong> দেখানো হয়। প্রতিটি Windows
+কোয়েরি 10 সেকেন্ড পরে ফলাফলের জন্য অপেক্ষা বন্ধ করে।</p>
+<p>NVMe-এর গুরুতর সতর্কতাকে তার ফ্ল্যাগগুলোতে ডিকোড করা হয়। যে সতর্কতা শুধু
+ড্রাইভের থ্রেশহোল্ডের বাইরের তাপমাত্রা (অতিরিক্ত গরম বা অতিরিক্ত ঠান্ডা) জানায়,
+সেটিকে “মনোযোগ প্রয়োজন” মাত্রা দেওয়া হয়, কারণ তাপমাত্রা রেটেড পরিসরের মধ্যে
+ফিরে এলেই ড্রাইভ স্বাভাবিক হয়ে যায়; অন্য যেকোনো ফ্ল্যাগকে গুরুতর মাত্রা দেওয়া
+হয়। ব্যর্থ মিডিয়া, IO ত্রুটি, ডিভাইস হার্ডওয়্যার ত্রুটি ও ব্যবহার-অযোগ্যের মতো
+Windows-এর অপারেশনাল অবস্থাকে গুরুতর মাত্রা দেওয়া হয়।</p>
+<p>ফলাফলের সম্ভাব্য মাত্রাগুলোর মধ্যে আছে সুস্থ, মনোযোগ প্রয়োজন, গুরুতর, সীমিত ও
+অনুপলব্ধ।</p>
+<h3 id="usb-raid-and-virtual-disk-limitations">USB, RAID ও ভার্চুয়াল
+ডিস্কের সীমাবদ্ধতা</h3>
+<p>অনেক USB ব্রিজ, RAID কন্ট্রোলার, ভার্চুয়াল ডিস্ক এবং কিছু স্টোরেজ ড্রাইভার
+SMART কমান্ড পার করে দেয় না। <strong>সীমিত</strong> মানে টেলিমেট্রি পড়া
+যায়নি; এতে প্রমাণ হয় না যে ডিস্ক বা সংযোগটি সুস্থ।</p>
+<p>বারবার কন্ট্রোলার ত্রুটি দেখা দিলে:</p>
+<ol type="1">
+<li>গুরুত্বপূর্ণ ডেটার ব্যাকআপ নিন।</li>
+<li>অন্য একটি ক্যাবল ও পোর্ট ব্যবহার করে দেখুন।</li>
+<li>নিজস্ব পাওয়ার সরবরাহবিহীন হাব এড়িয়ে চলুন।</li>
+<li>এনক্লোজারের পাওয়ার ও কুলিং পরীক্ষা করুন।</li>
+<li>সম্ভব হলে সরাসরি SATA/NVMe সংযোগে আচরণ তুলনা করুন।</li>
+<li>পুনরাবৃত্তি হচ্ছে কি না দেখতে Windows System ইভেন্টগুলো পরীক্ষা করুন।</li>
+</ol>
+<hr />
+<h2 id="top-application-write-requests">সর্বাধিক লেখার অনুরোধকারী
+অ্যাপ্লিকেশন</h2>
+<p>প্রসেস টেবিলটি জানায় কোন সফটওয়্যার ফাইল লেখার অনুরোধ করছে। এটি প্রতিটি
+ফিজিক্যাল ডিস্ক লেখাকে কোনো প্রসেসের নামে বরাদ্দ করে না।</p>
+<p>বেছে নেওয়ার মতো সময়সীমা গত এক মিনিট থেকে গত এক বছর পর্যন্ত। Windows
+প্রকাশ করলে <code>svchost</code> এন্ট্রিগুলোতে হোস্ট করা সার্ভিসের নামও
+থাকে।</p>
+<p>ETW-ভিত্তিক নির্ভুল হিসাবের জন্য কালেক্টরকে ইনস্টল করা LocalSystem সার্ভিস
+হিসেবে চালান, অথবা ডেভেলপমেন্ট সংগ্রহ প্রশাসক অধিকারসহ চালান। ETW চালু হতে
+ব্যর্থ হলে কালেক্টর একটি সতর্কতা লগ করে এবং ক্রমযোজিত Win32 প্রসেস I/O কাউন্টার
+ব্যবহার করে, যেগুলোতে পাইপ/ডিভাইস I/O-ও অন্তর্ভুক্ত থাকে এবং তাই ডিস্ক-সম্পর্কিত
+কার্যকলাপ বাড়িয়ে গোনা হয়।</p>
+<p>চলমান কোনো ETW সেশন নিজে থেকে বন্ধ হয়ে গেলে কালেক্টর পরবর্তী নমুনার সময়
+তা টের পায়, Windows Application ইভেন্ট লগে (উৎস
+<strong>DiskActivityMonitor.Service</strong>) একটি ত্রুটি লগ করে, ইতিমধ্যে
+গোনা I/O রেখে দেয় এবং একটি নতুন ETW সেশন শুরু করে। সেশন বন্ধ হওয়ার মুহূর্ত থেকে
+নতুন সেশন চালু হওয়া পর্যন্ত প্রসেসের I/O রেকর্ড হয় না; লগ ও
+<code>dam status</code> দুটি সময়ই দেখায়, তাই ফাঁকটি শনাক্ত করা যায়। ETW
+আবার চালু করা না গেলে, বা পুনরায় চালুর এক ঘণ্টার মধ্যে আবার বন্ধ হয়ে গেলে,
+কালেক্টর সার্ভিস রিস্টার্ট না হওয়া পর্যন্ত Win32 কাউন্টারে চলে যায় এবং
+<strong>প্রসেসের লেখা ট্র্যাকিং Win32 কাউন্টারে চলে গেছে</strong> অ্যালার্ট
+তৈরি করে। <code>dam status</code> ব্যবহৃত ট্র্যাকিং মোড ও সর্বশেষ বিঘ্ন
+দেখায়।</p>
+<h3 id="why-so-much-is-attributed-to-system">কেন এত বেশি লেখা
+“System”-এর নামে দেখানো হয়</h3>
+<p><code>System</code> হলো স্বয়ং Windows কার্নেল (PID 4), কোনো অ্যাপ্লিকেশন
+নয়। এর লেখাগুলো পুরো মেশিনের পক্ষ থেকে কার্নেলের বিভিন্ন উপাদান জারি করে:</p>
+<ul>
+<li><strong>ক্যাশ ম্যানেজার</strong>, যা অন্য অ্যাপ্লিকেশনের পরিবর্তিত পেজগুলো
+ফ্লাশ করে,</li>
+<li><strong>NTFS মেটাডেটা ও জার্নাল</strong> আপডেট (<code>$Mft</code>,
+<code>$LogFile</code>, <code>$Bitmap</code>,
+<code>$UsnJrnl</code>),</li>
+<li><strong>মেমোরি ম্যানেজার</strong>, যা <code>pagefile.sys</code>-এ
+লেখে,</li>
+<li>কার্নেল-মোড <strong>ড্রাইভার</strong> ও ফিল্টার ড্রাইভার।</li>
+</ul>
+<p>তাই প্রসেসের নাম দিয়ে কাজটি চেনা যায় না - লক্ষ্য ফাইল দিয়ে যায়।</p>
+<h3 id="which-files-a-process-wrote">কোনো প্রসেস কোন ফাইলগুলো লিখেছে</h3>
+<p>সেই প্রসেসের প্রতি-ফাইল বিবরণ খুলতে <strong>সর্বাধিক লেখার অনুরোধকারী
+অ্যাপ্লিকেশন</strong> তালিকার কোনো সারিতে থাকা ছোট তথ্য আইকনে ক্লিক করুন,
+অথবা কীবোর্ড ফোকাস আইকনে নিয়ে Enter চাপুন। আইকনের ওপর পয়েন্টার রাখলে শুধু এর
+টুলটিপ দেখা যায়। প্রতিটি ফাইলের জন্য দেখানো হয় মোট আকারে এর অংশ, একটি
+শ্রেণিবিভাগ (NTFS মেটাডেটা, পেজিং ফাইল, রেজিস্ট্রি হাইভ, ভার্চুয়াল ডিস্ক, সার্চ
+ইনডেক্স, Defender, ইভেন্ট লগ, শ্যাডো কপি, অস্থায়ী, লগ, ডেটাবেস, নেটওয়ার্ক
+পাথ) এবং কী কারণে এ ধরনের লেখা হয় তার এক লাইনের ব্যাখ্যা।
+<code>System</code>-এর জন্য এটি খুললে ওপরের কার্নেল-সংক্রান্ত ব্যাখ্যাটিও
+দেখানো হয়।</p>
+<p>একই ডেটা CLI থেকেও পাওয়া যায়:</p>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>dam files System <span class="op">--</span>minutes <span class="dv">60</span> <span class="op">--</span>count <span class="dv">15</span></span></code></pre></div>
+<p>প্রতি-ফাইল হিসাবের জন্য ETW কালেক্টর প্রয়োজন, এবং এটি সেটিংস থেকে নিয়ন্ত্রণ
+করা হয়:</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>সেটিং</th>
+<th>ডিফল্ট</th>
+<th>অর্থ</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>প্রতিটি প্রসেস কোন ফাইলগুলো লেখে তা রেকর্ড করুন</td>
+<td>চালু</td>
+<td>প্রতি-ফাইল হিসাবের মূল সুইচ।</td>
+</tr>
+<tr>
+<td>প্রতি প্রসেস / মিনিটে রাখা ফাইল</td>
+<td>15</td>
+<td>প্রতিটি প্রসেসের জন্য প্রতি মিনিটে সংরক্ষিত সবচেয়ে ব্যস্ত ফাইলগুলো।</td>
+</tr>
+<tr>
+<td>প্রতি ফাইলে ন্যূনতম (KB/মিনিট)</td>
+<td>64</td>
+<td>এক মিনিটে এর চেয়ে কম লেখা ফাইলগুলো সমষ্টিগত “অন্যান্য ফাইল” সারিতে একীভূত
+করা হয়।</td>
+</tr>
+<tr>
+<td>ফাইলের ইতিহাস (দিন)</td>
+<td>30</td>
+<td>প্রতি-ফাইল সারির সংখ্যা অনেক বেশি, তাই এগুলো প্রসেসের সারসংক্ষেপের চেয়ে
+আগে মেয়াদোত্তীর্ণ হয়। 1 থেকে 365 দিন পর্যন্ত কনফিগার করা যায়।</td>
+</tr>
+<tr>
+<td>মেমোরিতে ট্র্যাক করা ফাইল</td>
+<td>20000</td>
+<td>দুটি নমুনার মধ্যে ট্র্যাক করা আলাদা আলাদা ফাইলের সর্বোচ্চ সংখ্যা।</td>
+</tr>
+<tr>
+<td>প্রতি পৃষ্ঠায় লোড করা সারি</td>
+<td>100</td>
+<td>সব-ডিস্ক ভিউতে একবারে যুক্ত হওয়া প্রসেস/ফাইল সারির সংখ্যা। 25 থেকে 1000
+পর্যন্ত কনফিগার করা যায়।</td>
+</tr>
+</tbody>
+</table>
+<p>আকারের এই ন্যূনতম সীমার কারণে, তালিকাভুক্ত ফাইলগুলো সাধারণত একটি প্রসেসের
+লজিক্যাল লেখার বেশিরভাগ - সবটা নয় - জুড়ে থাকে; মোডাল উইন্ডোতে সঠিক অংশটি
+উল্লেখ করা থাকে।</p>
+<h3 id="file-activity-across-disks">সব ডিস্কে ফাইল কার্যকলাপ</h3>
+<p>পর্যবেক্ষণ করা প্রতিটি ডিস্ক জুড়ে একই ফাইল-বিশ্লেষণ ভিউ খুলতে
+<strong>সর্বাধিক লেখার অনুরোধকারী অ্যাপ্লিকেশন</strong> অংশের পাশে থাকা
+<strong>সব ফাইল</strong> নির্বাচন করুন। প্রতিবার ভিউটি খোলার সময় সব ডিস্ক
+নির্বাচিত থাকে। যেকোনো একটি ডিস্ক বা ডিস্কের যেকোনো সমন্বয় রাখতে ডিস্কের
+চেকবক্সগুলো ব্যবহার করুন, এবং সম্পূর্ণ ভিউ ফিরিয়ে আনতে <strong>সব নির্বাচন
+করুন</strong> ব্যবহার করুন। ফাইলের পাথ ড্রাইভ লেটার অনুযায়ী রেকর্ড করা হয়, তাই
+প্রতিটি লেটার সেই ড্রাইভের অধীনে দেখানো হয় যেটিতে এখন লেটারটি আছে; আর
+সংযুক্ত নেই এমন কোনো ড্রাইভ কেবল তখনই দেখা যায়, যখন কোনো সংযুক্ত ড্রাইভ তার
+লেটারগুলো ব্যবহার করে না।</p>
+<p>ফাইলের সারি, প্রসেসের অংশের ডোনাট চার্ট, লেখার টাইমলাইন, ফাইলের ধরনের
+সারসংক্ষেপ, মোট পরিমাণ ও কভারেজের বিবরণ - সবই একই ডিস্ক নির্বাচন থেকে
+রিফ্রেশ হয়। সমষ্টিগত সারিতে প্রসেসের নাম ও ডিস্ক ভলিউম থাকে, যাতে কে লিখছে
+এবং কোথায় লেখা হচ্ছে তা দেখা যায়। কোন ডিস্কের অন্তর্ভুক্ত তা নির্ধারিত হয়
+স্বাভাবিকীকৃত ড্রাইভ-লেটার পাথ থেকে; নেটওয়ার্ক পাথ, মাউন্ট না করা পাথ এবং
+কোনো ফিজিক্যাল ডিস্কে বরাদ্দ করা যায় না এমন সমষ্টিগত রেকর্ড এই ভিউতে অন্তর্ভুক্ত
+হয় না।</p>
+<p>শুরুতে ভিউটি শুধু কনফিগার করা <strong>প্রতি পৃষ্ঠায় লোড করা সারি</strong>
+সংখ্যক সারি কোয়েরি ও প্রদর্শন করে। স্ক্রিনে থাকা সারিগুলো পুনর্গঠন না করেই ক্রম
+অনুযায়ী পরবর্তী পৃষ্ঠা যুক্ত করতে <strong>আরও দেখান</strong> নির্বাচন করুন।
+ফুটারে জানানো হয় কতগুলো সারি লোড হয়েছে এবং আরও আছে কি না। ডিস্ক ফিল্টার বা
+সময়সীমা পরিবর্তন করলে তালিকাটি আবার প্রথম পৃষ্ঠায় ফিরে যায়। প্রসেসের মোট
+পরিমাণ ও টাইমলাইন নির্বাচিত সম্পূর্ণ সময়সীমা জুড়েই সমষ্টিগত থাকে; ফাইলের ধরনের
+সারসংক্ষেপ শুধু এ পর্যন্ত লোড করা সারিগুলোর বিবরণ দেয়।</p>
+<h3 id="analytics-in-the-per-file-breakdown">প্রতি-ফাইল বিবরণে
+বিশ্লেষণ</h3>
+<p>বিবরণের হেডারে থাকা <strong>বিশ্লেষণ</strong> বোতামটি ফাইল তালিকার
+ওপরে চার্টের একটি সারি দেখায় বা লুকায়:</p>
+<ul>
+<li><strong>প্রসেস অনুযায়ী লেখার অংশ</strong> - একটি ডোনাট চার্ট, যা
+নির্বাচিত সময়সীমায় লিখেছে এমন প্রতিটি প্রসেস দেখায়; আপনি যে প্রসেসটি খুলেছেন
+সেটি আলাদা করে বের করে হাইলাইট করা থাকে। কেন্দ্রে মোট পরিমাণ দেখানো হয়,
+তাই আপনি সঙ্গে সঙ্গে বুঝতে পারেন এই প্রসেসটি প্রধান লেখক নাকি গৌণ।</li>
+<li><strong>সময়ের সাথে লেখার পরিমাণ</strong> - সময়সীমা জুড়ে ভাগে ভাগে
+সাজানো প্রসেসের নিজের লেখা (সর্বোচ্চ 48টি ব্যবধান)। একটি একক উঁচু বার মানে
+আকস্মিক লেখা; সমান সারি মানে ব্যাকগ্রাউন্ডে টানা লেখা। সবচেয়ে ব্যস্ত ব্যবধানটি
+হাইলাইট করা থাকে।</li>
+<li><strong>ফাইলের ধরন অনুযায়ী লিখিত বাইট</strong> - ট্র্যাক করা ফাইলগুলো
+এক্সটেনশন অনুযায়ী গোষ্ঠীবদ্ধ। প্রতিটি পাথ না পড়েই এটি “এগুলো কি লগ, ডেটাবেস,
+নাকি অস্থায়ী ফাইল?” প্রশ্নের উত্তর দেয়।</li>
+</ul>
+<h3 id="row-actions">সারির অ্যাকশন</h3>
+<p>প্রতিটি ফাইল সারির ডান দিকে চারটি অ্যাকশন থাকে, এবং এর রাইট-ক্লিক মেনুতে
+একই কপি কমান্ড থাকে:</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>আইকন</th>
+<th>অ্যাকশন</th>
+<th>নোট</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>কপি</td>
+<td>সম্পূর্ণ পাথ কপি করুন</td>
+<td>সঠিক পাথটি ক্লিপবোর্ডে কপি করে। রাইট-ক্লিক মেনুতে <strong>সম্পূর্ণ পাথ কপি
+করুন</strong> হিসেবেও পাওয়া যায়।</td>
+</tr>
+<tr>
+<td>চোখ</td>
+<td>লাইভ টেইল</td>
+<td>নতুন লাইনগুলো লেখা হওয়ার সঙ্গে সঙ্গে স্ট্রিম করে। বাইনারি এক্সটেনশনের জন্য
+অক্ষম থাকে।</td>
+</tr>
+<tr>
+<td>ফোল্ডার</td>
+<td>ধারণকারী ফোল্ডার খুলুন</td>
+<td>ফাইলটি নির্বাচিত অবস্থায় ফাইল এক্সপ্লোরার খোলে। এক্সপ্লোরার যেসব পাথে যেতে
+পারে না সেগুলোর জন্য অক্ষম থাকে।</td>
+</tr>
+<tr>
+<td>তালা</td>
+<td>খোলা হ্যান্ডেল খুঁজুন</td>
+<td>বর্তমানে কোন প্রসেসগুলো ফাইলটি খুলে রেখেছে তার তালিকা দেখায়।</td>
+</tr>
+<tr>
+<td>বিন</td>
+<td>মুছুন</td>
+<td>নিশ্চিতকরণ চায়, তারপর মোছা ব্যর্থ হলে ঠিক কেন ব্যর্থ হয়েছে তা জানায়।</td>
+</tr>
+</tbody>
+</table>
+<p><strong>লাইভ টেইল</strong> ফাইলটি শেয়ার করা পড়া/লেখা/মোছার অ্যাক্সেস
+দিয়ে খোলে, তাই যে প্রসেস লিখছে সেটিকে কখনও আটকায় না। এটি প্রথমে শেষ
+লাইনগুলো দিয়ে ভিউটি পূরণ করে, তারপর প্রতি সেকেন্ডে একবার পোল করে।
+<em>অনুসরণ</em> সবচেয়ে নতুন লাইনটি দৃশ্যমান রাখে এবং <em>বিরতি</em> লেখার
+প্রসেসটিকে না থামিয়েই প্রদর্শন স্থির করে রাখে। ফাইলটি ছোট করা বা রোটেট করা
+হলে ভিউটি আবার শুরু হয় এবং তা জানায়। যেসব ফাইলের এক্সটেনশন বাইনারি তালিকায়
+আছে সেগুলো টেক্সট হিসেবে খোলা হয় না; তার বদলে ভিউয়ার এর কারণ ব্যাখ্যা
+করে।</p>
+<p>টেইলের নিরাপত্তা নির্ভর করে সীমিত পরিমাণ কাজের ওপর, ফাইলের মোট আকারের
+ওপর নয়। রিডারটি সরাসরি ফাইলের শেষে চলে যায় এবং শুধু কনফিগার করা শেষাংশটুকু
+ডিকোড করে, তাই কয়েক গিগাবাইটের লগের ক্ষেত্রেও পুরো ফাইল পড়ার প্রয়োজন হয় না।
+1 MiB থেকে 8 GiB পর্যন্ত নিয়ন্ত্রিত স্পার্স-ফাইল পরীক্ষায় 512 KiB উইন্ডোতে পড়ার
+সময় কার্যত স্থির দেখা গেছে (ওয়ার্ম-আপের পরে প্রায় 1-5 ms, মোটামুটি 3 MiB
+অস্থায়ী ম্যানেজড অ্যালোকেশন)। 4 MiB উইন্ডোতে প্রতিবার পড়ায় প্রায় 24 MiB
+অ্যালোকেট হয়েছে, তাই 512 KiB-ই রক্ষণশীল ডিফল্ট হিসেবে রাখা হয়েছে। অত্যন্ত
+লম্বা লাইনের মিনিফাইড ফাইলের জন্য প্রদর্শনে ডিকোড করা টেক্সটের আলাদা 1 MiB
+সর্বোচ্চ সীমা আছে।</p>
+<p><strong>মুছুন</strong> কখনও রিসাইকেল বিন ব্যবহার করে না। মোছা ব্যর্থ হলে
+কাঁচা ত্রুটি দেখানোর বদলে কারণটি শ্রেণিবদ্ধ করে দেখানো হয়:</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>ফলাফল</th>
+<th>অর্থ</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>শুধু-পঠন</td>
+<td>ফাইলটিতে শুধু-পঠন অ্যাট্রিবিউট আছে। এটি সরিয়ে আবার চেষ্টা করুন।</td>
+</tr>
+<tr>
+<td>অ্যাক্সেস অস্বীকৃত</td>
+<td>অনুমতি, মালিকানা বা প্রশাসক অধিকার-সংক্রান্ত সমস্যা।</td>
+</tr>
+<tr>
+<td>অন্য একটি প্রসেস ব্যবহার করছে</td>
+<td>অন্য একটি প্রসেস একটি সাংঘর্ষিক হ্যান্ডেল ধরে রেখেছে।</td>
+</tr>
+</tbody>
+</table>
+<p>শেষ দুটির ক্ষেত্রে, <strong>কী এটি লক করে রেখেছে খুঁজুন</strong> বোতামটি
+Sysinternals Handle চালায় এবং ফাইলটি ধরে রাখা প্রসেসগুলোর নাম তাদের PID-সহ
+দেখায়। প্রশাসক অধিকার না থাকলে অন্য অ্যাকাউন্টের মালিকানাধীন হ্যান্ডেল দেখা
+যায় না, এবং বিভ্রান্তিকর “কিছু পাওয়া যায়নি” জানানোর বদলে অ্যাপটি সে কথাই
+জানায়।</p>
+<h3 id="sysinternals-handle">Sysinternals Handle</h3>
+<p>বিবরণের ফুটারে থাকা <strong>খোলা হ্যান্ডেল ট্রেস করুন</strong> প্রসেসটি
+বর্তমানে যত ফাইল, কী ও অবজেক্ট খুলে রেখেছে সেগুলোর তালিকা দেখায়। এটি এবং
+প্রতি-ফাইল লক অনুসন্ধান - দুটির জন্যই <code>handle.exe</code> প্রয়োজন, যা
+অ্যাপটি এই ক্রমে খোঁজে:</p>
+<ol type="1">
+<li><code>%ProgramData%\DiskActivityMonitor</code>-এ পর্যবেক্ষণ ডেটাবেসের
+পাশে।</li>
+<li><code>PATH</code>-এর যেকোনো ডিরেক্টরিতে।</li>
+</ol>
+<p>এটি না থাকলে অ্যাপটি ব্যাখ্যা করে এটি কী এবং ডাউনলোড করার প্রস্তাব দেয়।
+ডাউনলোড শুধু Sysinternals-এর অফিসিয়াল HTTPS এন্ডপয়েন্ট থেকেই হয়
+(<code>https://download.sysinternals.com/files/Handle.zip</code>); অন্য
+কোনো হোস্টে রিডাইরেক্ট প্রত্যাখ্যান করা হয়, শুধু Handle-এর এক্সিকিউটেবল ও EULA
+এক্সট্র্যাক্ট করা হয়, এবং ফলাফল ডেটাবেসের পাশে সংরক্ষণ করা হয়। সিস্টেম-জুড়ে
+কিছুই ইনস্টল করা হয় না এবং প্রশাসক অধিকারের প্রয়োজন হয় না।</p>
+<p>Disk Activity Monitor নিজে প্রশাসক অধিকারসহ চললে তবেই Handle অন্য
+ব্যবহারকারীদের মালিকানাধীন হ্যান্ডেলগুলোর তালিকা করে। প্রতিটি ট্রেসে উল্লেখ
+থাকে এটি প্রশাসক অধিকারসহ চলেছিল কি না, যাতে খালি ফলাফলের কখনও ভুল ব্যাখ্যা
+না হয়।</p>
+<h3 id="live-tail-settings">লাইভ টেইল সেটিংস</h3>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>সেটিং</th>
+<th>ডিফল্ট</th>
+<th>অর্থ</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>বাইনারি ফাইল এক্সটেনশন</td>
+<td>Yagu-এর বাইনারি, মিডিয়া, আর্কাইভ ও ডেটাবেস ডিফল্ট</td>
+<td>যেসব এক্সটেনশন চোখ আইকন কখনও টেক্সট হিসেবে খোলে না। সেমিকোলন দিয়ে
+আলাদা করা।</td>
+</tr>
+<tr>
+<td>খোলার সময় দেখানো লাইন</td>
+<td>200</td>
+<td>টেইল খোলার সময় শেষের যতগুলো লাইন প্রথমে দেখানো হয়।</td>
+</tr>
+<tr>
+<td>সর্বোচ্চ বাফার করা লাইন</td>
+<td>5000</td>
+<td>ধরে রাখা লাইনের সর্বোচ্চ সীমা, যাতে কোনো ব্যস্ত লগ সীমাহীনভাবে বাড়তে না
+পারে।</td>
+</tr>
+<tr>
+<td>প্রতি পোলে সর্বোচ্চ ডিকোড (KiB)</td>
+<td>512</td>
+<td>ফাইলের মোট আকার বা একবারে যুক্ত হওয়া অংশের আকার যা-ই হোক, প্রতিটি পড়া
+সীমিত রাখে।</td>
+</tr>
+<tr>
+<td>সর্বোচ্চ প্রদর্শিত টেক্সট (KiB)</td>
+<td>1024</td>
+<td>লাইন অত্যন্ত লম্বা হলেও ধরে রাখা ডিকোড করা টেক্সট সীমিত রাখে।</td>
+</tr>
+</tbody>
+</table>
+<p><strong>ডিফল্ট এক্সটেনশন পুনরুদ্ধার করুন</strong> অ্যাপের সঙ্গে আসা তালিকাটি
+ফিরিয়ে আনে। বক্সটি পুরোপুরি খালি করলে প্রতিটি ফাইল টেইলযোগ্য হয়ে যায় না, বরং
+আগের তালিকাটিই থেকে যায়।</p>
+<h3 id="database-size-and-compaction">ডেটাবেসের আকার ও সংকোচন</h3>
+<p>Disk Activity Monitor নিজের ডেটাবেসের ওপর নজর রাখে এবং এটি একটি
+থ্রেশহোল্ড ছাড়িয়ে গেলে সতর্ক করে।</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>সেটিং</th>
+<th>ডিফল্ট</th>
+<th>অর্থ</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>এর বেশি হলে সতর্ক করুন (GB)</td>
+<td>1</td>
+<td>ডেটাবেস, এর রাইট-অ্যাহেড লগ ও ইনডেক্সের মোট আকার। অক্ষম করতে 0
+দিন।</td>
+</tr>
+<tr>
+<td>সতর্কতা পুনরাবৃত্তির ব্যবধান (ঘণ্টা)</td>
+<td>12</td>
+<td>পুনরাবৃত্ত সতর্কতাগুলোর মধ্যে ন্যূনতম ব্যবধান।</td>
+</tr>
+</tbody>
+</table>
+<p>সতর্কতাটিতে <strong>এখনই সংকুচিত করুন</strong> অপশন থাকে, যা রাইট-অ্যাহেড
+লগ চেকপয়েন্ট করে এবং একটি SQLite <code>VACUUM</code> চালায়। মেয়াদোত্তীর্ণ
+ইতিহাস মুছলে শুধু পেজগুলো পুনর্ব্যবহারযোগ্য হিসেবে চিহ্নিত হয়, তাই যে ডেটাবেস
+থেকে অনেক ডেটা ছাঁটাই করা হয়েছে সেটি পুনর্গঠন না করা পর্যন্ত ডিস্কে বড়ই থাকে;
+সংকোচন সেই জায়গা ফেরত দেয়। কোনো ইতিহাস হারায় না, তবে পুনর্গঠনের সময়
+অল্পক্ষণের জন্য কালেক্টর আটকে থাকে এবং বড় ফাইলে কয়েক মিনিট লাগতে পারে।</p>
+<p>থ্রেশহোল্ড অতিক্রম করার সময় ড্যাশবোর্ড মিনিমাইজ করা থাকলে, ট্রেতে থাকলে বা
+ফোকাসে না থাকলে সতর্কতাটি <strong>এখনই সংকুচিত করুন</strong> বোতামসহ একটি
+Windows নোটিফিকেশন হিসেবেও আসে। সংকোচন সবসময় স্বল্পস্থায়ী নোটিফিকেশন প্রসেসে
+নয়, ড্যাশবোর্ডেই চলে। আপনি যেকোনো সময় <strong>সেটিংস -&gt; ডেটাবেসের আকার
+-&gt; এখনই ডেটাবেস সংকুচিত করুন</strong> থেকেও সংকুচিত করতে পারেন।</p>
+<hr />
+<h2 id="auto-suspend-rules">স্বয়ংক্রিয় স্থগিতকরণ নিয়ম</h2>
+<p>মিলে যাওয়া প্রসেসগুলোর চলমান ঘণ্টার লজিক্যাল লেখার অনুরোধ একটি থ্রেশহোল্ড
+অতিক্রম করলে স্বয়ংক্রিয় স্থগিতকরণ সেগুলোর সব থ্রেড স্থির করে দেয়।</p>
+<h3 id="create-a-rule">একটি নিয়ম তৈরি করুন</h3>
+<ol type="1">
+<li>সেটিংস খুলুন।</li>
+<li>নাম-ভিত্তিক নিয়মের জন্য কালেক্টরের আগে দেখা একটি প্রসেস বেছে নিন, অথবা
+নিয়মটিকে একটি নির্দিষ্ট পাথে বাঁধতে একটি এক্সিকিউটেবল ব্রাউজ করুন।</li>
+<li>GB/ঘণ্টা থ্রেশহোল্ড সেট করুন।</li>
+<li>আচরণ বেছে নিন:
+<ul>
+<li><strong>নিশ্চিতকরণ:</strong> স্থগিত করার আগে একটি টোস্টের মাধ্যমে
+জিজ্ঞাসা করা হয়।</li>
+</ul></li>
+</ol>
+<ul>
+<li><strong>স্বয়ংক্রিয়:</strong> নির্দিষ্ট-পাথের নিয়মে প্রসেসটি সঙ্গে সঙ্গে
+স্থগিত করা হয় এবং পরে জানানো হয়। নাম-ভিত্তিক নিয়মগুলো শুধু নিশ্চিতকরণ
+চায়।</li>
+</ul>
+<ol start="5" type="1">
+<li>নিয়ম সংরক্ষণ করুন।</li>
+</ol>
+<h3 id="suspend-from-an-alert">অ্যালার্ট থেকে স্থগিত করুন</h3>
+<p>বেশি লেখে এমন একটি প্রসেস সম্পর্কিত অ্যালার্টে একটি
+<strong><code>&lt;process&gt;</code> স্থগিত করুন</strong> বোতাম এবং একটি
+<strong>স্থগিতের সময়</strong> পিকার থাকে: 5 মিনিট, 15 মিনিট, 30 মিনিট, 1
+ঘণ্টা, অথবা আপনি পুনরায় চালু না করা পর্যন্ত। আগে থেকে বেছে রাখা মানটি আসে
+সেটিংসের <strong>স্থগিত রাখার সময় (মিনিট)</strong> থেকে, যার ডিফল্ট 30
+মিনিট; আপনি পুনরায় চালু না করা পর্যন্ত স্থগিতকরণ বজায় রাখতে এটি
+<code>0</code> করুন। স্বয়ংক্রিয় স্থগিতকরণ নিয়মের তৈরি নিশ্চিতকরণ টোস্টেও একই
+পিকার থাকে।</p>
+<p>বেছে নেওয়া সময় পেরোলে অ্যাপটি প্রসেসটি স্বয়ংক্রিয়ভাবে পুনরায় চালু করে এবং
+একটি নোটিফিকেশন দেখায়। “আমি চালু না করা পর্যন্ত” হিসেবে বেছে নেওয়া স্থগিতকরণ
+কখনও স্বয়ংক্রিয়ভাবে তুলে নেওয়া হয় না। কোনো ইনস্ট্যান্স পুনরায় চালু করা না গেলে
+(যেমন অ্যাক্সেস অস্বীকৃত হলে), সেটি তালিকায় থেকে যায়, নোটিফিকেশনে তা জানানো
+হয়, এবং অ্যাপটি প্রতি 5 মিনিটে আবার চেষ্টা করে; যেসব ইনস্ট্যান্স পুনরায় চালু
+হয়েছে বা বন্ধ হয়ে গেছে সেগুলো তালিকা থেকে সরে যায়।</p>
+<p>ইতিমধ্যে স্থগিত কোনো প্রসেসকে, যেমন কোনো পুরোনো নোটিফিকেশন থেকে, আবার
+স্থগিত করলে সেটি দ্বিতীয়বার স্থগিত হয় না: Windows নেস্টেড স্থগিতকরণ গণনা করে,
+ফলে একবার পুনরায় চালু করলে প্রসেসটি স্থির অবস্থাতেই থেকে যেত। একই প্রোগ্রামের
+নতুন ইনস্ট্যান্স বিদ্যমান এন্ট্রিতে যুক্ত হয়, এবং এন্ট্রিটি তার বর্তমান ও নতুন বেছে
+নেওয়া পুনরায় চালুর সময়ের মধ্যে যেটি পরে সেটি রাখে (“আমি চালু না করা পর্যন্ত”
+সবচেয়ে পরের হিসেবে গণ্য)। স্বয়ংক্রিয় স্থগিতকরণ নিয়ম কখনও আগে থেকে বিদ্যমান
+কোনো এন্ট্রি পরিবর্তন করে না। অন্য কোনো টুল দিয়ে স্থগিত করা প্রসেস যেমন আছে
+তেমনই রাখা হয় এবং তালিকাভুক্ত হয় না, তাই অ্যাপটি কখনও এমন কোনো স্থগিতকরণ তুলে
+নেয় না যা সে নিজে করেনি।</p>
+<h3 id="resume-a-process">একটি প্রসেস পুনরায় চালু করুন</h3>
+<p>ড্যাশবোর্ডের <strong>স্থগিত প্রসেস</strong> কার্ডে এই অ্যাপের স্থগিত করা
+প্রতিটি প্রসেসের তালিকা থাকে, তা কোনো স্বয়ংক্রিয় স্থগিতকরণ নিয়ম স্থগিত করুক বা
+আপনি। প্রতিটি সারিতে উৎস, কখন স্থগিত করা হয়েছে, এবং এটি নির্ধারিত সময়ে
+পুনরায় চালু হবে নাকি আপনার জন্য অপেক্ষা করবে তা দেখানো হয়, সঙ্গে একটি
+<strong>পুনরায় চালু করুন</strong> বোতাম থাকে; <strong>সব পুনরায় চালু
+করুন</strong> সবগুলোকে একসঙ্গে ছেড়ে দেয়। সেটিংসের “বর্তমানে স্থগিত” অংশেও একই
+তালিকা দেখা যায়, এবং স্থগিতকরণের টোস্টে একটি <strong>পুনরায় চালু
+করুন</strong> অ্যাকশন থাকে।</p>
+<h3 id="safety-notes">নিরাপত্তা-সংক্রান্ত নোট</h3>
+<ul>
+<li>দেখা প্রসেসের তালিকা থেকে তৈরি নিয়ম এক্সিকিউটেবল ইমেজের নামের সঙ্গে
+মেলে এবং সেই নামের একাধিক প্রসেসকে প্রভাবিত করতে পারে। ব্রাউজ করে তৈরি নিয়ম
+শুধু নির্বাচিত এক্সিকিউটেবল পাথের সঙ্গে মেলে।</li>
+<li>পুনরায় চালু করার অ্যাকশন রেকর্ড করা প্রসেস ID, তৈরির সময় ও এক্সিকিউটেবল
+পাথ যাচাই করে, যাতে পুনর্ব্যবহৃত প্রসেস ID বা একই নামের এক্সিকিউটেবল ভুল করে
+পুনরায় চালু না হয়। রেকর্ড করা প্রসেস কেবল তখনই তালিকা থেকে সরে যায় যখন সেটি
+পুনরায় চালু হয়েছে বা নিশ্চিতভাবে বন্ধ হয়ে গেছে; যেটি যাচাই বা পুনরায় চালু করা
+যায় না সেটি তালিকায় থেকে যায়।</li>
+<li>পুরোনো বা ক্ষতিগ্রস্ত কোনো স্থগিত রেকর্ডে সঠিক পরিচয় না থাকলে, নাম দিয়ে
+প্রসেস বেছে নেওয়ার বদলে পুনরায় চালু করা নিরাপদভাবে ব্যর্থ হয় এবং রেকর্ডটি রেখে
+দেওয়া হয়।</li>
+<li>অ্যাপটি কোনো প্রসেস স্থগিত করার পরে তা ডেটাবেসে সংরক্ষণ করতে না পারলে
+প্রসেসটি আবার চালু করে দেয় এবং নোটিফিকেশনে তা জানায়। কোনো স্বয়ংক্রিয়
+স্থগিতকরণ নিয়মের চেষ্টা এভাবে ব্যর্থ হলে বা প্রত্যাখ্যাত হলে (যেমন অ্যাক্সেস
+অস্বীকৃত), সেই নিয়ম ওই প্রসেসে আবার চেষ্টা করার আগে 5 মিনিট অপেক্ষা করে।
+সেটিও করতে না পারলে নোটিফিকেশনে প্রসেস ID দেওয়া হয়; রিসোর্স মনিটরে
+(রাইট-ক্লিক &gt; Resume Process) এটি পুনরায় চালু করুন বা প্রসেসটি রিস্টার্ট
+করুন।</li>
+<li>সিস্টেম, নিরাপত্তা, স্টোরেজ বা শেল প্রসেস স্থগিত করলে Windows অস্থিতিশীল
+হতে পারে বা ডেটা-সংক্রান্ত কাজ ব্যাহত হতে পারে।</li>
+<li>ট্রে বর্তমান ব্যবহারকারীর মালিকানাধীন সাধারণ প্রসেসগুলো নিয়ন্ত্রণ করতে
+পারে। প্রশাসক অধিকারসহ চলা বা অন্য ব্যবহারকারীর প্রসেসের জন্য প্রশাসক অধিকারসহ
+চলা ট্রে ইনস্ট্যান্স প্রয়োজন হতে পারে।</li>
+<li>কোনো নিয়ম যাচাই না হওয়া পর্যন্ত নিশ্চিতকরণ মোড ব্যবহার করাই ভালো।</li>
+</ul>
+<hr />
+<h2 id="language">ভাষা</h2>
+<p>Disk Activity Monitor ইংরেজি, চীনা (সরলীকৃত), হিন্দি, স্প্যানিশ, আরবি,
+ফরাসি, বাংলা, পর্তুগিজ, রুশ ও ইন্দোনেশীয় ভাষায় পাওয়া যায় - মোট ভাষাভাষীর
+সংখ্যার বিচারে সবচেয়ে বেশি প্রচলিত দশটি ভাষা। ড্যাশবোর্ড, ট্রে মেনু,
+নোটিফিকেশন, অ্যালার্ট, <code>dam</code> কমান্ড লাইন, ইনস্টলার এবং এই
+নির্দেশিকা - সবই অনূদিত। অনুবাদগুলো মেশিনের সহায়তায় তৈরি করা হয়েছে; শব্দচয়নে
+কোনো সমস্যা পেলে GitHub ইস্যু হিসেবে জানান।</p>
+<ul>
+<li><strong>ডিফল্ট:</strong> অ্যাপটি আপনার Windows প্রদর্শনের ভাষা অনুসরণ
+করে। Windows তালিকায় নেই এমন কোনো ভাষা ব্যবহার করলে অ্যাপটি ইংরেজি ব্যবহার
+করে। আঞ্চলিক রূপগুলো তাদের মূল ভাষার সঙ্গে মেলানো হয়, তাই ফরাসি (কানাডা)
+ফরাসি এবং পর্তুগিজ (পর্তুগাল) পর্তুগিজ ব্যবহার করে।</li>
+<li><strong>ভাষা বেছে নিন:</strong> <strong>সেটিংস -&gt; ভাষা</strong>
+খুলে একটি ভাষা বেছে নিন। পরিবর্তনটি খোলা ড্যাশবোর্ড, ট্রে মেনু ও পরবর্তী
+নোটিফিকেশনে সঙ্গে সঙ্গে প্রযোজ্য হয় এবং আপনার Windows অ্যাকাউন্টের জন্য সংরক্ষিত
+থাকে। আবার Windows অনুসরণ করতে <strong>Windows প্রদর্শনের ভাষা</strong>
+বেছে নিন।</li>
+<li><strong>ডান-থেকে-বাম:</strong> আরবিতে ড্যাশবোর্ডের লেআউট উল্টো দিকে
+প্রতিফলিত হয়। চার্টের সময় অক্ষ বাম-থেকে-ডানই থাকে, এবং ফাইলের পাথও
+বাম-থেকে-ডান থাকে।</li>
+<li><strong>অ্যালার্ট:</strong> কালেক্টর সার্ভিস প্রতিটি অ্যালার্ট তৈরির সময়ই
+তার টেক্সট লেখে। ভাষা পরিবর্তনের পরে তৈরি হওয়া অ্যালার্ট নতুন ভাষায় হয়; আগে
+রেকর্ড করা অ্যালার্ট যে ভাষায় লেখা হয়েছিল সেই ভাষাতেই থাকে। একাধিক Windows
+ব্যবহারকারী থাকলে, যে ব্যবহারকারীর ড্যাশবোর্ড সবচেয়ে সম্প্রতি চালু হয়েছে বা
+ভাষা পরিবর্তন করেছে, সার্ভিস সেই ব্যবহারকারীর ভাষা ব্যবহার করে।</li>
+<li><strong>কমান্ড লাইন:</strong> <code>dam</code> আপনার সংরক্ষিত পছন্দ
+ব্যবহার করে, আর আপনি কোনো ভাষা বেছে না নিলে Windows-এর ভাষা ব্যবহার করে।
+একটি শেলের জন্য এটি ওভাররাইড করতে <code>DAM_LANGUAGE</code> এনভায়রনমেন্ট
+ভেরিয়েবলে একটি ভাষা কোড (<code>en</code>, <code>zh-Hans</code>,
+<code>hi</code>, <code>es</code>, <code>ar</code>, <code>fr</code>,
+<code>bn</code>, <code>pt</code>, <code>ru</code>, <code>id</code>) সেট
+করুন, যেমন <code>$env:DAM_LANGUAGE = 'en'</code>। কমান্ডের নাম, অপশন ও
+JSON আউটপুট কখনও অনুবাদ করা হয় না।</li>
+<li><strong>ইনস্টলার:</strong> সেটআপ স্বয়ংক্রিয়ভাবে Windows প্রদর্শনের ভাষা
+বেছে নেয় এবং সেটির সঙ্গে মেলাতে না পারলে তবেই জিজ্ঞাসা করে।</li>
+<li><strong>সংখ্যা ও তারিখ</strong> প্রতিটি ভাষায় আপনার Windows অঞ্চল
+সেটিংস অনুসরণ করে।</li>
+</ul>
+<hr />
+<h2 id="settings-reference">সেটিংসের বিবরণ</h2>
+<p>মেশিন-জুড়ে প্রযোজ্য কালেক্টর সেটিংস
+<code>%ProgramData%\DiskActivityMonitor\config.json</code>-এ সংরক্ষিত
+থাকে। সার্ভিস এই ফাইলের ওপর নজর রাখে এবং বৈধ পরিবর্তনগুলো পুনরায় লোড করে।
+ত্রুটিপূর্ণ ফাইল এবং 1 MiB-এর চেয়ে বড় ফাইল উপেক্ষা করা হয়, ফলে সর্বশেষ জানা
+সঠিক সেটিংস বহাল থাকে।</p>
+<table>
+<colgroup>
+<col style="width: 30%" />
+<col style="width: 40%" />
+<col style="width: 30%" />
+</colgroup>
+<thead>
+<tr>
+<th>সেটিং</th>
+<th style="text-align: right;">ডিফল্ট</th>
+<th>অর্থ</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>sampleIntervalSeconds</code></td>
+<td style="text-align: right;"><code>5</code></td>
+<td>ফিজিক্যাল ডিস্কের নমুনা সংগ্রহের ব্যবধান।</td>
+</tr>
+<tr>
+<td><code>dashboardRefreshSeconds</code></td>
+<td style="text-align: right;"><code>15</code></td>
+<td>ড্যাশবোর্ড রিফ্রেশের ব্যবধান।</td>
+</tr>
+<tr>
+<td><code>retentionDays</code></td>
+<td style="text-align: right;"><code>365</code></td>
+<td>মিনিটভিত্তিক নমুনা ও অ্যালার্টের ইতিহাস কত দিন পুরোনো হলে ছাঁটাই করা
+হয়।</td>
+</tr>
+<tr>
+<td><code>processMinMbPerMinute</code></td>
+<td style="text-align: right;"><code>0.5</code></td>
+<td>প্রসেসের নয়েজ ফ্লোর, প্রতি মিনিটে দশমিক MB-তে।</td>
+</tr>
+<tr>
+<td><code>ssdWarnGbPerHour</code></td>
+<td style="text-align: right;"><code>10</code></td>
+<td>SSD-এর এক ঘণ্টার সতর্কতা থ্রেশহোল্ড, দশমিক GB-তে।</td>
+</tr>
+<tr>
+<td><code>ssdWarnGbPerDay</code></td>
+<td style="text-align: right;"><code>100</code></td>
+<td>SSD-এর 24 ঘণ্টার সতর্কতা থ্রেশহোল্ড, দশমিক GB-তে।</td>
+</tr>
+<tr>
+<td><code>ssdCriticalGbPerDay</code></td>
+<td style="text-align: right;"><code>250</code></td>
+<td>SSD-এর 24 ঘণ্টার গুরুতর থ্রেশহোল্ড, দশমিক GB-তে।</td>
+</tr>
+<tr>
+<td><code>processWarnGbPerHour</code></td>
+<td style="text-align: right;"><code>5</code></td>
+<td>একক প্রসেসের লজিক্যাল লেখার থ্রেশহোল্ড, দশমিক GB-তে।</td>
+</tr>
+<tr>
+<td><code>allProcessesWarnGbPerHour</code></td>
+<td style="text-align: right;"><code>20</code></td>
+<td>সম্মিলিত লজিক্যাল লেখার থ্রেশহোল্ড, দশমিক GB-তে।</td>
+</tr>
+<tr>
+<td><code>alertCooldownMinutes</code></td>
+<td style="text-align: right;"><code>5</code></td>
+<td>একটি নিয়ম/পরিধির জন্য অ্যালার্ট পুনরাবৃত্তির ন্যূনতম ব্যবধান।</td>
+</tr>
+<tr>
+<td><code>enableControllerErrorAlerts</code></td>
+<td style="text-align: right;"><code>true</code></td>
+<td>System লগের <code>disk</code> প্রোভাইডারের ইভেন্ট 11 পর্যবেক্ষণ
+করে।</td>
+</tr>
+<tr>
+<td><code>controllerErrorWindowDays</code></td>
+<td style="text-align: right;"><code>14</code></td>
+<td>ইভেন্ট 11 একত্র করে গণনার উইন্ডো।</td>
+</tr>
+<tr>
+<td><code>controllerErrorWarnCount</code></td>
+<td style="text-align: right;"><code>3</code></td>
+<td>কন্ট্রোলারের সতর্কতা স্তরের সংখ্যা।</td>
+</tr>
+<tr>
+<td><code>controllerErrorCriticalCount</code></td>
+<td style="text-align: right;"><code>10</code></td>
+<td>কন্ট্রোলারের গুরুতর স্তরের সংখ্যা।</td>
+</tr>
+<tr>
+<td><code>defaultSsdTbw</code></td>
+<td style="text-align: right;"><code>150</code></td>
+<td>TBW অজানা থাকলে ব্যবহৃত অনুমানের নিম্নসীমা।</td>
+</tr>
+<tr>
+<td><code>defaultSsdTbwUpper</code></td>
+<td style="text-align: right;"><code>600</code></td>
+<td>TBW অজানা থাকলে ব্যবহৃত অনুমানের ঊর্ধ্বসীমা।</td>
+</tr>
+<tr>
+<td><code>diskTbwRatings</code></td>
+<td style="text-align: right;">খালি</td>
+<td>প্রতিটি ডিস্কের নিম্ন/সঠিক TBW মান।</td>
+</tr>
+<tr>
+<td><code>diskTbwRatingsUpper</code></td>
+<td style="text-align: right;">খালি</td>
+<td>প্রতিটি ডিস্কের ঊর্ধ্ব TBW মান।</td>
+</tr>
+<tr>
+<td><code>defaultEnduranceAlert</code></td>
+<td style="text-align: right;">1 বছর / 20% / 80%</td>
+<td>সার্বিক প্রোফাইল: সহনক্ষমতার সীমা পর্যন্ত আনুমানিক সময়, SMART-এর জানানো
+অবশিষ্ট সহনক্ষমতা, এবং TBW রেটিংয়ের অংশ হিসেবে আজীবন লেখা
+(<code>enableTbwConsumed</code>, <code>tbwConsumedPercent</code>)।</td>
+</tr>
+<tr>
+<td><code>diskEnduranceAlertOverrides</code></td>
+<td style="text-align: right;">খালি</td>
+<td>প্রতিটি ডিস্কের পূর্ণাঙ্গ প্রোফাইল, যা সার্বিক সহনক্ষমতা শর্তগুলোর জায়গা
+নেয়।</td>
+</tr>
+<tr>
+<td><code>diskIdentities</code></td>
+<td style="text-align: right;">খালি</td>
+<td>কোনো ড্রাইভভিত্তিক সেটিং বা ট্রে টুলটিপের ড্রাইভ সংরক্ষণ করার সময় লেখা হয়:
+প্রতিটি ডিস্ক ID কোন ফিজিক্যাল ড্রাইভের, যাতে নতুন কোনো পর্যবেক্ষণ ডেটাবেস ওই
+ড্রাইভকে একই ID দেয়। পরবর্তী সংরক্ষণে যেসব ফিল্ড থাকে না, সেগুলো আগের রেকর্ড
+থেকে রেখে দেওয়া হয়।</td>
+</tr>
+<tr>
+<td><code>highCoveragePercent</code></td>
+<td style="text-align: right;"><code>90</code></td>
+<td>ক্যালেন্ডার-সময়ের হার ও সহনক্ষমতার আনুমানিক হিসাব দেখানোর জন্য প্রয়োজনীয়
+ন্যূনতম পর্যবেক্ষণ কভারেজ।</td>
+</tr>
+<tr>
+<td><code>enduranceCoverageWindowDays</code></td>
+<td style="text-align: right;"><code>7</code></td>
+<td>সহনক্ষমতার আনুমানিক হিসাব যাচাই করতে ব্যবহৃত চলমান ইতিহাস উইন্ডো (1-365
+দিন)।</td>
+</tr>
+<tr>
+<td><code>trackFileTargets</code></td>
+<td style="text-align: right;"><code>true</code></td>
+<td>প্রতি-ফাইল হিসাবের মূল সুইচ।</td>
+</tr>
+<tr>
+<td><code>fileTargetsPerProcessPerMinute</code></td>
+<td style="text-align: right;"><code>15</code></td>
+<td>প্রতি প্রসেস প্রতি মিনিটে সংরক্ষিত সবচেয়ে ব্যস্ত ফাইলের সংখ্যা।</td>
+</tr>
+<tr>
+<td><code>fileTargetMinKbPerMinute</code></td>
+<td style="text-align: right;"><code>64</code></td>
+<td>কোনো মিনিট সংরক্ষিত হওয়ার জন্য প্রতি ফাইলের ন্যূনতম আকার, দশমিক
+KB-তে।</td>
+</tr>
+<tr>
+<td><code>fileTargetRetentionDays</code></td>
+<td style="text-align: right;"><code>30</code></td>
+<td>প্রতি-ফাইল সারিগুলো কত দিন পুরোনো হলে ছাঁটাই করা হয় (1-365)।</td>
+</tr>
+<tr>
+<td><code>fileTargetTrackingLimit</code></td>
+<td style="text-align: right;"><code>20000</code></td>
+<td>দুটি নমুনার মাঝে মেমোরিতে ট্র্যাক করা আলাদা ফাইলের সংখ্যা।</td>
+</tr>
+<tr>
+<td><code>fileTargetPageSize</code></td>
+<td style="text-align: right;"><code>100</code></td>
+<td>সব ডিস্কের ফাইল কার্যকলাপে প্রতি পৃষ্ঠায় যোগ করা সারি (25-1000)।</td>
+</tr>
+<tr>
+<td><code>databaseSizeWarnGb</code></td>
+<td style="text-align: right;"><code>1</code></td>
+<td>ডেটাবেস, WAL ও ইনডেক্স মিলিয়ে এত দশমিক GB ছাড়িয়ে গেলে সতর্ক করে।
+<code>0</code> দিলে অক্ষম হয়।</td>
+</tr>
+<tr>
+<td><code>databaseSizeAlertCooldownHours</code></td>
+<td style="text-align: right;"><code>12</code></td>
+<td>ডেটাবেসের আকারের সতর্কতা পুনরাবৃত্তির মধ্যে ন্যূনতম ব্যবধান।</td>
+</tr>
+<tr>
+<td><code>alertLanguage</code></td>
+<td style="text-align: right;">Windows</td>
+<td>যে ভাষা কোডে কালেক্টর নতুন অ্যালার্টের টেক্সট লেখে। ড্যাশবোর্ড এটিকে তার
+ব্যবহারকারীর বেছে নেওয়া ভাষায় সেট করে; খালি থাকলে সার্ভিস অ্যাকাউন্টের
+Windows প্রদর্শনের ভাষা ব্যবহৃত হয়।</td>
+</tr>
+<tr>
+<td><code>binaryExtensions</code></td>
+<td style="text-align: right;">নিচে দেখুন</td>
+<td>যেসব এক্সটেনশনের ফাইল লাইভ টেইল কখনও টেক্সট হিসেবে খোলে না।</td>
+</tr>
+<tr>
+<td><code>tailInitialLines</code></td>
+<td style="text-align: right;"><code>200</code></td>
+<td>লাইভ টেইল খোলার সময় শুরুতে দেখানো ফাইলের শেষ দিকের লাইন।</td>
+</tr>
+<tr>
+<td><code>tailMaxLines</code></td>
+<td style="text-align: right;"><code>5000</code></td>
+<td>লাইভ টেইল সর্বোচ্চ যত লাইন ধরে রাখে।</td>
+</tr>
+<tr>
+<td><code>tailMaxReadKb</code></td>
+<td style="text-align: right;"><code>512</code></td>
+<td>একবার প্রাথমিক বা ক্রমবর্ধমান টেইল পড়ায় সর্বোচ্চ যত KiB ডিকোড করা
+হয়।</td>
+</tr>
+<tr>
+<td><code>tailMaxBufferKb</code></td>
+<td style="text-align: right;"><code>1024</code></td>
+<td>ভিউয়ারে ধরে রাখা ডিকোড করা UTF-16 টেক্সটের আনুমানিক সর্বোচ্চ KiB।</td>
+</tr>
+<tr>
+<td><code>liveGraphRetentionMinutes</code></td>
+<td style="text-align: right;"><code>15</code></td>
+<td>লাইভ গ্রাফের জন্য ধরে রাখা ফিজিক্যাল ডিস্কের সূক্ষ্ম নমুনা (1-120)।</td>
+</tr>
+</tbody>
+</table>
+<p><code>binaryExtensions</code> হলো সেমিকোলন দিয়ে আলাদা করা একটি
+তালিকা, যা Yagu-এর বাইনারি, এড়িয়ে যাওয়া ও আর্কাইভ এক্সটেনশনের ডিফল্ট তালিকা
+থেকে তৈরি; তাই এক্সিকিউটেবল, মিডিয়া, ফন্ট, ডকুমেন্ট, ডেটাবেস, ডাম্প ও আর্কাইভ
+সবই লাইভ টেইলিং থেকে বাদ থাকে। এটি <strong>সেটিংস -&gt; লাইভ ফাইল
+টেইল</strong>-এ সম্পাদনা করুন, যেখানে <strong>ডিফল্ট এক্সটেনশন পুনরুদ্ধার
+করুন</strong> অ্যাপের সঙ্গে আসা তালিকাটি ফিরিয়ে আনে।</p>
+<p>হাতে সম্পাদনার বদলে ড্যাশবোর্ড বা CLI ব্যবহার করাই ভালো। JSON হাতে
+সম্পাদনা করলে বৈধ JSON সিনট্যাক্স বজায় রাখুন এবং সংখ্যা/বুলিয়ান টাইপ অপরিবর্তিত
+রাখুন।</p>
+<p>সেশনের আচরণ ও নেটওয়ার্ক ব্যবহারের পছন্দগুলো প্রতিটি Windows ব্যবহারকারীর
+জন্য আলাদাভাবে
+<code>%LOCALAPPDATA%\DiskActivityMonitor\user-settings.json</code>-এ
+সংরক্ষিত থাকে।</p>
+<table>
+<colgroup>
+<col style="width: 30%" />
+<col style="width: 40%" />
+<col style="width: 30%" />
+</colgroup>
+<thead>
+<tr>
+<th>সেটিং</th>
+<th style="text-align: right;">ডিফল্ট</th>
+<th>অর্থ</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>enableNotifications</code></td>
+<td style="text-align: right;"><code>true</code></td>
+<td>এই ব্যবহারকারীর জন্য অ্যালার্টের ডেস্কটপ নোটিফিকেশন দেখায়।</td>
+</tr>
+<tr>
+<td><code>enableTbwWebLookup</code></td>
+<td style="text-align: right;"><code>true</code></td>
+<td>এই ব্যবহারকারীর জন্য রেটেড TBW ওয়েব অনুসন্ধান সক্ষম করে।</td>
+</tr>
+<tr>
+<td><code>suppressTbwOnlineSetupPrompt</code></td>
+<td style="text-align: right;"><code>false</code></td>
+<td>এই ব্যবহারকারীর জন্য স্টার্টআপে নির্দেশিত অনুসন্ধানের প্রম্পট দেখানো বন্ধ
+রাখে।</td>
+</tr>
+<tr>
+<td><code>webSearchProvider</code></td>
+<td style="text-align: right;"><code>serper</code></td>
+<td>এই ব্যবহারকারীর <code>serper</code> বা <code>google</code>
+ব্যাকএন্ড।</td>
+</tr>
+<tr>
+<td><code>tbwLookupMethod</code></td>
+<td style="text-align: right;"><code>FoundryLocal</code></td>
+<td><code>FoundryLocal</code> যাচাই, অথবা সীমিত সক্ষমতার
+<code>SerperOnly</code> পার্সিং।</td>
+</tr>
+<tr>
+<td><code>tbwLookupModel</code></td>
+<td style="text-align: right;">স্বয়ংক্রিয়</td>
+<td>ঐচ্ছিক, ব্যবহারকারীভিত্তিক Foundry Local মডেল ওভাররাইড।</td>
+</tr>
+<tr>
+<td><code>autoSuspendRules</code></td>
+<td style="text-align: right;">খালি</td>
+<td>যেসব নিয়ম এই ব্যবহারকারীর সেশনে প্রসেস স্থগিত করতে পারে।</td>
+</tr>
+<tr>
+<td><code>chartColors</code></td>
+<td style="text-align: right;">খালি</td>
+<td><code>#RRGGBB</code> আকারে প্রতিটি চার্ট ও প্রতিটি ডিস্ক/মেট্রিকের রং
+ওভাররাইড।</td>
+</tr>
+<tr>
+<td><code>collapsedPanels</code></td>
+<td style="text-align: right;">খালি</td>
+<td>এই ব্যবহারকারীর গুটিয়ে রাখা ড্যাশবোর্ড/সেটিংস প্যানেলগুলোর ID।</td>
+</tr>
+<tr>
+<td><code>trayDiskId</code></td>
+<td style="text-align: right;">স্বয়ংক্রিয়</td>
+<td>যে ড্রাইভে আজকের লেখা ট্রে টুলটিপে দেখানো হয়; খালি থাকলে যে SSD-তে
+Windows আছে সেটি।</td>
+</tr>
+<tr>
+<td><code>trayDiskIdentity</code></td>
+<td style="text-align: right;">খালি</td>
+<td>বেছে নেওয়ার সময় ওই ড্রাইভের সিরিয়াল, অনন্য ID, আকার ও মডেল;
+<code>trayDiskId</code>-এর অধীনে এখন রেকর্ড করা ড্রাইভ এর সঙ্গে না মিললে
+পছন্দটি উপেক্ষা করা হয়।</td>
+</tr>
+<tr>
+<td><code>language</code></td>
+<td style="text-align: right;">Windows</td>
+<td>এই ব্যবহারকারীর ড্যাশবোর্ড ও CLI-এর ভাষা কোড (<code>en</code>,
+<code>zh-Hans</code>, <code>hi</code>, <code>es</code>, <code>ar</code>,
+<code>fr</code>, <code>bn</code>, <code>pt</code>, <code>ru</code>,
+<code>id</code>); খালি থাকলে Windows প্রদর্শনের ভাষা অনুসরণ করে।</td>
+</tr>
+</tbody>
+</table>
+<p>মেশিন-জুড়ে সেটিংসযুক্ত কোনো সংস্করণ থেকে আপগ্রেড করার পর প্রথমবার চালু করলে
+নোটিফিকেশন ও অনলাইন অনুসন্ধানের পছন্দগুলো বর্তমান ব্যবহারকারীর ফাইলে কপি করা
+হয়। পুরোনো স্বয়ংক্রিয় স্থগিতকরণ নিয়ম আমদানি করা হয় না; প্রতিটি ব্যবহারকারীর
+ড্যাশবোর্ডে সেগুলো ভেবেচিন্তে আবার তৈরি করুন।</p>
+<hr />
+<h2 id="command-line-guide">কমান্ড-লাইন নির্দেশিকা</h2>
+<p>ডেভেলপমেন্টের সময় রিপোজিটরির সহায়ক স্ক্রিপ্টটি ব্যবহার করুন:</p>
+<div class="sourceCode" id="cb6"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> <span class="op">&lt;</span>command<span class="op">&gt;</span> <span class="op">[</span>options<span class="op">]</span></span></code></pre></div>
+<p>ইনস্টল করা বা প্রকাশিত বিল্ড থেকে সরাসরি <code>dam.exe</code> চালানো
+যায়।</p>
+<h3 id="status-and-inventory">অবস্থা ও তালিকা</h3>
+<div class="sourceCode" id="cb7"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> status</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> disks</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> summary <span class="op">--</span>all</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> summary <span class="op">--</span>disk <span class="dv">0</span></span></code></pre></div>
+<p><code>--disk</code> অপশনে <code>dam disks</code>-এর
+<strong>ID</strong> কলামের মান দিন। ওই ID ফিজিক্যাল ড্রাইভের সঙ্গেই থাকে,
+তাই ড্রাইভ যোগ, অপসারণ বা পুনঃক্রমাঙ্কিত হওয়ার পর এটি ড্রাইভের বর্তমান Windows
+ডিস্ক নম্বর থেকে আলাদা হতে পারে। যেসব ড্রাইভ আর সংযুক্ত নেই সেগুলো
+<strong>সংযুক্ত নেই</strong> হিসেবে তালিকাভুক্ত হয়।</p>
+<p><code>dam status</code> <strong>প্রসেস ট্র্যাকিং</strong>-ও দেখায়:
+কালেক্টর কোন প্রসেস কত I/O করছে তা ETW দিয়ে নির্ধারণ করছে নাকি Win32 বিকল্প
+কাউন্টার দিয়ে, এবং কখন থেকে। ETW সেশন নিজে থেকে বন্ধ হয়ে গেলে
+<strong>সর্বশেষ বিঘ্ন</strong> জানায় কেন বন্ধ হয়েছে এবং ETW আবার চালু হয়েছে
+নাকি কালেক্টর বিকল্প পদ্ধতিতে চলে গেছে।</p>
+<h3 id="process-activity">প্রসেসের কার্যকলাপ</h3>
+<div class="sourceCode" id="cb8"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> top <span class="op">--</span>minutes <span class="dv">60</span> <span class="op">--</span>count <span class="dv">15</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> <span class="cf">process</span> Code</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> trends <span class="op">--</span>range hour <span class="op">--</span>count <span class="dv">24</span> <span class="op">--</span>disk <span class="dv">0</span></span></code></pre></div>
+<p>স্পেসযুক্ত প্রসেসের নাম উদ্ধৃতিচিহ্নের মধ্যে লিখুন।</p>
+<h3 id="endurance">সহনক্ষমতা</h3>
+<div class="sourceCode" id="cb9"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> endurance <span class="op">--</span>all</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> endurance <span class="op">--</span>disk <span class="dv">0</span></span></code></pre></div>
+<h3 id="alerts">অ্যালার্ট</h3>
+<div class="sourceCode" id="cb10"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Outstanding/non-dismissed alerts</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> alerts</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Include acknowledged/dismissed alerts</span></span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> alerts <span class="op">--</span>all <span class="op">--</span>count <span class="dv">100</span> <span class="op">--</span>full</span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a><span class="co"># Acknowledge/dismiss selected records</span></span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> ack <span class="dv">120</span> <span class="dv">121</span></span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a><span class="co"># Acknowledge all records</span></span>
+<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> ack <span class="op">--</span>all</span></code></pre></div>
+<p>ড্যাশবোর্ডে খারিজ করার জন্য ডেটাবেসে যে অবস্থা ব্যবহৃত হয়, তার জন্য CLI
+পুরোনো শব্দ <strong>স্বীকার করা</strong> (acknowledge) বজায় রেখেছে।</p>
+<h3 id="snooze">স্নুজ</h3>
+<div class="sourceCode" id="cb11"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> snooze list</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> snooze <span class="cf">process</span> Code 1h</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> snooze all 30m</span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> snooze <span class="fu">clear</span> Code</span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> snooze <span class="fu">clear</span> <span class="op">--</span>global</span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> snooze <span class="fu">clear</span> <span class="op">--</span>all</span></code></pre></div>
+<p>সময়কালের উদাহরণ: <code>30m</code>, <code>1h</code>, <code>1d</code>,
+<code>1w</code>।</p>
+<h3 id="configuration">কনফিগারেশন</h3>
+<div class="sourceCode" id="cb12"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> config get</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> config get ssdWarnGbPerHour</span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> config <span class="fu">set</span> ssdWarnGbPerHour <span class="dv">20</span></span></code></pre></div>
+<p>নোটিফিকেশন, অনলাইন অনুসন্ধান ও স্বয়ংক্রিয় স্থগিতকরণের পছন্দগুলো ড্যাশবোর্ডে
+পরিবর্তন করুন; এগুলো মেশিন-জুড়ে প্রযোজ্য CLI সেটিংস নয়।</p>
+<h3 id="live-terminal-dashboard">লাইভ টার্মিনাল ড্যাশবোর্ড</h3>
+<div class="sourceCode" id="cb13"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> watch <span class="op">--</span>interval <span class="dv">5</span></span></code></pre></div>
+<p>নজরদারি বন্ধ করতে <code>Ctrl+C</code> চাপুন।</p>
+<hr />
+<h2 id="files-privacy-and-backup">ফাইল, গোপনীয়তা ও ব্যাকআপ</h2>
+<h3 id="machine-wide-files">মেশিন-জুড়ে প্রযোজ্য ফাইল</h3>
+<p><code>%ProgramData%\DiskActivityMonitor\</code></p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>ফাইল</th>
+<th>উদ্দেশ্য</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>diskactivity.db</code></td>
+<td>ডিস্ক, মিনিটভিত্তিক সমষ্টি, অ্যালার্ট, স্নুজ ও স্থগিত প্রসেসের অবস্থা ধারণকারী
+SQLite ডেটাবেস।</td>
+</tr>
+<tr>
+<td><code>diskactivity.db-wal</code> /
+<code>diskactivity.db-shm</code></td>
+<td>SQLite WAL-এর সহায়ক ফাইল, প্রসেস সক্রিয় থাকার সময় যেগুলো থাকতে
+পারে।</td>
+</tr>
+<tr>
+<td><code>config.json</code></td>
+<td>মেশিন-জুড়ে প্রযোজ্য কনফিগারেশন।</td>
+</tr>
+<tr>
+<td><code>toast-error.log</code></td>
+<td>যথাসম্ভব রেকর্ড করা ট্রে/টোস্টের ত্রুটি; শুধু প্রয়োজন হলে তৈরি হয়।</td>
+</tr>
+<tr>
+<td><code>logs\</code></td>
+<td>অ্যাপ্লিকেশন লগের জন্য সংরক্ষিত ডিরেক্টরি।</td>
+</tr>
+</tbody>
+</table>
+<h3 id="per-user-files">ব্যবহারকারীভিত্তিক ফাইল</h3>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>ফাইল</th>
+<th>উদ্দেশ্য</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>%LOCALAPPDATA%\DiskActivityMonitor\user-settings.json</code></td>
+<td>ব্যবহারকারীভিত্তিক নোটিফিকেশন, অনুসন্ধান ও স্বয়ংক্রিয় স্থগিতকরণের
+পছন্দ।</td>
+</tr>
+<tr>
+<td><code>%LOCALAPPDATA%\DiskActivityMonitor\ai-secrets.json</code></td>
+<td>DPAPI-সুরক্ষিত API কীর মান এবং গোপন নয় এমন Google CSE শনাক্তকারী।</td>
+</tr>
+</tbody>
+</table>
+<p>ইনস্টলার সার্ভিসের বাইনারিগুলোকে তার প্রত্যাশিত Program Files ডিরেক্টরিতে
+আবদ্ধ রাখে। এটি no-follow হ্যান্ডেল দিয়ে ডিরেক্টরি খোলে, হ্যান্ডেলের মেটাডেটা
+দেখে রিপার্স পয়েন্ট প্রত্যাখ্যান করে, সুরক্ষিত মালিকানা ও ACL প্রয়োগের সময়
+ডিরেক্টরির পরিচয় ধরে রাখে, এবং সাধারণ ব্যবহারকারীদের শুধু সার্ভিসের কোডে
+পড়া/চালানোর অ্যাক্সেস দেয়। ইনস্টল ও আনইনস্টল শুধু ঠিক ওই পাথের ট্রে
+এক্সিকিউটেবলটিই বন্ধ করে। Foundry Local-এর অনুরোধ শুধু লুপব্যাক এন্ডপয়েন্ট গ্রহণ
+করে এবং HTTP রিডাইরেক্ট অনুসরণ করে না বা সিস্টেম প্রক্সি ব্যবহার করে না।
+ক্রেডেনশিয়ালযুক্ত অনুসন্ধান অনুরোধও রিডাইরেক্ট প্রত্যাখ্যান করে, যাতে API কীর
+হেডার অন্য অরিজিনে চলে যেতে না পারে। শেয়ার করা <code>%ProgramData%</code>
+ডেটাবেস ও মেশিনের কনফিগারেশন এখনও ট্রে/CLI থেকে লেখা সমর্থন করে, এবং
+পরস্পরের প্রতি অবিশ্বস্ত লোকাল অ্যাকাউন্টগুলোর মধ্যে এগুলো কারসাজি শনাক্ত করার মতো
+কোনো সীমানা নয়: অন্য কোনো লোকাল ব্যবহারকারী টেলিমেট্রি পরিবর্তন করতে বা
+সার্ভিস ব্যাহত করতে পারে, কিন্তু সুরক্ষিত সার্ভিস কোড পরিবর্তন করতে বা অন্য
+ব্যবহারকারীর DPAPI গোপন তথ্য পড়তে পারে না। তাই নিরাপত্তা-সংবেদনশীল প্রসেস
+নিয়ন্ত্রণ ও নেটওয়ার্ক ব্যবহারের পছন্দগুলো শুধু ব্যবহারকারীভিত্তিক ফাইলেই থাকে।</p>
+<h3 id="backup">ব্যাকআপ</h3>
+<p>ডেটাবেসের একটি সামঞ্জস্যপূর্ণ কপি পেতে:</p>
+<ol type="1">
+<li><code>DiskActivityMonitor</code> সার্ভিসটি বন্ধ করুন।</li>
+<li>ট্রে অ্যাপ থেকে প্রস্থান করুন।</li>
+<li>সম্পূর্ণ <code>%ProgramData%\DiskActivityMonitor</code> ডিরেক্টরি কপি
+করুন।</li>
+<li>সার্ভিস ও ট্রে আবার চালু করুন।</li>
+</ol>
+<p>ওই পছন্দগুলো একই Windows অ্যাকাউন্টের সঙ্গে স্থানান্তর করতে চাইলে
+ব্যবহারকারীভিত্তিক সেটিংস ও গোপন তথ্যের ফাইলগুলোরও ব্যাকআপ নিন। DPAPI-সুরক্ষিত
+কী সাধারণত অন্য কোনো Windows অ্যাকাউন্টে সরানো যায় না; সেখানে বরং কীগুলো
+আবার লিখুন।</p>
+<hr />
+<h2 id="troubleshooting">সমস্যা সমাধান</h2>
+<h3 id="dashboard-says-no-disks-are-detected">ড্যাশবোর্ড জানায় কোনো ডিস্ক
+শনাক্ত হয়নি</h3>
+<ul>
+<li><p>সার্ভিসটি চলছে কি না নিশ্চিত করুন:</p>
+<div class="sourceCode" id="cb14"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="fu">Get-Service</span> DiskActivityMonitor</span></code></pre></div></li>
+<li><p><code>%ProgramData%\DiskActivityMonitor</code> খুলুন এবং
+<code>diskactivity.db</code> আছে কি না নিশ্চিত করুন।</p></li>
+<li><p>অন্তত একটি নমুনা সংগ্রহের ব্যবধান পর্যন্ত অপেক্ষা করুন।</p></li>
+<li><p>স্টোরেজ হার্ডওয়্যার যোগ বা অপসারণ করার পর আবার স্ক্যান করেও তা না
+দেখালে সার্ভিসটি রিস্টার্ট করুন।</p></li>
+</ul>
+<h3 id="charts-are-empty">চার্ট খালি</h3>
+<p>এক মিনিটের বাকেটগুলো জমা হতে সময় লাগে। কয়েক মিনিট অপেক্ষা করুন, প্রত্যাশিত
+ডিস্কটি নির্বাচন করুন এবং “রিফ্রেশ করুন” ব্যবহার করুন। <code>dam status</code>
+দিয়ে সার্ভিসের অবস্থা যাচাই করুন।</p>
+<h3 id="one-drives-coverage-is-low-while-the-service-is-running">সার্ভিস
+চলা সত্ত্বেও একটি ড্রাইভের কভারেজ কম</h3>
+<p>সময়কালের কিছু অংশে সার্ভিসটি ওই ড্রাইভের <code>PhysicalDisk</code>
+পারফরম্যান্স কাউন্টার পড়তে পারেনি, তাই ওই মিনিটগুলো ড্রাইভের কভারেজ ও লেখার
+হারের হিসাব থেকে বাদ পড়েছে। Windows Application ইভেন্ট লগে
+<strong>DiskActivityMonitor.Service</strong> উৎস থেকে আসা এমন একটি
+সতর্কতা খুঁজুন, যাতে ড্রাইভ ও কাউন্টারের ত্রুটির উল্লেখ আছে। কাউন্টারগুলো ঠিক না
+হলে সেগুলো পুনর্গঠন করে (প্রশাসক অধিকারসহ প্রম্পট থেকে <code>lodctr /R</code>)
+এবং সার্ভিসটি রিস্টার্ট করে রিডিং ফিরিয়ে আনা যেতে পারে।</p>
+<h3 id="process-totals-are-absent-or-unexpectedly-high">প্রসেসের মোট
+হিসাব নেই বা অপ্রত্যাশিতভাবে বেশি</h3>
+<ul>
+<li>প্রশাসক অধিকারসহ ETW অ্যাক্সেসের জন্য কালেক্টরটি Windows সার্ভিস হিসেবে
+ইনস্টল করুন/চালান।</li>
+<li>ETW উপলব্ধ না থাকলে বিকল্প কাউন্টারগুলো পাইপ ও ডিভাইসের মতো ফাইল নয় এমন
+হ্যান্ডেলও অন্তর্ভুক্ত করে।</li>
+<li><code>dam status</code> চালান এবং <strong>প্রসেস ট্র্যাকিং</strong>
+দেখুন: <strong>প্রসেসের লেখা ট্র্যাকিং Win32 কাউন্টারে চলে গেছে</strong>
+অ্যালার্টের পরে এতে Win32 কাউন্টারের নাম থাকলে ETW-তে ফিরে যেতে সার্ভিসটি
+রিস্টার্ট করুন।</li>
+<li>প্রসেসের মোট হিসাব হলো লজিক্যাল অনুরোধ, ফিজিক্যাল ডিস্ক লেখা নয়।</li>
+</ul>
+<h3 id="smart-data-is-unavailable">SMART ডেটা উপলব্ধ নয়</h3>
+<ul>
+<li>সার্ভিসটি প্রশাসক অধিকারসহ/LocalSystem হিসেবে চলছে কি না নিশ্চিত
+করুন।</li>
+<li>USB, RAID, Storage Spaces ও ভার্চুয়াল ডিস্কের স্তর SMART ডেটা আড়াল করতে
+পারে।</li>
+<li>সম্ভব হলে স্টোরেজ সরাসরি সংযুক্ত করে চেষ্টা করুন।</li>
+<li>সীমিত/অনুপলব্ধ অবস্থাকে প্রমাণের অভাব হিসেবে দেখুন, সুস্থ ফলাফল হিসেবে
+নয়।</li>
+</ul>
+<h3 id="controller-error-alert-names-the-wrong-volume">কন্ট্রোলার ত্রুটির
+অ্যালার্টে ভুল ভলিউমের নাম</h3>
+<p>Windows ইভেন্ট 11-এর রেকর্ড <code>HarddiskN</code> শনাক্ত করে।
+অপসারণযোগ্য/USB ডিস্কের নম্বর পুনরায় সংযোগের পর বদলে যেতে পারে। অ্যালার্টটি
+ইভেন্টের মূল ডিভাইস পাথ সংরক্ষণ করে, কিন্তু <strong>বর্তমান</strong> ভলিউম
+ম্যাপিং দেখায়, এবং <strong>লাইভ SMART স্ক্যান চালান</strong> এখন ওই নম্বরে
+সংযুক্ত ড্রাইভটি স্ক্যান করে। কোনো পদক্ষেপ নেওয়ার আগে ডিস্ক নম্বর ও ইভেন্টের
+টাইমস্ট্যাম্প যাচাই করুন।</p>
+<h3 id="online-tbw-lookup-cannot-run">অনলাইন TBW অনুসন্ধান চালানো যাচ্ছে
+না</h3>
+<p>পরীক্ষা করুন:</p>
+<ol type="1">
+<li>এই ব্যবহারকারীর ড্যাশবোর্ড সেটিংসে <strong>স্টার্টআপে প্রতিটি SSD-এর রেটেড
+TBW ওয়েবে অনুসন্ধান করুন</strong> নির্বাচিত আছে।</li>
+<li>নতুন সেটআপের জন্য নির্বাচিত প্রোভাইডার <strong>serper</strong>।</li>
+<li>নির্দেশিত সেটআপে একটি Serper কী সংরক্ষিত আছে, অথবা
+<code>SERPER_API_KEY</code> সেট করা আছে।</li>
+<li><strong>Foundry Local যাচাই</strong>-এর জন্য Foundry Local ও একটি
+উপযুক্ত মডেল ইনস্টল করা আছে। Foundry না থাকলে অনুসন্ধানের ডায়ালগে
+<strong>Foundry Local ইনস্টল করুন</strong> ব্যবহার করুন; এর জন্য Windows
+Package Manager (<code>winget</code>) প্রয়োজন।</li>
+<li><strong>শুধু Serper প্রমাণ পার্সিং</strong>-এর ক্ষেত্রে ব্যাকএন্ড Serper-এ
+নির্দিষ্ট থাকে; Foundry বা লোকাল মডেলের প্রয়োজন নেই।</li>
+<li>ইন্টারনেট অ্যাক্সেসে নির্বাচিত অনুসন্ধান API ব্যবহারের অনুমতি আছে।</li>
+</ol>
+<p>কোনো যাচাইকৃত ফলাফল না পাওয়া গেলে সবচেয়ে কাছাকাছি মডেলের রেটিং ধরে
+নেবেন না। নির্মাতার রেটিং জানা থাকলে সেটি নিজে লিখুন।</p>
+<h3 id="notifications-do-not-appear">নোটিফিকেশন দেখা যাচ্ছে না</h3>
+<ul>
+<li>এই ব্যবহারকারীর ড্যাশবোর্ড সেটিংসে নোটিফিকেশন সক্ষম আছে কি না নিশ্চিত
+করুন।</li>
+<li>Windows-এর নোটিফিকেশন সেটিংস এবং ফোকাস সহায়তা/বিরক্ত করবেন না পরীক্ষা
+করুন।</li>
+<li>ট্রে অ্যাপটি চলছে কি না নিশ্চিত করুন।</li>
+<li><code>%ProgramData%\DiskActivityMonitor\toast-error.log</code> থাকলে
+সেটি পরীক্ষা করুন।</li>
+</ul>
+<h3 id="auto-suspend-reports-access-denied">স্বয়ংক্রিয় স্থগিতকরণ অ্যাক্সেস
+অস্বীকৃত জানায়</h3>
+<p>লক্ষ্য প্রসেসটি সম্ভবত প্রশাসক অধিকারসহ বা অন্য কোনো অ্যাকাউন্টের অধীনে চলছে।
+প্রসেস নিয়ন্ত্রণ সত্যিই প্রয়োজন হলে এবং নিরাপত্তার প্রভাব বুঝে থাকলে তবেই ট্রে
+প্রশাসক অধিকারসহ চালান।</p>
+<h3 id="database-is-busy-or-wal-is-large">ডেটাবেস ব্যস্ত বা WAL বড়</h3>
+<p>SQLite WAL মোডের কারণে সার্ভিস ও ট্রে ডেটা ভাগাভাগি করতে পারে। কালেক্টর
+নির্দিষ্ট সময় পরপর এবং বন্ধ হওয়ার সময় চেকপয়েন্ট করে। একটি পরিচ্ছন্ন চেকপয়েন্টের
+সুযোগ দিতে ডেটাবেস পড়ছে এমন প্রোগ্রামগুলো বন্ধ করুন এবং সার্ভিসটি রিস্টার্ট করুন।
+প্রসেসগুলো ডেটাবেস ব্যবহার করার সময় শুধু WAL ফাইলটি মুছবেন না।</p>
+<h3 id="service-diagnostics">সার্ভিস ডায়াগনস্টিক</h3>
+<p>উপকারী পরীক্ষা:</p>
+<div class="sourceCode" id="cb15"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="fu">Get-Service</span> DiskActivityMonitor</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="fu">sc</span><span class="op">.</span><span class="fu">exe</span> query DiskActivityMonitor</span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> status</span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a><span class="fu">Get-WinEvent</span> <span class="op">-</span>LogName System <span class="op">-</span>MaxEvents <span class="dv">100</span> <span class="op">|</span></span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">Where-Object</span> ProviderName <span class="op">-eq</span> <span class="st">&#39;disk&#39;</span></span></code></pre></div>
+<p>ইন্টারঅ্যাক্টিভভাবে চালালে কালেক্টর তার কনসোলে কাঠামোবদ্ধ লগ লেখে। Windows
+সার্ভিস হিসেবে চললে, যেখানে উপলব্ধ সেখানে হোস্টিং/লাইফসাইকেল বার্তাগুলো
+Windows ইভেন্ট ভিউয়ারের মাধ্যমেও দেখা যায়।</p>
+<hr />
+<h2 id="uninstall-and-reset">আনইনস্টল ও রিসেট</h2>
+<h3 id="packaged-uninstaller">প্যাকেজকৃত আনইনস্টলার</h3>
+<p>প্যাকেজকৃত আনইনস্টলার জিজ্ঞাসা করে ভবিষ্যতে আবার ইনস্টলের জন্য সেটিংস রাখা
+হবে কি না। না রাখার সিদ্ধান্ত নিলে মেশিনের <code>config.json</code> এবং
+আনইনস্টলার চালানো Windows অ্যাকাউন্টের <code>user-settings.json</code> মুছে
+যায়; পর্যবেক্ষণের ইতিহাস ও DPAPI-সুরক্ষিত API কী থেকে যায়। পরবর্তী কোনো
+ইনস্টলার রেখে দেওয়া মেশিন বা বর্তমান অ্যাকাউন্টের সেটিংস শনাক্ত করে এবং সেগুলো
+আবার ব্যবহার করবে কি না জিজ্ঞাসা করে। বিদ্যমান মান সংরক্ষিত থাকে, আর নতুন
+সংস্করণে যুক্ত সেটিংস তাদের বর্তমান ডিফল্ট মান পায়।</p>
+<h3 id="scripted-uninstall">স্ক্রিপ্টের মাধ্যমে আনইনস্টল</h3>
+<p>প্রশাসক অধিকারসহ চালান:</p>
+<div class="sourceCode" id="cb16"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\scripts\uninstall<span class="op">.</span><span class="fu">ps1</span></span></code></pre></div>
+<p>স্ক্রিপ্টটি সার্ভিস ও স্টার্টআপ শর্টকাট সরিয়ে দেয় এবং ট্রে বন্ধ করে। এটি
+ইচ্ছাকৃতভাবে পর্যবেক্ষণের ইতিহাস ও সেটিংস রেখে দেয়।</p>
+<h3 id="remove-all-data">সব ডেটা সরান</h3>
+<p>আনইনস্টল করার পর এবং সার্ভিস/ট্রে প্রসেস বন্ধ হয়েছে তা নিশ্চিত করে নিচেরগুলো
+মুছুন:</p>
+<ul>
+<li><code>%ProgramData%\DiskActivityMonitor</code></li>
+<li>যেসব ব্যবহারকারীর অনুসন্ধানের গোপন তথ্য সরানো প্রয়োজন, তাঁদের প্রত্যেকের
+<code>%LOCALAPPDATA%\DiskActivityMonitor</code></li>
+</ul>
+<p>ডেটা ডিরেক্টরি মুছলে ইতিহাস, অ্যালার্ট, স্নুজ, কনফিগারেশন ও সংরক্ষিত
+স্থগিতকরণের অবস্থা স্থায়ীভাবে মুছে যায়।</p>
+<hr />
+<h2 id="developer-and-release-workflows">ডেভেলপার ও রিলিজ ওয়ার্কফ্লো</h2>
+<h3 id="build-and-test">বিল্ড ও টেস্ট</h3>
+<div class="sourceCode" id="cb17"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>dotnet build <span class="op">.</span>\DiskActivityMonitor<span class="op">.</span><span class="fu">slnx</span> <span class="op">-</span>c Release</span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>dotnet test <span class="op">.</span>\tests\DiskActivityMonitor<span class="op">.</span><span class="fu">Tests</span>\DiskActivityMonitor<span class="op">.</span><span class="fu">Tests</span><span class="op">.</span><span class="fu">csproj</span> <span class="op">-</span>c Release</span></code></pre></div>
+<h3 id="build-installers">ইনস্টলার বিল্ড</h3>
+<p>একই সংস্করণ ও একটি সমন্বিত সারাংশসহ x64 ও x86 বিল্ড করুন:</p>
+<div class="sourceCode" id="cb18"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\scripts\build-all-installers<span class="op">.</span><span class="fu">ps1</span> <span class="op">-</span>Version <span class="dv">1.5</span><span class="op">.</span><span class="dv">0</span></span></code></pre></div>
+<p>প্রিভিউ নয় এমন প্রতিটি রানে প্রথমে সম্পূর্ণ সলিউশন বিল্ড হয়, তারপর সম্পূর্ণ
+টেস্ট স্যুট চলে। এর কোনো একটি ধাপ ব্যর্থ হলে Git পরিকল্পনা, প্রকাশ বা ইনস্টলার
+কম্পাইলেশনের আগেই ওয়ার্কফ্লো থেমে যায়।</p>
+<p>কোনো ফাইল পরিবর্তন না করে প্রিভিউ দেখুন:</p>
+<div class="sourceCode" id="cb19"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\scripts\build-all-installers<span class="op">.</span><span class="fu">ps1</span> <span class="op">-</span>Version <span class="dv">1.5</span><span class="op">.</span><span class="dv">0</span> <span class="op">-</span>WhatIf</span></code></pre></div>
+<p>নির্বাচিত আর্কিটেকচার বিল্ড করুন:</p>
+<div class="sourceCode" id="cb20"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\scripts\build-all-installers<span class="op">.</span><span class="fu">ps1</span> <span class="op">-</span>Variant x64 <span class="op">-</span>Version <span class="dv">1.5</span><span class="op">.</span><span class="dv">0</span></span></code></pre></div>
+<h3 id="commit-push-and-release">কমিট, পুশ ও রিলিজ</h3>
+<div class="sourceCode" id="cb21"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\scripts\build-all-installers<span class="op">.</span><span class="fu">ps1</span> <span class="op">-</span>Version <span class="dv">1.5</span><span class="op">.</span><span class="dv">0</span> <span class="op">-</span>Commit</span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\scripts\build-all-installers<span class="op">.</span><span class="fu">ps1</span> <span class="op">-</span>Push</span></code></pre></div>
+<p><code>-Commit</code> ও <code>-Push</code> কার্যক্ষেত্র অনুযায়ী আলাদা
+আলাদা কেন্দ্রীভূত কমিট তৈরির চেষ্টা করে। স্ক্রিপ্টটি আগে থেকে স্টেজ করা যেকোনো
+পরিবর্তন প্রথম কমিট হিসেবে রাখে, তারপর বাকি পরিবর্তনগুলো সম্পূর্ণ ফাইল ধরে
+গোষ্ঠীবদ্ধ করে। এটি কখনও স্বয়ংক্রিয়ভাবে ফাইলের আংশিক hunk তৈরি করে না।
+সম্ভাব্য নাম পরিবর্তন বা পাথের অন্যান্য অস্পষ্ট বিস্তৃতি একটি অবশিষ্ট রিলিজ কমিটে
+একসঙ্গে রাখা হয়।</p>
+<p><code>-Push</code>-এর সঙ্গে <code>-Version</code> না দিলে সর্বশেষ
+স্থিতিশীল লোকাল ট্যাগ, origin ট্যাগ বা GitHub রিলিজের (খসড়াসহ) প্যাচ নম্বর এক
+বাড়ানো হয় (যেমন, <code>v1.5.0</code> হয়ে যায় <code>v1.5.1</code>)। এই
+নির্বাচন ওভাররাইড করতে <code>-Version</code> দিন। এরপর স্ক্রিপ্টটি জিজ্ঞাসা
+করে GitHub রিলিজটি কী হবে:</p>
+<ul>
+<li><strong>Draft:</strong> আনুষ্ঠানিকভাবে প্রকাশ না করে পর্যালোচনার জন্য
+আপলোড করে।</li>
+<li><strong>Published:</strong> আনুষ্ঠানিকভাবে প্রকাশ করে এবং সর্বশেষ
+(latest) হিসেবে চিহ্নিত করে।</li>
+</ul>
+<p>কোনো প্রশ্ন ছাড়াই স্বয়ংক্রিয়ভাবে চালাতে:</p>
+<div class="sourceCode" id="cb22"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\scripts\build-all-installers<span class="op">.</span><span class="fu">ps1</span> <span class="op">-</span>Push <span class="op">-</span>ReleaseMode Draft</span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\scripts\build-all-installers<span class="op">.</span><span class="fu">ps1</span> <span class="op">-</span>Push <span class="op">-</span>ReleaseMode Published</span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\scripts\build-all-installers<span class="op">.</span><span class="fu">ps1</span> <span class="op">-</span>Push <span class="op">-</span>SkipRelease</span></code></pre></div>
+<p>সরাসরি x64/x86 প্যাকেজিংয়ের জন্য নিম্ন-স্তরের বিল্ডারটি এখনও
+<code>installer\build-installer.ps1</code>-এ উপলব্ধ।</p>
+<h3 id="publish-the-authenticated-download-site">প্রমাণীকৃত ডাউনলোড সাইট
+প্রকাশ</h3>
+<p>Azure-এ প্রকাশের ওয়ার্কফ্লো GitHub Releases থেকে আলাদা:</p>
+<div class="sourceCode" id="cb23"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\scripts\publish-to-azure<span class="op">.</span><span class="fu">ps1</span> <span class="op">-</span>Version <span class="dv">1.5</span><span class="op">.</span><span class="dv">0</span></span></code></pre></div>
+<p>এটি x64/x86 ইনস্টলার বিল্ড করে, একটি x64 পোর্টেবল ZIP তৈরি করে,
+আর্টিফ্যাক্ট আপলোড করে এবং বিদ্যমান স্ট্যাটিক সাইটে শুধু Disk Activity Monitor
+কার্ডটি নিখুঁতভাবে আপডেট করে।</p>
+</body>
+</html>

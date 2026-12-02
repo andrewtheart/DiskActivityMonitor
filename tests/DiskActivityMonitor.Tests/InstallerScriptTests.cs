@@ -1,9 +1,28 @@
 using System.Diagnostics;
+using System.Text.RegularExpressions;
 
 namespace DiskActivityMonitor.Tests;
 
 public sealed class InstallerScriptTests
 {
+    // Mirrors the [CustomMessages] section of Inno Setup 6.5's Default.isl. Every wizard messages
+    // file (compiler:Languages\*.isl and the installer\Languages placeholders) defines them.
+    private static readonly string[] InnoBuiltInCustomMessages =
+    [
+        "NameAndVersion", "AdditionalIcons", "CreateDesktopIcon", "CreateQuickLaunchIcon",
+        "ProgramOnTheWeb", "UninstallProgram", "LaunchProgram", "AssocFileExtension",
+        "AssocingFileExtension", "AutoStartProgramGroupDescription", "AutoStartProgram",
+        "AddonHostProgramNotFound"
+    ];
+
+    // [Languages] Name and the code used in Languages\DiskActivityMonitor.<code>.isl, in script order.
+    private static readonly (string Name, string Code)[] InstallerLanguages =
+    [
+        ("english", "en"), ("chinesesimplified", "zh-Hans"), ("hindi", "hi"), ("spanish", "es"),
+        ("arabic", "ar"), ("french", "fr"), ("bengali", "bn"), ("portuguese", "pt"),
+        ("russian", "ru"), ("indonesian", "id")
+    ];
+
     [Fact]
     public void BuildInstallersLaunchNoPush_BuildsAllPreservesVersionAndLaunchesFreshX64Installer()
     {
@@ -331,18 +350,21 @@ public sealed class InstallerScriptTests
     public void FreshSettings_IncludeDpapiProtectedAiSecrets()
     {
         string script = ReadInstallerScript();
+        IReadOnlyDictionary<string, string> messages = ReadEnglishMessages();
 
         Assert.Contains("function AiSecretsPath(): String;", script);
         Assert.Contains("FileExists(AiSecretsPath())", script);
         Assert.Contains("DeleteRegularFile(AiSecretsPath(), ErrorText)", script);
         Assert.Contains("DeleteRegularFile(AiSecretsPath() + '.tmp', ErrorText)", script);
-        Assert.Contains("remove saved API credentials", script);
+        Assert.Contains("CustomMessage('Settings_PromptBody')", script);
+        Assert.Contains("remove saved API credentials", messages["Settings_PromptBody"]);
     }
 
     [Fact]
     public void RetentionPrompts_LabelButtonsWithKeepOnTheRight()
     {
         string script = ReadInstallerScript();
+        IReadOnlyDictionary<string, string> messages = ReadEnglishMessages();
 
         // Task dialogs render custom labels as stacked command links, so a custom form is used
         // to get ordinary push buttons side by side.
@@ -350,8 +372,10 @@ public sealed class InstallerScriptTests
         Assert.Contains("function AskKeepExistingData(const Instruction, Body, DeleteWarning: String): Boolean;", script);
         Assert.Contains("CreateCustomForm(FormWidth,", script);
 
-        Assert.Contains("DeleteButton.Caption := '&Delete existing data';", script);
-        Assert.Contains("KeepButton.Caption := 'Keep existing data';", script);
+        Assert.Contains("DeleteButton.Caption := CustomMessage('Retention_DeleteButton');", script);
+        Assert.Contains("KeepButton.Caption := CustomMessage('Retention_KeepButton');", script);
+        Assert.Equal("&Delete existing data", messages["Retention_DeleteButton"]);
+        Assert.Equal("Keep existing data", messages["Retention_KeepButton"]);
 
         // Native dark mode paints the real default/focused Keep button blue.
         Assert.Contains("RetentionKeepButton := TNewButton.Create(RetentionForm);", script);
@@ -377,11 +401,15 @@ public sealed class InstallerScriptTests
         Assert.Contains("RetentionForm.ShowModal();", script);
         Assert.Contains("Result := not RetentionDeleteConfirmed;", script);
 
-        Assert.Contains("Are you sure you want to continue?", script);
-        Assert.Contains("This deletes the existing machine settings, current-account preferences, and saved API", script);
-        Assert.Contains("Monitoring history is not deleted.", script);
-        Assert.Contains("This replaces the active monitoring database with a new, empty database.", script);
-        Assert.Contains("setup does not erase it.", script);
+        Assert.Contains("FmtMessage(CustomMessage('Retention_DeleteConfirm'), [RetentionDeleteWarning])", script);
+        Assert.Equal("%1%n%nAre you sure you want to continue?", messages["Retention_DeleteConfirm"]);
+        Assert.Contains("CustomMessage('Settings_DeleteWarning')", script);
+        Assert.Equal(
+            "This deletes the existing machine settings, current-account preferences, and saved API credentials. Monitoring history is not deleted.",
+            messages["Settings_DeleteWarning"]);
+        Assert.Contains("CustomMessage('Database_DeleteWarning')", script);
+        Assert.StartsWith("This replaces the active monitoring database with a new, empty database.", messages["Database_DeleteWarning"]);
+        Assert.EndsWith("setup does not erase it.", messages["Database_DeleteWarning"]);
 
         // Suppressed unattended installs must keep rather than block on a modal form.
         Assert.Contains("WizardSilent and CommandLineHasSwitch('/SUPPRESSMSGBOXES')", script);
@@ -396,16 +424,23 @@ public sealed class InstallerScriptTests
     public void ExistingDatabase_PromptsWithDetailsAndDefaultsToKeeping()
     {
         string script = ReadInstallerScript();
+        IReadOnlyDictionary<string, string> messages = ReadEnglishMessages();
 
         Assert.Contains("function DatabasePath(): String;", script);
         Assert.Contains("'diskactivity.db'", script);
-        Assert.Contains("A monitoring database from a previous installation was found", script);
-        Assert.Contains("DescribeExistingDatabase()", script);
+        Assert.Contains("CustomMessage('Database_PromptTitle')", script);
+        Assert.Equal("A monitoring database from a previous installation was found", messages["Database_PromptTitle"]);
+        Assert.Contains("FmtMessage(CustomMessage('Database_PromptBody'), [DescribeExistingDatabase()])", script);
+        Assert.StartsWith("%1%n%nKeep existing data continues adding to this history", messages["Database_PromptBody"]);
 
         // The prompt must state size and both dates, and default to keeping the history.
-        Assert.Contains("'Size: '", script);
-        Assert.Contains("'Collecting since: '", script);
-        Assert.Contains("'Last updated: '", script);
+        Assert.Contains("FmtMessage(CustomMessage('Database_Size'), [FormatByteSize(Size)])", script);
+        Assert.Contains("FmtMessage(CustomMessage('Database_CollectingSince'), [Created])", script);
+        Assert.Contains("FmtMessage(CustomMessage('Database_LastUpdated'), [Updated])", script);
+        Assert.Equal("Size: %1", messages["Database_Size"]);
+        Assert.Equal("Collecting since: %1", messages["Database_CollectingSince"]);
+        Assert.Equal("Last updated: %1", messages["Database_LastUpdated"]);
+        Assert.Equal("%1 bytes", messages["Database_ByteCount"]);
         Assert.Contains("KeepExistingDatabase :=", script);
 
         // Replacing history archives the old database instead of deleting it, journals included.
@@ -445,9 +480,29 @@ public sealed class InstallerScriptTests
     }
 
     [Fact]
+    public void CustomPrompts_WidenToFitTranslatedButtons()
+    {
+        string script = ReadInstallerScript().Replace("\r\n", "\n");
+
+        // Translated captions can be far wider than English ones, so the button width is measured
+        // before the form's text is laid out, and the form grows to fit the buttons and the text.
+        int running = script.IndexOf("function ShowRunningInstancesPrompt(): Integer;", StringComparison.Ordinal);
+        Assert.True(running >= 0);
+        string prompt = script[running..script.IndexOf("\nend;\n", running, StringComparison.Ordinal)];
+        Assert.True(prompt.IndexOf("CalculateButtonWidth(", StringComparison.Ordinal)
+            < prompt.IndexOf("Title := TNewStaticText.Create", StringComparison.Ordinal));
+        Assert.Contains("PromptForm.ClientWidth := (2 * ContentLeft) + (3 * ButtonWidth) + (2 * ScaleX(8));", prompt);
+        Assert.Contains("ContentWidth := PromptForm.ClientWidth - (2 * ContentLeft);", prompt);
+        Assert.Contains("PromptForm.ClientHeight := Details.Top + Details.Height", prompt);
+
+        Assert.Contains("RetentionForm.ClientWidth := (2 * ContentLeft) + (2 * ButtonWidth) + ScaleX(8);", script);
+    }
+
+    [Fact]
     public void PrepareToInstall_InformsUserAndStopsRunningInstancesBeforeFilePreparation()
     {
         string script = ReadInstallerScript();
+        IReadOnlyDictionary<string, string> messages = ReadEnglishMessages();
 
         Assert.Contains("function GetInstalledInstancesRunning(var Running: Boolean; var ErrorText: String): Boolean;", script);
         Assert.Contains("Get-CimInstance Win32_Process", script);
@@ -455,15 +510,21 @@ public sealed class InstallerScriptTests
         Assert.Contains("Get-Service -Name ", script);
         Assert.Contains("$service.Status -ne ''Stopped''", script);
 
-        Assert.Contains("Disk Activity Monitor must close before setup continues", script);
-        Assert.Contains("before setup writes the new application files", script);
-        Assert.Contains("Close automatically and continue", script);
-        Assert.Contains("I''ve closed them - continue", script);
-        Assert.Contains("Disk Activity Monitor is still running.", script);
+        Assert.Contains("Title.Caption := CustomMessage('Running_Title');", script);
+        Assert.Equal("Disk Activity Monitor must close before setup continues", messages["Running_Title"]);
+        Assert.Contains("Details.Caption := CustomMessage('Running_Details');", script);
+        Assert.Contains("before setup writes the new application files", messages["Running_Details"]);
+        Assert.Contains("AutomaticButton.Caption := CustomMessage('Running_AutomaticButton');", script);
+        Assert.Equal("Close automatically and continue", messages["Running_AutomaticButton"]);
+        Assert.Contains("ManualButton.Caption := CustomMessage('Running_ManualButton');", script);
+        Assert.Equal("I've closed them - continue", messages["Running_ManualButton"]);
+        Assert.Contains("CancelButton.Caption := SetupMessage(msgButtonCancel);", script);
+        Assert.Contains("MsgBox(CustomMessage('Running_StillRunning'), mbInformation, MB_OK);", script);
+        Assert.StartsWith("Disk Activity Monitor is still running.", messages["Running_StillRunning"]);
         Assert.Contains("if WizardSilent then", script);
 
         int confirm = script.IndexOf("if not ConfirmRunningInstancesCanClose(Result) then", StringComparison.Ordinal);
-        int stopTray = script.IndexOf("SetInstallPreparationStatus('Closing the existing tray application...'", confirm, StringComparison.Ordinal);
+        int stopTray = script.IndexOf("SetInstallPreparationStatus(CustomMessage('Status_ClosingTray')", confirm, StringComparison.Ordinal);
         int stopService = script.IndexOf("'stop {#ServiceName}'", stopTray, StringComparison.Ordinal);
         int secureApp = script.IndexOf("if not SecureApplicationDirectory(Result) then", stopService, StringComparison.Ordinal);
         int secureData = script.IndexOf("if not SecureDataDirectory(Result) then", secureApp, StringComparison.Ordinal);
@@ -501,6 +562,96 @@ public sealed class InstallerScriptTests
         Assert.Contains("SetupMutex=Global\\DiskActivityMonitor.Setup.SingleInstance", script);
     }
 
+    [Fact]
+    public void InstallerScript_UsesOnlyDefinedCustomMessagesAndEveryEnglishKey()
+    {
+        string script = ReadInstallerScript();
+        IReadOnlyDictionary<string, string> english = ReadEnglishMessages();
+        HashSet<string> used = new(StringComparer.Ordinal);
+
+        Assert.Empty(english.Keys.Intersect(InnoBuiltInCustomMessages, StringComparer.Ordinal));
+
+        // {cm:Key} in sections; a reference without ",arg" must not leave %1 in the displayed text.
+        foreach (Match match in Regex.Matches(script, @"\{cm:(\w+)(,?)"))
+        {
+            string key = match.Groups[1].Value;
+            used.Add(key);
+            Assert.True(english.ContainsKey(key) || InnoBuiltInCustomMessages.Contains(key),
+                "{cm:" + key + "} is not defined in DiskActivityMonitor.en.isl or Inno's Default.isl.");
+            if (match.Groups[2].Value.Length == 0 && english.TryGetValue(key, out string? text))
+                Assert.False(Regex.IsMatch(text, "%[1-9]"), "{cm:" + key + "} needs arguments for: " + text);
+        }
+
+        // CustomMessage('Key') in [Code]; messages with placeholders must go through FmtMessage.
+        foreach (Match match in Regex.Matches(script, @"(FmtMessage\()?CustomMessage\('(\w+)'\)"))
+        {
+            string key = match.Groups[2].Value;
+            used.Add(key);
+            Assert.True(english.ContainsKey(key) || InnoBuiltInCustomMessages.Contains(key),
+                "CustomMessage('" + key + "') is not defined in DiskActivityMonitor.en.isl or Inno's Default.isl.");
+            if (!match.Groups[1].Success && english.TryGetValue(key, out string? text))
+                Assert.False(Regex.IsMatch(text, "%[1-9]"), "CustomMessage('" + key + "') needs FmtMessage for: " + text);
+        }
+
+        Assert.Empty(english.Keys.Except(used, StringComparer.Ordinal));
+    }
+
+    [Fact]
+    public void LanguageCustomMessageFiles_DefineEnglishKeysWithSamePlaceholders()
+    {
+        IReadOnlyDictionary<string, string> english = ReadEnglishMessages();
+        Assert.NotEmpty(english);
+
+        // Translators only see the .isl file, so every English key carries a comment line above it.
+        string[] englishLines = File.ReadAllLines(ReadScriptPath("installer", "Languages", "DiskActivityMonitor.en.isl"));
+        foreach (string key in english.Keys)
+        {
+            int line = Array.FindIndex(englishLines, text => text.StartsWith(key + "=", StringComparison.Ordinal));
+            Assert.True(line > 0 && englishLines[line - 1].StartsWith(';'), key + " needs a translator comment line above it.");
+        }
+
+        foreach (var (_, code) in InstallerLanguages)
+        {
+            IReadOnlyDictionary<string, string> messages = ReadCustomMessages(
+                ReadScriptPath("installer", "Languages", "DiskActivityMonitor." + code + ".isl"));
+
+            Assert.Equal(english.Keys.Order(StringComparer.Ordinal), messages.Keys.Order(StringComparer.Ordinal));
+            foreach ((string key, string text) in english)
+                Assert.True(Placeholders(text) == Placeholders(messages[key]),
+                    code + ": " + key + " must use the placeholders " + Placeholders(text));
+        }
+    }
+
+    [Fact]
+    public void InstallerLanguages_ListTenLanguagesWhoseLocalFilesExistWithUtf8Bom()
+    {
+        string script = ReadInstallerScript();
+
+        Assert.Contains("ShowLanguageDialog=auto", script);
+        Assert.DoesNotContain("LanguageDetectionMethod=", script);
+
+        MatchCollection entries = Regex.Matches(
+            ReadSection(script, "Languages"),
+            @"(?m)^Name:\s*""(?<name>[^""]+)"";\s*MessagesFile:\s*""(?<files>[^""]+)""\s*$");
+        Assert.Equal(InstallerLanguages.Select(language => language.Name), entries.Select(entry => entry.Groups["name"].Value));
+
+        foreach (var (entry, (_, code)) in entries.Zip(InstallerLanguages))
+        {
+            string[] files = entry.Groups["files"].Value.Split(',');
+            Assert.Equal(2, files.Length);
+            Assert.Equal(@"Languages\DiskActivityMonitor." + code + ".isl", files[1]);
+
+            foreach (string file in files.Where(file => !file.StartsWith("compiler:", StringComparison.Ordinal)))
+            {
+                string path = ReadScriptPath(["installer", .. file.Split('\\')]);
+                Assert.True(File.Exists(path), file + " is referenced by [Languages] but does not exist.");
+                byte[] bytes = File.ReadAllBytes(path);
+                Assert.True(bytes.Length > 3 && bytes[0] == 0xEF && bytes[1] == 0xBB && bytes[2] == 0xBF,
+                    file + " must be saved as UTF-8 with a byte order mark.");
+            }
+        }
+    }
+
     private static void AssertParsesWithWindowsPowerShell(string scriptPath)
     {
         string escapedPath = scriptPath.Replace("'", "''");
@@ -532,6 +683,37 @@ public sealed class InstallerScriptTests
         FindRepositoryRoot(),
         "installer",
         "DiskActivityMonitor.iss"));
+
+    private static IReadOnlyDictionary<string, string> ReadEnglishMessages()
+        => ReadCustomMessages(ReadScriptPath("installer", "Languages", "DiskActivityMonitor.en.isl"));
+
+    private static IReadOnlyDictionary<string, string> ReadCustomMessages(string path)
+    {
+        Dictionary<string, string> messages = new(StringComparer.Ordinal);
+        foreach (string rawLine in ReadSection(File.ReadAllText(path), "CustomMessages").Split('\n'))
+        {
+            string line = rawLine.TrimEnd('\r');
+            if (line.Length == 0 || line.StartsWith(';'))
+                continue;
+
+            int separator = line.IndexOf('=');
+            Assert.True(separator > 0, "Malformed line in " + path + ": " + line);
+            Assert.True(messages.TryAdd(line[..separator], line[(separator + 1)..]),
+                "Duplicate key in " + path + ": " + line[..separator]);
+        }
+
+        return messages;
+    }
+
+    private static string ReadSection(string text, string section)
+    {
+        Match match = Regex.Match(text, @"(?ms)^\[" + Regex.Escape(section) + @"\]\r?$(?<body>.*?)(?=^\[|\z)");
+        Assert.True(match.Success, "Section [" + section + "] was not found.");
+        return match.Groups["body"].Value;
+    }
+
+    private static string Placeholders(string text) => string.Join(",",
+        Regex.Matches(text, "%[1-9]").Select(match => match.Value).Distinct().Order(StringComparer.Ordinal));
 
     private static string ReadScript(params string[] relativePathSegments)
         => File.ReadAllText(ReadScriptPath(relativePathSegments));

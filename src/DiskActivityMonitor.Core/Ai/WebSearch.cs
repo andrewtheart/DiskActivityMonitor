@@ -72,7 +72,7 @@ public sealed class GoogleCseSearchProvider : IWebSearchProvider, IWebSearchDiag
     public async Task<IReadOnlyList<WebSearchHit>> SearchAsync(string query, int count, CancellationToken ct)
     {
         LastResponseJson = null;
-        if (!IsConfigured) throw new InvalidOperationException("Google Custom Search key/engine id not configured.");
+        if (!IsConfigured) throw new InvalidOperationException(CoreText.T("Tbw_GoogleNotConfigured"));
         int num = Math.Clamp(count, 1, 10);
         string uri = "https://www.googleapis.com/customsearch/v1?cx=" + Uri.EscapeDataString(_secrets.GoogleCseId!) +
                      "&q=" + Uri.EscapeDataString(query) + "&num=" + num;
@@ -124,7 +124,7 @@ public sealed class SerperSearchProvider : IWebSearchProvider, IWebSearchDiagnos
     public async Task<IReadOnlyList<WebSearchHit>> SearchAsync(string query, int count, CancellationToken ct)
     {
         LastResponseJson = null;
-        if (!IsConfigured) throw new InvalidOperationException("Serper.dev API key not configured.");
+        if (!IsConfigured) throw new InvalidOperationException(CoreText.T("Tbw_SerperNotConfigured"));
         int num = Math.Clamp(count, 1, 10);
 
         using var req = new HttpRequestMessage(HttpMethod.Post, "https://google.serper.dev/search");

@@ -1,0 +1,2387 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="ar" xml:lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>تعليمات Disk Activity Monitor</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid #1a1a1a;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #15181b;
+      --surface: #1e2228;
+      --surface-2: #252a31;
+      --border: #343b45;
+      --text: #e6e9ed;
+      --muted: #a8afb9;
+      --accent: #64a7ff;
+      --toc-width: 280px;
+    }
+
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      box-sizing: border-box;
+      font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+      line-height: 1.6;
+      margin: 0;
+      max-width: 1260px;
+      padding: 24px 42px 80px calc(var(--toc-width) + 34px);
+      text-rendering: optimizeLegibility;
+    }
+
+    h1, h2, h3, h4 {
+      color: #fff;
+      font-family: "Segoe UI Variable Display", "Segoe UI Semibold", "Segoe UI", sans-serif;
+      line-height: 1.25;
+      scroll-margin-top: 18px;
+    }
+    h1 { font-size: 30px; margin-top: 0; }
+    h2 { border-bottom: 1px solid var(--border); font-size: 22px; margin-top: 42px; padding-bottom: 8px; }
+    h3 { font-size: 17px; margin-top: 28px; }
+    a { color: var(--accent); }
+    strong { color: #fff; }
+    blockquote {
+      background: var(--surface);
+      border-left: 4px solid var(--accent);
+      margin: 18px 0;
+      padding: 10px 16px;
+    }
+    code {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      color: #d9e8ff;
+      font-family: "Cascadia Mono", Consolas, monospace;
+      font-size: .9em;
+      padding: 1px 5px;
+    }
+    pre {
+      background: #111418;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: auto;
+      padding: 14px 16px;
+    }
+    pre code { background: none; border: 0; padding: 0; }
+    table { border-collapse: collapse; display: block; max-width: 100%; overflow-x: auto; }
+    th, td { border: 1px solid var(--border); padding: 7px 10px; text-align: left; vertical-align: top; }
+    th { background: var(--surface-2); color: #fff; }
+    tr:nth-child(even) { background: rgba(255,255,255,.025); }
+    hr { border: 0; border-top: 1px solid var(--border); margin: 34px 0; }
+
+    #TOC {
+      background: #111418;
+      border-right: 1px solid var(--border);
+      bottom: 0;
+      box-sizing: border-box;
+      font-size: 13px;
+      left: 0;
+      overflow: auto;
+      padding: 18px 12px 32px;
+      position: fixed;
+      top: 0;
+      width: var(--toc-width);
+    }
+    #toc-brand {
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 10px;
+      padding: 2px 9px 14px;
+    }
+    .toc-brand-title { color: #fff; display: block; font-size: 16px; font-weight: 700; }
+    .toc-brand-sub { color: var(--muted); display: block; font-size: 11px; margin-top: 3px; }
+    #TOC ul { list-style: none; margin: 0; padding: 0; }
+    #TOC ul ul { border-left: 1px solid rgba(255,255,255,.1); margin-left: 9px; padding-left: 12px; }
+    #TOC a {
+      border-radius: 5px;
+      color: #cbd1da;
+      display: block;
+      padding: 5px 8px;
+      text-decoration: none;
+    }
+    #TOC a:hover, #TOC a.active { background: rgba(100,167,255,.16); color: #fff; }
+    #TOC > ul > li > a { font-weight: 650; }
+
+    /* Right-to-left help (pandoc sets dir="rtl" on <html> for Arabic): mirror the fixed contents rail. */
+    [dir="rtl"] body { padding: 24px calc(var(--toc-width) + 34px) 80px 42px; }
+    [dir="rtl"] #TOC { border-left: 1px solid var(--border); border-right: 0; left: auto; right: 0; }
+    [dir="rtl"] #TOC ul ul { border-left: 0; border-right: 1px solid rgba(255,255,255,.1); margin-left: 0; margin-right: 9px; padding-left: 0; padding-right: 12px; }
+    [dir="rtl"] blockquote { border-left: 0; border-right: 4px solid var(--accent); }
+    [dir="rtl"] th, [dir="rtl"] td { text-align: right; }
+    [dir="rtl"] pre, [dir="rtl"] code { direction: ltr; unicode-bidi: isolate; }
+
+    @media (max-width: 800px) {
+      :root { --toc-width: 220px; }
+      body { padding-left: calc(var(--toc-width) + 22px); padding-right: 22px; }
+      [dir="rtl"] body { padding-left: 22px; padding-right: calc(var(--toc-width) + 22px); }
+    }
+  </style>
+  <script>
+    (function () {
+      function initializeHelpNavigation() {
+        var toc = document.getElementById("TOC");
+        if (!toc) return;
+
+        var brand = document.createElement("div");
+        brand.id = "toc-brand";
+        var subtitles = {
+          "en": "Help &amp; troubleshooting",
+          "zh-Hans": "帮助与故障排除",
+          "hi": "सहायता और समस्या निवारण",
+          "es": "Ayuda y solución de problemas",
+          "ar": "المساعدة واستكشاف الأخطاء وإصلاحها",
+          "fr": "Aide et dépannage",
+          "bn": "সহায়তা ও সমস্যা সমাধান",
+          "pt": "Ajuda e solução de problemas",
+          "ru": "Справка и устранение неполадок",
+          "id": "Bantuan &amp; pemecahan masalah"
+        };
+        var lang = document.documentElement.getAttribute("lang") || "en";
+        var subtitle = subtitles[lang] || subtitles[lang.split("-")[0]] || subtitles.en;
+        brand.innerHTML = '<span class="toc-brand-title">Disk Activity Monitor</span><span class="toc-brand-sub">' + subtitle + '</span>';
+        toc.insertBefore(brand, toc.firstChild);
+
+        var links = {};
+        toc.querySelectorAll('a[href^="#"]').forEach(function (link) {
+          try { links[decodeURIComponent(link.getAttribute("href").slice(1))] = link; } catch (_) {}
+        });
+        var headings = document.querySelectorAll("h2[id], h3[id]");
+        if (!headings.length || typeof IntersectionObserver === "undefined") return;
+        var active = null;
+        var observer = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (!entry.isIntersecting) return;
+            var link = links[entry.target.id];
+            if (!link) return;
+            if (active) active.classList.remove("active");
+            link.classList.add("active");
+            active = link;
+            link.scrollIntoView({ block: "nearest" });
+          });
+        }, { rootMargin: "0px 0px -76% 0px" });
+        headings.forEach(function (heading) { observer.observe(heading); });
+      }
+
+      if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initializeHelpNavigation);
+      else initializeHelpNavigation();
+    })();
+  </script>
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#disk-activity-monitor-help-guide"
+id="toc-disk-activity-monitor-help-guide">دليل تعليمات Disk Activity
+Monitor</a>
+<ul>
+<li><a href="#contents" id="toc-contents">المحتويات</a></li>
+<li><a href="#what-disk-activity-monitor-measures"
+id="toc-what-disk-activity-monitor-measures">ما الذي يقيسه Disk Activity
+Monitor</a>
+<ul>
+<li><a href="#units" id="toc-units">الوحدات</a></li>
+</ul></li>
+<li><a href="#install-and-start" id="toc-install-and-start">التثبيت
+والبدء</a>
+<ul>
+<li><a href="#recommended-self-contained-installer"
+id="toc-recommended-self-contained-installer">الطريقة الموصى بها: برنامج
+إعداد مستقل</a></li>
+<li><a href="#reinstalling-or-upgrading"
+id="toc-reinstalling-or-upgrading">إعادة التثبيت أو الترقية</a></li>
+<li><a href="#development-launch" id="toc-development-launch">التشغيل
+للتطوير</a></li>
+<li><a href="#scripted-service-installation"
+id="toc-scripted-service-installation">تثبيت الخدمة باستخدام برنامج
+نصي</a></li>
+</ul></li>
+<li><a href="#dashboard-tour" id="toc-dashboard-tour">جولة في لوحة
+المعلومات</a>
+<ul>
+<li><a href="#header" id="toc-header">الرأس</a></li>
+<li><a href="#summary-cards" id="toc-summary-cards">بطاقات
+الملخص</a></li>
+<li><a href="#ssd-endurance-panel" id="toc-ssd-endurance-panel">لوحة
+قدرة تحمل SSD</a></li>
+<li><a href="#trend-chart" id="toc-trend-chart">مخطط الاتجاه</a></li>
+<li><a href="#throughput" id="toc-throughput">معدل النقل</a></li>
+<li><a href="#chart-appearance-and-collapsible-panels"
+id="toc-chart-appearance-and-collapsible-panels">مظهر المخططات واللوحات
+القابلة للطي</a></li>
+<li><a href="#processes-and-alert-center"
+id="toc-processes-and-alert-center">العمليات ومركز التنبيهات</a></li>
+<li><a href="#tray-behavior" id="toc-tray-behavior">سلوك علبة
+النظام</a></li>
+</ul></li>
+<li><a href="#ssd-endurance-and-drive-life-used"
+id="toc-ssd-endurance-and-drive-life-used">قدرة تحمل SSD والعمر المستهلك
+من محرك الأقراص</a>
+<ul>
+<li><a href="#rated-tbw" id="toc-rated-tbw">تصنيف TBW</a></li>
+<li><a href="#drive-life-used-precision"
+id="toc-drive-life-used-precision">دقة العمر المستهلك من محرك
+الأقراص</a></li>
+<li><a href="#projection-caveats" id="toc-projection-caveats">تحفظات
+التوقعات</a></li>
+<li><a href="#endurance-alerts" id="toc-endurance-alerts">تنبيهات قدرة
+التحمل</a></li>
+</ul></li>
+<li><a href="#rated-tbw-lookup" id="toc-rated-tbw-lookup">البحث عن تصنيف
+TBW</a>
+<ul>
+<li><a href="#guided-setup" id="toc-guided-setup">الإعداد
+الموجَّه</a></li>
+<li><a href="#choose-an-analysis-method"
+id="toc-choose-an-analysis-method">اختيار طريقة التحليل</a></li>
+<li><a href="#install-foundry-local-in-app"
+id="toc-install-foundry-local-in-app">تثبيت Foundry Local من داخل
+التطبيق</a></li>
+<li><a href="#privacy-and-data-flow"
+id="toc-privacy-and-data-flow">الخصوصية وتدفق البيانات</a></li>
+<li><a href="#api-key-storage" id="toc-api-key-storage">تخزين مفاتيح
+API</a></li>
+<li><a href="#run-a-lookup" id="toc-run-a-lookup">إجراء بحث</a></li>
+</ul></li>
+<li><a href="#alerts-dismissal-and-snoozing"
+id="toc-alerts-dismissal-and-snoozing">التنبيهات والتجاهل والتأجيل</a>
+<ul>
+<li><a href="#alert-types" id="toc-alert-types">أنواع التنبيهات</a></li>
+<li><a href="#alert-center" id="toc-alert-center">مركز
+التنبيهات</a></li>
+<li><a href="#dismiss-an-alert" id="toc-dismiss-an-alert">تجاهل
+تنبيه</a></li>
+<li><a href="#view-or-restore-dismissed-alerts"
+id="toc-view-or-restore-dismissed-alerts">عرض التنبيهات التي تم تجاهلها
+أو استعادتها</a></li>
+<li><a href="#snooze-versus-dismiss"
+id="toc-snooze-versus-dismiss">التأجيل مقابل التجاهل</a></li>
+<li><a href="#tray-icon" id="toc-tray-icon">أيقونة علبة النظام</a></li>
+</ul></li>
+<li><a href="#live-smart-scan" id="toc-live-smart-scan">فحص SMART
+المباشر</a>
+<ul>
+<li><a href="#usb-raid-and-virtual-disk-limitations"
+id="toc-usb-raid-and-virtual-disk-limitations">قيود USB وRAID والأقراص
+الظاهرية</a></li>
+</ul></li>
+<li><a href="#top-application-write-requests"
+id="toc-top-application-write-requests">أعلى طلبات الكتابة من
+التطبيقات</a>
+<ul>
+<li><a href="#why-so-much-is-attributed-to-system"
+id="toc-why-so-much-is-attributed-to-system">لماذا يُسند الكثير إلى
+“System”</a></li>
+<li><a href="#which-files-a-process-wrote"
+id="toc-which-files-a-process-wrote">الملفات التي كتبتها
+العملية</a></li>
+<li><a href="#file-activity-across-disks"
+id="toc-file-activity-across-disks">نشاط الملفات عبر الأقراص</a></li>
+<li><a href="#analytics-in-the-per-file-breakdown"
+id="toc-analytics-in-the-per-file-breakdown">التحليلات في تفاصيل
+الملفات</a></li>
+<li><a href="#row-actions" id="toc-row-actions">إجراءات الصف</a></li>
+<li><a href="#sysinternals-handle"
+id="toc-sysinternals-handle">Sysinternals Handle</a></li>
+<li><a href="#live-tail-settings" id="toc-live-tail-settings">إعدادات
+المتابعة المباشرة</a></li>
+<li><a href="#database-size-and-compaction"
+id="toc-database-size-and-compaction">حجم قاعدة البيانات والضغط</a></li>
+</ul></li>
+<li><a href="#auto-suspend-rules" id="toc-auto-suspend-rules">قواعد
+التعليق التلقائي</a>
+<ul>
+<li><a href="#create-a-rule" id="toc-create-a-rule">إنشاء قاعدة</a></li>
+<li><a href="#suspend-from-an-alert"
+id="toc-suspend-from-an-alert">التعليق من أحد التنبيهات</a></li>
+<li><a href="#resume-a-process" id="toc-resume-a-process">استئناف
+عملية</a></li>
+<li><a href="#safety-notes" id="toc-safety-notes">ملاحظات
+الأمان</a></li>
+</ul></li>
+<li><a href="#language" id="toc-language">اللغة</a></li>
+<li><a href="#settings-reference" id="toc-settings-reference">مرجع
+الإعدادات</a></li>
+<li><a href="#command-line-guide" id="toc-command-line-guide">دليل سطر
+الأوامر</a>
+<ul>
+<li><a href="#status-and-inventory" id="toc-status-and-inventory">الحالة
+والجرد</a></li>
+<li><a href="#process-activity" id="toc-process-activity">نشاط
+العمليات</a></li>
+<li><a href="#endurance" id="toc-endurance">قدرة التحمل</a></li>
+<li><a href="#alerts" id="toc-alerts">التنبيهات</a></li>
+<li><a href="#snooze" id="toc-snooze">التأجيل</a></li>
+<li><a href="#configuration" id="toc-configuration">التكوين</a></li>
+<li><a href="#live-terminal-dashboard"
+id="toc-live-terminal-dashboard">لوحة معلومات مباشرة في الطرفية</a></li>
+</ul></li>
+<li><a href="#files-privacy-and-backup"
+id="toc-files-privacy-and-backup">الملفات والخصوصية والنسخ الاحتياطي</a>
+<ul>
+<li><a href="#machine-wide-files" id="toc-machine-wide-files">الملفات
+على مستوى الجهاز</a></li>
+<li><a href="#per-user-files" id="toc-per-user-files">الملفات لكل
+مستخدم</a></li>
+<li><a href="#backup" id="toc-backup">النسخ الاحتياطي</a></li>
+</ul></li>
+<li><a href="#troubleshooting" id="toc-troubleshooting">استكشاف الأخطاء
+وإصلاحها</a>
+<ul>
+<li><a href="#dashboard-says-no-disks-are-detected"
+id="toc-dashboard-says-no-disks-are-detected">تذكر لوحة المعلومات أنه لم
+يتم اكتشاف أي أقراص</a></li>
+<li><a href="#charts-are-empty" id="toc-charts-are-empty">المخططات
+فارغة</a></li>
+<li><a href="#one-drives-coverage-is-low-while-the-service-is-running"
+id="toc-one-drives-coverage-is-low-while-the-service-is-running">تغطية
+أحد محركات الأقراص منخفضة بينما الخدمة قيد التشغيل</a></li>
+<li><a href="#process-totals-are-absent-or-unexpectedly-high"
+id="toc-process-totals-are-absent-or-unexpectedly-high">إجماليات
+العمليات غائبة أو مرتفعة بشكل غير متوقع</a></li>
+<li><a href="#smart-data-is-unavailable"
+id="toc-smart-data-is-unavailable">بيانات SMART غير متاحة</a></li>
+<li><a href="#controller-error-alert-names-the-wrong-volume"
+id="toc-controller-error-alert-names-the-wrong-volume">تنبيه خطأ وحدة
+التحكم يذكر وحدة التخزين الخطأ</a></li>
+<li><a href="#online-tbw-lookup-cannot-run"
+id="toc-online-tbw-lookup-cannot-run">يتعذّر تشغيل البحث عن TBW عبر
+الإنترنت</a></li>
+<li><a href="#notifications-do-not-appear"
+id="toc-notifications-do-not-appear">الإشعارات لا تظهر</a></li>
+<li><a href="#auto-suspend-reports-access-denied"
+id="toc-auto-suspend-reports-access-denied">التعليق التلقائي يُبلغ عن رفض
+الوصول</a></li>
+<li><a href="#database-is-busy-or-wal-is-large"
+id="toc-database-is-busy-or-wal-is-large">قاعدة البيانات مشغولة أو WAL
+كبير</a></li>
+<li><a href="#service-diagnostics" id="toc-service-diagnostics">تشخيص
+الخدمة</a></li>
+</ul></li>
+<li><a href="#uninstall-and-reset" id="toc-uninstall-and-reset">إلغاء
+التثبيت وإعادة التعيين</a>
+<ul>
+<li><a href="#packaged-uninstaller" id="toc-packaged-uninstaller">برنامج
+إلغاء التثبيت المضمّن</a></li>
+<li><a href="#scripted-uninstall" id="toc-scripted-uninstall">إلغاء
+التثبيت باستخدام برنامج نصي</a></li>
+<li><a href="#remove-all-data" id="toc-remove-all-data">إزالة كل
+البيانات</a></li>
+</ul></li>
+<li><a href="#developer-and-release-workflows"
+id="toc-developer-and-release-workflows">سير عمل المطورين والإصدارات</a>
+<ul>
+<li><a href="#build-and-test" id="toc-build-and-test">الإنشاء
+والاختبار</a></li>
+<li><a href="#build-installers" id="toc-build-installers">إنشاء برامج
+الإعداد</a></li>
+<li><a href="#commit-push-and-release"
+id="toc-commit-push-and-release">الإيداع والدفع والإصدار</a></li>
+<li><a href="#publish-the-authenticated-download-site"
+id="toc-publish-the-authenticated-download-site">نشر موقع التنزيل
+المصادَق عليه</a></li>
+</ul></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="disk-activity-monitor-help-guide">دليل تعليمات Disk Activity
+Monitor</h1>
+<p>يتناول هذا الدليل التثبيت، والاستخدام اليومي، والتنبيهات، وتشخيص صحة
+محركات الأقراص، والبحث عن تصنيف TBW، وواجهة سطر الأوامر، والصيانة،
+واستكشاف الأخطاء وإصلاحها، وإنشاء الإصدارات.</p>
+<p>في لوحة المعلومات بعلبة النظام، حدد الزر <strong>?</strong> في الأعلى
+لفتح هذا الدليل في نافذة مشروطة. يحوّل الإنشاء مصدر Markdown هذا إلى ملف
+<code>HELP.html</code> منسّق وقابل للتنقل؛ وتُفتح الارتباطات الخارجية في
+المستعرض الافتراضي، ويُغلق المفتاح <code>Esc</code> النافذة.</p>
+<p>للاطلاع على تفاصيل البنية والمعلومات الموجهة للمساهمين، راجع <a
+href="README.md">README.md</a>. وللاطلاع على ملاحظات خاصة ببرنامج
+الإعداد، راجع <a href="installer/README.md">installer/README.md</a>.</p>
+<h2 id="contents">المحتويات</h2>
+<ul>
+<li><a href="#what-disk-activity-monitor-measures">ما الذي يقيسه Disk
+Activity Monitor</a></li>
+<li><a href="#install-and-start">التثبيت والبدء</a></li>
+<li><a href="#dashboard-tour">جولة في لوحة المعلومات</a></li>
+<li><a href="#ssd-endurance-and-drive-life-used">قدرة تحمل SSD والعمر
+المستهلك من محرك الأقراص</a></li>
+<li><a href="#rated-tbw-lookup">البحث عن تصنيف TBW</a></li>
+<li><a href="#alerts-dismissal-and-snoozing">التنبيهات والتجاهل
+والتأجيل</a></li>
+<li><a href="#live-smart-scan">فحص SMART المباشر</a></li>
+<li><a href="#top-application-write-requests">أعلى طلبات الكتابة من
+التطبيقات</a></li>
+<li><a href="#auto-suspend-rules">قواعد التعليق التلقائي</a></li>
+<li><a href="#language">اللغة</a></li>
+<li><a href="#settings-reference">مرجع الإعدادات</a></li>
+<li><a href="#command-line-guide">دليل سطر الأوامر</a></li>
+<li><a href="#files-privacy-and-backup">الملفات والخصوصية والنسخ
+الاحتياطي</a></li>
+<li><a href="#troubleshooting">استكشاف الأخطاء وإصلاحها</a></li>
+<li><a href="#uninstall-and-reset">إلغاء التثبيت وإعادة التعيين</a></li>
+<li><a href="#developer-and-release-workflows">سير عمل المطورين
+والإصدارات</a></li>
+</ul>
+<hr />
+<h2 id="what-disk-activity-monitor-measures">ما الذي يقيسه Disk Activity
+Monitor</h2>
+<p>يجمع Disk Activity Monitor بين عدة مصادر بيانات في Windows:</p>
+<ul>
+<li><strong>عدادات أداء القرص الفعلي</strong> توفر حركة القراءة/الكتابة
+الفعلية التي تصل إلى كل قرص.</li>
+<li><strong>أحداث FileIO في ETW للنواة</strong> تُسند طلبات إدخال/إخراج
+الملفات المنطقية إلى العمليات.</li>
+<li><strong>بيانات التخزين/WMI في Windows</strong> تحدد الأقراص، ونوع
+الوسائط، وارتباطات وحدات التخزين، والصحة، ومعلومات الموثوقية.</li>
+<li><strong>بيانات SMART/NVMe</strong> توفر عمليات الكتابة طوال العمر،
+والاهتراء، ودرجة الحرارة، والسعة الاحتياطية، وأخطاء الوسائط، وحالات
+إيقاف التشغيل غير الآمنة، والحقول ذات الصلة عندما تكون مدعومة.</li>
+<li><strong>الحدث Disk رقم 11 في سجل System في Windows</strong> يكشف
+أخطاء مسار وحدة التحكم المتكررة التي قد تدل على عدم استقرار الكبل أو
+المنفذ أو مصدر الطاقة أو الحاوية أو وحدة التحكم.</li>
+</ul>
+<p>هناك رقمان متشابهان في الشكل لكن معناهما مختلف:</p>
+<ol type="1">
+<li><strong>الكتابة لكل قرص</strong> هي حركة الجهاز الفعلية، وهي المُدخل
+المعتمد لتتبع قدرة تحمل SSD.</li>
+<li><strong>الكتابة لكل عملية</strong> هي طلبات كتابة الملفات المنطقية
+التي تقدمها البرامج. وقد يؤدي التخزين المؤقت، والدمج، والبيانات التي
+تُكتب فوقها، والنشاط عبر عدة أقراص إلى اختلاف هذه الإجماليات عن عمليات
+الكتابة الفعلية على القرص.</li>
+</ol>
+<p>يجمّع المُجمِّع العينات في حاويات SQLite مدة كل منها دقيقة واحدة. ثم تجمع
+لوحة المعلومات هذه الحاويات في طرق عرض بالساعة واليوم والأسبوع.</p>
+<h3 id="units">الوحدات</h3>
+<p>تستخدم كل أحجام البيانات ومعدلات النقل وحدات SI العشرية، وهو الاصطلاح
+نفسه المستخدم في سعات محركات الأقراص وتصنيفات TBW الصادرة عن الشركات
+المصنّعة: 1 KB = 1,000 بايت، و1 MB = 1,000,000 بايت، و1 GB = 10^9 بايت، و
+1 TB = 10^12 بايت. لذا يمكن مقارنة عمليات الكتابة طوال العمر مباشرةً
+بتصنيف TBW. وتستخدم إعدادات الحجم، مثل عتبات تنبيهات الكتابة، وحد
+التشويش للعمليات، والحد الأدنى لكل ملف، وتحذير حجم قاعدة البيانات، والحد
+الأقصى لحجم برنامج الإعداد، الوحدات نفسها. والاستثناءان الوحيدان هما حدا
+الذاكرة الخاصان بالمتابعة المباشرة، ويحملان التسمية KiB (1 KiB = 1,024
+بايت).</p>
+<p>كانت الإصدارات السابقة للإصدار 1.4.18 تعرض كميات ثنائية بتسميات
+عشرية، لذا كانت عمليات الكتابة طوال العمر نفسها تبدو أصغر بنحو 9% بوحدة
+TB، وكانت العتبة <code>10</code> GB تعني فعليًا 10.74 GB عشرية. تُحفظ قيم
+العتبات في الإعدادات الحالية كما أُدخلت، وأصبحت تعني الآن الكمية العشرية
+المعروضة.</p>
+<hr />
+<h2 id="install-and-start">التثبيت والبدء</h2>
+<h3 id="recommended-self-contained-installer">الطريقة الموصى بها: برنامج
+إعداد مستقل</h3>
+<p>نزّل برنامج الإعداد المناسب من <a
+href="https://github.com/andrewtheart/DiskActivityMonitor/releases/latest">أحدث
+إصدار على GitHub</a>:</p>
+<ul>
+<li><code>DiskActivityMonitor-Setup-&lt;version&gt;-x64.exe</code>
+لأجهزة الكمبيوتر العادية التي تعمل بإصدار 64 بت من Windows.</li>
+<li><code>DiskActivityMonitor-Setup-&lt;version&gt;-x86.exe</code>
+لإصدار 32 بت من Windows.</li>
+</ul>
+<p>برنامج الإعداد مستقل بذاته؛ فلا يحتاج الكمبيوتر الهدف إلى وقت تشغيل
+.NET مثبت بشكل منفصل. وهو يثبّت:</p>
+<ul>
+<li>خدمة Windows باسم <code>DiskActivityMonitor</code>، التي تعمل بحساب
+LocalSystem وتبدأ تلقائيًا.</li>
+<li>لوحة المعلومات في علبة النظام.</li>
+<li>التكامل مع قائمة “ابدأ”، والتشغيل الاختياري عند تسجيل الدخول.</li>
+</ul>
+<h3 id="reinstalling-or-upgrading">إعادة التثبيت أو الترقية</h3>
+<p>يوقف برنامج الإعداد تطبيق علبة النظام قيد التشغيل، ويوقف الخدمة
+الحالية ويلغي تسجيلها، وينتظر حتى يزيل Windows التسجيل فعليًا، ثم يستبدل
+الملفات، ويسجّل الخدمة من جديد. وإذا أُلغي التثبيت بعد إلغاء تسجيل الخدمة،
+يستعيد برنامج الإعداد التسجيل من ملف الخدمة الثنائي الموجود على القرص
+أيًّا كان.</p>
+<p>يُطرح عليك سؤالان عند وجود بيانات سابقة. ويعرض كلاهما الزرين نفسيهما:
+<strong>حذف البيانات الموجودة</strong> على اليسار و<strong>الاحتفاظ
+بالبيانات الموجودة</strong> على اليمين، ويكون الاحتفاظ هو الخيار
+الافتراضي المحدد.</p>
+<ol type="1">
+<li><strong>الإعدادات</strong> - احتفظ بالعتبات والتفضيلات وبيانات
+اعتماد API الحالية، أو ابدأ من الإعدادات الافتراضية.</li>
+<li><strong>قاعدة البيانات</strong> - احتفظ بسجل المراقبة أو ابدأ قاعدة
+بيانات جديدة فارغة. تعرض المطالبة مسار قاعدة البيانات، وحجمها، ووقت بدء
+الجمع، ووقت آخر تحديث لها. وإذا اخترت الحذف، تتم إعادة تسمية الملف
+<code>diskactivity.db</code> الحالي وملفات دفتر اليومية
+<code>-wal</code>/<code>-shm</code> الخاصة به إلى
+<code>diskactivity-replaced-&lt;timestamp&gt;.db</code> في المجلد نفسه،
+فلا يُمحى أي شيء فعليًا، ويمكنك إزالة الأرشيف أو فحصه مجددًا بنفسك.</li>
+</ol>
+<p>يتم تخطي المطالبتين عند تشغيل برنامج الإعداد مع
+<code>/SUPPRESSMSGBOXES</code>، وفي هذه الحالة تُطبَّق الإعدادات الافتراضية
+(الاحتفاظ بالإعدادات، والاحتفاظ بقاعدة البيانات).</p>
+<h3 id="development-launch">التشغيل للتطوير</h3>
+<p>من جذر المستودع:</p>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\run<span class="op">.</span><span class="fu">ps1</span></span></code></pre></div>
+<p>لفرض الإنشاء أولاً:</p>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\run<span class="op">.</span><span class="fu">ps1</span> <span class="op">-</span>Build</span></code></pre></div>
+<p>أو ابدأ عمليات التطوير الخاصة بالخدمة وتطبيق علبة النظام كلاً على
+حدة:</p>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\scripts\run-dev<span class="op">.</span><span class="fu">ps1</span></span></code></pre></div>
+<p>تشغيل المُجمِّع دون صلاحيات مرتفعة مدعوم لأغراض التطوير، لكن إسناد
+العمليات عبر ETW وبعض بيانات SMART/الموثوقية قد لا تكون متاحة. وعندئذ
+يعود المُجمِّع إلى عدادات الإدخال/الإخراج الأوسع للعمليات في Win32.</p>
+<h3 id="scripted-service-installation">تثبيت الخدمة باستخدام برنامج
+نصي</h3>
+<p>من موجه PowerShell بصلاحيات مرتفعة في جذر المستودع:</p>
+<div class="sourceCode" id="cb4"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\scripts\install<span class="op">.</span><span class="fu">ps1</span></span></code></pre></div>
+<p>ينشر هذا ملفات مرحلية ضمن المجلد <code>publish</code> في المستودع،
+وينسخ الملفات القابلة للتشغيل إلى المجلد
+<code>%ProgramFiles%\Disk Activity Monitor Dev</code> المحمي بقوائم ACL،
+ويعيد إنشاء الخدمة من هذا المسار المحمي، ويبدؤها، ويضيف اختصارًا إلى مجلد
+Startup، ويفتح لوحة المعلومات.</p>
+<hr />
+<h2 id="dashboard-tour">جولة في لوحة المعلومات</h2>
+<h3 id="header">الرأس</h3>
+<ul>
+<li><strong>محدد القرص:</strong> يختار قرصًا فعليًا واحدًا أو <strong>كل
+الأقراص</strong>. تُدرج محركات الأقراص التي يراها المُجمِّع حاليًا أولاً،
+ومحركات SSD أولاً بينها. عند الفتح لأول مرة، تحدد لوحة المعلومات محرك SSD
+الذي يحتوي على Windows إن وُجد. يجمع وضع كل الأقراص قيم الملخص والاتجاه
+ومعدل النقل؛ بينما يحتفظ الرسم البياني المباشر بسلاسل قراءة/كتابة منفصلة
+لكل قرص. ويبقى اهتراء SMART ونسبة TBW والوقت حتى TBW خاصة بكل محرك أقراص
+لأن قيم الصحة هذه لا يمكن جمعها بأمان.</li>
+<li><strong>محركات الأقراص التي تُستبدل أو تُفصل:</strong> ينتمي السجل
+وإجماليات العمر وإعدادات TBW والتنبيهات لكل محرك أقراص إلى محرك الأقراص
+الفعلي، الذي يُتعرف عليه من خلال المعرّف الذي يُبلغ عنه Windows، وليس إلى
+رقم القرص في Windows، الذي قد يتغير بعد إعادة التوصيل أو إعادة التشغيل.
+ويحتفظ محرك الأقراص الذي لم يعد متصلاً بسجله ويُدرج على أنه <strong>غير
+متصل</strong>؛ أما محرك الأقراص المختلف الذي يحصل على رقم القرص القديم
+فيبدأ بسجله وإعداداته الخاصة.</li>
+<li><strong>تحديث:</strong> يعيد قراءة البيانات الحالية فورًا.</li>
+<li><strong>الإعدادات:</strong> ينقلك بين لوحة المعلومات والتكوين القابل
+للتحرير.</li>
+</ul>
+<h3 id="summary-cards">بطاقات الملخص</h3>
+<p>تعرض البطاقات:</p>
+<ul>
+<li>الكتابة اليوم.</li>
+<li>الكتابة خلال آخر 24 ساعة.</li>
+<li>الكتابة خلال آخر سبعة أيام.</li>
+<li>الوقت المتوقع لبلوغ تصنيف TBW المكوَّن بمعدل الكتابة الأخير.</li>
+</ul>
+<h3 id="ssd-endurance-panel">لوحة قدرة تحمل SSD</h3>
+<p>تعرض هذه اللوحة:</p>
+<ul>
+<li>تصنيف TBW أو نطاق التصنيف المكوَّن.</li>
+<li>العمر المستهلك من محرك الأقراص.</li>
+<li>إجمالي وحدات البايت المكتوبة/المقروءة طوال العمر عندما يتيحها محرك
+الأقراص.</li>
+<li>الوقت حتى بلوغ تصنيف TBW.</li>
+<li>متوسط الكتابة الأخير في الساعة واليوم والأسبوع.</li>
+</ul>
+<h3 id="trend-chart">مخطط الاتجاه</h3>
+<p>يمكن أن يعرض خط <strong>إجمالي المكتوب بمرور الوقت</strong>:</p>
+<ul>
+<li><strong>ساعة:</strong> الساعة الأخيرة.</li>
+<li><strong>24 ساعة:</strong> اليوم الأخير.</li>
+<li><strong>7 أيام:</strong> الأسبوع الأخير.</li>
+<li><strong>30 يومًا:</strong> الشهر الأخير.</li>
+<li><strong>مخصص:</strong> تاريخا البدء والانتهاء اللذان تختارهما. تاريخ
+الانتهاء مشمول؛ واختيار اليوم ينتهي عند الوقت الحالي.</li>
+</ul>
+<p>تُبلغ البطاقة عن الزيادة المطلقة خلال النطاق وعن متوسط المعدل في
+الساعة أو اليوم أو الأسبوع. يختار المخطط تلقائيًا نقاطًا بمقياس الدقيقة أو
+الساعة أو اليوم حتى تبقى النطاقات الطويلة سهلة القراءة. أشر إلى المخطط
+واستخدم عجلة الماوس أو إيماءة التمرير بلوحة اللمس للتنقل بين فترات زمنية
+أقصر أو أطول. ويدعم الرسم البياني للنشاط المباشر الإيماءة نفسها ضمن فترة
+الاحتفاظ المكوَّنة له. مرّر المؤشر فوق رأس على الخط لمعرفة طابعه الزمني
+المحلي الدقيق وقيمته الرقمية. وتوفر الأعمدة وأجزاء المخطط الدائري المجوّف
+السلوك نفسه لتلميح القيمة الدقيقة.</p>
+<p>عندما يُبلغ القرص عن إجمالي وحدات البايت المكتوبة طوال العمر عبر
+SMART/NVMe، ترتكز النهاية الحالية للخط على قيمة محرك الأقراص هذه. وتُعاد
+بناء القيم السابقة بطرح عمليات الكتابة الفعلية التي سجّلها المُجمِّع. وإذا
+لم تتوفر عمليات الكتابة طوال العمر، فإن الخط يمثل إجمالي الكتابة الفعلية
+التراكمي المسجل منذ بدء المراقبة. والفترة التي كانت فيها الخدمة أو
+الكمبيوتر متوقفين غير معروفة؛ ولا يختلق المخطط عمليات كتابة ولا يوزعها
+على تلك الفجوة.</p>
+<h3 id="throughput">معدل النقل</h3>
+<p>تعرض بطاقة معدل النقل المتوسط والوسيط ومعدل الدقيقة الأكثر نشاطًا
+بوحدة MB/s لمدة ساعة واحدة أو 24 ساعة أو 7 أيام أو 30 يومًا.</p>
+<p>لا يستخدم المتوسط والوسيط إلا الدقائق التي كان فيها المُجمِّع يراقب
+فعليًا ويقرأ عدادات كل قرص محدد. تُحسب الدقيقة المراقَبة التي لا يوجد فيها
+نشاط للقرص صفرًا؛ أما الدقيقة الفائتة بسبب توقف الخدمة أو الكمبيوتر، أو
+لتعذّر قراءة عدادات أحد الأقراص المحددة، فلا تُحسب. تعرض البطاقة تغطية
+المراقبة للفترة المحددة. وعندما تبلغ التغطية عتبة التغطية العالية
+المكوَّنة، تعرض أيضًا متوسطًا بحسب الوقت التقويمي. وتحت تلك العتبة، يُحجب
+المتوسط التقويمي بدلاً من اعتبار الوقت المفقود وقت خمول.</p>
+<h3 id="chart-appearance-and-collapsible-panels">مظهر المخططات واللوحات
+القابلة للطي</h3>
+<p>انقر بزر الماوس الأيمن على أحد الرسوم البيانية في لوحة المعلومات
+واختر <strong>تكوين المخطط</strong> لتحرير ألوان السلاسل الظاهرة. يتيح
+الرسم البياني المباشر لونًا للقراءة ولونًا للكتابة لكل قرص محدد؛ وتتيح
+المقاييس المجمّعة لونها الخاص. أدخل لونًا سداسيًا عشريًا من ستة أرقام أو
+استخدم منتقي الألوان في Windows. تُخزَّن هذه التخصيصات لمستخدم Windows
+الحالي.</p>
+<p>تحتوي كل بطاقة رئيسية في لوحة المعلومات والإعدادات على سهم صغير في
+زاويتها العلوية. يؤدي طي البطاقة إلى إبقاء عنوانها ظاهرًا وتذكُّر حالتها
+لمستخدم Windows الحالي.</p>
+<h3 id="processes-and-alert-center">العمليات ومركز التنبيهات</h3>
+<ul>
+<li><strong>أعلى طلبات الكتابة من التطبيقات</strong> يرتب عمليات الكتابة
+المنطقية على مستوى العمليات للنطاق الزمني المحدد.</li>
+<li><strong>مركز التنبيهات</strong> يعرض التنبيهات التي لم يتم تجاهلها
+من الساعة الأخيرة.</li>
+<li><strong>البحث في التنبيهات</strong> يصفّي صفوف مركز التنبيهات الظاهرة
+حسب العنوان أو الرسالة؛ ولا تميّز المطابقة بين الأحرف الكبيرة
+والصغيرة.</li>
+<li><strong>كل التنبيهات</strong> يفتح سجل التنبيهات المحتفظ به كاملاً،
+بما في ذلك السجلات التي تم تجاهلها.</li>
+</ul>
+<h3 id="tray-behavior">سلوك علبة النظام</h3>
+<p>يؤدي إغلاق لوحة المعلومات إلى إخفائها؛ ويستمر الجمع. استخدم أيقونة
+علبة النظام لإعادة فتحها. تتضمن قائمة علبة النظام:</p>
+<ul>
+<li>فتح لوحة المعلومات.</li>
+<li>فتح مجلد البيانات.</li>
+<li>خروج.</li>
+</ul>
+<p>لا يؤدي الخروج من تطبيق علبة النظام إلى إيقاف خدمة Windows.</p>
+<hr />
+<h2 id="ssd-endurance-and-drive-life-used">قدرة تحمل SSD والعمر المستهلك
+من محرك الأقراص</h2>
+<h3 id="rated-tbw">تصنيف TBW</h3>
+<p>يعني TBW <strong>عدد التيرابايت المكتوبة</strong> (terabytes
+written)، وهو تصنيف قدرة تحمل الكتابة الذي تحدده الشركة المصنّعة. كوّن
+تصنيفًا لكل SSD كلما أمكن. وعندما يكون التصنيف غير معروف، تستخدم لوحة
+المعلومات تقديرًا متحفظًا <strong>من 150 إلى 600 TBW</strong> وتشير إليه
+بوضوح.</p>
+<p>يمكن أن يكون التصنيف:</p>
+<ul>
+<li>قيمة واحدة، مثل <code>600 TBW</code>.</li>
+<li>نطاقًا بحد أدنى/أعلى عندما يكون الطراز أو السعة الدقيقة غير
+مؤكدين.</li>
+</ul>
+<p>توفر الإعدادات اختيارًا صريحًا بين <strong>تصنيف واحد</strong>
+و<strong>نطاق تصنيف</strong>. يتطلب وضع النطاق حدًا أقصى أكبر من الحد
+الأدنى. وتُعرض النطاقات في لوحة المعلومات دائمًا من الأدنى إلى الأعلى، على
+سبيل المثال <code>Drive Life Used: 3% to 10%</code>.</p>
+<h3 id="drive-life-used-precision">دقة العمر المستهلك من محرك
+الأقراص</h3>
+<p>عندما تتوفر كل من بيانات الكتابة طوال العمر وتصنيف TBW، يُحسب العمر
+المستهلك من محرك الأقراص على النحو التالي:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">العمر المستهلك من محرك الأقراص</mtext><mo>=</mo><mfrac><mtext mathvariant="normal">إجمالي وحدات البايت المكتوبة طوال العمر</mtext><mtext mathvariant="normal">تصنيف TBW بوحدات البايت</mtext></mfrac><mo>×</mo><mn>100</mn></mrow><annotation encoding="application/x-tex">
+\text{العمر المستهلك من محرك الأقراص} = \frac{\text{إجمالي وحدات البايت المكتوبة طوال العمر}}{\text{تصنيف TBW بوحدات البايت}} \times 100
+</annotation></semantics></math></p>
+<p>تعرض لوحة المعلومات ما يصل إلى منزلتين عشريتين. على سبيل المثال، قد
+تعرض <code>~10.38%</code>.</p>
+<p>تتيح كثير من محركات الأقراص حقل اهتراء SMART الأصلي الخاص بها كعدد
+صحيح فقط. وعندما يكون تصنيف TBW لمحرك الأقراص هذا مكوَّنًا، يكون الحساب
+الدقيق لعمليات الكتابة طوال العمر/TBW هو القيمة الرئيسية، وتُعرض قيمة
+SMART بالنسبة المئوية الصحيحة كسياق داعم. وعندما يكون التصنيف مجرد
+النطاق الافتراضي المفترض، يصبح اهتراء SMART الخاص بمحرك الأقراص هو
+القيمة الرئيسية بدلاً من ذلك، وتُعرض حصة النطاق المفترض كسياق، لأن التصنيف
+العام ليس دليلاً على حالة محرك الأقراص هذا. وإذا لم تتوفر عمليات الكتابة
+طوال العمر، تستخدم لوحة المعلومات قيمة اهتراء SMART بالنسبة المئوية
+الصحيحة لمحرك الأقراص؛ وإذا لم يتوفر اهتراء SMART، فإنها تستخدم عمليات
+الكتابة طوال العمر مقابل التصنيف الساري أيًّا كان.</p>
+<h3 id="projection-caveats">تحفظات التوقعات</h3>
+<p>تستخدم قيمة السنوات المتوقعة حتى بلوغ TBW متوسط الكتابة الأخير لكل
+وقت مراقبة، ولا تُعرض إلا عندما تبلغ تغطية المراقبة الأخيرة عتبة التغطية
+العالية المكوَّنة. ويمنع ذلك توقف الخدمة لفترة طويلة من جعل عمر محرك
+الأقراص يبدو أطول بشكل مصطنع. وهي ليست تنبؤًا بالأعطال ولا حسابًا للضمان.
+وقد تؤدي التغيرات في حجم العمل إلى تغيير التوقع بشكل جوهري.</p>
+<p>لا تحسب تغطية محرك الأقراص إلا الدقائق التي قُرئت فيها عدادات الأداء
+الخاصة بمحرك الأقراص هذا. وإذا توقف Windows عن إرجاع قراءات لمحرك أقراص
+واحد بينما يستمر المُجمِّع في العمل، فإن تلك الدقائق تُعتبر مفقودة لمحرك
+الأقراص هذا وليست وقت خمول: فهي تخفض تغطيته، ويُحسب معدل الكتابة الخاص به
+من الدقائق التي قيس فيها. ويظل لمحرك الأقراص المتصل والخامل تغطية كاملة،
+لأن عداداته تُرجع قراءات صفرية صالحة. أما محرك الأقراص المفصول فلا يُتوقع
+قراءته، لذا لا يخفض غيابه التغطية. وعندما يبقى محرك الأقراص دون قياس
+لمدة دقيقتين متتاليتين، تسجّل الخدمة تحذيرًا يحدد محرك الأقراص وخطأ
+العداد، وتحذيرًا آخر عند استئناف قراءاته.</p>
+<p>بمجرد توفر سجل كافٍ لـ <strong>نافذة تغطية قدرة التحمل</strong>
+المكوَّنة، تصبح التغطية الأخيرة قيمة متحركة على مدى ذلك العدد من الأيام (7
+افتراضيًا، ويمكن تكوينها من 1 إلى 365). وكل دقيقة مراقبة جديدة تُخرج أيضًا
+الدقيقة التي سبقتها بنافذة تغطية واحدة بالضبط. لذا قد تبقى التغطية دون
+تغيير أثناء نشاط المراقبة عندما تحل دقيقة مراقبة محل دقيقة مراقبة أخرى؛
+وترتفع عندما تخرج دقيقة مفقودة قديمة من النافذة. تعرض لوحة المعلومات كلاً
+من النسبة المئوية وأعداد الدقائق المراقَبة/المطلوبة حتى يكون هذا السلوك
+واضحًا.</p>
+<h3 id="endurance-alerts">تنبيهات قدرة التحمل</h3>
+<p>ينطبق ملف التعريف الافتراضي على كل SSD، ويتضمن ثلاثة شروط يُمكَّن كل
+منها بشكل مستقل:</p>
+<ul>
+<li><strong>الوقت المتوقع لبلوغ حد قدرة التحمل</strong> ينخفض إلى أقل من
+<strong>سنة واحدة</strong>.</li>
+<li><strong>قدرة التحمل المتبقية التي يُبلغ عنها SMART</strong> تنخفض إلى
+<strong>20% أو أقل</strong>. ولا يستخدم هذا إلا قيمة اهتراء SMART/NVMe
+الخاصة بمحرك الأقراص.</li>
+<li><strong>عمليات الكتابة طوال العمر تبلغ 80% من تصنيف TBW</strong>
+(النطاق المقبول 1-1000%). ومع نطاق تصنيف مكوَّن، تُقاس النسبة مقابل الحد
+الأدنى. والإعدادات المحفوظة بإصدار سابق للإصدار 1.4.18، عندما كان شرط
+النسبة المتبقية يغطي أيضًا استهلاك TBW، ترث ذلك الاختيار: لا يُمكَّن الشرط
+إلا إذا كان شرط النسبة المتبقية ممكّنًا، عند <code>100 - remaining%</code>
+(على سبيل المثال، تصبح نسبة 5% متبقية 95% من TBW).</li>
+</ul>
+<p>يستخدم كل شرط أدق دليل متاح:</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>الشرط</th>
+<th>المصدر، حسب ترتيب الأفضلية</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>قدرة التحمل المتبقية التي يُبلغ عنها SMART</td>
+<td>اهتراء SMART لمحرك الأقراص فقط. ولا تُطلق محركات الأقراص التي لا تُبلغ
+عن الاهتراء هذا الشرط أبدًا.</td>
+</tr>
+<tr>
+<td>عمليات الكتابة طوال العمر مقابل TBW</td>
+<td>التصنيف المكوَّن لمحرك الأقراص هذا. ولا يُستخدم النطاق الافتراضي
+المفترض إلا عندما لا يُبلغ محرك الأقراص عن اهتراء SMART.</td>
+</tr>
+<tr>
+<td>الوقت المتوقع لبلوغ حد قدرة التحمل</td>
+<td>التصنيف المكوَّن لمحرك الأقراص هذا؛ وإلا فاهتراء SMART بنسبة 100%،
+مستقرأً من معدل اهتراء محرك الأقراص؛ وإلا فالنطاق الافتراضي المفترض.</td>
+</tr>
+</tbody>
+</table>
+<p>تواصل محركات NVMe حساب الاهتراء بعد 100% بمجرد تجاوز قدرة التحمل
+المصنّفة لها (حتى 255%)، و يتم الاحتفاظ بتلك القيم: فمحرك الأقراص الذي
+يُبلغ عن استهلاك 115% تكون النسبة المتبقية له 0%.</p>
+<p>يقسم استقراء SMART عمليات الكتابة طوال العمر على الاهتراء المُبلَغ عنه.
+ولأن محركات الأقراص تُبلغ عن نسب مئوية صحيحة، يُعرض التوقع كنطاق بين
+استهلاك <code>w%</code> و<code>w+1%</code>، وتُقارن النهاية الأقصر
+بالعتبة.</p>
+<p>يحدد كل إشعار القياس الذي أطلقه، ويوضح ما إذا كان تصنيف TBW مكوَّنًا أم
+مفترضًا، ويتضمن اهتراء SMART لمحرك الأقراص عند الإبلاغ عنه، ويوضع مباشرةً
+بعد السبب الأول حتى يبقى ظاهرًا عندما يختصر Windows إشعارًا طويلاً. ولا
+يؤدي إلى نصيحة التخطيط للاستبدال إلا اهتراء SMART، وهو قياس محرك الأقراص
+الخاص لاهترائه. فتصنيف TBW المكوَّن هو ميزانية كتابة وليس نقطة نهاية
+العمر، لذا تنصح الإشعارات المستندة إلى TBW بالنسخ الاحتياطي ومراقبة صحة
+SMART بدلاً من ذلك. وعندما يكون الدليل الوحيد تصنيف TBW مفترضًا، يقترح
+الإشعار تعيين تصنيف TBW لمحرك الأقراص (أو استخدام <strong>البحث عن تصنيف
+TBW</strong>).</p>
+<p>عندما تكون عمليات الكتابة طوال العمر قد تجاوزت بالفعل هدف TBW، يذكر
+الإشعار ولوحة المعلومات ذلك (“تم البلوغ”، أو “تم بلوغ الحد الأدنى” في
+حالة النطاق) بدلاً من توقع الوقت المتبقي. فالتجاوز حقيقة معروفة، لذا يُبلَغ
+عنه حتى قبل توفر تغطية مراقبة كافية لتوقع معدل الكتابة؛ وبالمثل، عندما
+لا يكون هناك تصنيف TBW مكوَّن لمحرك الأقراص، فإن محرك الأقراص الذي يبلغ
+اهتراء SMART لديه 100% أو أكثر يُطلق شرط الوقت المتوقع دون الحاجة إلى
+عداد لعمليات الكتابة طوال العمر. وبلوغ تصنيف TBW لا يعني نهاية العمر؛
+راجع اهتراء SMART لمعرفة قياس محرك الأقراص نفسه. ومحرك الأقراص المراقَب
+بالكامل الذي لم يكتب شيئًا مؤخرًا ليس لديه معدل كتابة لتوقعه، وتذكر ذلك
+لوحة المعلومات وسطر الأوامر والإشعارات بدلاً من طلب مزيد من تغطية
+المراقبة. وإذا كان تصنيف TBW الفعلي 0 (على سبيل المثال عند تعيين
+<code>defaultSsdTbw</code> على 0 دون تصنيف لكل محرك أقراص)، لا تُعرض نسب
+TBW والوقت حتى TBW، ولا يمكن أن تُطلق التنبيهات إلا الشروط المستندة إلى
+SMART.</p>
+<p>تقبل قيمة الوقت <strong>أيام</strong> أو <strong>أشهر</strong> أو
+<strong>سنوات</strong>. حدد <strong>كل الأقراص</strong> قبل فتح
+الإعدادات لتحرير ملف التعريف الافتراضي. حدد قرصًا واحدًا ومكّن
+<strong>تجاوز الإعدادات الافتراضية لهذا القرص</strong> لتحديد شروط
+مختلفة لمحرك الأقراص هذا فقط. وتؤدي إزالة التجاوز فورًا إلى إعادته إلى
+ملف التعريف العام.</p>
+<p>تطرح التوقعات المستندة إلى TBW عمليات الكتابة طوال العمر عندما يتيحها
+محرك الأقراص، وإلا فعمليات الكتابة المرصودة منذ بدء المراقبة. وعندئذ
+تكون عمليات الكتابة التي تمت قبل بدء المراقبة غير معروفة، لذا تذكر لوحة
+المعلومات والأمر <code>dam endurance</code> والإشعار جميعًا أن التوقع قد
+يكون متفائلاً. ولا تُقيَّم التوقعات إلا مع تغطية مراقبة كافية. ويؤدي تجاوز
+أحد الشروط إلى إنشاء صف في مركز التنبيهات وإشعار أصلي من Windows. ويوفر
+كلاهما خيارات التأجيل نفسها: 5 دقائق، و30 دقيقة، وساعة واحدة، ويوم واحد،
+وأسبوع واحد. ويقتصر هذا التأجيل على قاعدة قدرة التحمل لذلك القرص؛ وتستمر
+الأقراص الأخرى وفئات التنبيهات الأخرى بشكل طبيعي.</p>
+<hr />
+<h2 id="rated-tbw-lookup">البحث عن تصنيف TBW</h2>
+<h3 id="guided-setup">الإعداد الموجَّه</h3>
+<p>إذا لم يكن هناك مفتاح Serper مكوَّن، يعرض بدء تشغيل علبة النظام العادي
+إعدادًا اختياريًا للبحث عبر الإنترنت:</p>
+<ul>
+<li><strong>تكوين:</strong> يفتح خطوة إعداد Serper.</li>
+<li><strong>ليس الآن:</strong> يغلق المطالبة؛ وتعود في بدء التشغيل
+التالي.</li>
+<li><strong>عدم إظهار هذا مرة أخرى:</strong> يمنع ظهور المطالبة عند بدء
+التشغيل.</li>
+</ul>
+<p>يمكنك إعادة فتح الإعداد الموجَّه من الإعدادات في أي وقت.</p>
+<h3 id="choose-an-analysis-method">اختيار طريقة التحليل</h3>
+<p>توفر الإعدادات خيارين مختلفين:</p>
+<ul>
+<li><strong>التحقق باستخدام Foundry Local:</strong> يستخدم نموذجًا على
+الجهاز لاستخراج الادعاءات، ثم يتحقق من صحة كل ادعاء مقابل أدلة
+المصدر.</li>
+<li><strong>تحليل الأدلة باستخدام Serper فقط:</strong> وضع مخفَّض لا يثبّت
+Foundry ولا يبدؤه أبدًا. ويقبل بشكل حتمي فقط قيم TBW المرتبطة صراحةً بسعة
+الطراز المطلوب في عناوين/مقتطفات Serper.</li>
+</ul>
+<p>يتطلب كلا الوضعين إجراءً صريحًا <strong>تطبيق القيمة</strong> أو
+<strong>تطبيق النطاق</strong> قبل تغيير تصنيف محرك الأقراص. وعندما تختلف
+عدة قيم مدعومة بمصادر، يحافظ تطبيق النطاق الكامل على حالة عدم اليقين
+هذه.</p>
+<h3 id="install-foundry-local-in-app">تثبيت Foundry Local من داخل
+التطبيق</h3>
+<p>عندما تُبلغ نافذة البحث أن Foundry Local غير موجود، حدد <strong>تثبيت
+Foundry Local</strong>. ثم يقوم التطبيق بما يلي:</p>
+<ol type="1">
+<li>يستخدم Windows Package Manager لتثبيت الحزمة الرسمية
+<code>Microsoft.FoundryLocal</code> بالضبط من المصدر
+<code>winget</code>.</li>
+<li>يتحقق من التثبيت باستخدام <code>foundry --version</code>.</li>
+<li>يبحث عن نموذج متوافق على الجهاز.</li>
+<li>يعرض تنزيل النموذج بشكل منفصل عندما يظل مطلوبًا، ثم يستأنف
+البحث.</li>
+</ol>
+<p>لا يبدأ التثبيت إلا بعد تحديد الزر. تُقبل اتفاقيات الحزمة والمصدر
+لعملية التثبيت المطلوبة هذه، وقد يطلب Windows الموافقة. وإذا كان
+<code>winget</code> غير متاح، فثبّت <strong>مثبّت التطبيق</strong> (App
+Installer) أو حدّثه من Microsoft Store وحاول مرة أخرى. وتتضمن المتطلبات
+الأساسية الحالية لـ Foundry Local من Microsoft نظام Windows 11 الإصدار
+24H2 أو أحدث وجهاز GPU يدعم DirectX 12؛ وتتلقى الأنظمة غير المدعومة خطأ
+مدير الحزم في النافذة.</p>
+<h3 id="privacy-and-data-flow">الخصوصية وتدفق البيانات</h3>
+<p>يستخدم البحث عبر Foundry مرحلتين:</p>
+<ol type="1">
+<li><strong>بحث Serper في الويب:</strong> يرسل طراز محرك الأقراص وعبارات
+البحث إلى Serper.</li>
+<li><strong>التحقق باستخدام Foundry Local:</strong> يحلل الأدلة المُرجعة
+محليًا على الكمبيوتر.</li>
+</ol>
+<p>يرفض التطبيق القيم المرشحة التي لا يدعمها نص المصدر صراحةً أو التي لا
+تطابق سعة محرك الأقراص المطلوبة.</p>
+<p>يُجري وضع Serper فقط بحث الويب نفسه، لكنه يستبدل المرحلة 2 بتحليل
+حتمي. ويُشار إليه بوضوح على أنه وضع مخفَّض، ولا يدّعي التحقق بالذكاء
+الاصطناعي المحلي.</p>
+<h3 id="api-key-storage">تخزين مفاتيح API</h3>
+<p>تُخزَّن مفاتيح Google وSerper API لكل مستخدم في Windows في:</p>
+<p><code>%LOCALAPPDATA%\DiskActivityMonitor\ai-secrets.json</code></p>
+<p>تُشفَّر المفاتيح باستخدام DPAPI في Windows بنطاق
+<code>CurrentUser</code>. ولا يمكن لحساب Windows آخر فك تشفير مفتاح مشفَّر
+لحساب مختلف. وتُرحَّل حقول المفاتيح القديمة بنص عادي إلى حقول محمية عند
+تحميلها.</p>
+<p>تُدعم أيضًا البدائل عبر متغيرات البيئة:</p>
+<ul>
+<li><code>SERPER_API_KEY</code></li>
+<li><code>GOOGLE_API_KEY</code></li>
+<li><code>GOOGLE_CSE_ID</code></li>
+</ul>
+<p>Serper هو المزوّد الافتراضي والموصى به للمستخدمين الجدد. ويظل Google
+Custom Search متاحًا فقط للعملاء الحاليين/القدامى.</p>
+<h3 id="run-a-lookup">إجراء بحث</h3>
+<ol type="1">
+<li>حدد SSD.</li>
+<li>انقر بزر الماوس الأيمن على شارة <strong>تصنيف/تقدير
+TBW</strong>.</li>
+<li>اختر <strong>البحث عن تصنيف TBW</strong>.</li>
+<li>راجع المصادر، ومدى اتفاق المصادر، والقيم المرشحة.</li>
+<li>حدد <strong>تطبيق القيمة</strong> لقيمة واحدة أو <strong>تطبيق
+النطاق</strong> للاحتفاظ بالقيم المدعومة المتعارضة.</li>
+</ol>
+<p>لن يتغير شيء حتى تُطبَّق إحدى القيم المرشحة صراحةً.</p>
+<hr />
+<h2 id="alerts-dismissal-and-snoozing">التنبيهات والتجاهل والتأجيل</h2>
+<h3 id="alert-types">أنواع التنبيهات</h3>
+<p>يمكن للمُجمِّع إصدار تنبيهات عن:</p>
+<ul>
+<li>كتابة SSD مرتفعة خلال ساعة واحدة.</li>
+<li>كتابة SSD مرتفعة أو حرجة خلال 24 ساعة.</li>
+<li>كتابة مرتفعة على مستوى العمليات خلال ساعة واحدة.</li>
+<li>كتابة مجمّعة مرتفعة من العمليات.</li>
+<li>قدرة التحمل المتبقية التي يُبلغ عنها SMART، أو بلوغ عمليات الكتابة
+طوال العمر نسبة من تصنيف TBW، أو انخفاض الوقت المتوقع لبلوغ حد قدرة
+التحمل إلى أقل من العتبات المكوَّنة.</li>
+<li>أخطاء وحدة التحكم المتكررة من حدث Disk رقم 11 في Windows.</li>
+</ul>
+<p>تمنع فترة التهدئة القاعدة نفسها والنطاق نفسه من إنشاء تنبيهات
+باستمرار.</p>
+<h3 id="alert-center">مركز التنبيهات</h3>
+<p>يعرض مركز التنبيهات الرئيسي صفًا مجمّعًا واحدًا لكل قاعدة للتكرارات التي
+لم يتم تجاهلها في الساعة الأخيرة. وتُلخَّص التكرارات بعدد.</p>
+<h3 id="dismiss-an-alert">تجاهل تنبيه</h3>
+<p>استخدم أيًّا مما يلي:</p>
+<ul>
+<li>الزر <strong>x</strong> في الصف.</li>
+<li>انقر بزر الماوس الأيمن واختر <strong>تجاهل من مركز
+التنبيهات</strong>.</li>
+</ul>
+<p>لأن الصف قد يمثل عدة تكرارات، فإن تجاهل الصف يتجاهل كل تكرار يمثله
+ذلك الصف. ويستمر التجاهل بعد إعادة التشغيل.</p>
+<p>لا يؤدي التجاهل إلى <strong>تعطيل</strong> قاعدة التنبيه. فقد يظهر
+تكرار مستقبلي مرة أخرى.</p>
+<h3 id="view-or-restore-dismissed-alerts">عرض التنبيهات التي تم تجاهلها
+أو استعادتها</h3>
+<ol type="1">
+<li>حدد <strong>كل التنبيهات</strong> في أعلى مركز التنبيهات.</li>
+<li>ابحث عن سجل يحمل العلامة <strong>تم التجاهل</strong>.</li>
+<li>حدد <strong>استعادة</strong> لجعل هذا التكرار مؤهلاً للظهور في مركز
+التنبيهات الرئيسي مرة أخرى (إذا كان لا يزال ضمن نافذة الساعة
+الواحدة).</li>
+</ol>
+<p>تبقى السجلات التي تم تجاهلها مخزنة حتى يزيلها التنظيف العادي وفق مدة
+الاحتفاظ.</p>
+<h3 id="snooze-versus-dismiss">التأجيل مقابل التجاهل</h3>
+<ul>
+<li><strong>تجاهل</strong> يخفي تكرارات التنبيهات المسجلة.</li>
+<li><strong>تأجيل العملية</strong> يمنع التنبيهات الجديدة لعملية واحدة
+حتى وقت تختاره. وتفحص التنبيهات لكل عملية أكثر ثلاث عمليات كتابة في
+الساعة الأخيرة غير المؤجلة، لذا لا تُخفي العملية المؤجلة أبدًا عملية أخرى
+تتجاوز العتبة.</li>
+<li><strong>تأجيل تحذير قدرة التحمل</strong> يمنع قاعدة قدرة التحمل لذلك
+القرص فقط حتى الوقت المختار.</li>
+<li><strong>تأجيل كل التنبيهات</strong> يوقف تقييم كل التنبيهات الجديدة
+حتى وقت تختاره.</li>
+</ul>
+<p>استخدم التجاهل عندما تكون قد راجعت إشعارًا. واستخدم التأجيل عندما
+تتوقع حجم عمل معروفًا ولا تريد تنبيهات جديدة مؤقتًا.</p>
+<h3 id="tray-icon">أيقونة علبة النظام</h3>
+<p>تعكس أيقونة علبة النظام أسوأ تنبيه لم يتم تجاهله في نافذة الساعة
+الأخيرة:</p>
+<ul>
+<li>الأخضر: لا يوجد تنبيه تحذيري/حرج ظاهر.</li>
+<li>الكهرماني: تحذير.</li>
+<li>الأحمر: حالة حرجة.</li>
+</ul>
+<p>يعرض تمرير المؤشر فوق الأيقونة مقدار ما كُتب اليوم على محرك أقراص
+واحد. اختر محرك الأقراص هذا في <strong>الإعدادات -&gt; تنبيهات نشاط
+الكتابة -&gt; محرك الأقراص المعروض في تلميح أيقونة علبة النظام</strong>.
+يختار <strong>تلقائي</strong> محرك SSD الذي يحتوي على Windows؛ وإن لم
+يوجد، فأول SSD متصل؛ وإن لم يوجد أي SSD، فمحرك الأقراص الذي يحتوي على
+Windows. وإذا لم يكن محرك الأقراص المختار متصلاً، يُستخدم “تلقائي” حتى
+يعود. ولا يمكن التعرف على محرك الأقراص الذي لا يُبلغ عن رقم تسلسلي ولا عن
+معرّف فريد بعد فصله، لذا اختره مرة أخرى بعد إعادة توصيله. وإذا أُعيد تعيين
+قاعدة بيانات المراقبة واتضح أن محرك الأقراص المسجل وفق اختيارك هو محرك
+أقراص مختلف، يعود التلميح إلى “تلقائي”.</p>
+<p>تأتي تسمية SSD/HDD من نوع الوسائط الذي يُبلغ عنه Windows. وغالبًا لا
+تُبلغ محركات الأقراص الأقدم عن نوع الوسائط؛ فيستخدم برنامج المراقبة عندئذ
+معدل دوران محرك الأقراص، ثم يسأل محرك الأقراص عما إذا كانت لديه عقوبة
+بحث (seek penalty) (وهي موجودة في الأقراص الدوّارة فقط). ودون إجابة،
+يُعتبر محرك الأقراص الذي يصفه Windows بأنه دوّار بسرعة غير معروفة HDD،
+ويُعتبر محرك NVMe من نوع SSD. وإلا يُعرض محرك الأقراص على أنه
+<strong>وسائط غير معروفة</strong> بدلاً من تخمين أنه SSD. وكما هي الحال
+مع الأقراص الثابتة، لا تحصل محركات الأقراص ذات الوسائط غير المعروفة على
+تنبيهات حجم الكتابة أو قدرة التحمل الخاصة بـ SSD، حتى عند حفظ إعداد
+تنبيه لها.</p>
+<hr />
+<h2 id="live-smart-scan">فحص SMART المباشر</h2>
+<p>تحتوي تنبيهات أخطاء وحدة التحكم على إجراء في القائمة السياقية باسم
+<strong>تشغيل فحص SMART المباشر</strong>.</p>
+<p>الفحص للقراءة فقط. ويجمع الأدلة المتاحة من:</p>
+<ul>
+<li>حالة الصحة والحالة التشغيلية والتفاصيل التشغيلية في
+<code>MSFT_PhysicalDisk</code>.</li>
+<li>عدادات الأخطاء في <code>MSFT_StorageReliabilityCounter</code> والحد
+الأقصى المصنَّف لدرجة حرارة التشغيل لمحرك الأقراص. ولا يُرجع Windows هذه
+القيم إلا لعملية تعمل بصلاحيات مرتفعة، لذا تتخطاها لوحة المعلومات التي
+تعمل دون صلاحيات مرتفعة.</li>
+<li>هوية/حالة <code>Win32_DiskDrive</code>.</li>
+<li>صفحة سجل NVMe SMART/Health المباشرة <code>0x02</code> عند
+توفرها.</li>
+<li>عدد أخطاء وحدة التحكم الذي يمثله التنبيه.</li>
+</ul>
+<p>تُعرض القيم التي يُبلغ عنها Windows وبيانات SMART المباشرة بشكل منفصل،
+وتحمل كل منها تسمية مصدرها، حتى تتمكن من معرفة متى تختلف؛ ويُعرض الصفر
+المقيس من محرك الأقراص على أنه صفر. والقيمة التي لم يُبلغ عنها أي مصدر
+تُعرض على أنها <strong>لم يُبلَغ عنه</strong> بدلاً من افتراض أنها سليمة،
+والقرص الذي لا يستطيع أي مصدر تحديد موقعه يُبلَغ عنه على أنه غير متاح.
+وتُطابَق صحة Windows مع القرص من خلال رقم القرص المحلي، وتُعرض على أنها
+<strong>لم يُبلَغ عنه</strong> إذا كانت تلك المطابقة غامضة. ويتوقف كل
+استعلام في Windows عن انتظار النتائج بعد 10 ثوانٍ.</p>
+<p>يُفك ترميز التحذير الحرج لـ NVMe إلى علاماته. والتحذير الذي يُبلغ فقط
+عن درجة حرارة خارج عتبة محرك الأقراص (مرتفعة جدًا أو منخفضة جدًا) يُصنَّف على
+أنه يستدعي الانتباه، لأن محرك الأقراص يتعافى بمجرد عودة درجة حرارته إلى
+النطاق المصنَّف له؛ وأي علامة أخرى تُصنَّف على أنها حرجة. وتُصنَّف الحالات
+التشغيلية في Windows مثل الوسائط المعطلة، وخطأ الإدخال/الإخراج، وخطأ
+أجهزة الجهاز، وغير قابل للاستخدام على أنها حرجة.</p>
+<p>تشمل درجات النتيجة المحتملة: سليم، ويستدعي الانتباه، وحرج، ومحدود،
+وغير متاح.</p>
+<h3 id="usb-raid-and-virtual-disk-limitations">قيود USB وRAID والأقراص
+الظاهرية</h3>
+<p>لا تمرّر كثير من جسور USB، ووحدات تحكم RAID، والأقراص الظاهرية، وبعض
+برامج تشغيل التخزين أوامر SMART. وتعني <strong>محدود</strong> أنه تعذّرت
+قراءة البيانات؛ ولا تثبت أن القرص أو الاتصال سليم.</p>
+<p>بالنسبة لأخطاء وحدة التحكم المتكررة:</p>
+<ol type="1">
+<li>انسخ بياناتك المهمة احتياطيًا.</li>
+<li>جرّب كبلاً ومنفذًا مختلفين.</li>
+<li>تجنّب الموزعات غير المزودة بالطاقة.</li>
+<li>افحص طاقة الحاوية وتبريدها.</li>
+<li>قارن السلوك عبر اتصال SATA/NVMe مباشر عندما يكون ذلك ممكنًا.</li>
+<li>افحص أحداث System في Windows بحثًا عن تكرار المشكلة.</li>
+</ol>
+<hr />
+<h2 id="top-application-write-requests">أعلى طلبات الكتابة من
+التطبيقات</h2>
+<p>يجيب جدول العمليات عن سؤال أي البرامج تطلب كتابة الملفات. ولا يُسند كل
+عملية كتابة فعلية على القرص إلى عملية.</p>
+<p>تتراوح الفترات القابلة للتحديد من الدقيقة الأخيرة حتى العام الماضي.
+وتتضمن إدخالات <code>svchost</code> أسماء الخدمات المستضافة عندما يتيحها
+Windows.</p>
+<p>للحصول على إسناد دقيق عبر ETW، شغّل المُجمِّع كخدمة LocalSystem المثبتة
+أو شغّل الجمع للتطوير بصلاحيات مرتفعة. وإذا فشل بدء ETW، يسجّل المُجمِّع
+تحذيرًا ويستخدم عدادات الإدخال/الإخراج التراكمية للعمليات في Win32، والتي
+تشمل أيضًا إدخال/إخراج الأنابيب/الأجهزة، ولذلك تبالغ في حساب النشاط
+المتعلق بالقرص.</p>
+<p>إذا توقفت جلسة ETW قيد التشغيل من تلقاء نفسها، يلاحظ المُجمِّع ذلك عند
+العينة التالية، ويسجّل خطأً في سجل أحداث Application في Windows (المصدر
+<strong>DiskActivityMonitor.Service</strong>)، ويحتفظ بالإدخال/الإخراج
+الذي حُسب بالفعل، ويبدأ جلسة ETW جديدة. ولا يُسجَّل الإدخال/الإخراج للعمليات
+من لحظة توقف الجلسة حتى استبدالها؛ ويعرض السجل و<code>dam status</code>
+كلا الوقتين، لذا يمكن تحديد الفجوة. وإذا تعذّرت إعادة تشغيل ETW، أو توقف
+مرة أخرى خلال ساعة من إعادة التشغيل، يتحول المُجمِّع إلى عدادات Win32 حتى
+تُعاد تشغيل الخدمة، ويُصدر تنبيه <strong>تحوّل تتبع كتابة العمليات إلى
+عدادات Win32</strong>. ويعرض <code>dam status</code> وضع التتبع المستخدم
+وآخر انقطاع.</p>
+<h3 id="why-so-much-is-attributed-to-system">لماذا يُسند الكثير إلى
+“System”</h3>
+<p><code>System</code> هي نواة Windows نفسها (PID 4)، وليست تطبيقًا.
+وتصدر عمليات الكتابة الخاصة بها عن مكونات النواة نيابةً عن الجهاز
+بأكمله:</p>
+<ul>
+<li><strong>مدير ذاكرة التخزين المؤقت</strong> الذي يفرّغ الصفحات التي
+عدّلتها تطبيقات أخرى،</li>
+<li>تحديثات <strong>بيانات التعريف والدفتر في NTFS</strong>
+(<code>$Mft</code>، <code>$LogFile</code>، <code>$Bitmap</code>،
+<code>$UsnJrnl</code>)،</li>
+<li><strong>مدير الذاكرة</strong> الذي يكتب
+<code>pagefile.sys</code>،</li>
+<li><strong>برامج التشغيل</strong> في وضع النواة وبرامج تشغيل عوامل
+التصفية.</li>
+</ul>
+<p>لذا لا يمكن لاسم العملية تحديد العمل - لكن الملف الهدف يمكنه ذلك.</p>
+<h3 id="which-files-a-process-wrote">الملفات التي كتبتها العملية</h3>
+<p>انقر أيقونة المعلومات الصغيرة في صف ضمن <strong>أعلى طلبات الكتابة من
+التطبيقات</strong> لفتح تفاصيل الملفات لتلك العملية، أو انقل تركيز لوحة
+المفاتيح إلى الأيقونة واضغط Enter. ويؤدي تمرير المؤشر فوق الأيقونة إلى
+عرض تلميحها فقط. ويعرض كل ملف حصته من الحجم، وتصنيفًا (بيانات تعريف NTFS،
+ملف ترحيل الصفحات، خلية التسجيل، قرص ظاهري، فهرس البحث، Defender، سجل
+الأحداث، نسخة الظل، مؤقت، ملف سجل، قاعدة بيانات، مسار شبكة) وسطرًا واحدًا
+يشرح سبب هذا النوع من الكتابة. وعند فتحها لـ <code>System</code> يظهر
+أيضًا شرح النواة الوارد أعلاه.</p>
+<p>تتوفر البيانات نفسها من سطر الأوامر:</p>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>dam files System <span class="op">--</span>minutes <span class="dv">60</span> <span class="op">--</span>count <span class="dv">15</span></span></code></pre></div>
+<p>يتطلب إسناد الكتابة إلى الملفات مُجمِّع ETW، ويُتحكم فيه من
+الإعدادات:</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>الإعداد</th>
+<th>الافتراضي</th>
+<th>المعنى</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>تسجيل الملفات التي تكتبها كل عملية</td>
+<td>مشغّل</td>
+<td>المفتاح الرئيسي لإسناد الكتابة إلى الملفات.</td>
+</tr>
+<tr>
+<td>الملفات المحفوظة لكل عملية / دقيقة</td>
+<td>15</td>
+<td>الملفات الأكثر نشاطًا المخزنة لكل عملية في كل دقيقة.</td>
+</tr>
+<tr>
+<td>الحد الأدنى لكل ملف (KB/دقيقة)</td>
+<td>64</td>
+<td>الملفات التي تقل عن هذا الحد خلال دقيقة تُدمج في صف الملفات الأخرى
+المجمّع.</td>
+</tr>
+<tr>
+<td>سجل الملفات (أيام)</td>
+<td>30</td>
+<td>صفوف الملفات أكثر عددًا بكثير، لذا تنتهي صلاحيتها أسرع من تجميعات
+العمليات. يمكن تكوينه من 1 إلى 365 يومًا.</td>
+</tr>
+<tr>
+<td>الملفات المتتبَّعة في الذاكرة</td>
+<td>20000</td>
+<td>الحد الأعلى للملفات المميزة المتتبَّعة بين العينات.</td>
+</tr>
+<tr>
+<td>الصفوف المحمّلة لكل صفحة</td>
+<td>100</td>
+<td>صفوف العملية/الملف المضافة في كل مرة في طريقة عرض كل الأقراص. يمكن
+تكوينه من 25 إلى 1000.</td>
+</tr>
+</tbody>
+</table>
+<p>بسبب الحد الأدنى للحجم، تمثل الملفات المدرجة عادةً معظم - وليس كل -
+عمليات الكتابة المنطقية للعملية؛ وتذكر النافذة الحصة الدقيقة.</p>
+<h3 id="file-activity-across-disks">نشاط الملفات عبر الأقراص</h3>
+<p>حدد <strong>كل الملفات</strong> بجوار <strong>أعلى طلبات الكتابة من
+التطبيقات</strong> لفتح طريقة عرض تحليل الملفات نفسها عبر كل قرص مراقَب.
+تُحدَّد كل الأقراص في كل مرة تُفتح فيها طريقة العرض. استخدم خانات اختيار
+الأقراص للإبقاء على أي قرص واحد أو أي مجموعة من الأقراص، واستخدم
+<strong>تحديد الكل</strong> لاستعادة طريقة العرض الكاملة. تُسجَّل مسارات
+الملفات حسب حرف محرك الأقراص، لذا يُعرض كل حرف ضمن محرك الأقراص الذي
+يحمله حاليًا؛ ولا يظهر محرك الأقراص الذي لم يعد متصلاً إلا عندما لا يستخدم
+أي محرك أقراص متصل أحرفه.</p>
+<p>تتحدث صفوف الملفات، والمخطط الدائري المجوّف لحصص العمليات، والمخطط
+الزمني للكتابة، وملخص أنواع الملفات، والإجماليات، ونص التغطية جميعًا وفق
+تحديد الأقراص نفسه. وتتضمن الصفوف المجمّعة اسم العملية ووحدة تخزين القرص
+حتى يبقى الكاتب والوجهة ظاهرين. ويُستنتج انتماء الملف إلى القرص من مسارات
+أحرف محركات الأقراص الموحَّدة؛ ولا تُضمَّن في طريقة العرض هذه مسارات الشبكة،
+والمسارات غير المحمّلة، والسجلات المجمّعة التي لا يمكن ربطها بقرص
+فعلي.</p>
+<p>تستعلم طريقة العرض في البداية عن <strong>الصفوف المحمّلة لكل
+صفحة</strong> المكوَّنة فقط وتعرضها. حدد <strong>إظهار المزيد</strong>
+لإلحاق الصفحة المرتبة التالية دون إعادة بناء الصفوف المعروضة بالفعل.
+ويُبلغ التذييل عن عدد الصفوف المحمّلة وما إذا كان هناك المزيد. ويؤدي تغيير
+عامل تصفية الأقراص أو النطاق الزمني إلى إعادة القائمة إلى صفحتها الأولى.
+وتبقى إجماليات العمليات والمخطط الزمني مجمّعة على الفترة المحددة بالكامل؛
+أما ملخص أنواع الملفات فيصف الصفوف المحمّلة حتى الآن.</p>
+<h3 id="analytics-in-the-per-file-breakdown">التحليلات في تفاصيل
+الملفات</h3>
+<p>يؤدي الزر <strong>التحليلات</strong> في رأس التفاصيل إلى إظهار شريط
+مخططات فوق قائمة الملفات أو إخفائه:</p>
+<ul>
+<li><strong>حصة الكتابة حسب العملية</strong> - مخطط دائري مجوّف يعرض كل
+عملية كتبت خلال الفترة المحددة، مع إبراز العملية التي فتحتها وفصلها.
+ويعرض المركز الإجمالي، حتى تعرف فورًا ما إذا كانت هذه العملية هي الكاتب
+الرئيسي أم كاتبًا ثانويًا.</li>
+<li><strong>حجم الكتابة بمرور الوقت</strong> - عمليات الكتابة الخاصة
+بالعملية مجمّعة على امتداد الفترة (48 فترة فرعية كحد أقصى). العمود الطويل
+المنفرد يمثل دفعة؛ والصف المتساوي يمثل كتابة مستمرة في الخلفية. وتُبرز
+الفترة الأكثر نشاطًا.</li>
+<li><strong>وحدات البايت المكتوبة حسب نوع الملف</strong> - الملفات
+المتتبَّعة مجمّعة حسب الامتداد. ويجيب هذا عن سؤال “هل هذه سجلات أم قواعد
+بيانات أم ملفات مؤقتة؟” دون قراءة كل مسار.</li>
+</ul>
+<h3 id="row-actions">إجراءات الصف</h3>
+<p>يحمل كل صف ملف أربعة إجراءات على الجانب، وأمر النسخ نفسه في قائمة
+النقر بزر الماوس الأيمن:</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>الأيقونة</th>
+<th>الإجراء</th>
+<th>ملاحظات</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>نسخ</td>
+<td>نسخ المسار الكامل</td>
+<td>ينسخ المسار الدقيق إلى الحافظة. ومتاح أيضًا كخيار <strong>نسخ المسار
+الكامل</strong> عند النقر بزر الماوس الأيمن.</td>
+</tr>
+<tr>
+<td>عين</td>
+<td>المتابعة المباشرة</td>
+<td>يعرض الأسطر الجديدة أثناء كتابتها. ومعطّل للامتدادات الثنائية.</td>
+</tr>
+<tr>
+<td>مجلد</td>
+<td>فتح المجلد المحتوي</td>
+<td>يفتح مستكشف الملفات مع تحديد الملف. ومعطّل للمسارات التي لا يستطيع
+المستكشف الوصول إليها.</td>
+</tr>
+<tr>
+<td>قفل</td>
+<td>البحث عن المقابض المفتوحة</td>
+<td>يسرد العمليات التي تُبقي ذلك الملف مفتوحًا حاليًا.</td>
+</tr>
+<tr>
+<td>سلة</td>
+<td>حذف</td>
+<td>يطلب التأكيد، ثم يُبلغ بالضبط عن سبب فشل الحذف.</td>
+</tr>
+</tbody>
+</table>
+<p>تفتح <strong>المتابعة المباشرة</strong> الملف بوصول مشترك
+للقراءة/الكتابة/الحذف، لذا لا تحظر أبدًا العملية التي تكتب. وتملأ طريقة
+العرض بالأسطر الأخيرة، ثم تستطلع مرة كل ثانية. يُبقي خيار <em>متابعة</em>
+أحدث سطر ظاهرًا، ويُجمّد خيار <em>إيقاف مؤقت</em> العرض دون إيقاف الكاتب.
+وإذا تم اقتطاع الملف أو تدويره، تُعاد بدء طريقة العرض وتذكر ذلك. ولا تُفتح
+الملفات التي يوجد امتدادها في قائمة الامتدادات الثنائية كنص؛ بل يشرح
+العارض السبب بدلاً من ذلك.</p>
+<p>تعتمد سلامة المتابعة على تقييد العمل، وليس على الحجم الكلي للملف.
+ينتقل القارئ مباشرةً إلى النهاية ولا يفك ترميز إلا النافذة الأخيرة
+المكوَّنة، لذا لا يتطلب سجل بحجم عدة غيغابايت قراءة الملف بأكمله. وقد
+أظهرت اختبارات محكومة على ملفات متفرقة من 1 MiB حتى 8 GiB زمن قراءة
+ثابتًا فعليًا عند نافذة 512 KiB (حوالي 1-5 ms بعد الإحماء، وتخصيص مُدار
+مؤقت يقارب 3 MiB). وخصصت نافذة 4 MiB حوالي 24 MiB لكل قراءة، لذا تبقى
+512 KiB القيمة الافتراضية المتحفظة. ولدى العرض حد منفصل للنص المفكوك
+ترميزه يبلغ 1 MiB للملفات المصغّرة ذات الأسطر الطويلة جدًا.</p>
+<p>لا يستخدم <strong>الحذف</strong> سلة المحذوفات أبدًا. وعندما يفشل،
+يُصنَّف السبب بدلاً من عرضه كخطأ أولي:</p>
+<table>
+<thead>
+<tr>
+<th>النتيجة</th>
+<th>المعنى</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>للقراءة فقط</td>
+<td>يحمل الملف سمة القراءة فقط. امسحها وأعد المحاولة.</td>
+</tr>
+<tr>
+<td>تم رفض الوصول</td>
+<td>مشكلة في الأذونات أو الملكية أو الصلاحيات المرتفعة.</td>
+</tr>
+<tr>
+<td>قيد الاستخدام بواسطة عملية أخرى</td>
+<td>تحتفظ عملية أخرى بمقبض متعارض.</td>
+</tr>
+</tbody>
+</table>
+<p>في الحالتين الأخيرتين، يشغّل الزر <strong>البحث عما يقفله</strong>
+أداة Sysinternals Handle ويسمي العمليات المحتفظة بالملف مع معرّفات PID
+الخاصة بها. ودون صلاحيات المسؤول، تكون المقابض التي تملكها حسابات أخرى
+غير مرئية، ويذكر التطبيق ذلك بدلاً من الإبلاغ عن نتيجة مضللة “لم يُعثر على
+شيء”.</p>
+<h3 id="sysinternals-handle">Sysinternals Handle</h3>
+<p>يسرد الخيار <strong>تتبع المقابض المفتوحة</strong> في تذييل التفاصيل
+كل ملف ومفتاح وكائن تفتحه العملية حاليًا. ويحتاج كل من هذا والبحث عن
+أقفال كل ملف إلى <code>handle.exe</code>، الذي يبحث عنه التطبيق بهذا
+الترتيب:</p>
+<ol type="1">
+<li>بجوار قاعدة بيانات المراقبة في
+<code>%ProgramData%\DiskActivityMonitor</code>.</li>
+<li>أي مجلد في <code>PATH</code>.</li>
+</ol>
+<p>إذا لم يكن موجودًا، يشرح التطبيق ماهيته ويعرض تنزيله. ولا يأتي التنزيل
+إلا من نقطة نهاية HTTPS الرسمية لـ Sysinternals
+(<code>https://download.sysinternals.com/files/Handle.zip</code>)؛ وتُرفض
+عمليات إعادة التوجيه إلى أي مضيف آخر، ولا تُستخرج إلا ملفات Handle
+التنفيذية واتفاقية EULA، وتُخزَّن النتيجة بجوار قاعدة البيانات. لا يتم
+تثبيت أي شيء على مستوى النظام، ولا يلزم الحصول على صلاحيات مرتفعة.</p>
+<p>لا يعدّد Handle المقابض التي يملكها مستخدمون آخرون إلا عندما يعمل Disk
+Activity Monitor نفسه بصلاحيات مرتفعة. ويذكر كل تتبع ما إذا كان قد عمل
+بصلاحيات مرتفعة حتى لا تُفهم النتيجة الفارغة خطأً أبدًا.</p>
+<h3 id="live-tail-settings">إعدادات المتابعة المباشرة</h3>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>الإعداد</th>
+<th>الافتراضي</th>
+<th>المعنى</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>امتدادات الملفات الثنائية</td>
+<td>القيم الافتراضية لـ Yagu للملفات الثنائية والوسائط والأرشيفات وقواعد
+البيانات</td>
+<td>امتدادات لا تفتحها أيقونة العين كنص أبدًا. مفصولة بفاصلة منقوطة.</td>
+</tr>
+<tr>
+<td>الأسطر المعروضة عند الفتح</td>
+<td>200</td>
+<td>الأسطر الأخيرة التي تُعرض عند فتح المتابعة.</td>
+</tr>
+<tr>
+<td>الحد الأقصى للأسطر المخزنة مؤقتًا</td>
+<td>5000</td>
+<td>الحد الأعلى للأسطر المحتفظ بها، حتى لا يتضخم سجل مزدحم بلا
+حدود.</td>
+</tr>
+<tr>
+<td>الحد الأقصى لما يُفك ترميزه في كل استطلاع (KiB)</td>
+<td>512</td>
+<td>يقيّد كل قراءة بصرف النظر عن الحجم الكلي للملف أو حجم دفعة
+الإلحاق.</td>
+</tr>
+<tr>
+<td>الحد الأقصى للنص المعروض (KiB)</td>
+<td>1024</td>
+<td>يقيّد النص المفكوك ترميزه المحتفظ به حتى عندما تكون الأسطر طويلة
+جدًا.</td>
+</tr>
+</tbody>
+</table>
+<p>يعيد الخيار <strong>استعادة الامتدادات الافتراضية</strong> القائمة
+المضمّنة. ويؤدي مسح المربع بالكامل إلى الإبقاء على القائمة السابقة بدلاً
+من جعل كل ملف قابلاً للمتابعة.</p>
+<h3 id="database-size-and-compaction">حجم قاعدة البيانات والضغط</h3>
+<p>يراقب Disk Activity Monitor قاعدة بياناته الخاصة ويحذّر عندما يتجاوز
+حجمها عتبة معينة.</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>الإعداد</th>
+<th>الافتراضي</th>
+<th>المعنى</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>التحذير عند تجاوز (GB)</td>
+<td>1</td>
+<td>إجمالي قاعدة البيانات وسجل الكتابة المسبقة والفهرس. اضبطه على 0
+للتعطيل.</td>
+</tr>
+<tr>
+<td>تكرار التحذير بعد (ساعات)</td>
+<td>12</td>
+<td>الحد الأدنى للفاصل بين التحذيرات المتكررة.</td>
+</tr>
+</tbody>
+</table>
+<p>يعرض التحذير الخيار <strong>الضغط الآن</strong>، الذي ينشئ نقطة تحقق
+لسجل الكتابة المسبقة ويشغّل الأمر <code>VACUUM</code> في SQLite. ولا يؤدي
+حذف السجل منتهي الصلاحية إلا إلى تمييز الصفحات على أنها قابلة لإعادة
+الاستخدام، لذا تبقى قاعدة البيانات التي حُذف منها الكثير من البيانات
+كبيرة على القرص حتى يُعاد بناؤها؛ ويستعيد الضغط تلك المساحة. ولا يُفقد أي
+سجل، لكن إعادة البناء تحظر المُجمِّع لفترة وجيزة وقد تستغرق دقائق مع ملف
+كبير.</p>
+<p>إذا كانت لوحة المعلومات مصغّرة، أو في علبة النظام، أو غير نشطة عند
+تجاوز العتبة، يصل التحذير أيضًا كإشعار من Windows يحتوي على الزر
+<strong>الضغط الآن</strong>. ويعمل الضغط دائمًا في لوحة المعلومات وليس في
+عملية الإشعار قصيرة العمر. ويمكنك أيضًا الضغط في أي وقت من
+<strong>الإعدادات -&gt; حجم قاعدة البيانات -&gt; ضغط قاعدة البيانات
+الآن</strong>.</p>
+<hr />
+<h2 id="auto-suspend-rules">قواعد التعليق التلقائي</h2>
+<p>يُجمّد التعليق التلقائي كل مؤشرات الترابط في العمليات المطابقة بعد أن
+تتجاوز طلبات الكتابة المنطقية الخاصة بها خلال ساعة متحركة عتبةً
+معينة.</p>
+<h3 id="create-a-rule">إنشاء قاعدة</h3>
+<ol type="1">
+<li>افتح الإعدادات.</li>
+<li>اختر عملية سبق أن رصدها المُجمِّع لإنشاء قاعدة على مستوى الاسم، أو
+استعرض للوصول إلى ملف تنفيذي لربط القاعدة بذلك المسار بالضبط.</li>
+<li>اضبط العتبة بوحدة GB/ساعة.</li>
+<li>اختر السلوك:
+<ul>
+<li><strong>التأكيد:</strong> السؤال عبر إشعار منبثق قبل التعليق.</li>
+</ul></li>
+</ol>
+<ul>
+<li><strong>تلقائي:</strong> تعليق العملية فورًا في قاعدة المسار الدقيق
+ثم الإشعار بعد ذلك. أما القواعد على مستوى الاسم فتعتمد التأكيد فقط.</li>
+</ul>
+<ol start="5" type="1">
+<li>احفظ القواعد.</li>
+</ol>
+<h3 id="suspend-from-an-alert">التعليق من أحد التنبيهات</h3>
+<p>يعرض التنبيه الخاص بعملية واحدة كثيفة الكتابة الزر <strong>تعليق
+<code>&lt;process&gt;</code></strong> والقائمة <strong>تعليق
+لمدة</strong>: 5 دقائق، أو 15 دقيقة، أو 30 دقيقة، أو ساعة واحدة، أو حتى
+تستأنفها. تأتي القيمة المحددة مسبقًا من <strong>مدة التعليق
+(بالدقائق)</strong> في الإعدادات، وقيمتها الافتراضية 30 دقيقة؛ اضبطها
+على <code>0</code> لجعل التعليق يستمر حتى تستأنف العملية. ويعرض الإشعار
+المنبثق للتأكيد الذي تُصدره قاعدة التعليق التلقائي القائمة نفسها.</p>
+<p>عند انقضاء المدة المختارة، يستأنف التطبيق العملية تلقائيًا وينشر
+إشعارًا. ولا يتم أبدًا إطلاق عمليات التعليق المختارة بخيار “حتى أستأنفها”
+تلقائيًا. وإذا تعذّر استئناف أحد المثيلات (على سبيل المثال بسبب رفض
+الوصول)، فإنه يبقى مدرجًا، ويذكر الإشعار ذلك، ويعيد التطبيق المحاولة كل 5
+دقائق؛ أما المثيلات التي تم استئنافها أو انتهت فتخرج من القائمة.</p>
+<p>لا يؤدي تعليق عملية معلّقة بالفعل، على سبيل المثال من إشعار أقدم، إلى
+تعليقها مرة ثانية: إذ يحسب Windows عمليات التعليق المتداخلة، وقد يترك
+استئناف واحد العملية مجمّدة. وتُضاف المثيلات الجديدة من البرنامج نفسه إلى
+الإدخال الموجود، ويحتفظ الإدخال بالأبعد بين وقت الاستئناف الحالي ووقت
+الاستئناف المختار حديثًا (وخيار “حتى أستأنفها” هو الأبعد). ولا تغيّر قاعدة
+التعليق التلقائي أبدًا إدخالاً موجودًا بالفعل. أما العملية التي علّقتها أداة
+أخرى فتُترك كما هي ولا تُدرج، لذا لا يستأنف التطبيق أبدًا تعليقًا لم يقم
+به.</p>
+<h3 id="resume-a-process">استئناف عملية</h3>
+<p>تسرد بطاقة <strong>العمليات المعلّقة</strong> في لوحة المعلومات كل
+عملية علّقها هذا التطبيق، سواء علّقتها قاعدة تعليق تلقائي أو علّقتها أنت.
+ويعرض كل صف المصدر، ووقت التعليق، وما إذا كانت ستُستأنف وفق جدول أو
+تنتظرك، مع الزر <strong>استئناف</strong>؛ ويؤدي الزر <strong>استئناف
+الكل</strong> إلى إطلاقها جميعًا معًا. وتظهر القائمة نفسها ضمن “المعلّقة
+حاليًا” في الإعدادات، وتحمل الإشعارات المنبثقة للتعليق الإجراء
+<strong>استئناف</strong>.</p>
+<h3 id="safety-notes">ملاحظات الأمان</h3>
+<ul>
+<li>تطابق القواعد التي تُنشأ من قائمة العمليات المرصودة اسم صورة الملف
+التنفيذي، وقد تؤثر في عدة عمليات تحمل ذلك الاسم. أما القواعد التي تُنشأ
+بالاستعراض فلا تطابق إلا مسار الملف التنفيذي المحدد.</li>
+<li>تتحقق إجراءات الاستئناف من معرّف العملية المسجل ووقت إنشائها ومسار
+الملف التنفيذي حتى لا يتم استئناف معرّف عملية أُعيد استخدامه أو ملف تنفيذي
+بالاسم نفسه عن طريق الخطأ. ولا تخرج العملية المسجلة من القائمة إلا بعد
+استئنافها أو التحقق من انتهائها؛ أما العملية التي يتعذّر فحصها أو
+استئنافها فتبقى مدرجة.</li>
+<li>إذا كان سجل التعليق أقدم أو تالفًا وتنقصه الهويات الدقيقة، يفشل
+الاستئناف بشكل آمن ويحتفظ بالسجل بدلاً من تحديد عملية حسب الاسم.</li>
+<li>إذا علّق التطبيق عملية لكنه لم يتمكن من حفظ ذلك في قاعدة بياناته،
+فإنه يستأنف العملية مرة أخرى ويذكر ذلك في إشعار. إذا فشلت محاولة قاعدة
+التعليق التلقائي بهذه الطريقة أو رُفضت (مثلًا بسبب رفض الوصول)، تنتظر
+القاعدة 5 دقائق قبل أن تحاول مع تلك العملية مرة أخرى. وإذا تعذّر عليه
+استئنافها أيضًا، يذكر الإشعار معرّف العملية؛ استأنفها في “مراقب الموارد”
+(انقر بزر الماوس الأيمن &gt; استئناف العملية) أو أعد تشغيلها.</li>
+<li>قد يؤدي تعليق عمليات النظام أو الأمان أو التخزين أو الواجهة إلى
+زعزعة استقرار Windows أو مقاطعة عمليات البيانات.</li>
+<li>يستطيع تطبيق علبة النظام التحكم في العمليات العادية التي يملكها
+المستخدم الحالي. وقد تتطلب العمليات التي تعمل بصلاحيات مرتفعة أو عمليات
+المستخدمين الآخرين مثيلاً من تطبيق علبة النظام يعمل بصلاحيات مرتفعة.</li>
+<li>يُفضَّل استخدام وضع التأكيد حتى يتم التحقق من صحة القاعدة.</li>
+</ul>
+<hr />
+<h2 id="language">اللغة</h2>
+<p>يتوفر Disk Activity Monitor باللغات الإنجليزية، والصينية (المبسطة)،
+والهندية، والإسبانية، والعربية، والفرنسية، والبنغالية، والبرتغالية،
+والروسية، والإندونيسية - وهي اللغات العشر الأكثر تحدثًا من حيث إجمالي
+المتحدثين. وتُرجمت لوحة المعلومات، وقائمة علبة النظام، والإشعارات،
+والتنبيهات، وسطر الأوامر <code>dam</code>، وبرنامج الإعداد، وهذا الدليل
+جميعًا. وقد أُنتجت الترجمات بمساعدة آلية؛ أبلغ عن مشكلات الصياغة كمشكلات
+(issues) على GitHub.</p>
+<ul>
+<li><strong>الافتراضي:</strong> يتبع التطبيق لغة عرض Windows. وإذا كان
+Windows يستخدم لغة غير موجودة في القائمة، يستخدم التطبيق الإنجليزية.
+وترتبط المتغيرات الإقليمية بلغتها، لذا تستخدم الفرنسية (كندا) الفرنسية،
+وتستخدم البرتغالية (البرتغال) البرتغالية.</li>
+<li><strong>اختيار لغة:</strong> افتح <strong>الإعدادات -&gt;
+اللغة</strong> واختر إحداها. يُطبَّق التغيير فورًا على لوحة المعلومات
+المفتوحة، وقائمة علبة النظام، والإشعارات اللاحقة، ويُحفظ لحساب Windows
+الخاص بك. اختر <strong>لغة عرض Windows</strong> لاتباع Windows مرة
+أخرى.</li>
+<li><strong>من اليمين إلى اليسار:</strong> في العربية يكون تخطيط لوحة
+المعلومات معكوسًا. وتحتفظ المخططات بمحور زمني من اليسار إلى اليمين، وتبقى
+مسارات الملفات من اليسار إلى اليمين.</li>
+<li><strong>التنبيهات:</strong> تكتب خدمة المُجمِّع نص كل تنبيه عند إصداره.
+وتستخدم التنبيهات الصادرة بعد تغيير اللغة اللغة الجديدة؛ أما التنبيهات
+المسجلة بالفعل فتحتفظ باللغة التي كُتبت بها. ومع وجود عدة مستخدمين في
+Windows، تستخدم الخدمة لغة المستخدم الذي بدأت لوحة معلوماته أو غيّرت
+لغتها مؤخرًا.</li>
+<li><strong>سطر الأوامر:</strong> يستخدم <code>dam</code> اختيارك
+المحفوظ، أو لغة Windows عندما لا تكون قد اخترت لغة. اضبط متغير البيئة
+<code>DAM_LANGUAGE</code> على رمز لغة (<code>en</code>،
+<code>zh-Hans</code>، <code>hi</code>، <code>es</code>، <code>ar</code>،
+<code>fr</code>، <code>bn</code>، <code>pt</code>، <code>ru</code>،
+<code>id</code>) لتجاوزها في جلسة shell واحدة، على سبيل المثال
+<code>$env:DAM_LANGUAGE = 'en'</code>. ولا تُترجم أبدًا أسماء الأوامر
+والخيارات ومخرجات JSON.</li>
+<li><strong>برنامج الإعداد:</strong> يختار برنامج الإعداد لغة عرض
+Windows تلقائيًا، ولا يسأل إلا عندما يتعذّر عليه مطابقتها.</li>
+<li><strong>الأرقام والتواريخ</strong> تتبع إعدادات المنطقة في Windows
+في كل اللغات.</li>
+</ul>
+<hr />
+<h2 id="settings-reference">مرجع الإعدادات</h2>
+<p>تُخزَّن إعدادات المُجمِّع على مستوى الجهاز في
+<code>%ProgramData%\DiskActivityMonitor\config.json</code>. وتراقب
+الخدمة هذا الملف وتعيد تحميل التغييرات الصالحة. ويتم تجاهل الملفات
+التالفة والملفات التي يزيد حجمها على 1 MiB، مع الإبقاء على آخر إعدادات
+صالحة معروفة.</p>
+<table>
+<colgroup>
+<col style="width: 30%" />
+<col style="width: 40%" />
+<col style="width: 30%" />
+</colgroup>
+<thead>
+<tr>
+<th>الإعداد</th>
+<th style="text-align: right;">الافتراضي</th>
+<th>المعنى</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>sampleIntervalSeconds</code></td>
+<td style="text-align: right;"><code>5</code></td>
+<td>الفاصل الزمني لأخذ عينات القرص الفعلي.</td>
+</tr>
+<tr>
+<td><code>dashboardRefreshSeconds</code></td>
+<td style="text-align: right;"><code>15</code></td>
+<td>الفاصل الزمني لتحديث لوحة المعلومات.</td>
+</tr>
+<tr>
+<td><code>retentionDays</code></td>
+<td style="text-align: right;"><code>365</code></td>
+<td>العمر الذي تُحذف عنده عينات الدقائق وسجل التنبيهات.</td>
+</tr>
+<tr>
+<td><code>processMinMbPerMinute</code></td>
+<td style="text-align: right;"><code>0.5</code></td>
+<td>حد التشويش للعمليات، بوحدة MB العشرية في الدقيقة.</td>
+</tr>
+<tr>
+<td><code>ssdWarnGbPerHour</code></td>
+<td style="text-align: right;"><code>10</code></td>
+<td>عتبة تحذير SSD لساعة واحدة، بوحدة GB العشرية.</td>
+</tr>
+<tr>
+<td><code>ssdWarnGbPerDay</code></td>
+<td style="text-align: right;"><code>100</code></td>
+<td>عتبة تحذير SSD لـ 24 ساعة، بوحدة GB العشرية.</td>
+</tr>
+<tr>
+<td><code>ssdCriticalGbPerDay</code></td>
+<td style="text-align: right;"><code>250</code></td>
+<td>العتبة الحرجة لـ SSD لـ 24 ساعة، بوحدة GB العشرية.</td>
+</tr>
+<tr>
+<td><code>processWarnGbPerHour</code></td>
+<td style="text-align: right;"><code>5</code></td>
+<td>عتبة الكتابة المنطقية لعملية واحدة، بوحدة GB العشرية.</td>
+</tr>
+<tr>
+<td><code>allProcessesWarnGbPerHour</code></td>
+<td style="text-align: right;"><code>20</code></td>
+<td>عتبة الكتابة المنطقية المجمّعة، بوحدة GB العشرية.</td>
+</tr>
+<tr>
+<td><code>alertCooldownMinutes</code></td>
+<td style="text-align: right;"><code>5</code></td>
+<td>الحد الأدنى لفاصل التكرار لقاعدة/نطاق واحد.</td>
+</tr>
+<tr>
+<td><code>enableControllerErrorAlerts</code></td>
+<td style="text-align: right;"><code>true</code></td>
+<td>مراقبة الموفر <code>disk</code> في سجل System، الحدث 11.</td>
+</tr>
+<tr>
+<td><code>controllerErrorWindowDays</code></td>
+<td style="text-align: right;"><code>14</code></td>
+<td>نافذة تجميع الحدث 11.</td>
+</tr>
+<tr>
+<td><code>controllerErrorWarnCount</code></td>
+<td style="text-align: right;"><code>3</code></td>
+<td>عدد أخطاء وحدة التحكم للتحذير.</td>
+</tr>
+<tr>
+<td><code>controllerErrorCriticalCount</code></td>
+<td style="text-align: right;"><code>10</code></td>
+<td>عدد أخطاء وحدة التحكم للحالة الحرجة.</td>
+</tr>
+<tr>
+<td><code>defaultSsdTbw</code></td>
+<td style="text-align: right;"><code>150</code></td>
+<td>الحد الأدنى للتقدير المستخدم عندما يكون TBW غير معروف.</td>
+</tr>
+<tr>
+<td><code>defaultSsdTbwUpper</code></td>
+<td style="text-align: right;"><code>600</code></td>
+<td>الحد الأعلى للتقدير المستخدم عندما يكون TBW غير معروف.</td>
+</tr>
+<tr>
+<td><code>diskTbwRatings</code></td>
+<td style="text-align: right;">فارغ</td>
+<td>قيم TBW الدنيا/الدقيقة لكل قرص.</td>
+</tr>
+<tr>
+<td><code>diskTbwRatingsUpper</code></td>
+<td style="text-align: right;">فارغ</td>
+<td>قيم TBW العليا لكل قرص.</td>
+</tr>
+<tr>
+<td><code>defaultEnduranceAlert</code></td>
+<td style="text-align: right;">سنة واحدة / 20% / 80%</td>
+<td>ملف التعريف العام: الوقت المتوقع لبلوغ حد قدرة التحمل، وقدرة التحمل
+المتبقية التي يُبلغ عنها SMART، وعمليات الكتابة طوال العمر كنسبة من تصنيف
+TBW (<code>enableTbwConsumed</code>،
+<code>tbwConsumedPercent</code>).</td>
+</tr>
+<tr>
+<td><code>diskEnduranceAlertOverrides</code></td>
+<td style="text-align: right;">فارغ</td>
+<td>ملفات تعريف كاملة لكل قرص تحل محل شروط قدرة التحمل العامة.</td>
+</tr>
+<tr>
+<td><code>diskIdentities</code></td>
+<td style="text-align: right;">فارغ</td>
+<td>يُكتب عند حفظ إعداد لكل محرك أقراص أو محرك أقراص تلميح علبة النظام:
+يحدد محرك الأقراص الفعلي الذي ينتمي إليه كل معرّف قرص، حتى تمنح قاعدة
+بيانات مراقبة جديدة ذلك المحرك المعرّف نفسه. والحقول التي يفتقر إليها حفظ
+لاحق يُحتفظ بها من السجل السابق.</td>
+</tr>
+<tr>
+<td><code>highCoveragePercent</code></td>
+<td style="text-align: right;"><code>90</code></td>
+<td>الحد الأدنى لتغطية المراقبة المطلوبة لادعاءات المعدل التقويمي
+وتوقعات قدرة التحمل.</td>
+</tr>
+<tr>
+<td><code>enduranceCoverageWindowDays</code></td>
+<td style="text-align: right;"><code>7</code></td>
+<td>نافذة السجل المتحركة المستخدمة للتحقق من توقعات قدرة التحمل (1-365
+يومًا).</td>
+</tr>
+<tr>
+<td><code>trackFileTargets</code></td>
+<td style="text-align: right;"><code>true</code></td>
+<td>المفتاح الرئيسي لإسناد الكتابة إلى الملفات.</td>
+</tr>
+<tr>
+<td><code>fileTargetsPerProcessPerMinute</code></td>
+<td style="text-align: right;"><code>15</code></td>
+<td>الملفات الأكثر نشاطًا المخزنة لكل عملية في الدقيقة.</td>
+</tr>
+<tr>
+<td><code>fileTargetMinKbPerMinute</code></td>
+<td style="text-align: right;"><code>64</code></td>
+<td>الحد الأدنى للحجم لكل ملف، بوحدة KB العشرية، لتخزين الدقيقة.</td>
+</tr>
+<tr>
+<td><code>fileTargetRetentionDays</code></td>
+<td style="text-align: right;"><code>30</code></td>
+<td>العمر الذي تُحذف عنده صفوف الملفات (1-365).</td>
+</tr>
+<tr>
+<td><code>fileTargetTrackingLimit</code></td>
+<td style="text-align: right;"><code>20000</code></td>
+<td>الملفات المميزة المتتبَّعة في الذاكرة بين العينات.</td>
+</tr>
+<tr>
+<td><code>fileTargetPageSize</code></td>
+<td style="text-align: right;"><code>100</code></td>
+<td>الصفوف المضافة لكل صفحة في نشاط الملفات لكل الأقراص (25-1000).</td>
+</tr>
+<tr>
+<td><code>databaseSizeWarnGb</code></td>
+<td style="text-align: right;"><code>1</code></td>
+<td>التحذير عندما يتجاوز إجمالي قاعدة البيانات وWAL والفهرس هذا العدد من
+GB العشرية. <code>0</code> يعطّله.</td>
+</tr>
+<tr>
+<td><code>databaseSizeAlertCooldownHours</code></td>
+<td style="text-align: right;"><code>12</code></td>
+<td>الحد الأدنى للفاصل بين تحذيرات حجم قاعدة البيانات المتكررة.</td>
+</tr>
+<tr>
+<td><code>alertLanguage</code></td>
+<td style="text-align: right;">Windows</td>
+<td>رمز اللغة التي يكتب بها المُجمِّع نص التنبيهات الجديدة. وتضبطه لوحة
+المعلومات على اللغة التي اختارها مستخدمها؛ والقيمة الفارغة تعني لغة عرض
+Windows لحساب الخدمة.</td>
+</tr>
+<tr>
+<td><code>binaryExtensions</code></td>
+<td style="text-align: right;">انظر أدناه</td>
+<td>امتدادات لا تفتحها المتابعة المباشرة كنص أبدًا.</td>
+</tr>
+<tr>
+<td><code>tailInitialLines</code></td>
+<td style="text-align: right;"><code>200</code></td>
+<td>الأسطر الأخيرة التي تُعرض عند فتح المتابعة المباشرة.</td>
+</tr>
+<tr>
+<td><code>tailMaxLines</code></td>
+<td style="text-align: right;"><code>5000</code></td>
+<td>الحد الأقصى للأسطر التي تحتفظ بها المتابعة المباشرة.</td>
+</tr>
+<tr>
+<td><code>tailMaxReadKb</code></td>
+<td style="text-align: right;"><code>512</code></td>
+<td>الحد الأقصى لعدد KiB الذي يُفك ترميزه في قراءة متابعة أولية أو
+تزايدية واحدة.</td>
+</tr>
+<tr>
+<td><code>tailMaxBufferKb</code></td>
+<td style="text-align: right;"><code>1024</code></td>
+<td>الحد الأقصى التقريبي لعدد KiB من نص UTF-16 المفكوك ترميزه المحتفظ به
+في العارض.</td>
+</tr>
+<tr>
+<td><code>liveGraphRetentionMinutes</code></td>
+<td style="text-align: right;"><code>15</code></td>
+<td>عينات القرص الفعلي التفصيلية المحتفظ بها للرسم البياني المباشر
+(1-120).</td>
+</tr>
+</tbody>
+</table>
+<p><code>binaryExtensions</code> قائمة مفصولة بفواصل منقوطة مبنية على
+القيم الافتراضية لامتدادات الملفات الثنائية والمتخطاة والأرشيفات في
+Yagu، لذا تُستثنى من المتابعة المباشرة الملفات التنفيذية، والوسائط،
+والخطوط، والمستندات، وقواعد البيانات، وملفات التفريغ، والأرشيفات جميعًا.
+حرّرها في <strong>الإعدادات -&gt; المتابعة المباشرة للملفات</strong>، حيث
+يعيد الخيار <strong>استعادة الامتدادات الافتراضية</strong> القائمة
+المضمّنة.</p>
+<p>يُفضَّل استخدام لوحة المعلومات أو سطر الأوامر بدلاً من التحرير اليدوي.
+وإذا حرّرت JSON يدويًا، فحافظ على صحة بناء JSON وعلى الأنواع
+الرقمية/المنطقية.</p>
+<p>تُخزَّن تفضيلات سلوك الجلسة واستخدام الشبكة لكل مستخدم في Windows في
+<code>%LOCALAPPDATA%\DiskActivityMonitor\user-settings.json</code>.</p>
+<table>
+<colgroup>
+<col style="width: 30%" />
+<col style="width: 40%" />
+<col style="width: 30%" />
+</colgroup>
+<thead>
+<tr>
+<th>الإعداد</th>
+<th style="text-align: right;">الافتراضي</th>
+<th>المعنى</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>enableNotifications</code></td>
+<td style="text-align: right;"><code>true</code></td>
+<td>إظهار إشعارات سطح المكتب للتنبيهات لهذا المستخدم.</td>
+</tr>
+<tr>
+<td><code>enableTbwWebLookup</code></td>
+<td style="text-align: right;"><code>true</code></td>
+<td>تمكين البحث عن تصنيف TBW في الويب لهذا المستخدم.</td>
+</tr>
+<tr>
+<td><code>suppressTbwOnlineSetupPrompt</code></td>
+<td style="text-align: right;"><code>false</code></td>
+<td>منع مطالبة البحث الموجَّه عند بدء التشغيل لهذا المستخدم.</td>
+</tr>
+<tr>
+<td><code>webSearchProvider</code></td>
+<td style="text-align: right;"><code>serper</code></td>
+<td>خدمة البحث <code>serper</code> أو <code>google</code> لهذا
+المستخدم.</td>
+</tr>
+<tr>
+<td><code>tbwLookupMethod</code></td>
+<td style="text-align: right;"><code>FoundryLocal</code></td>
+<td>التحقق باستخدام <code>FoundryLocal</code> أو التحليل المخفَّض
+<code>SerperOnly</code>.</td>
+</tr>
+<tr>
+<td><code>tbwLookupModel</code></td>
+<td style="text-align: right;">تلقائي</td>
+<td>تجاوز اختياري لنموذج Foundry Local لكل مستخدم.</td>
+</tr>
+<tr>
+<td><code>autoSuspendRules</code></td>
+<td style="text-align: right;">فارغ</td>
+<td>القواعد المسموح لها بتعليق العمليات في جلسة هذا المستخدم.</td>
+</tr>
+<tr>
+<td><code>chartColors</code></td>
+<td style="text-align: right;">فارغ</td>
+<td>تخصيصات الألوان لكل مخطط ولكل قرص/مقياس بالصيغة
+<code>#RRGGBB</code>.</td>
+</tr>
+<tr>
+<td><code>collapsedPanels</code></td>
+<td style="text-align: right;">فارغ</td>
+<td>معرّفات لوحات لوحة المعلومات/الإعدادات التي طواها هذا المستخدم.</td>
+</tr>
+<tr>
+<td><code>trayDiskId</code></td>
+<td style="text-align: right;">تلقائي</td>
+<td>محرك الأقراص الذي يعرض تلميح علبة النظام كتابته اليوم؛ والقيمة
+الفارغة تعني SSD الذي يحتوي على Windows.</td>
+</tr>
+<tr>
+<td><code>trayDiskIdentity</code></td>
+<td style="text-align: right;">فارغ</td>
+<td>الرقم التسلسلي والمعرّف الفريد والحجم والطراز لمحرك الأقراص هذا عند
+اختياره؛ ويتم تجاهل الاختيار إذا كان محرك الأقراص المسجل حاليًا ضمن
+<code>trayDiskId</code> يتعارض معه.</td>
+</tr>
+<tr>
+<td><code>language</code></td>
+<td style="text-align: right;">Windows</td>
+<td>رمز لغة لوحة المعلومات وسطر الأوامر لهذا المستخدم (<code>en</code>،
+<code>zh-Hans</code>، <code>hi</code>، <code>es</code>، <code>ar</code>،
+<code>fr</code>، <code>bn</code>، <code>pt</code>، <code>ru</code>،
+<code>id</code>)؛ والقيمة الفارغة تتبع لغة عرض Windows.</td>
+</tr>
+</tbody>
+</table>
+<p>عند التشغيل الأول بعد الترقية من إصدار يحفظ الإعدادات على مستوى
+الجهاز، تُنسخ تفضيلات الإشعارات والبحث عبر الإنترنت إلى ملف المستخدم
+الحالي. ولا تُستورد قواعد التعليق التلقائي القديمة؛ أعد إنشاءها عن قصد في
+لوحة معلومات كل مستخدم.</p>
+<hr />
+<h2 id="command-line-guide">دليل سطر الأوامر</h2>
+<p>استخدم أداة المستودع المساعدة أثناء التطوير:</p>
+<div class="sourceCode" id="cb6"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> <span class="op">&lt;</span>command<span class="op">&gt;</span> <span class="op">[</span>options<span class="op">]</span></span></code></pre></div>
+<p>يمكن للإصدارات المثبتة أو المنشورة استدعاء <code>dam.exe</code>
+مباشرةً.</p>
+<h3 id="status-and-inventory">الحالة والجرد</h3>
+<div class="sourceCode" id="cb7"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> status</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> disks</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> summary <span class="op">--</span>all</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> summary <span class="op">--</span>disk <span class="dv">0</span></span></code></pre></div>
+<p>يأخذ <code>--disk</code> قيمة العمود <strong>المعرف</strong> (ID) من
+<code>dam disks</code>. ويبقى هذا المعرّف مرتبطًا بمحرك الأقراص الفعلي،
+لذا بعد إضافة محركات أقراص أو إزالتها أو إعادة ترقيمها قد يختلف عن رقم
+القرص الحالي لمحرك الأقراص في Windows. وتُدرج محركات الأقراص التي لم تعد
+متصلة على أنها <strong>غير متصل</strong>.</p>
+<p>يعرض <code>dam status</code> أيضًا <strong>تتبع العمليات</strong>: ما
+إذا كان المُجمِّع يُسند الإدخال/الإخراج إلى العمليات باستخدام ETW أو
+باستخدام عدادات Win32 البديلة، ومنذ متى. وبعد أن تتوقف جلسة ETW من تلقاء
+نفسها، يوضح <strong>آخر انقطاع</strong> السبب وما إذا كانت ETW قد أُعيد
+تشغيلها أم أن المُجمِّع تحول إلى العدادات البديلة.</p>
+<h3 id="process-activity">نشاط العمليات</h3>
+<div class="sourceCode" id="cb8"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> top <span class="op">--</span>minutes <span class="dv">60</span> <span class="op">--</span>count <span class="dv">15</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> <span class="cf">process</span> Code</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> trends <span class="op">--</span>range hour <span class="op">--</span>count <span class="dv">24</span> <span class="op">--</span>disk <span class="dv">0</span></span></code></pre></div>
+<p>ضع أسماء العمليات التي تحتوي على مسافات بين علامتي اقتباس.</p>
+<h3 id="endurance">قدرة التحمل</h3>
+<div class="sourceCode" id="cb9"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> endurance <span class="op">--</span>all</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> endurance <span class="op">--</span>disk <span class="dv">0</span></span></code></pre></div>
+<h3 id="alerts">التنبيهات</h3>
+<div class="sourceCode" id="cb10"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Outstanding/non-dismissed alerts</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> alerts</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Include acknowledged/dismissed alerts</span></span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> alerts <span class="op">--</span>all <span class="op">--</span>count <span class="dv">100</span> <span class="op">--</span>full</span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a><span class="co"># Acknowledge/dismiss selected records</span></span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> ack <span class="dv">120</span> <span class="dv">121</span></span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a><span class="co"># Acknowledge all records</span></span>
+<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> ack <span class="op">--</span>all</span></code></pre></div>
+<p>يحتفظ سطر الأوامر بالمصطلح التاريخي <strong>الإقرار</strong>
+(acknowledge) لحالة قاعدة البيانات التي يستخدمها التجاهل في لوحة
+المعلومات.</p>
+<h3 id="snooze">التأجيل</h3>
+<div class="sourceCode" id="cb11"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> snooze list</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> snooze <span class="cf">process</span> Code 1h</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> snooze all 30m</span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> snooze <span class="fu">clear</span> Code</span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> snooze <span class="fu">clear</span> <span class="op">--</span>global</span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> snooze <span class="fu">clear</span> <span class="op">--</span>all</span></code></pre></div>
+<p>أمثلة على المدد: <code>30m</code>، <code>1h</code>، <code>1d</code>،
+<code>1w</code>.</p>
+<h3 id="configuration">التكوين</h3>
+<div class="sourceCode" id="cb12"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> config get</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> config get ssdWarnGbPerHour</span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> config <span class="fu">set</span> ssdWarnGbPerHour <span class="dv">20</span></span></code></pre></div>
+<p>غيّر تفضيلات الإشعارات والبحث عبر الإنترنت والتعليق التلقائي في لوحة
+المعلومات؛ فهي ليست إعدادات سطر أوامر على مستوى الجهاز.</p>
+<h3 id="live-terminal-dashboard">لوحة معلومات مباشرة في الطرفية</h3>
+<div class="sourceCode" id="cb13"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> watch <span class="op">--</span>interval <span class="dv">5</span></span></code></pre></div>
+<p>اضغط <code>Ctrl+C</code> لإيقاف المراقبة.</p>
+<hr />
+<h2 id="files-privacy-and-backup">الملفات والخصوصية والنسخ
+الاحتياطي</h2>
+<h3 id="machine-wide-files">الملفات على مستوى الجهاز</h3>
+<p><code>%ProgramData%\DiskActivityMonitor\</code></p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>الملف</th>
+<th>الغرض</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>diskactivity.db</code></td>
+<td>قاعدة بيانات SQLite تحتوي على الأقراص، وتجميعات الدقائق، والتنبيهات،
+والتأجيلات، وحالة العمليات المعلّقة.</td>
+</tr>
+<tr>
+<td><code>diskactivity.db-wal</code> /
+<code>diskactivity.db-shm</code></td>
+<td>ملفات دعم WAL في SQLite التي قد توجد أثناء نشاط العمليات.</td>
+</tr>
+<tr>
+<td><code>config.json</code></td>
+<td>التكوين على مستوى الجهاز.</td>
+</tr>
+<tr>
+<td><code>toast-error.log</code></td>
+<td>أخطاء علبة النظام/الإشعارات المنبثقة المسجلة قدر الإمكان، ولا يُنشأ
+إلا عند الحاجة.</td>
+</tr>
+<tr>
+<td><code>logs\</code></td>
+<td>مجلد محجوز لسجلات التطبيق.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="per-user-files">الملفات لكل مستخدم</h3>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>الملف</th>
+<th>الغرض</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>%LOCALAPPDATA%\DiskActivityMonitor\user-settings.json</code></td>
+<td>تفضيلات الإشعارات والبحث والتعليق التلقائي لكل مستخدم.</td>
+</tr>
+<tr>
+<td><code>%LOCALAPPDATA%\DiskActivityMonitor\ai-secrets.json</code></td>
+<td>قيم مفاتيح API المحمية بـ DPAPI ومعرّف Google CSE غير السري.</td>
+</tr>
+</tbody>
+</table>
+<p>يثبّت برنامج الإعداد ملفات الخدمة الثنائية في مجلد Program Files
+المتوقع. ويفتح المجلدات بمقابض لا تتبع الارتباطات، ويرفض نقاط إعادة
+التحليل بناءً على بيانات تعريف المقبض، ويحتفظ بهوية المجلد أثناء تطبيق
+الملكية المحمية وقوائم ACL، ولا يمنح المستخدمين العاديين إلا حق
+القراءة/التنفيذ لتعليمات الخدمة البرمجية. ولا يوقف التثبيت وإلغاء
+التثبيت إلا الملف التنفيذي لعلبة النظام في ذلك المسار بالضبط. ولا تقبل
+طلبات Foundry Local إلا نقاط نهاية الاسترجاع المحلي (loopback)، ولا تتبع
+عمليات إعادة توجيه HTTP ولا تستخدم وكيل النظام. وترفض طلبات البحث التي
+تحمل بيانات اعتماد أيضًا عمليات إعادة التوجيه حتى لا تنتقل رؤوس مفاتيح
+API بين المصادر. ولا تزال قاعدة البيانات المشتركة في
+<code>%ProgramData%</code> وتكوين الجهاز يدعمان الكتابة من علبة
+النظام/سطر الأوامر، وليسا حدًا يكشف العبث بين حسابات محلية لا يثق بعضها
+ببعض: إذ يمكن لمستخدم محلي آخر تغيير بيانات القياس أو تعطيل الخدمة، لكنه
+لا يستطيع تعديل تعليمات الخدمة البرمجية المحمية أو قراءة أسرار DPAPI
+لمستخدم آخر. لذلك لا توجد تفضيلات التحكم في العمليات واستخدام الشبكة
+الحساسة أمنيًا إلا في الملف الخاص بكل مستخدم.</p>
+<h3 id="backup">النسخ الاحتياطي</h3>
+<p>للحصول على نسخة متسقة من قاعدة البيانات:</p>
+<ol type="1">
+<li>أوقف الخدمة <code>DiskActivityMonitor</code>.</li>
+<li>اخرج من تطبيق علبة النظام.</li>
+<li>انسخ المجلد <code>%ProgramData%\DiskActivityMonitor</code>
+بأكمله.</li>
+<li>ابدأ الخدمة وتطبيق علبة النظام مرة أخرى.</li>
+</ol>
+<p>انسخ أيضًا ملفات الإعدادات والأسرار الخاصة بكل مستخدم احتياطيًا إذا كان
+يجب أن تنتقل تلك التفضيلات مع حساب Windows نفسه. ولا يمكن عادةً نقل
+المفاتيح المحمية بـ DPAPI إلى حساب Windows مختلف؛ أعد إدخال المفاتيح
+هناك بدلاً من ذلك.</p>
+<hr />
+<h2 id="troubleshooting">استكشاف الأخطاء وإصلاحها</h2>
+<h3 id="dashboard-says-no-disks-are-detected">تذكر لوحة المعلومات أنه لم
+يتم اكتشاف أي أقراص</h3>
+<ul>
+<li><p>تأكد من أن الخدمة قيد التشغيل:</p>
+<div class="sourceCode" id="cb14"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="fu">Get-Service</span> DiskActivityMonitor</span></code></pre></div></li>
+<li><p>افتح <code>%ProgramData%\DiskActivityMonitor</code> وتأكد من وجود
+<code>diskactivity.db</code>.</p></li>
+<li><p>انتظر فاصلاً زمنيًا واحدًا على الأقل لأخذ العينات.</p></li>
+<li><p>أعد تشغيل الخدمة إذا أُضيفت أجهزة تخزين أو أُزيلت ولم تظهر بعد
+إعادة الفحص.</p></li>
+</ul>
+<h3 id="charts-are-empty">المخططات فارغة</h3>
+<p>تحتاج حاويات الدقيقة الواحدة إلى وقت لتتراكم. انتظر عدة دقائق، وحدد
+القرص المتوقع، واستخدم “تحديث”. وتحقق من حالة الخدمة باستخدام
+<code>dam status</code>.</p>
+<h3 id="one-drives-coverage-is-low-while-the-service-is-running">تغطية
+أحد محركات الأقراص منخفضة بينما الخدمة قيد التشغيل</h3>
+<p>تعذّر على الخدمة قراءة عدادات أداء <code>PhysicalDisk</code> لمحرك
+الأقراص هذا خلال جزء من الفترة، لذا تُستبعد تلك الدقائق من تغطية محرك
+الأقراص ومعدل الكتابة الخاص به. ابحث في سجل أحداث Application في Windows
+عن تحذير من المصدر <strong>DiskActivityMonitor.Service</strong> يحدد
+محرك الأقراص وخطأ العداد. وإذا ظلت العدادات معطلة، فقد تؤدي إعادة بنائها
+(<code>lodctr /R</code> من موجه بصلاحيات مرتفعة) ثم إعادة تشغيل الخدمة
+إلى استعادة القراءات.</p>
+<h3 id="process-totals-are-absent-or-unexpectedly-high">إجماليات
+العمليات غائبة أو مرتفعة بشكل غير متوقع</h3>
+<ul>
+<li>ثبّت المُجمِّع/شغّله كخدمة Windows للحصول على وصول ETW بصلاحيات
+مرتفعة.</li>
+<li>عندما يكون ETW غير متاح، تتضمن العدادات البديلة مقابض غير خاصة
+بالملفات مثل الأنابيب والأجهزة.</li>
+<li>شغّل <code>dam status</code> وتحقق من <strong>تتبع العمليات</strong>:
+إذا كان يذكر عدادات Win32 بعد تنبيه <strong>تحوّل تتبع كتابة العمليات إلى
+عدادات Win32</strong>، فأعد تشغيل الخدمة للعودة إلى ETW.</li>
+<li>إجماليات العمليات هي طلبات منطقية، وليست عمليات كتابة فعلية على
+القرص.</li>
+</ul>
+<h3 id="smart-data-is-unavailable">بيانات SMART غير متاحة</h3>
+<ul>
+<li>تأكد من أن الخدمة تعمل بصلاحيات مرتفعة/بحساب LocalSystem.</li>
+<li>قد تُخفي طبقات USB وRAID ومساحات التخزين والأقراص الظاهرية بيانات
+SMART.</li>
+<li>جرّب اتصال تخزين مباشرًا إن أمكن.</li>
+<li>تعامل مع “محدود”/“غير متاح” على أنه دليل مفقود، وليس نتيجة
+سليمة.</li>
+</ul>
+<h3 id="controller-error-alert-names-the-wrong-volume">تنبيه خطأ وحدة
+التحكم يذكر وحدة التخزين الخطأ</h3>
+<p>تحدد سجلات الحدث 11 في Windows القرص <code>HarddiskN</code>. وقد
+تتغير أرقام الأقراص القابلة للإزالة/USB بعد إعادة التوصيل. ويحتفظ
+التنبيه بمسار الجهاز الأصلي في الحدث لكنه يعرض ارتباط وحدة التخزين
+<strong>الحالي</strong>، ويفحص <strong>تشغيل فحص SMART المباشر</strong>
+محرك الأقراص المتصل بذلك الرقم الآن. تحقق من رقم القرص والطوابع الزمنية
+للأحداث قبل اتخاذ أي إجراء.</p>
+<h3 id="online-tbw-lookup-cannot-run">يتعذّر تشغيل البحث عن TBW عبر
+الإنترنت</h3>
+<p>تحقق مما يلي:</p>
+<ol type="1">
+<li>تحديد <strong>تمكين البحث عن تصنيف TBW في الويب</strong> في إعدادات
+لوحة المعلومات لهذا المستخدم.</li>
+<li>أن المزوّد المحدد هو <strong>serper</strong> للإعدادات الجديدة.</li>
+<li>حفظ مفتاح Serper في الإعداد الموجَّه أو تعيين
+<code>SERPER_API_KEY</code>.</li>
+<li>بالنسبة إلى <strong>التحقق باستخدام Foundry Local</strong>، تثبيت
+Foundry Local ونموذج مناسب. وإذا كان Foundry غير موجود، فاستخدم
+<strong>تثبيت Foundry Local</strong> في نافذة البحث؛ ويتطلب ذلك Windows
+Package Manager (<code>winget</code>).</li>
+<li>بالنسبة إلى <strong>تحليل الأدلة باستخدام Serper فقط</strong>، تكون
+خدمة البحث مقفلة على Serper؛ ولا يلزم Foundry ولا نموذج محلي.</li>
+<li>أن الوصول إلى الإنترنت يسمح بواجهة API للبحث المحددة.</li>
+</ol>
+<p>إذا لم يتم العثور على نتيجة تم التحقق منها، فلا تفترض تصنيف أقرب
+طراز. وأدخل تصنيف الشركة المصنّعة يدويًا عندما يكون معروفًا.</p>
+<h3 id="notifications-do-not-appear">الإشعارات لا تظهر</h3>
+<ul>
+<li>تأكد من تمكين الإشعارات في إعدادات لوحة المعلومات لهذا
+المستخدم.</li>
+<li>تحقق من إعدادات الإشعارات في Windows ومن “مساعد التركيز”/“عدم
+الإزعاج”.</li>
+<li>تأكد من أن تطبيق علبة النظام قيد التشغيل.</li>
+<li>افحص <code>%ProgramData%\DiskActivityMonitor\toast-error.log</code>
+إن وُجد.</li>
+</ul>
+<h3 id="auto-suspend-reports-access-denied">التعليق التلقائي يُبلغ عن رفض
+الوصول</h3>
+<p>من المرجح أن العملية الهدف تعمل بصلاحيات مرتفعة أو ضمن حساب آخر. شغّل
+تطبيق علبة النظام بصلاحيات مرتفعة فقط إذا كان التحكم في العمليات مطلوبًا
+وكان الأثر الأمني مفهومًا.</p>
+<h3 id="database-is-busy-or-wal-is-large">قاعدة البيانات مشغولة أو WAL
+كبير</h3>
+<p>يسمح وضع WAL في SQLite للخدمة وتطبيق علبة النظام بمشاركة البيانات.
+وينشئ المُجمِّع نقاط تحقق بشكل دوري وعند إيقاف التشغيل. أغلق القارئات وأعد
+تشغيل الخدمة للسماح بنقطة تحقق نظيفة. لا تحذف ملف WAL وحده بينما تستخدم
+العمليات قاعدة البيانات.</p>
+<h3 id="service-diagnostics">تشخيص الخدمة</h3>
+<p>فحوصات مفيدة:</p>
+<div class="sourceCode" id="cb15"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="fu">Get-Service</span> DiskActivityMonitor</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="fu">sc</span><span class="op">.</span><span class="fu">exe</span> query DiskActivityMonitor</span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> status</span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a><span class="fu">Get-WinEvent</span> <span class="op">-</span>LogName System <span class="op">-</span>MaxEvents <span class="dv">100</span> <span class="op">|</span></span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">Where-Object</span> ProviderName <span class="op">-eq</span> <span class="st">&#39;disk&#39;</span></span></code></pre></div>
+<p>عند التشغيل التفاعلي، يكتب المُجمِّع سجلات منظمة إلى وحدة التحكم الخاصة
+به. وكخدمة Windows، يمكن أيضًا فحص رسائل الاستضافة/دورة الحياة من خلال
+عارض الأحداث في Windows حيثما كان متاحًا.</p>
+<hr />
+<h2 id="uninstall-and-reset">إلغاء التثبيت وإعادة التعيين</h2>
+<h3 id="packaged-uninstaller">برنامج إلغاء التثبيت المضمّن</h3>
+<p>يسأل برنامج إلغاء التثبيت المضمّن عما إذا كنت تريد الاحتفاظ بالإعدادات
+لإعادة تثبيت مستقبلية. واختيار عدم الاحتفاظ بها يزيل ملف
+<code>config.json</code> الخاص بالجهاز وملف
+<code>user-settings.json</code> لحساب Windows الذي شغّل الأمر؛ ويبقى سجل
+المراقبة ومفاتيح API المحمية بـ DPAPI. ويكتشف برنامج الإعداد اللاحق
+الإعدادات المحتفظ بها للجهاز أو للحساب الحالي ويسأل عما إذا كنت تريد
+إعادة استخدامها. ويتم الحفاظ على القيم الموجودة، بينما تحصل الإعدادات
+التي قدّمها الإصدار الأحدث على قيمها الافتراضية الحالية.</p>
+<h3 id="scripted-uninstall">إلغاء التثبيت باستخدام برنامج نصي</h3>
+<p>شغّل بصلاحيات مرتفعة:</p>
+<div class="sourceCode" id="cb16"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\scripts\uninstall<span class="op">.</span><span class="fu">ps1</span></span></code></pre></div>
+<p>يزيل البرنامج النصي الخدمة واختصار مجلد Startup ويوقف تطبيق علبة
+النظام. ويترك سجل المراقبة والإعدادات عن قصد.</p>
+<h3 id="remove-all-data">إزالة كل البيانات</h3>
+<p>بعد إلغاء التثبيت والتأكد من إيقاف عمليات الخدمة/علبة النظام،
+احذف:</p>
+<ul>
+<li><code>%ProgramData%\DiskActivityMonitor</code></li>
+<li><code>%LOCALAPPDATA%\DiskActivityMonitor</code> لكل مستخدم يجب إزالة
+أسرار البحث الخاصة به</li>
+</ul>
+<p>يؤدي حذف مجلد البيانات إلى إزالة السجل والتنبيهات والتأجيلات والتكوين
+وحالة التعليق المخزنة نهائيًا.</p>
+<hr />
+<h2 id="developer-and-release-workflows">سير عمل المطورين
+والإصدارات</h2>
+<h3 id="build-and-test">الإنشاء والاختبار</h3>
+<div class="sourceCode" id="cb17"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>dotnet build <span class="op">.</span>\DiskActivityMonitor<span class="op">.</span><span class="fu">slnx</span> <span class="op">-</span>c Release</span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>dotnet test <span class="op">.</span>\tests\DiskActivityMonitor<span class="op">.</span><span class="fu">Tests</span>\DiskActivityMonitor<span class="op">.</span><span class="fu">Tests</span><span class="op">.</span><span class="fu">csproj</span> <span class="op">-</span>c Release</span></code></pre></div>
+<h3 id="build-installers">إنشاء برامج الإعداد</h3>
+<p>أنشئ الإصدارين x64 وx86 برقم إصدار واحد مع ملخص موحّد:</p>
+<div class="sourceCode" id="cb18"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\scripts\build-all-installers<span class="op">.</span><span class="fu">ps1</span> <span class="op">-</span>Version <span class="dv">1.5</span><span class="op">.</span><span class="dv">0</span></span></code></pre></div>
+<p>ينشئ كل تشغيل غير تجريبي الحل الكامل أولاً ثم يشغّل مجموعة الاختبارات
+الكاملة. ويتوقف سير العمل قبل تخطيط Git أو النشر أو ترجمة برنامج الإعداد
+إذا فشلت أي من الخطوتين.</p>
+<p>المعاينة دون تغيير الملفات:</p>
+<div class="sourceCode" id="cb19"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\scripts\build-all-installers<span class="op">.</span><span class="fu">ps1</span> <span class="op">-</span>Version <span class="dv">1.5</span><span class="op">.</span><span class="dv">0</span> <span class="op">-</span>WhatIf</span></code></pre></div>
+<p>إنشاء البنية المحددة:</p>
+<div class="sourceCode" id="cb20"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\scripts\build-all-installers<span class="op">.</span><span class="fu">ps1</span> <span class="op">-</span>Variant x64 <span class="op">-</span>Version <span class="dv">1.5</span><span class="op">.</span><span class="dv">0</span></span></code></pre></div>
+<h3 id="commit-push-and-release">الإيداع والدفع والإصدار</h3>
+<div class="sourceCode" id="cb21"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\scripts\build-all-installers<span class="op">.</span><span class="fu">ps1</span> <span class="op">-</span>Version <span class="dv">1.5</span><span class="op">.</span><span class="dv">0</span> <span class="op">-</span>Commit</span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\scripts\build-all-installers<span class="op">.</span><span class="fu">ps1</span> <span class="op">-</span>Push</span></code></pre></div>
+<p>يحاول <code>-Commit</code> و<code>-Push</code> إنشاء عمليات إيداع
+مركّزة حسب المجال الوظيفي. ويحتفظ البرنامج النصي بأي تغييرات مُعدّة مسبقًا
+(staged) كأول عملية إيداع، ثم يجمّع التغييرات المتبقية حسب الملف بأكمله.
+ولا ينشئ أبدًا أجزاء جزئية من الملفات تلقائيًا. وتُبقى عمليات إعادة التسمية
+المحتملة أو توسعات المسارات الغامضة الأخرى معًا في عملية إيداع إصدار
+متبقية واحدة.</p>
+<p>مع <code>-Push</code>، يؤدي حذف <code>-Version</code> إلى زيادة رقم
+التصحيح لأحدث علامة محلية مستقرة، أو علامة origin، أو إصدار GitHub، بما
+في ذلك المسودات (على سبيل المثال، يصبح <code>v1.5.0</code> هو
+<code>v1.5.1</code>). مرّر <code>-Version</code> لتجاوز هذا الاختيار. ثم
+يسأل البرنامج النصي عما إذا كان يجب أن يكون إصدار GitHub:</p>
+<ul>
+<li><strong>مسودة:</strong> تحميل للمراجعة دون نشر رسمي.</li>
+<li><strong>منشور:</strong> نشر رسمي ووضع علامة “الأحدث”.</li>
+</ul>
+<p>للتشغيل دون تدخل:</p>
+<div class="sourceCode" id="cb22"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\scripts\build-all-installers<span class="op">.</span><span class="fu">ps1</span> <span class="op">-</span>Push <span class="op">-</span>ReleaseMode Draft</span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\scripts\build-all-installers<span class="op">.</span><span class="fu">ps1</span> <span class="op">-</span>Push <span class="op">-</span>ReleaseMode Published</span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\scripts\build-all-installers<span class="op">.</span><span class="fu">ps1</span> <span class="op">-</span>Push <span class="op">-</span>SkipRelease</span></code></pre></div>
+<p>تظل أداة الإنشاء منخفضة المستوى متاحة في
+<code>installer\build-installer.ps1</code> للتحزيم المباشر لـ
+x64/x86.</p>
+<h3 id="publish-the-authenticated-download-site">نشر موقع التنزيل
+المصادَق عليه</h3>
+<p>سير عمل النشر على Azure منفصل عن إصدارات GitHub:</p>
+<div class="sourceCode" id="cb23"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\scripts\publish-to-azure<span class="op">.</span><span class="fu">ps1</span> <span class="op">-</span>Version <span class="dv">1.5</span><span class="op">.</span><span class="dv">0</span></span></code></pre></div>
+<p>ينشئ برامج الإعداد x64/x86، وينشئ ملف ZIP محمولاً لـ x64، ويحمّل
+البيانات الناتجة، ويحدّث بدقة بطاقة Disk Activity Monitor فقط في الموقع
+الثابت الموجود.</p>
+</body>
+</html>

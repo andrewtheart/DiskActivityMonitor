@@ -80,7 +80,7 @@ public sealed class DiskInfo
     public bool IsAttached => DeviceNumber is not null;
 
     /// <summary>"Disk N" with the current Windows disk number, or with the stored id when the drive is not attached.</summary>
-    public string DiskLabel => DeviceNumber is int number ? $"Disk {number}" : $"Disk {DiskId}";
+    public string DiskLabel => DeviceNumber is int number ? CoreText.F("Disk_Label", number) : CoreText.F("Disk_Label", DiskId);
 
     public string DisplayName =>
         string.IsNullOrWhiteSpace(Volumes)

@@ -1,0 +1,63 @@
+using System.ComponentModel;
+using System.Globalization;
+using FlowDirection = System.Windows.FlowDirection;
+using DiskActivityMonitor.Core.Localization;
+
+namespace DiskActivityMonitor.Tray.Localization;
+
+/// <summary>
+/// The dashboard's current language. XAML binds to its indexer through <see cref="LocExtension"/>,
+/// so switching language updates every bound string at once; code that builds text itself listens
+/// to <see cref="LanguageChanged"/> and rebuilds it.
+/// </summary>
+public sealed class Loc : INotifyPropertyChanged
+{
+    public static ResourceText Resources { get; } =
+        new("DiskActivityMonitor.Tray.Localization.Strings", typeof(Loc).Assembly);
+
+    /// <summary>The Windows display language this process started with, before any choice was applied.</summary>
+    public static CultureInfo WindowsUiCulture { get; } = CultureInfo.CurrentUICulture;
+
+    public static Loc Instance { get; } = new();
+
+    private Loc()
+    {
+        Language = AppLanguages.Match(WindowsUiCulture) ?? AppLanguages.Default;
+    }
+
+    public AppLanguage Language { get; private set; }
+
+    public CultureInfo Culture => Language.Culture;
+
+    public FlowDirection FlowDirection => Language.IsRightToLeft ? FlowDirection.RightToLeft : FlowDirection.LeftToRight;
+
+    /// <summary>The string for <paramref name="key"/> in the current language.</summary>
+    public string this[string key] => Resources.Get(key, Culture);
+
+    public event PropertyChangedEventHandler? PropertyChanged;
+
+    /// <summary>Raised after the language changed and bound strings were refreshed.</summary>
+    public event EventHandler? LanguageChanged;
+
+    /// <summary>Switches the UI language; does nothing when <paramref name="language"/> is already current.</summary>
+    public void Apply(AppLanguage language)
+    {
+        ArgumentNullException.ThrowIfNull(language);
+        AppLanguages.ApplyToProcess(language);
+        if (Equals(Language, language))
+            return;
+
+        Language = language;
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(System.Windows.Data.Binding.IndexerName));
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Language)));
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Culture)));
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(FlowDirection)));
+        LanguageChanged?.Invoke(this, EventArgs.Empty);
+    }
+
+    /// <summary>The string for <paramref name="key"/> in the current language.</summary>
+    public static string T(string key) => Resources.Get(key, Instance.Culture);
+
+    /// <summary>The string for <paramref name="key"/> in the current language, formatted with <paramref name="args"/>.</summary>
+    public static string F(string key, params object?[] args) => Resources.Format(Instance.Culture, key, args);
+}

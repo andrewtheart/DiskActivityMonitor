@@ -118,17 +118,17 @@ public partial class MainWindow
         if (_userSettings.Current.AppUpdateCheckMode is AppUpdateCheckMode.Prompt or AppUpdateCheckMode.Off)
         {
             ShowAppUpdateResult(
-                "Update checks are disabled",
-                "Choose Automatic or Only when I ask under Settings > Updates, save settings, and try again.");
+                Loc.T("Updates_ChecksDisabledTitle"),
+                Loc.T("Updates_ChecksDisabledMessage"));
             return;
         }
 
         ResetAppUpdateOverlay();
-        AppUpdateTitle.Text = "Checking for updates";
-        AppUpdateMessage.Text = "Reading the official Disk Activity Monitor release from GitHub...";
+        SetLocalizedText(AppUpdateTitle, () => Loc.T("Updates_CheckingTitle"));
+        SetLocalizedText(AppUpdateMessage, () => Loc.T("Updates_CheckingMessage"));
         AppUpdateProgress.Visibility = Visibility.Visible;
         AppUpdateProgress.IsIndeterminate = true;
-        AppUpdateLaterButton.Content = "Cancel";
+        SetLocalizedContent(AppUpdateLaterButton, () => Loc.T("Ui_Cancel"));
         AppUpdateOverlay.Visibility = Visibility.Visible;
         AppUpdateOverlay.Focus();
 
@@ -141,20 +141,20 @@ public partial class MainWindow
             if (check is null)
             {
                 ShowAppUpdateResult(
-                    "Update check did not complete",
-                    "Disk Activity Monitor could not read the official GitHub release information. Check your connection and try again.");
+                    Loc.T("Updates_CheckFailedTitle"),
+                    Loc.T("Updates_CheckFailedMessage"));
             }
             else if (!check.UpdateAvailable)
             {
                 ShowAppUpdateResult(
-                    "Disk Activity Monitor is up to date",
-                    $"You are running version {check.CurrentVersion}, the latest official release.");
+                    Loc.T("Updates_UpToDateTitle"),
+                    Loc.F("Updates_UpToDateMessage", check.CurrentVersion));
             }
             else if (check.Release is not { } release)
             {
                 ShowAppUpdateResult(
-                    "Update installer could not be verified",
-                    $"Version {check.LatestVersion} is available, but GitHub did not provide exactly one architecture-matched installer with valid SHA-256 metadata. Nothing was downloaded.");
+                    Loc.T("Updates_UnverifiedTitle"),
+                    Loc.F("Updates_UnverifiedMessage", check.LatestVersion));
             }
             else
             {
@@ -178,15 +178,15 @@ public partial class MainWindow
         ResetAppUpdateOverlay();
         _pendingAppUpdateCheck = check;
         _pendingAppUpdateRelease = release;
-        AppUpdateTitle.Text = $"Disk Activity Monitor {release.Version} is available";
-        AppUpdateMessage.Text = $"You are running {check.CurrentVersion}. The architecture-matched installer is {FormatMegabytes(release.Installer.Size)} MB and carries a GitHub SHA-256 digest.";
+        SetLocalizedText(AppUpdateTitle, () => Loc.F("Updates_AvailableTitle", release.Version));
+        SetLocalizedText(AppUpdateMessage, () => Loc.F("Updates_AvailableMessage", check.CurrentVersion, FormatMegabytes(release.Installer.Size)));
         AppUpdateNotes.Markdown = string.IsNullOrWhiteSpace(release.ReleaseNotes)
-            ? "No release notes were provided."
+            ? Loc.T("Updates_NoReleaseNotes")
             : release.ReleaseNotes;
         AppUpdateNotesPanel.Visibility = Visibility.Visible;
         AppUpdateOpenReleaseButton.Visibility = Visibility.Visible;
         AppUpdateSkipButton.Visibility = Visibility.Visible;
-        AppUpdatePrimaryButton.Content = "Download update";
+        SetLocalizedContent(AppUpdatePrimaryButton, () => Loc.T("Ui_DownloadUpdate"));
         AppUpdatePrimaryButton.Visibility = Visibility.Visible;
         AppUpdateOverlay.Visibility = Visibility.Visible;
         AppUpdateOverlay.Focus();
@@ -237,7 +237,7 @@ public partial class MainWindow
         AppUpdateProgress.IsIndeterminate = false;
         AppUpdateProgress.Value = 0;
         AppUpdateStatus.Visibility = Visibility.Visible;
-        AppUpdateStatus.Text = $"Downloading {release.Installer.Name}...";
+        SetLocalizedText(AppUpdateStatus, () => Loc.F("Updates_Downloading", release.Installer.Name));
         try
         {
             string updateRoot = Path.Combine(
@@ -248,7 +248,7 @@ public partial class MainWindow
             var progress = new Progress<AppUpdateDownloadProgress>(value =>
             {
                 AppUpdateProgress.Value = AppUpdateProgressPercent(value);
-                AppUpdateStatus.Text = $"Downloaded {FormatMegabytes(value.ReceivedBytes)} of {FormatMegabytes(value.TotalBytes)} MB";
+                SetLocalizedText(AppUpdateStatus, () => Loc.F("Updates_DownloadProgress", FormatMegabytes(value.ReceivedBytes), FormatMegabytes(value.TotalBytes)));
             });
             string path = await AppUpdateDownload(
                 release.Installer,
@@ -259,19 +259,19 @@ public partial class MainWindow
             if (!await AppUpdateChecker.VerifyDownloadedAssetAsync(path, release.Installer, operationCts.Token))
             {
                 try { File.Delete(path); } catch { }
-                throw new InvalidDataException("The downloaded installer failed its final size or SHA-256 verification and was deleted.");
+                throw new InvalidDataException(Loc.T("Updates_DownloadVerificationFailed"));
             }
 
             _downloadedUpdateInstaller = path;
             AppUpdateProgress.Value = 100;
-            AppUpdateStatus.Text = "Download complete. GitHub size and SHA-256 verification passed.";
-            AppUpdatePrimaryButton.Content = "Install and exit";
+            SetLocalizedText(AppUpdateStatus, () => Loc.T("Updates_DownloadComplete"));
+            SetLocalizedContent(AppUpdatePrimaryButton, () => Loc.T("Updates_InstallAndExit"));
             AppUpdatePrimaryButton.IsEnabled = true;
             AppUpdateOpenFolderButton.Visibility = Visibility.Visible;
         }
         catch (OperationCanceledException)
         {
-            AppUpdateStatus.Text = "Download canceled.";
+            SetLocalizedText(AppUpdateStatus, () => Loc.T("Updates_DownloadCanceled"));
             AppUpdateProgress.Visibility = Visibility.Collapsed;
             AppUpdatePrimaryButton.IsEnabled = true;
         }
@@ -300,7 +300,7 @@ public partial class MainWindow
         AppUpdateSkipButton.IsEnabled = false;
         AppUpdateOpenFolderButton.IsEnabled = false;
         AppUpdateStatus.Visibility = Visibility.Visible;
-        AppUpdateStatus.Text = "Verifying the installer again before launch...";
+        SetLocalizedText(AppUpdateStatus, () => Loc.T("Updates_Reverifying"));
         try
         {
             await using VerifiedAppUpdateInstaller? verified = await AppUpdateOpenVerifiedInstaller(
@@ -312,8 +312,8 @@ public partial class MainWindow
             {
                 try { File.Delete(path); } catch { }
                 _downloadedUpdateInstaller = null;
-                AppUpdateStatus.Text = "The installer no longer matches GitHub's size and SHA-256 metadata. It was deleted and was not launched.";
-                AppUpdatePrimaryButton.Content = "Download update";
+                SetLocalizedText(AppUpdateStatus, () => Loc.T("Updates_InstallerMismatch"));
+                SetLocalizedContent(AppUpdatePrimaryButton, () => Loc.T("Ui_DownloadUpdate"));
                 AppUpdateOpenFolderButton.Visibility = Visibility.Collapsed;
                 return;
             }
@@ -323,7 +323,7 @@ public partial class MainWindow
             if (AppUpdateInstallerLauncher(verified.Path))
                 AppUpdateExit();
             else
-                AppUpdateStatus.Text = "The update installer did not start. Disk Activity Monitor remains open.";
+                SetLocalizedText(AppUpdateStatus, () => Loc.T("Updates_InstallerNotStarted"));
         }
         catch (OperationCanceledException)
         {
@@ -331,7 +331,7 @@ public partial class MainWindow
         }
         catch (Exception ex)
         {
-            AppUpdateStatus.Text = $"The update installer did not start: {ex.Message}";
+            SetLocalizedText(AppUpdateStatus, () => Loc.F("Updates_InstallerStartFailed", ex.Message));
         }
         finally
         {
@@ -349,7 +349,7 @@ public partial class MainWindow
         if (_pendingAppUpdateRelease is { } release)
         {
             _userSettings.Update(settings => settings.LastAppUpdateAlertedVersion = release.Version.ToString());
-            AppUpdateSettingsStatus.Text = $"Skipped version {release.Version}.";
+            SetLocalizedText(AppUpdateSettingsStatus, () => Loc.F("Updates_SkippedVersion", release.Version));
             AppUpdateSettingsStatus.Visibility = Visibility.Visible;
         }
         CloseAppUpdateOverlay();
@@ -401,7 +401,7 @@ public partial class MainWindow
     {
         if (SelectedAppUpdateMode() is AppUpdateCheckMode.Prompt or AppUpdateCheckMode.Off)
         {
-            AppUpdateSettingsStatus.Text = "Choose Automatic or Only when I ask, then save settings before checking.";
+            SetLocalizedText(AppUpdateSettingsStatus, () => Loc.T("Updates_ChooseModeFirst"));
             AppUpdateSettingsStatus.Visibility = Visibility.Visible;
             return;
         }
@@ -439,7 +439,7 @@ public partial class MainWindow
         _downloadedUpdateInstaller = null;
         _pendingAppUpdateCheck = null;
         _pendingAppUpdateRelease = null;
-        AppUpdateTitle.Text = "Application update";
+        SetLocalizedText(AppUpdateTitle, () => Loc.T("Ui_ApplicationUpdate"));
         AppUpdateMessage.Text = "";
         AppUpdateNotes.Markdown = "";
         AppUpdateNotesPanel.Visibility = Visibility.Collapsed;
@@ -452,8 +452,8 @@ public partial class MainWindow
         AppUpdateOpenFolderButton.Visibility = Visibility.Collapsed;
         AppUpdateSkipButton.Visibility = Visibility.Collapsed;
         AppUpdateSkipButton.IsEnabled = true;
-        AppUpdateLaterButton.Content = "Later";
-        AppUpdatePrimaryButton.Content = "Download update";
+        SetLocalizedContent(AppUpdateLaterButton, () => Loc.T("Ui_Later"));
+        SetLocalizedContent(AppUpdatePrimaryButton, () => Loc.T("Ui_DownloadUpdate"));
         AppUpdatePrimaryButton.Visibility = Visibility.Collapsed;
         AppUpdatePrimaryButton.IsEnabled = true;
     }

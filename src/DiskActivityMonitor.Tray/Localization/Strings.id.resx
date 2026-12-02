@@ -1,0 +1,3175 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Ui_Close" xml:space="preserve">
+    <value>Tutup</value>
+    <comment>Button.ToolTip</comment>
+  </data>
+  <data name="Ui_DiskActivityMonitorIcon" xml:space="preserve">
+    <value>Ikon Disk Activity Monitor</value>
+    <comment>Image.AutomationProperties.Name (HeaderAppIcon)</comment>
+  </data>
+  <data name="Ui_TrackingSSDWriteVolumeToProtectDrive" xml:space="preserve">
+    <value>Melacak volume penulisan SSD untuk melindungi ketahanan drive</value>
+    <comment>TextBlock.Text (SubtitleText)</comment>
+  </data>
+  <data name="Ui_Disk" xml:space="preserve">
+    <value>Disk</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_Refresh" xml:space="preserve">
+    <value>Segarkan</value>
+    <comment>Button.Content</comment>
+  </data>
+  <data name="Ui_HelpAndTroubleshooting" xml:space="preserve">
+    <value>Bantuan dan pemecahan masalah</value>
+    <comment>Button.ToolTip (HelpButton)</comment>
+  </data>
+  <data name="Ui_Settings" xml:space="preserve">
+    <value>Pengaturan</value>
+    <comment>Button.ToolTip (GearButton)</comment>
+  </data>
+  <data name="Ui_ThresholdsAutoSuspendRulesAndPerDrive" xml:space="preserve">
+    <value>Ambang batas, aturan penangguhan otomatis, dan ketahanan per drive.</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_Dashboard" xml:space="preserve">
+    <value>←  Dasbor</value>
+    <comment>Button.Content</comment>
+  </data>
+  <data name="Ui_BackToDashboard" xml:space="preserve">
+    <value>Kembali ke dasbor</value>
+    <comment>Button.ToolTip</comment>
+  </data>
+  <data name="Ui_WRITTENTODAY" xml:space="preserve">
+    <value>DITULIS HARI INI</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_Read" xml:space="preserve">
+    <value>dibaca -</value>
+    <comment>TextBlock.Text (TodayReadSub)</comment>
+  </data>
+  <data name="Ui_LAST24HOURS" xml:space="preserve">
+    <value>24 JAM TERAKHIR</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_LAST7DAYS" xml:space="preserve">
+    <value>7 HARI TERAKHIR</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_AvgDay" xml:space="preserve">
+    <value>rata-rata -/hari</value>
+    <comment>TextBlock.Text (Week7AvgSub)</comment>
+  </data>
+  <data name="Ui_SSDENDURANCE" xml:space="preserve">
+    <value>KETAHANAN SSD</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_ProjectedTimeToTheTBWRatingAt" xml:space="preserve">
+    <value>Perkiraan waktu hingga nilai TBW tercapai pada laju tulis saat ini.</value>
+    <comment>TextBlock.Text (WearSub)</comment>
+  </data>
+  <data name="Ui_ClickToChangeThisDriveSTBW" xml:space="preserve">
+    <value>Klik untuk mengubah nilai TBW drive ini; klik kanan untuk opsi pencarian</value>
+    <comment>Button.ToolTip (EnduranceRatedBadge)</comment>
+  </data>
+  <data name="Ui_ChangeRatedTBW" xml:space="preserve">
+    <value>Ubah nilai TBW</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_EnterOneValueOrARange" xml:space="preserve">
+    <value>Masukkan satu nilai atau rentang</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_LookUpRatedTBW" xml:space="preserve">
+    <value>Cari nilai TBW</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_SearchTheWebWithTheLocalModel" xml:space="preserve">
+    <value>Cari di web dengan model lokal</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_N150To600TBWEstimated" xml:space="preserve">
+    <value>150 hingga 600 TBW (perkiraan)</value>
+    <comment>TextBlock.Text (EnduranceRatedText)</comment>
+  </data>
+  <data name="Ui_DRIVELIFEUSED" xml:space="preserve">
+    <value>MASA PAKAI DRIVE TERPAKAI</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_FromTheDriveSSMARTData" xml:space="preserve">
+    <value>dari data SMART drive</value>
+    <comment>TextBlock.Text (SmartWearText)</comment>
+  </data>
+  <data name="Ui_TIMETOTBWRATING" xml:space="preserve">
+    <value>WAKTU HINGGA NILAI TBW</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_AtTheCurrentWriteRate" xml:space="preserve">
+    <value>pada laju tulis saat ini</value>
+    <comment>TextBlock.Text (EnduranceProjSub)</comment>
+  </data>
+  <data name="Ui_AvgWhileMonitored" xml:space="preserve">
+    <value>Rata-rata selama dipantau</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_PerHour" xml:space="preserve">
+    <value>per jam</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_PerDay" xml:space="preserve">
+    <value>per hari</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_PerWeek" xml:space="preserve">
+    <value>per minggu</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_LiveDiskActivity" xml:space="preserve">
+    <value>Aktivitas disk langsung</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_PhysicalReadWriteThroughputFromGranularCollector" xml:space="preserve">
+    <value>Throughput baca/tulis fisik dari sampel terperinci pengumpul</value>
+    <comment>TextBlock.Text (LiveDiskCaption)</comment>
+  </data>
+  <data name="Ui_ConfigureChart" xml:space="preserve">
+    <value>Konfigurasikan bagan</value>
+    <comment>MenuItem.Header</comment>
+  </data>
+  <data name="Ui_TotalWrittenOverTime" xml:space="preserve">
+    <value>Total yang ditulis dari waktu ke waktu</value>
+    <comment>TextBlock.Text (TrendTitle)</comment>
+  </data>
+  <data name="Ui_CumulativePhysicalWritesRecordedByThisApp" xml:space="preserve">
+    <value>Penulisan fisik kumulatif yang dicatat oleh aplikasi ini</value>
+    <comment>TextBlock.Text (TrendCaption)</comment>
+  </data>
+  <data name="Ui_N1h" xml:space="preserve">
+    <value>1 jam</value>
+    <comment>ToggleButton.Content (Btn1h)</comment>
+  </data>
+  <data name="Ui_N24h" xml:space="preserve">
+    <value>24 jam</value>
+    <comment>ToggleButton.Content (Btn24h)</comment>
+  </data>
+  <data name="Ui_N7d" xml:space="preserve">
+    <value>7 hari</value>
+    <comment>ToggleButton.Content (Btn7d)</comment>
+  </data>
+  <data name="Ui_N30d" xml:space="preserve">
+    <value>30 hari</value>
+    <comment>ToggleButton.Content (Btn30d)</comment>
+  </data>
+  <data name="Ui_Custom" xml:space="preserve">
+    <value>Kustom</value>
+    <comment>ToggleButton.Content (BtnCustom)</comment>
+  </data>
+  <data name="Ui_From" xml:space="preserve">
+    <value>Dari</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_Through" xml:space="preserve">
+    <value>Hingga</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_Apply" xml:space="preserve">
+    <value>Terapkan</value>
+    <comment>Button.Content (TrendApplyCustomButton)</comment>
+  </data>
+  <data name="Ui_DiskThroughputMBS" xml:space="preserve">
+    <value>Throughput disk (MB/s)</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_AverageMedianAndBusiestMinuteIO" xml:space="preserve">
+    <value>Laju I/O rata-rata, median, dan menit tersibuk selama periode yang dipilih</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_AVERAGE" xml:space="preserve">
+    <value>RATA-RATA</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_MEDIAN" xml:space="preserve">
+    <value>MEDIAN</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_PEAK" xml:space="preserve">
+    <value>PUNCAK</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_MBSBusiestMinute" xml:space="preserve">
+    <value>MB/s · menit tersibuk</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_TopApplicationWriteRequests" xml:space="preserve">
+    <value>Permintaan tulis aplikasi teratas</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_AllFiles" xml:space="preserve">
+    <value>Semua file</value>
+    <comment>Button.Content (ShowAllFilesButton)</comment>
+  </data>
+  <data name="Ui_BrowseFilesWrittenAcrossOneOrMore" xml:space="preserve">
+    <value>Telusuri file yang ditulis di satu atau beberapa disk</value>
+    <comment>Button.ToolTip (ShowAllFilesButton)</comment>
+  </data>
+  <data name="Ui_BrowseFileActivityAcrossDisks" xml:space="preserve">
+    <value>Telusuri aktivitas file di seluruh disk</value>
+    <comment>Button.AutomationProperties.Name (ShowAllFilesButton)</comment>
+  </data>
+  <data name="Ui_LogicalFileWriteBytesRequestedByEach" xml:space="preserve">
+    <value>Byte penulisan file logis yang diminta oleh setiap proses - berguna untuk menemukan penyebabnya, tetapi bukan penulisan disk fisik atau keausan SSD. svchost menampilkan layanan yang di-host-nya bila diketahui. Klik ikon info untuk melihat file yang ditulis oleh suatu proses.</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_ShowFilesWrittenByThisProcess" xml:space="preserve">
+    <value>Tampilkan file yang ditulis oleh proses ini</value>
+    <comment>Button.ToolTip (ProcessInfoButton)</comment>
+  </data>
+  <data name="Ui_NoSignificantProcessWritesRecordedYet" xml:space="preserve">
+    <value>Belum ada penulisan proses signifikan yang tercatat.</value>
+    <comment>TextBlock.Text (ProcessEmpty)</comment>
+  </data>
+  <data name="Ui_AlertCenter" xml:space="preserve">
+    <value>Pusat peringatan</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_FilterAlertsByKeyword" xml:space="preserve">
+    <value>Filter peringatan menurut kata kunci</value>
+    <comment>TextBox.ToolTip (AlertSearchBox)</comment>
+  </data>
+  <data name="Ui_ClearAlertSearch" xml:space="preserve">
+    <value>Hapus pencarian peringatan</value>
+    <comment>Button.ToolTip (AlertSearchClearButton)</comment>
+  </data>
+  <data name="Ui_LastHour" xml:space="preserve">
+    <value>Satu jam terakhir</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_AllAlerts" xml:space="preserve">
+    <value>Semua peringatan</value>
+    <comment>Button.Content (ShowAllAlertsButton)</comment>
+  </data>
+  <data name="Ui_AllAlertsIncludingDismissed" xml:space="preserve">
+    <value>Semua peringatan, termasuk yang diabaikan</value>
+    <comment>Button.AutomationProperties.Name (ShowAllAlertsButton)</comment>
+  </data>
+  <data name="Ui_RunLiveSMARTScan" xml:space="preserve">
+    <value>Jalankan pemindaian SMART langsung</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_ReadOnlyDriveHealthCheck" xml:space="preserve">
+    <value>Pemeriksaan kesehatan drive hanya-baca</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_DismissFromAlertCenter" xml:space="preserve">
+    <value>Abaikan dari Pusat peringatan</value>
+    <comment>MenuItem.Header</comment>
+  </data>
+  <data name="Ui_Snooze" xml:space="preserve">
+    <value>Tunda</value>
+    <comment>Button.Content</comment>
+  </data>
+  <data name="Ui_TemporarilySuppressThisDiskSEnduranceWarning" xml:space="preserve">
+    <value>Redam sementara peringatan ketahanan disk ini</value>
+    <comment>Button.ToolTip</comment>
+  </data>
+  <data name="Ui_SnoozeEnduranceWarning" xml:space="preserve">
+    <value>Tunda peringatan ketahanan</value>
+    <comment>Button.AutomationProperties.Name</comment>
+  </data>
+  <data name="Ui_DismissAlert" xml:space="preserve">
+    <value>Abaikan peringatan</value>
+    <comment>Button.AutomationProperties.Name (AlertDismissButton)</comment>
+  </data>
+  <data name="Ui_RightClickForLiveSMARTScan" xml:space="preserve">
+    <value>Klik kanan untuk pemindaian SMART langsung</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_NoVisibleAlertsInTheLastHour" xml:space="preserve">
+    <value>Tidak ada peringatan yang terlihat dalam satu jam terakhir. Peringatan yang diabaikan tetap tersedia di Semua peringatan.</value>
+    <comment>TextBlock.Text (AlertEmpty)</comment>
+  </data>
+  <data name="Ui_SuspendedProcesses" xml:space="preserve">
+    <value>Proses yang ditangguhkan</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_ResumeAll" xml:space="preserve">
+    <value>Lanjutkan semua</value>
+    <comment>Button.Content (ResumeAllSuspendedButton)</comment>
+  </data>
+  <data name="Ui_ResumeEveryProcessSuspendedByDiskActivity" xml:space="preserve">
+    <value>Lanjutkan setiap proses yang ditangguhkan oleh Disk Activity Monitor</value>
+    <comment>Button.ToolTip (ResumeAllSuspendedButton)</comment>
+  </data>
+  <data name="Ui_ResumeAllSuspendedProcesses" xml:space="preserve">
+    <value>Lanjutkan semua proses yang ditangguhkan</value>
+    <comment>Button.AutomationProperties.Name (ResumeAllSuspendedButton)</comment>
+  </data>
+  <data name="Ui_ProcessesDiskActivityMonitorSuspendedByAn" xml:space="preserve">
+    <value>Proses yang ditangguhkan Disk Activity Monitor - oleh aturan penangguhan otomatis atau oleh Anda dari peringatan. Setiap proses tetap tercantum di sini hingga dilanjutkan; penangguhan berwaktu berlanjut dengan sendirinya saat intervalnya berakhir.</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_Resume" xml:space="preserve">
+    <value>Lanjutkan</value>
+    <comment>Button.Content</comment>
+  </data>
+  <data name="Ui_NoProcessesAreSuspendedByDiskActivity" xml:space="preserve">
+    <value>Tidak ada proses yang ditangguhkan oleh Disk Activity Monitor.</value>
+    <comment>TextBlock.Text (SuspendedProcessEmpty)</comment>
+  </data>
+  <data name="Ui_AutoSuspendRules" xml:space="preserve">
+    <value>Aturan penangguhan otomatis</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_SuspendAProcessWhenItWritesMore" xml:space="preserve">
+    <value>Tangguhkan proses saat proses tersebut menulis melebihi batasnya dalam satu jam bergulir. Aturan baru meminta konfirmasi terlebih dahulu; centang Otomatis untuk menangguhkan tanpa bertanya.</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_AddASeenProcess" xml:space="preserve">
+    <value>Tambahkan proses yang pernah terdeteksi</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_Add" xml:space="preserve">
+    <value>Tambahkan</value>
+    <comment>Button.Content</comment>
+  </data>
+  <data name="Ui_OrPickAnExecutableOnDisk" xml:space="preserve">
+    <value>Atau pilih file yang dapat dieksekusi di disk</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_BrowseForExe" xml:space="preserve">
+    <value>Telusuri .exe...</value>
+    <comment>Button.Content</comment>
+  </data>
+  <data name="Ui_SuspendForMinutes0UntilResumed" xml:space="preserve">
+    <value>Tangguhkan selama (menit, 0 = hingga dilanjutkan)</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_DefaultSuspensionMinutes" xml:space="preserve">
+    <value>Menit penangguhan default</value>
+    <comment>TextBox.AutomationProperties.Name (TxtSuspendMinutes)</comment>
+  </data>
+  <data name="Ui_IntervalPreSelectedOnSuspendNotificationsThe" xml:space="preserve">
+    <value>Interval yang dipilih sebelumnya pada pemberitahuan penangguhan. Aplikasi melanjutkan proses secara otomatis saat interval berakhir.</value>
+    <comment>TextBox.ToolTip (TxtSuspendMinutes)</comment>
+  </data>
+  <data name="Ui_Limit" xml:space="preserve">
+    <value>batas</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_AutoSkipPrompt" xml:space="preserve">
+    <value>Otomatis (lewati konfirmasi)</value>
+    <comment>CheckBox.Content</comment>
+  </data>
+  <data name="Ui_Enabled" xml:space="preserve">
+    <value>Diaktifkan</value>
+    <comment>CheckBox.Content</comment>
+  </data>
+  <data name="Ui_RemoveThisRule" xml:space="preserve">
+    <value>Hapus aturan ini</value>
+    <comment>Button.ToolTip</comment>
+  </data>
+  <data name="Ui_NoAutoSuspendRulesYet" xml:space="preserve">
+    <value>Belum ada aturan penangguhan otomatis.</value>
+    <comment>TextBlock.Text (SuspendRuleEmpty)</comment>
+  </data>
+  <data name="Ui_CurrentlySuspended" xml:space="preserve">
+    <value>Sedang ditangguhkan</value>
+    <comment>TextBlock.Text (SuspendedHeader)</comment>
+  </data>
+  <data name="Ui_SaveRules" xml:space="preserve">
+    <value>Simpan aturan</value>
+    <comment>Button.Content</comment>
+  </data>
+  <data name="Ui_SettingsThresholds" xml:space="preserve">
+    <value>Pengaturan &amp; ambang batas</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_SizesUseDecimalUnitsLikeDriveCapacities" xml:space="preserve">
+    <value>Ukuran menggunakan satuan desimal, seperti kapasitas drive dan nilai TBW (1 GB = 1.000.000.000 byte); batas pantauan langsung menggunakan KiB (1.024 byte). Ambang batas kesalahan pengontrol berupa jumlah peristiwa Windows.</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_WriteActivityAlerts" xml:space="preserve">
+    <value>Peringatan aktivitas tulis</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_PhysicalDriveAndProcessThresholdsSetA" xml:space="preserve">
+    <value>Ambang batas drive fisik dan proses. Atur ambang batas volume tulis ke 0 untuk menonaktifkan aturan tersebut.</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_SSDWarningRollingHour" xml:space="preserve">
+    <value>Peringatan SSD · jam bergulir</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_SSDWarningRollingDay" xml:space="preserve">
+    <value>Peringatan SSD · hari bergulir</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_SSDCriticalRollingDay" xml:space="preserve">
+    <value>SSD kritis · hari bergulir</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_OneProcessRollingHour" xml:space="preserve">
+    <value>Satu proses · jam bergulir</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_AllProcessesRollingHour" xml:space="preserve">
+    <value>Semua proses · jam bergulir</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_RepeatAlertAfter" xml:space="preserve">
+    <value>Ulangi peringatan setelah</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_Min" xml:space="preserve">
+    <value>mnt</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_ShowWindowsDesktopNotifications" xml:space="preserve">
+    <value>Tampilkan pemberitahuan desktop Windows</value>
+    <comment>CheckBox.Content (ChkNotify)</comment>
+  </data>
+  <data name="Ui_DriveShownInTheTrayIconTooltip" xml:space="preserve">
+    <value>Drive yang ditampilkan di tooltip ikon baki</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_AutomaticShowsTheSSDThatHoldsWindows" xml:space="preserve">
+    <value>Otomatis menampilkan SSD tempat Windows terinstal. Drive pilihan yang tidak tersambung akan kembali ke Otomatis.</value>
+    <comment>ComboBox.ToolTip (TrayDiskSelector)</comment>
+  </data>
+  <data name="Ui_DriveEnduranceAlerts" xml:space="preserve">
+    <value>Peringatan ketahanan drive</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_OverrideDefaultsForThisDisk" xml:space="preserve">
+    <value>Ganti default untuk disk ini</value>
+    <comment>CheckBox.Content (ChkEnduranceAlertOverride)</comment>
+  </data>
+  <data name="Ui_ProjectedTimeToTheEnduranceLimitFalls" xml:space="preserve">
+    <value>Perkiraan waktu hingga batas ketahanan kurang dari</value>
+    <comment>CheckBox.Content (ChkEnduranceLife)</comment>
+  </data>
+  <data name="Ui_Days" xml:space="preserve">
+    <value>hari</value>
+    <comment>ComboBoxItem.Content</comment>
+  </data>
+  <data name="Ui_Months" xml:space="preserve">
+    <value>bulan</value>
+    <comment>ComboBoxItem.Content</comment>
+  </data>
+  <data name="Ui_Years" xml:space="preserve">
+    <value>tahun</value>
+    <comment>ComboBoxItem.Content</comment>
+  </data>
+  <data name="Ui_SMARTReportedEnduranceRemainingFallsBelow" xml:space="preserve">
+    <value>Sisa ketahanan yang dilaporkan SMART kurang dari</value>
+    <comment>CheckBox.Content (ChkEndurancePercent)</comment>
+  </data>
+  <data name="Ui_Remaining" xml:space="preserve">
+    <value>% tersisa</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_LifetimeWritesReach" xml:space="preserve">
+    <value>Penulisan seumur pakai mencapai</value>
+    <comment>CheckBox.Content (ChkEnduranceTbw)</comment>
+  </data>
+  <data name="Ui_N1To1000OfTheTBWRating" xml:space="preserve">
+    <value>1 hingga 1000% dari batas bawah nilai TBW.</value>
+    <comment>TextBox.ToolTip (TxtEnduranceTbwPercent)</comment>
+  </data>
+  <data name="Ui_OfTheTBWRating" xml:space="preserve">
+    <value>% dari nilai TBW</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_SMARTWearIsTheDriveSOwn" xml:space="preserve">
+    <value>Keausan SMART adalah pengukuran drive itu sendiri dan digunakan setiap kali drive melaporkannya. Pemeriksaan penulisan seumur pakai menggunakan nilai TBW yang dikonfigurasi untuk drive ini, dan menggunakan rentang default yang diasumsikan hanya jika drive tidak melaporkan keausan SMART. Batas ketahanan untuk proyeksi adalah nilai yang dikonfigurasi; jika tidak ada, keausan SMART 100% bila dapat diekstrapolasi (keausan di atas 0% dengan penghitung penulisan seumur pakai, atau keausan yang sudah 100%); jika tidak, rentang default yang diasumsikan.</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_CollectionAndControllerHealth" xml:space="preserve">
+    <value>Pengumpulan data dan kesehatan pengontrol</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_CounterSampleInterval" xml:space="preserve">
+    <value>Interval sampel penghitung</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_Sec" xml:space="preserve">
+    <value>dtk</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_DashboardRefresh" xml:space="preserve">
+    <value>Penyegaran dasbor</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_LiveGraphHistory" xml:space="preserve">
+    <value>Riwayat grafik langsung</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_HighCoverageRequirement" xml:space="preserve">
+    <value>Persyaratan cakupan tinggi</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_CalendarRateAndEnduranceProjectionsRequireThis" xml:space="preserve">
+    <value>Proyeksi laju kalender dan ketahanan memerlukan cakupan pemantauan ini.</value>
+    <comment>TextBox.ToolTip (TxtHighCoveragePercent)</comment>
+  </data>
+  <data name="Ui_EnduranceCoverageWindow1365" xml:space="preserve">
+    <value>Rentang cakupan ketahanan (1-365)</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_RollingHistoryWindowUsedToValidateEndurance" xml:space="preserve">
+    <value>Rentang riwayat bergulir yang digunakan untuk memvalidasi proyeksi ketahanan.</value>
+    <comment>TextBox.ToolTip (TxtEnduranceCoverageWindowDays)</comment>
+  </data>
+  <data name="Ui_ControllerEventWindow" xml:space="preserve">
+    <value>Rentang peristiwa pengontrol</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_ControllerWarningCritical" xml:space="preserve">
+    <value>Pengontrol: peringatan / kritis</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_MonitorWindowsDiskEvent11ControllerErrors" xml:space="preserve">
+    <value>Pantau kesalahan pengontrol (peristiwa Disk 11 Windows)</value>
+    <comment>CheckBox.Content (ChkControllerErrors)</comment>
+  </data>
+  <data name="Ui_PerDriveTBWRating" xml:space="preserve">
+    <value>Nilai TBW per drive</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_SingleRating" xml:space="preserve">
+    <value>Nilai tunggal</value>
+    <comment>RadioButton.Content (RadTbwSingle)</comment>
+  </data>
+  <data name="Ui_RatingRange" xml:space="preserve">
+    <value>Rentang nilai</value>
+    <comment>RadioButton.Content (RadTbwRange)</comment>
+  </data>
+  <data name="Ui_TBWRating" xml:space="preserve">
+    <value>Nilai TBW</value>
+    <comment>TextBlock.Text (TbwLowerLabel)</comment>
+  </data>
+  <data name="Ui_MaximumTBW" xml:space="preserve">
+    <value>TBW maksimum</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_RecordWhichFilesEachProcessWrites" xml:space="preserve">
+    <value>Catat file yang ditulis oleh setiap proses</value>
+    <comment>CheckBox.Content (ChkTrackFileTargets)</comment>
+  </data>
+  <data name="Ui_LetsYouClickAProcessInThe" xml:space="preserve">
+    <value>Memungkinkan Anda mengklik proses di dasbor untuk melihat masing-masing file di balik penulisannya - satu-satunya cara untuk menjelaskan proses kernel "System", yang menulis atas nama seluruh mesin. Memerlukan pengumpul ETW (layanan yang terinstal).</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_FilesKeptPerProcessMinute" xml:space="preserve">
+    <value>File yang disimpan per proses / menit</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_MinimumPerFileKBMin" xml:space="preserve">
+    <value>Minimum per file (KB/mnt)</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_FileHistoryDays" xml:space="preserve">
+    <value>Riwayat file (hari)</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_FilesTrackedInMemory" xml:space="preserve">
+    <value>File yang dilacak di memori</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_RowsLoadedPerPage251000" xml:space="preserve">
+    <value>Baris yang dimuat per halaman (25-1000)</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_DatabaseSize" xml:space="preserve">
+    <value>Ukuran database</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_DiskActivityMonitorWarnsYouWhenIts" xml:space="preserve">
+    <value>Disk Activity Monitor memperingatkan Anda saat database-nya sendiri melebihi ukuran ini dan menawarkan untuk memadatkannya. Pemadatan membangun ulang file dan mengembalikan ruang yang dibebaskan oleh riwayat kedaluwarsa tanpa kehilangan data. Saat jendela diminimalkan atau berada di baki, peringatan muncul sebagai pemberitahuan Windows.</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_WarnAboveGB" xml:space="preserve">
+    <value>Peringatkan di atas (GB)</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_SetTo0ToDisableTheDatabase" xml:space="preserve">
+    <value>Atur ke 0 untuk menonaktifkan peringatan ukuran database sepenuhnya.</value>
+    <comment>TextBox.ToolTip (TxtDatabaseSizeWarnGb)</comment>
+  </data>
+  <data name="Ui_RepeatWarningAfterHours" xml:space="preserve">
+    <value>Ulangi peringatan setelah (jam)</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_CompactDatabaseNow" xml:space="preserve">
+    <value>Padatkan database sekarang</value>
+    <comment>Button.Content</comment>
+  </data>
+  <data name="Ui_CompactTheMonitoringDatabaseNow" xml:space="preserve">
+    <value>Padatkan database pemantauan sekarang</value>
+    <comment>Button.AutomationProperties.Name</comment>
+  </data>
+  <data name="Ui_LiveFileTail" xml:space="preserve">
+    <value>Pantauan file langsung</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_TheEyeIconInAPerFile" xml:space="preserve">
+    <value>Ikon mata pada rincian per file menampilkan baris baru file secara langsung saat ditulis. File dengan ekstensi yang tercantum di bawah dianggap biner dan tidak pernah dibuka sebagai teks. Pisahkan entri dengan titik koma.</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_BinaryFileExtensionsExcludedFromLiveTail" xml:space="preserve">
+    <value>Ekstensi file biner yang dikecualikan dari pantauan langsung</value>
+    <comment>TextBox.AutomationProperties.Name (TxtBinaryExtensions)</comment>
+  </data>
+  <data name="Ui_LinesShownOnOpen" xml:space="preserve">
+    <value>Baris yang ditampilkan saat dibuka</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_MaximumLinesBuffered" xml:space="preserve">
+    <value>Baris maksimum dalam buffer</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_MaximumDecodedPerPollKiB" xml:space="preserve">
+    <value>Maksimum yang didekode per polling (KiB)</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_BoundsMemoryAndUIWorkPerRead" xml:space="preserve">
+    <value>Membatasi memori dan kerja UI per pembacaan. Ukuran total file tidak perlu dibatasi karena pantauan langsung melompat ke akhir file.</value>
+    <comment>TextBox.ToolTip (TxtTailMaxReadKb)</comment>
+  </data>
+  <data name="Ui_MaximumDisplayedTextKiB" xml:space="preserve">
+    <value>Teks maksimum yang ditampilkan (KiB)</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_BoundsRetainedDecodedTextEvenWhenA" xml:space="preserve">
+    <value>Membatasi teks hasil dekode yang disimpan, bahkan saat file berisi baris hasil minifikasi yang sangat panjang.</value>
+    <comment>TextBox.ToolTip (TxtTailMaxBufferKb)</comment>
+  </data>
+  <data name="Ui_RestoreDefaultExtensions" xml:space="preserve">
+    <value>Pulihkan ekstensi default</value>
+    <comment>Button.Content</comment>
+  </data>
+  <data name="Ui_RestoreTheDefaultBinaryExtensionList" xml:space="preserve">
+    <value>Pulihkan daftar ekstensi biner default</value>
+    <comment>Button.AutomationProperties.Name</comment>
+  </data>
+  <data name="Ui_SearchTheWebForEachSSDS" xml:space="preserve">
+    <value>Cari nilai TBW setiap SSD di web saat aplikasi dimulai</value>
+    <comment>CheckBox.Content (ChkTbwLookup)</comment>
+  </data>
+  <data name="Ui_EvidenceAnalysis" xml:space="preserve">
+    <value>Analisis bukti</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_FoundryLocalVerification" xml:space="preserve">
+    <value>Verifikasi Foundry Local</value>
+    <comment>RadioButton.Content (RadTbwLookupFoundry)</comment>
+  </data>
+  <data name="Ui_SerperOnlyEvidenceParsing" xml:space="preserve">
+    <value>Penguraian bukti khusus Serper</value>
+    <comment>RadioButton.Content (RadTbwLookupSerperOnly)</comment>
+  </data>
+  <data name="Ui_FoundryVerifiesSearchEvidenceWithAnOn" xml:space="preserve">
+    <value>Foundry memverifikasi bukti pencarian dengan model di perangkat sebelum kandidat ditampilkan.</value>
+    <comment>TextBlock.Text (TbwLookupMethodHint)</comment>
+  </data>
+  <data name="Ui_GuidedSerperSetup" xml:space="preserve">
+    <value>Penyiapan Serper terpandu...</value>
+    <comment>Button.Content</comment>
+  </data>
+  <data name="Ui_SearchBackend" xml:space="preserve">
+    <value>Backend pencarian</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_GoogleAPIKey" xml:space="preserve">
+    <value>Kunci API Google</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_GoogleEngineIdCx" xml:space="preserve">
+    <value>ID mesin Google (cx)</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_SerperDevAPIKey" xml:space="preserve">
+    <value>Kunci API Serper.dev</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_KeysAreStoredPerUserNotIn" xml:space="preserve">
+    <value>Kunci disimpan per pengguna, bukan di konfigurasi bersama. Google Custom Search JSON API kini hanya menerima pelanggan lama; penyiapan baru sebaiknya menggunakan kunci Serper dari serper.dev.</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_Updates" xml:space="preserve">
+    <value>Pembaruan</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_ChecksTheOfficialGitHubReleaseAndAccepts" xml:space="preserve">
+    <value>Memeriksa rilis GitHub resmi dan hanya menerima penginstal untuk arsitektur Windows ini dengan metadata ukuran dan SHA-256 yang cocok.</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_CheckForUpdates" xml:space="preserve">
+    <value>Periksa pembaruan</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_AskMeOnStartup" xml:space="preserve">
+    <value>Tanyakan saat aplikasi dimulai</value>
+    <comment>ComboBoxItem.Content</comment>
+  </data>
+  <data name="Ui_Automatic" xml:space="preserve">
+    <value>Otomatis</value>
+    <comment>ComboBoxItem.Content</comment>
+  </data>
+  <data name="Ui_OnlyWhenIAsk" xml:space="preserve">
+    <value>Hanya saat saya minta</value>
+    <comment>ComboBoxItem.Content</comment>
+  </data>
+  <data name="Ui_Off" xml:space="preserve">
+    <value>Nonaktif</value>
+    <comment>ComboBoxItem.Content</comment>
+  </data>
+  <data name="Ui_MaximumInstallerSizeMB" xml:space="preserve">
+    <value>Ukuran penginstal maksimum (MB)</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_MaximumUpdateInstallerSizeInMegabytes" xml:space="preserve">
+    <value>Ukuran maksimum penginstal pembaruan dalam megabyte</value>
+    <comment>TextBox.AutomationProperties.Name (TxtMaxInstallerSizeMb)</comment>
+  </data>
+  <data name="Ui_CheckNow" xml:space="preserve">
+    <value>Periksa sekarang</value>
+    <comment>Button.Content</comment>
+  </data>
+  <data name="Ui_SaveSettings" xml:space="preserve">
+    <value>Simpan pengaturan</value>
+    <comment>Button.Content</comment>
+  </data>
+  <data name="Ui_ChooseAColorForEachVisibleMetric" xml:space="preserve">
+    <value>Pilih warna untuk setiap metrik yang terlihat.</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_CloseChartConfiguration" xml:space="preserve">
+    <value>Tutup konfigurasi bagan</value>
+    <comment>Button.AutomationProperties.Name</comment>
+  </data>
+  <data name="Ui_ChooseColor" xml:space="preserve">
+    <value>Pilih warna</value>
+    <comment>Button.ToolTip</comment>
+  </data>
+  <data name="Ui_ResetDefaults" xml:space="preserve">
+    <value>Atur ulang ke default</value>
+    <comment>Button.Content</comment>
+  </data>
+  <data name="Ui_Cancel" xml:space="preserve">
+    <value>Batal</value>
+    <comment>Button.Content</comment>
+  </data>
+  <data name="Ui_Save" xml:space="preserve">
+    <value>Simpan</value>
+    <comment>Button.Content</comment>
+  </data>
+  <data name="Ui_DiskActivityMonitorHelp" xml:space="preserve">
+    <value>Bantuan Disk Activity Monitor</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_UsageSettingsDiagnosticsCLIAndTroubleshooting" xml:space="preserve">
+    <value>Penggunaan, pengaturan, diagnostik, CLI, dan pemecahan masalah</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_CloseHelpEsc" xml:space="preserve">
+    <value>Tutup bantuan (Esc)</value>
+    <comment>Button.ToolTip</comment>
+  </data>
+  <data name="Ui_CloseHelp" xml:space="preserve">
+    <value>Tutup bantuan</value>
+    <comment>Button.AutomationProperties.Name</comment>
+  </data>
+  <data name="Ui_LoadingCompiledHelp" xml:space="preserve">
+    <value>Memuat bantuan yang dikompilasi...</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_HelpCouldNotBeRendered" xml:space="preserve">
+    <value>Bantuan tidak dapat ditampilkan</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_PressEscToCloseExternalLinksOpen" xml:space="preserve">
+    <value>Tekan Esc untuk menutup. Tautan eksternal terbuka di browser default Anda.</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_CompleteHistoryIncludingAlertsDismissedFromThe" xml:space="preserve">
+    <value>Riwayat lengkap, termasuk peringatan yang diabaikan dari Pusat peringatan utama</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_CloseAllAlerts" xml:space="preserve">
+    <value>Tutup Semua peringatan</value>
+    <comment>Button.AutomationProperties.Name</comment>
+  </data>
+  <data name="Ui_DismissedAlertsRemainStoredAndCanBe" xml:space="preserve">
+    <value>Peringatan yang diabaikan tetap tersimpan dan dapat dipulihkan di sini.</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_Dismiss" xml:space="preserve">
+    <value>Abaikan</value>
+    <comment>Button.Content</comment>
+  </data>
+  <data name="Ui_Restore" xml:space="preserve">
+    <value>Pulihkan</value>
+    <comment>Button.Content</comment>
+  </data>
+  <data name="Ui_NoAlertsHaveBeenRecordedYet" xml:space="preserve">
+    <value>Belum ada peringatan yang tercatat.</value>
+    <comment>TextBlock.Text (AlertHistoryEmpty)</comment>
+  </data>
+  <data name="Ui_DismissalHidesAnOccurrenceAFutureAlert" xml:space="preserve">
+    <value>Mengabaikan hanya menyembunyikan satu kejadian; peringatan berikutnya untuk kondisi yang sama tetap dapat muncul.</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_CURRENTRATING" xml:space="preserve">
+    <value>NILAI SAAT INI</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_HowShouldThisDriveSManufacturerEndurance" xml:space="preserve">
+    <value>Bagaimana ketahanan dari pabrikan untuk drive ini harus dinyatakan?</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_SingleValue" xml:space="preserve">
+    <value>Nilai tunggal</value>
+    <comment>RadioButton.Content (TbwEditSingle)</comment>
+  </data>
+  <data name="Ui_ValueRange" xml:space="preserve">
+    <value>Rentang nilai</value>
+    <comment>RadioButton.Content (TbwEditRange)</comment>
+  </data>
+  <data name="Ui_RatedTBWTB" xml:space="preserve">
+    <value>Nilai TBW (TB)</value>
+    <comment>TextBlock.Text (TbwEditLowerLabel)</comment>
+  </data>
+  <data name="Ui_MaximumTBWTB" xml:space="preserve">
+    <value>TBW maksimum (TB)</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_AFTERSAVING" xml:space="preserve">
+    <value>SETELAH DISIMPAN</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_ThisChangesOnlyTheSelectedDrive" xml:space="preserve">
+    <value>Ini hanya mengubah drive yang dipilih.</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_SaveRating" xml:space="preserve">
+    <value>Simpan nilai</value>
+    <comment>Button.Content (TbwEditSaveButton)</comment>
+  </data>
+  <data name="Ui_OnlineRatedTBWLookup" xml:space="preserve">
+    <value>Pencarian nilai TBW online</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_OptionalSetup" xml:space="preserve">
+    <value>Penyiapan opsional</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_NotNow" xml:space="preserve">
+    <value>Jangan sekarang</value>
+    <comment>Button.ToolTip</comment>
+  </data>
+  <data name="Ui_WouldYouLikeToConfigureOnlineTBW" xml:space="preserve">
+    <value>Ingin mengonfigurasi pencarian TBW online?</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_DiskActivityMonitorCanSearchForYour" xml:space="preserve">
+    <value>Disk Activity Monitor dapat mencari nilai ketahanan yang dipublikasikan untuk model SSD Anda, lalu memverifikasi buktinya dengan model lokal di perangkat.</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_ONLINESEARCH" xml:space="preserve">
+    <value>PENCARIAN ONLINE</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_OnlyTheDriveModelAndSearchTerms" xml:space="preserve">
+    <value>Hanya model drive dan istilah pencarian yang dikirim ke Serper.</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_LOCALANALYSIS" xml:space="preserve">
+    <value>ANALISIS LOKAL</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_SearchEvidenceIsAnalyzedOnThisComputer" xml:space="preserve">
+    <value>Bukti pencarian dianalisis di komputer ini; nilai yang tidak didukung bukti ditolak.</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_SerperOffersFreeStarterCreditsAndDoes" xml:space="preserve">
+    <value>Serper menawarkan kredit awal gratis dan tidak memerlukan kartu kredit untuk mendaftar. Kunci API akan dienkripsi untuk akun Windows Anda menggunakan DPAPI.</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_ConnectSerper" xml:space="preserve">
+    <value>Hubungkan Serper</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_CreateAFreeSerperAccountOpenAPI" xml:space="preserve">
+    <value>Buat akun Serper gratis, buka halaman API keys, dan salin kunci default. Lalu tempelkan di bawah.</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_CreateOrSignInToSerper" xml:space="preserve">
+    <value>Buat akun atau masuk ke Serper</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_NoCreditCardIsRequiredForThe" xml:space="preserve">
+    <value>Kartu kredit tidak diperlukan untuk akun awal gratis.</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_OpenSerperSignup" xml:space="preserve">
+    <value>Buka pendaftaran Serper</value>
+    <comment>Button.Content</comment>
+  </data>
+  <data name="Ui_PasteYourAPIKey" xml:space="preserve">
+    <value>Tempelkan kunci API Anda</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_SerperAPIKey" xml:space="preserve">
+    <value>Kunci API Serper</value>
+    <comment>PasswordBox.AutomationProperties.Name (TbwSetupSerperKey)</comment>
+  </data>
+  <data name="Ui_VisibleSerperAPIKey" xml:space="preserve">
+    <value>Kunci API Serper yang terlihat</value>
+    <comment>TextBox.AutomationProperties.Name (TbwSetupSerperKeyReveal)</comment>
+  </data>
+  <data name="Ui_ShowAPIKey" xml:space="preserve">
+    <value>Tampilkan kunci API</value>
+    <comment>ToggleButton.AutomationProperties.Name (TbwSetupSerperKeyRevealButton)</comment>
+  </data>
+  <data name="Ui_DonTShowThisAgain" xml:space="preserve">
+    <value>Jangan tampilkan lagi</value>
+    <comment>CheckBox.Content (TbwSetupDontShowAgain)</comment>
+  </data>
+  <data name="Ui_Configure" xml:space="preserve">
+    <value>Konfigurasikan</value>
+    <comment>Button.Content</comment>
+  </data>
+  <data name="Ui_Back" xml:space="preserve">
+    <value>Kembali</value>
+    <comment>Button.Content</comment>
+  </data>
+  <data name="Ui_SaveEnable" xml:space="preserve">
+    <value>Simpan &amp; aktifkan</value>
+    <comment>Button.Content</comment>
+  </data>
+  <data name="Ui_RatedTBWLookup" xml:space="preserve">
+    <value>Pencarian nilai TBW</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_PreparingLookup" xml:space="preserve">
+    <value>Menyiapkan pencarian</value>
+    <comment>TextBlock.Text (TbwLookupHeadline)</comment>
+  </data>
+  <data name="Ui_WEBEVIDENCE" xml:space="preserve">
+    <value>BUKTI WEB</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_SerperSearch" xml:space="preserve">
+    <value>Pencarian Serper</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_FindsExactModelSpecificationsAndEnduranceReferences" xml:space="preserve">
+    <value>Menemukan spesifikasi model yang sama persis dan referensi ketahanan.</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_LOCALVERIFICATION" xml:space="preserve">
+    <value>VERIFIKASI LOKAL</value>
+    <comment>TextBlock.Text (TbwLookupAnalysisHeading)</comment>
+  </data>
+  <data name="Ui_OnDeviceModel" xml:space="preserve">
+    <value>Model di perangkat</value>
+    <comment>TextBlock.Text (TbwLookupAnalysisTitle)</comment>
+  </data>
+  <data name="Ui_ExtractsCandidatesUnsupportedValuesAreRejected" xml:space="preserve">
+    <value>Mengekstrak kandidat; nilai yang tidak didukung bukti ditolak.</value>
+    <comment>TextBlock.Text (TbwLookupAnalysisText)</comment>
+  </data>
+  <data name="Ui_NothingChangesUntilYouExplicitlyApplyA" xml:space="preserve">
+    <value>Tidak ada yang berubah sampai Anda secara eksplisit menerapkan kandidat.</value>
+    <comment>TextBlock.Text (TbwLookupFooterText)</comment>
+  </data>
+  <data name="Ui_RawResults" xml:space="preserve">
+    <value>Hasil mentah</value>
+    <comment>Button.Content (TbwLookupRawResultsButton)</comment>
+  </data>
+  <data name="Ui_SearchAgain" xml:space="preserve">
+    <value>Cari lagi</value>
+    <comment>Button.Content (TbwLookupAgainButton)</comment>
+  </data>
+  <data name="Ui_LookupRawResults" xml:space="preserve">
+    <value>Hasil mentah pencarian</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_ExactProviderResponseBodiesFormattedForInspection" xml:space="preserve">
+    <value>Isi respons penyedia apa adanya, diformat untuk diperiksa</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_CloseRawResults" xml:space="preserve">
+    <value>Tutup hasil mentah</value>
+    <comment>Button.ToolTip</comment>
+  </data>
+  <data name="Ui_SerperResponse" xml:space="preserve">
+    <value>Respons Serper</value>
+    <comment>TabItem.Header (TbwRawSearchTab)</comment>
+  </data>
+  <data name="Ui_ModelResponse" xml:space="preserve">
+    <value>Respons model</value>
+    <comment>TabItem.Header (TbwRawModelTab)</comment>
+  </data>
+  <data name="Ui_APIKeysAreNeverIncludedModelReasoning" xml:space="preserve">
+    <value>Kunci API tidak pernah disertakan. Penalaran model hanya muncul jika API lokal mengembalikannya; penalaran tersembunyi tidak direkonstruksi.</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_LiveSMARTScan" xml:space="preserve">
+    <value>Pemindaian SMART langsung</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_ReadingDriveHealthTelemetry" xml:space="preserve">
+    <value>Membaca telemetri kesehatan drive</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_PreparingScan" xml:space="preserve">
+    <value>Menyiapkan pemindaian...</value>
+    <comment>TextBlock.Text (SmartScanProgressText)</comment>
+  </data>
+  <data name="Ui_ThisIsAReadOnlyScanIt" xml:space="preserve">
+    <value>Ini adalah pemindaian hanya-baca. Pemindaian ini membaca status kesehatan Windows, penghitung keandalan penyimpanan, dan telemetri SMART NVMe langsung jika perangkat keras menyediakannya.</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_WINDOWSHEALTH" xml:space="preserve">
+    <value>KESEHATAN WINDOWS</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_SMARTACCESS" xml:space="preserve">
+    <value>AKSES SMART</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_CONNECTION" xml:space="preserve">
+    <value>KONEKSI</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_TEMPERATURE" xml:space="preserve">
+    <value>SUHU</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_Model" xml:space="preserve">
+    <value>Model</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_Firmware" xml:space="preserve">
+    <value>Firmware</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_Serial" xml:space="preserve">
+    <value>Nomor seri</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_DevicePath" xml:space="preserve">
+    <value>Jalur perangkat</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_LifetimeIO" xml:space="preserve">
+    <value>I/O seumur pakai</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_Scanned" xml:space="preserve">
+    <value>Dipindai</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_SCANFINDINGS" xml:space="preserve">
+    <value>TEMUAN PEMINDAIAN</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_ReadOnlyDiagnosticNoDestructiveTestOr" xml:space="preserve">
+    <value>Diagnostik hanya-baca. Tidak ada pengujian destruktif atau perintah tulis yang dikirim ke drive.</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_ScanAgain" xml:space="preserve">
+    <value>Pindai lagi</value>
+    <comment>Button.Content (SmartScanAgainButton)</comment>
+  </data>
+  <data name="Ui_ApplicationUpdates" xml:space="preserve">
+    <value>Pembaruan aplikasi</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_ChooseWhenDiskActivityMonitorMayContact" xml:space="preserve">
+    <value>Pilih kapan Disk Activity Monitor boleh menghubungi GitHub.</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_DecideLater" xml:space="preserve">
+    <value>Putuskan nanti</value>
+    <comment>Button.ToolTip</comment>
+  </data>
+  <data name="Ui_DecideAboutUpdateChecksLater" xml:space="preserve">
+    <value>Putuskan pemeriksaan pembaruan nanti</value>
+    <comment>Button.AutomationProperties.Name</comment>
+  </data>
+  <data name="Ui_UpdateChecksReadThePublicLatestRelease" xml:space="preserve">
+    <value>Pemeriksaan pembaruan membaca metadata rilis terbaru yang bersifat publik dari repositori GitHub resmi Disk Activity Monitor. Tidak ada informasi rilis yang diminta sampai Anda menentukan pilihan.</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_DownloadsAreNeverInstalledSilentlyTheApp" xml:space="preserve">
+    <value>Unduhan tidak pernah diinstal secara diam-diam. Aplikasi hanya memilih arsitektur Anda, memverifikasi ukuran dan digest SHA-256 dari GitHub, lalu bertanya lagi sebelum menjalankan penginstal.</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_ApplicationUpdate" xml:space="preserve">
+    <value>Pembaruan aplikasi</value>
+    <comment>TextBlock.Text (AppUpdateTitle)</comment>
+  </data>
+  <data name="Ui_OfficialGitHubRelease" xml:space="preserve">
+    <value>Rilis GitHub resmi</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_CloseApplicationUpdate" xml:space="preserve">
+    <value>Tutup pembaruan aplikasi</value>
+    <comment>Button.AutomationProperties.Name</comment>
+  </data>
+  <data name="Ui_ReleaseNotes" xml:space="preserve">
+    <value>Catatan rilis</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_DiskActivityMonitorVerifiesTheInstallerAgain" xml:space="preserve">
+    <value>Disk Activity Monitor memverifikasi penginstal lagi tepat sebelum dijalankan. Penginstalan tetap memerlukan persetujuan Windows Anda.</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_OpenRelease" xml:space="preserve">
+    <value>Buka rilis</value>
+    <comment>Button.Content (AppUpdateOpenReleaseButton)</comment>
+  </data>
+  <data name="Ui_OpenFolder" xml:space="preserve">
+    <value>Buka folder</value>
+    <comment>Button.Content (AppUpdateOpenFolderButton)</comment>
+  </data>
+  <data name="Ui_SkipThisVersion" xml:space="preserve">
+    <value>Lewati versi ini</value>
+    <comment>Button.Content (AppUpdateSkipButton)</comment>
+  </data>
+  <data name="Ui_Later" xml:space="preserve">
+    <value>Nanti</value>
+    <comment>Button.Content (AppUpdateLaterButton)</comment>
+  </data>
+  <data name="Ui_DownloadUpdate" xml:space="preserve">
+    <value>Unduh pembaruan</value>
+    <comment>Button.Content (AppUpdatePrimaryButton)</comment>
+  </data>
+  <data name="Ui_Analytics" xml:space="preserve">
+    <value>Analitik</value>
+    <comment>ToggleButton.Content (BtnFileTargetsAnalytics)</comment>
+  </data>
+  <data name="Ui_ShowOrHideTheAnalyticsCharts" xml:space="preserve">
+    <value>Tampilkan atau sembunyikan bagan analitik</value>
+    <comment>ToggleButton.ToolTip (BtnFileTargetsAnalytics)</comment>
+  </data>
+  <data name="Ui_ToggleAnalyticsCharts" xml:space="preserve">
+    <value>Alihkan bagan analitik</value>
+    <comment>ToggleButton.AutomationProperties.Name (BtnFileTargetsAnalytics)</comment>
+  </data>
+  <data name="Ui_CloseFileBreakdown" xml:space="preserve">
+    <value>Tutup rincian file</value>
+    <comment>Button.AutomationProperties.Name</comment>
+  </data>
+  <data name="Ui_Disks" xml:space="preserve">
+    <value>Disk</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_ChooseOneOrMoreDisksEveryDisk" xml:space="preserve">
+    <value>Pilih satu atau beberapa disk; semua disk disertakan saat tampilan ini dibuka.</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_SelectAll" xml:space="preserve">
+    <value>Pilih semua</value>
+    <comment>Button.Content (FileTargetsSelectAllDisksButton)</comment>
+  </data>
+  <data name="Ui_SelectAllDisksInFileActivity" xml:space="preserve">
+    <value>Pilih semua disk di aktivitas file</value>
+    <comment>Button.AutomationProperties.Name (FileTargetsSelectAllDisksButton)</comment>
+  </data>
+  <data name="Ui_ShareOfWritesByProcess" xml:space="preserve">
+    <value>Porsi penulisan per proses</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_WriteVolumeOverTime" xml:space="preserve">
+    <value>Volume tulis dari waktu ke waktu</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_BytesWrittenByFileType" xml:space="preserve">
+    <value>Byte yang ditulis menurut jenis file</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_NoPerFileRecordsInThisWindow" xml:space="preserve">
+    <value>Tidak ada catatan per file dalam rentang waktu ini, sehingga jenis file tidak dapat diringkas.</value>
+    <comment>TextBlock.Text (FileTargetsTypesEmpty)</comment>
+  </data>
+  <data name="Ui_CopyFullPath" xml:space="preserve">
+    <value>Salin jalur lengkap</value>
+    <comment>MenuItem.Header</comment>
+  </data>
+  <data name="Ui_OpenContainingFolder" xml:space="preserve">
+    <value>Buka folder yang memuat file</value>
+    <comment>Button.ToolTip</comment>
+  </data>
+  <data name="Ui_FindWhichProcessesHaveThisFileOpen" xml:space="preserve">
+    <value>Cari proses yang sedang membuka file ini</value>
+    <comment>Button.ToolTip</comment>
+  </data>
+  <data name="Ui_DeleteThisFile" xml:space="preserve">
+    <value>Hapus file ini</value>
+    <comment>Button.ToolTip</comment>
+  </data>
+  <data name="Ui_ShowMore" xml:space="preserve">
+    <value>Tampilkan lebih banyak</value>
+    <comment>Button.Content (BtnFileTargetsShowMore)</comment>
+  </data>
+  <data name="Ui_ShowMoreFileActivityRows" xml:space="preserve">
+    <value>Tampilkan lebih banyak baris aktivitas file</value>
+    <comment>Button.AutomationProperties.Name (BtnFileTargetsShowMore)</comment>
+  </data>
+  <data name="Ui_TraceOpenHandles" xml:space="preserve">
+    <value>Lacak handle terbuka</value>
+    <comment>Button.Content (BtnTraceProcess)</comment>
+  </data>
+  <data name="Ui_ListEveryFileAndObjectThisProcess" xml:space="preserve">
+    <value>Cantumkan setiap file dan objek yang sedang dibuka proses ini (Sysinternals Handle)</value>
+    <comment>Button.ToolTip (BtnTraceProcess)</comment>
+  </data>
+  <data name="Ui_TraceOpenHandlesForThisProcess" xml:space="preserve">
+    <value>Lacak handle terbuka untuk proses ini</value>
+    <comment>Button.AutomationProperties.Name (BtnTraceProcess)</comment>
+  </data>
+  <data name="Ui_CloseHandleTrace" xml:space="preserve">
+    <value>Tutup pelacakan handle</value>
+    <comment>Button.AutomationProperties.Name</comment>
+  </data>
+  <data name="Ui_SysinternalsHandleIsRequired" xml:space="preserve">
+    <value>Sysinternals Handle diperlukan</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_DownloadHandle" xml:space="preserve">
+    <value>Unduh Handle</value>
+    <comment>Button.Content (BtnHandleDownload)</comment>
+  </data>
+  <data name="Ui_DownloadSysinternalsHandle" xml:space="preserve">
+    <value>Unduh Sysinternals Handle</value>
+    <comment>Button.AutomationProperties.Name (BtnHandleDownload)</comment>
+  </data>
+  <data name="Ui_CopyOutput" xml:space="preserve">
+    <value>Salin output</value>
+    <comment>Button.Content (BtnHandleCopy)</comment>
+  </data>
+  <data name="Ui_CopyHandleOutputToClipboard" xml:space="preserve">
+    <value>Salin output Handle ke papan klip</value>
+    <comment>Button.AutomationProperties.Name (BtnHandleCopy)</comment>
+  </data>
+  <data name="Ui_CloseLiveTail" xml:space="preserve">
+    <value>Tutup pantauan langsung</value>
+    <comment>Button.AutomationProperties.Name</comment>
+  </data>
+  <data name="Ui_Follow" xml:space="preserve">
+    <value>Ikuti</value>
+    <comment>CheckBox.Content (ChkFileTailFollow)</comment>
+  </data>
+  <data name="Ui_KeepScrollingToTheNewestLine" xml:space="preserve">
+    <value>Terus gulir ke baris terbaru</value>
+    <comment>CheckBox.ToolTip (ChkFileTailFollow)</comment>
+  </data>
+  <data name="Ui_Pause" xml:space="preserve">
+    <value>Jeda</value>
+    <comment>Button.Content (BtnFileTailPause)</comment>
+  </data>
+  <data name="Ui_PauseOrResumeTheLiveTail" xml:space="preserve">
+    <value>Jeda atau lanjutkan pantauan langsung</value>
+    <comment>Button.AutomationProperties.Name (BtnFileTailPause)</comment>
+  </data>
+  <data name="Ui_FindWhatIsLockingIt" xml:space="preserve">
+    <value>Cari penyebab kunci</value>
+    <comment>Button.Content (BtnFileDeleteDiagnose)</comment>
+  </data>
+  <data name="Ui_FindWhichProcessIsLockingThisFile" xml:space="preserve">
+    <value>Cari proses yang mengunci file ini</value>
+    <comment>Button.AutomationProperties.Name (BtnFileDeleteDiagnose)</comment>
+  </data>
+  <data name="Ui_DeleteFile" xml:space="preserve">
+    <value>Hapus file</value>
+    <comment>Button.Content (BtnFileDeleteConfirm)</comment>
+  </data>
+  <data name="Ui_ConfirmDeletingThisFile" xml:space="preserve">
+    <value>Konfirmasi penghapusan file ini</value>
+    <comment>Button.AutomationProperties.Name (BtnFileDeleteConfirm)</comment>
+  </data>
+  <data name="Ui_TheMonitoringDatabaseIsLarge" xml:space="preserve">
+    <value>Database pemantauan berukuran besar</value>
+    <comment>TextBlock.Text (DatabaseSizeTitle)</comment>
+  </data>
+  <data name="Ui_ChangeThreshold" xml:space="preserve">
+    <value>Ubah ambang batas</value>
+    <comment>Button.Content (BtnDatabaseSizeSettings)</comment>
+  </data>
+  <data name="Ui_CompactNow" xml:space="preserve">
+    <value>Padatkan sekarang</value>
+    <comment>Button.Content (BtnDatabaseCompact)</comment>
+  </data>
+  <data name="Language_Title" xml:space="preserve">
+    <value>Bahasa</value>
+    <comment>Settings section title and accessible name of the language picker</comment>
+  </data>
+  <data name="Language_Description" xml:space="preserve">
+    <value>Bahasa yang digunakan dasbor ini, pemberitahuannya, dan baris perintah dam untuk akun Windows Anda. Bahasa langsung berubah begitu Anda memilihnya. Peringatan yang ditulis layanan latar belakang mulai sekarang juga menggunakannya; peringatan yang sudah tercatat tetap dalam bahasa aslinya.</value>
+    <comment>Settings section description under Language</comment>
+  </data>
+  <data name="Language_FollowWindows" xml:space="preserve">
+    <value>Bahasa tampilan Windows ({0})</value>
+    <comment>First entry in the language picker. {0} = the supported language that matches the Windows display language, e.g. 'Français - French'</comment>
+  </data>
+  <data name="Help_HtmlMissing" xml:space="preserve">
+    <value>File HELP.html yang dihasilkan tidak ditemukan. Build ulang proyek tray dengan pandoc terinstal.</value>
+    <comment>Help fallback message</comment>
+  </data>
+  <data name="Help_WebViewFailed" xml:space="preserve">
+    <value>WebView2 tidak dapat menampilkan bantuan yang dikompilasi: {0}</value>
+    <comment>Help fallback message. {0} = error message</comment>
+  </data>
+  <data name="Help_NavigationFailed" xml:space="preserve">
+    <value>Navigasi bantuan yang dikompilasi gagal ({0}).</value>
+    <comment>Help fallback message. {0} = WebView2 error status name</comment>
+  </data>
+  <data name="Help_MarkdownMissing" xml:space="preserve">
+    <value>File cadangan HELP.md juga tidak ditemukan.</value>
+    <comment>Help fallback body</comment>
+  </data>
+  <data name="App_WarningBoxTitle" xml:space="preserve">
+    <value>Disk Activity Monitor - {0}</value>
+    <comment>Message box caption. {0} = the warning title</comment>
+  </data>
+  <data name="Chart_NoDataYet" xml:space="preserve">
+    <value>Belum ada data - pengumpul memerlukan riwayat beberapa menit.</value>
+    <comment>Text drawn in the middle of an empty bar chart (write volume per hour/day/week, write timeline) before any data has been collected.</comment>
+  </data>
+  <data name="Chart_NoWriteActivity" xml:space="preserve">
+    <value>Tidak ada aktivitas tulis dalam rentang waktu ini.</value>
+    <comment>Text drawn in the middle of the empty 'Share of writes by process' donut chart when the selected time window has no writes.</comment>
+  </data>
+  <data name="Chart_NoWriteHistory" xml:space="preserve">
+    <value>Belum ada riwayat tulis dalam rentang ini.</value>
+    <comment>Text drawn in the middle of the empty 'Total written over time' chart.</comment>
+  </data>
+  <data name="Chart_Read" xml:space="preserve">
+    <value>Baca</value>
+    <comment>Name of the read-throughput line in the live disk activity chart; first line of its hover tooltip. Keep short.</comment>
+  </data>
+  <data name="Chart_Write" xml:space="preserve">
+    <value>Tulis</value>
+    <comment>Name of the write-throughput line in the live disk activity chart; first line of its hover tooltip. Keep short.</comment>
+  </data>
+  <data name="Chart_WaitingForSamples" xml:space="preserve">
+    <value>Menunggu sampel terperinci dari pengumpul...</value>
+    <comment>Text drawn in the middle of the empty live disk activity chart until the collector delivers its first samples.</comment>
+  </data>
+  <data name="Chart_ValueWritten" xml:space="preserve">
+    <value>{0} ditulis</value>
+    <comment>Second line of the hover tooltip on a point of the 'Total written over time' chart. {0} = total amount written up to that time, e.g. '1.2 TB'.</comment>
+  </data>
+  <data name="Files_OtherProcesses" xml:space="preserve">
+    <value>Proses lain</value>
+    <comment>Legend label of the donut-chart wedge that groups every process outside the top ranks (file breakdown analytics). Keep short.</comment>
+  </data>
+  <data name="Files_TrackedShareEmpty" xml:space="preserve">
+    <value>Tidak ada penulisan file terlacak yang tercatat pada disk yang dipilih dalam rentang waktu ini.</value>
+    <comment>Caption under the 'Share of writes by process' donut chart in the All files view when nothing was recorded.</comment>
+  </data>
+  <data name="Files_TrackedShare" xml:space="preserve">
+    <value>Porsi proses dari {0} penulisan terlacak pada disk yang dipilih.</value>
+    <comment>Caption under the 'Share of writes by process' donut chart in the All files view. {0} = total tracked bytes written, e.g. '3.4 GB'.</comment>
+  </data>
+  <data name="Files_TrackedTimelineEmpty" xml:space="preserve">
+    <value>Tidak ada sampel file terlacak per menit pada disk yang dipilih dalam rentang waktu ini.</value>
+    <comment>Caption under the 'Write volume over time' bar chart in the All files view when nothing was recorded.</comment>
+  </data>
+  <data name="Files_TimelineGrouped" xml:space="preserve">
+    <value>{0:N0} menit tercatat dikelompokkan ke dalam {1} interval; batang tinggi menandakan lonjakan penulisan.</value>
+    <comment>Caption under the 'Write volume over time' bar chart in the file breakdown. {0} = number of minutes that have samples, e.g. '1,240'; {1} = number of bars, e.g. '48'.</comment>
+  </data>
+  <data name="Files_TypesGroupedFromPairs" xml:space="preserve">
+    <value>Dikelompokkan dari {0:N0} pasangan proses/file terlacak pada disk yang dipilih.</value>
+    <comment>Caption under 'Bytes written by file type' in the All files view. {0} = number of process/file pairs, e.g. '200'.</comment>
+  </data>
+  <data name="Files_ProcessShareEmpty" xml:space="preserve">
+    <value>Tidak ada aktivitas tulis yang tercatat untuk proses apa pun dalam rentang waktu ini.</value>
+    <comment>Caption under the 'Share of writes by process' donut chart in a process's file breakdown when nothing was recorded.</comment>
+  </data>
+  <data name="Files_ProcessShare" xml:space="preserve">
+    <value>{0} menyumbang {1:P0} dari semua penulisan yang tercatat dalam rentang waktu ini.</value>
+    <comment>Caption under the 'Share of writes by process' donut chart. {0} = process name, e.g. 'chrome'; {1} = its share as a percentage, e.g. '42%'.</comment>
+  </data>
+  <data name="Files_ProcessTimelineEmpty" xml:space="preserve">
+    <value>Tidak ada sampel per menit untuk proses ini dalam rentang waktu yang dipilih.</value>
+    <comment>Caption under the 'Write volume over time' bar chart in a process's file breakdown when the process has no samples.</comment>
+  </data>
+  <data name="Files_TypesGroupedFromFiles" xml:space="preserve">
+    <value>Dikelompokkan dari {0:N0} file terlacak tersibuk untuk {1}.</value>
+    <comment>Caption under 'Bytes written by file type' in a process's file breakdown. {0} = number of files, e.g. '200'; {1} = process name, e.g. 'chrome'.</comment>
+  </data>
+  <data name="Files_OtherTypes" xml:space="preserve">
+    <value>Lainnya</value>
+    <comment>Row label in 'Bytes written by file type' that groups all remaining file extensions. Keep short.</comment>
+  </data>
+  <data name="Files_NoExtension" xml:space="preserve">
+    <value>(tanpa ekstensi)</value>
+    <comment>Row label in 'Bytes written by file type' for files whose name has no extension; also quoted in the live-tail message about binary files. Keep short.</comment>
+  </data>
+  <data name="Files_OpenedFolder" xml:space="preserve">
+    <value>Folder yang memuat {0} telah dibuka.</value>
+    <comment>Status line at the bottom of the file breakdown. {0} = file name, e.g. 'app.log'.</comment>
+  </data>
+  <data name="Files_OpenFolderFailed" xml:space="preserve">
+    <value>Folder yang memuat {0} tidak dapat dibuka.</value>
+    <comment>Status line at the bottom of the file breakdown. {0} = file name, e.g. 'app.log'.</comment>
+  </data>
+  <data name="Files_CopiedPath" xml:space="preserve">
+    <value>Jalur lengkap {0} disalin ke papan klip.</value>
+    <comment>Status line at the bottom of the file breakdown. {0} = file name, e.g. 'app.log'.</comment>
+  </data>
+  <data name="Files_ClipboardUnavailable" xml:space="preserve">
+    <value>Papan klip sedang tidak tersedia.</value>
+    <comment>Status line when copying to the clipboard fails (file breakdown and handle trace dialog).</comment>
+  </data>
+  <data name="Files_TailEmptyFile" xml:space="preserve">
+    <value>File saat ini kosong; baris baru akan muncul di sini saat ditulis.</value>
+    <comment>Status line in the live file tail viewer.</comment>
+  </data>
+  <data name="Files_TailShowingNewest" xml:space="preserve">
+    <value>Menampilkan bagian akhir terbaru yang dibatasi ({0:N0} baris); konten sebelumnya dilewati. Memantau output baru.</value>
+    <comment>Status line in the live file tail viewer. {0} = number of lines shown, e.g. '1,000'.</comment>
+  </data>
+  <data name="Files_TailShowingLast" xml:space="preserve">
+    <value>Menampilkan {0:N0} baris terakhir. Memantau output baru.</value>
+    <comment>Status line in the live file tail viewer. {0} = number of lines shown, e.g. '200'.</comment>
+  </data>
+  <data name="Files_TailBinaryExtension" xml:space="preserve">
+    <value>"{0}" ada di daftar ekstensi biner, sehingga file ini tidak dipantau sebagai teks. Sesuaikan daftar di Pengaturan jika file ini harus diperlakukan sebagai teks.</value>
+    <comment>Status line in the live file tail viewer for a file treated as binary. {0} = file extension, e.g. '.db', or the text of Files_NoExtension.</comment>
+  </data>
+  <data name="Files_TailRestarted" xml:space="preserve">
+    <value>File dipotong atau diganti; tampilan dimulai ulang dari awal.</value>
+    <comment>Status line in the live file tail viewer.</comment>
+  </data>
+  <data name="Files_TailLiveClipped" xml:space="preserve">
+    <value>Langsung. Lonjakan besar atau batas tampilan memotong teks lama; {0:N0} baris di buffer.</value>
+    <comment>Status line in the live file tail viewer. {0} = number of lines kept, e.g. '5,000'.</comment>
+  </data>
+  <data name="Files_TailLiveBuffered" xml:space="preserve">
+    <value>Langsung. {0:N0} baris di buffer.</value>
+    <comment>Status line in the live file tail viewer. {0} = number of lines kept, e.g. '120'.</comment>
+  </data>
+  <data name="Files_TailResume" xml:space="preserve">
+    <value>Lanjutkan</value>
+    <comment>Button in the live file tail viewer that shows new lines again after Pause. Keep short.</comment>
+  </data>
+  <data name="Files_TailPaused" xml:space="preserve">
+    <value>Dijeda. Output baru masih ditulis tetapi tidak ditampilkan.</value>
+    <comment>Status line in the live file tail viewer while it is paused.</comment>
+  </data>
+  <data name="Files_TailLive" xml:space="preserve">
+    <value>Langsung.</value>
+    <comment>Status line in the live file tail viewer after it is resumed. Keep short.</comment>
+  </data>
+  <data name="Files_DeleteTitle" xml:space="preserve">
+    <value>Hapus {0}?</value>
+    <comment>Title of the delete-file confirmation dialog. {0} = file name, e.g. 'cache.bin'.</comment>
+  </data>
+  <data name="Files_DeleteWarning" xml:space="preserve">
+    <value>Tindakan ini menghapus file dari disk secara permanen. File tidak dipindahkan ke Keranjang Sampah dan tidak dapat dibatalkan dari sini.</value>
+    <comment>Message in the delete-file confirmation dialog. 'Recycle Bin' is the Windows feature; use its name in your language.</comment>
+  </data>
+  <data name="Files_FileDeleted" xml:space="preserve">
+    <value>File dihapus</value>
+    <comment>Title of the delete-file dialog after the file was removed.</comment>
+  </data>
+  <data name="Files_FileNotDeleted" xml:space="preserve">
+    <value>File tidak dihapus</value>
+    <comment>Title of the delete-file dialog when deleting failed.</comment>
+  </data>
+  <data name="Files_CheckingLockers" xml:space="preserve">
+    <value>Memeriksa proses yang sedang membuka file ini...</value>
+    <comment>Progress line in the delete-file dialog while the Sysinternals Handle tool runs.</comment>
+  </data>
+  <data name="Files_HandleNotInstalled" xml:space="preserve">
+    <value>Sysinternals Handle tidak terinstal.</value>
+    <comment>Line in the delete-file dialog. 'Sysinternals Handle' is a product name; do not translate it.</comment>
+  </data>
+  <data name="Files_HandleNoOutput" xml:space="preserve">
+    <value>Handle tidak mengembalikan output apa pun.</value>
+    <comment>Status line when the Sysinternals Handle tool produced no output. 'Handle' is the tool's name; do not translate it.</comment>
+  </data>
+  <data name="Files_LockersOne" xml:space="preserve">
+    <value>1 proses sedang membuka file ini:</value>
+    <comment>Heading above the list of processes holding a file open, when there is exactly one.</comment>
+  </data>
+  <data name="Files_LockersMany" xml:space="preserve">
+    <value>{0} proses sedang membuka file ini:</value>
+    <comment>Heading above the list of processes holding a file open. {0} = number of processes (2 or more), e.g. '3'.</comment>
+  </data>
+  <data name="Files_NoLockersElevated" xml:space="preserve">
+    <value>Tidak ada proses yang sedang memegang handle terbuka ke file ini, jadi kegagalannya bukan karena kunci. Kemungkinan besar ini masalah izin atau atribut.</value>
+    <comment>Result of a file lock check when the app runs as administrator.</comment>
+  </data>
+  <data name="Files_NoLockersNotElevated" xml:space="preserve">
+    <value>Tidak ditemukan handle terbuka, tetapi aplikasi ini tidak berjalan sebagai administrator, sehingga handle yang dipegang akun lain tidak terlihat. Jalankan Disk Activity Monitor sebagai administrator untuk jawaban lengkap.</value>
+    <comment>Result of a file lock check when the app does not run as administrator.</comment>
+  </data>
+  <data name="Files_Pid" xml:space="preserve">
+    <value>PID {0}</value>
+    <comment>Column in the list of processes holding a file open. {0} = Windows process ID, e.g. '4812'. Keep short.</comment>
+  </data>
+  <data name="Files_HandlesForProcess" xml:space="preserve">
+    <value>Handle terbuka untuk {0}</value>
+    <comment>Title of the handle trace dialog for a process. {0} = process name, e.g. 'chrome'.</comment>
+  </data>
+  <data name="Files_HandlesForProcessSubtitle" xml:space="preserve">
+    <value>Setiap file, kunci registri, dan objek yang sedang dibuka proses ini.</value>
+    <comment>Subtitle of the handle trace dialog for a process.</comment>
+  </data>
+  <data name="Files_WhoHasFileOpen" xml:space="preserve">
+    <value>Siapa yang membuka {0}?</value>
+    <comment>Title of the handle trace dialog for one file. {0} = file name, e.g. 'app.log'.</comment>
+  </data>
+  <data name="Files_RunningHandle" xml:space="preserve">
+    <value>Menjalankan Handle...</value>
+    <comment>Status line while the Sysinternals Handle tool runs. 'Handle' is the tool's name; do not translate it.</comment>
+  </data>
+  <data name="Files_HandleEmptyOutput" xml:space="preserve">
+    <value>Handle tidak mengembalikan output untuk target ini.</value>
+    <comment>Shown in the output box of the handle trace dialog. 'Handle' is the tool's name; do not translate it.</comment>
+  </data>
+  <data name="Files_HandleSummary" xml:space="preserve">
+    <value>{0:N0} handle terbuka, {1:N0} di antaranya file.</value>
+    <comment>Status line of the handle trace dialog for a process. {0} = number of open handles, e.g. '1,532'; {1} = how many of them are files, e.g. '87'.</comment>
+  </data>
+  <data name="Files_HandleSummaryNotElevated" xml:space="preserve">
+    <value>{0:N0} handle terbuka, {1:N0} di antaranya file. Jalankan sebagai administrator untuk menyertakan handle milik akun lain.</value>
+    <comment>Same as Files_HandleSummary, shown when the app does not run as administrator. {0} = number of open handles; {1} = how many of them are files.</comment>
+  </data>
+  <data name="Files_HandleSource" xml:space="preserve">
+    <value>Sumber: {0}</value>
+    <comment>Footer of the handle trace dialog. {0} = full path of the Handle executable, e.g. 'C:\ProgramData\DiskActivityMonitor\handle64.exe'.</comment>
+  </data>
+  <data name="Files_HandleInstallPrompt" xml:space="preserve">
+    <value>Handle adalah utilitas Microsoft Sysinternals gratis yang mencantumkan handle file yang terbuka. Handle tidak ditemukan di PATH atau di {0}. Mengunduhnya akan mengambil {1} dan menyimpan file executable-nya di samping database pemantauan. Tidak ada yang diinstal di seluruh sistem.</value>
+    <comment>Explanation in the handle trace dialog before the tool is downloaded. {0} = data folder, e.g. 'C:\ProgramData\DiskActivityMonitor'; {1} = download URL. Keep 'Handle', 'Microsoft Sysinternals' and 'PATH' as they are.</comment>
+  </data>
+  <data name="Files_DownloadingHandle" xml:space="preserve">
+    <value>Mengunduh Handle dari Sysinternals...</value>
+    <comment>Status line while the Sysinternals Handle tool downloads. 'Handle' and 'Sysinternals' are names.</comment>
+  </data>
+  <data name="Files_HandleDownloadFailed" xml:space="preserve">
+    <value>Handle tidak dapat diunduh: {0}</value>
+    <comment>Status line in the handle trace dialog. {0} = error message from the system (may be in English).</comment>
+  </data>
+  <data name="Files_OutputCopied" xml:space="preserve">
+    <value>Output disalin ke papan klip.</value>
+    <comment>Footer of the handle trace dialog after 'Copy output'.</comment>
+  </data>
+  <data name="Files_DatabaseWarning" xml:space="preserve">
+    <value>Database pemantauan berukuran {0}, melebihi ambang batas {1:0.##} GB Anda. Pemadatan membangun ulang file dan mengembalikan ruang yang dibebaskan oleh riwayat kedaluwarsa.</value>
+    <comment>Message of the database-size dialog and body of its Windows notification. {0} = database size, e.g. '12.4 GB'; {1} = the configured threshold in GB, e.g. '10'.</comment>
+  </data>
+  <data name="Files_DatabaseDetail" xml:space="preserve">
+    <value>Database {0}  ·  log write-ahead {1}  ·  indeks {2}. Pemadatan file besar dapat memakan waktu dan memblokir pengumpul sebentar; tidak ada riwayat yang hilang.</value>
+    <comment>Detail line in the database-size dialog. {0}, {1}, {2} = sizes of the database file, its write-ahead log and its shared-memory index, e.g. '9.1 GB'.</comment>
+  </data>
+  <data name="Files_DatabaseToastTitle" xml:space="preserve">
+    <value>Database Disk Activity Monitor berukuran besar</value>
+    <comment>Title of the Windows notification about the size of the monitoring database.</comment>
+  </data>
+  <data name="Files_Compacting" xml:space="preserve">
+    <value>Memadatkan...</value>
+    <comment>Button text while the database is being compacted. Keep short.</comment>
+  </data>
+  <data name="Files_Rebuilding" xml:space="preserve">
+    <value>Membangun ulang database. Ini dapat memakan waktu beberapa menit untuk file besar.</value>
+    <comment>Detail line in the database-size dialog during compaction.</comment>
+  </data>
+  <data name="Files_CompactionComplete" xml:space="preserve">
+    <value>Pemadatan selesai</value>
+    <comment>Title of the database-size dialog after a successful compaction.</comment>
+  </data>
+  <data name="Files_CompactionFailed" xml:space="preserve">
+    <value>Pemadatan gagal</value>
+    <comment>Title of the database-size dialog after a failed compaction.</comment>
+  </data>
+  <data name="Files_CompactionReclaimed" xml:space="preserve">
+    <value>{0} berhasil dikosongkan. Database sekarang berukuran {1}.</value>
+    <comment>Message after a successful compaction. {0} = space freed, e.g. '2.1 GB'; {1} = new database size, e.g. '7.9 GB'.</comment>
+  </data>
+  <data name="Files_CompactionError" xml:space="preserve">
+    <value>Database tidak dapat dipadatkan: {0}</value>
+    <comment>Message after a failed compaction. {0} = error message (may be in English).</comment>
+  </data>
+  <data name="Files_DatabaseCurrentSize" xml:space="preserve">
+    <value>Saat ini {0} di disk.</value>
+    <comment>Caption beside the database-size threshold in Settings. {0} = current database size, e.g. '1.3 GB'.</comment>
+  </data>
+  <data name="Files_CompactDatabaseTitle" xml:space="preserve">
+    <value>Padatkan database pemantauan</value>
+    <comment>Title of the database dialog opened with 'Compact database now' in Settings.</comment>
+  </data>
+  <data name="Files_CompactDatabaseMessage" xml:space="preserve">
+    <value>Database berukuran {0}. Pemadatan membangun ulang file dan mengembalikan ruang yang dibebaskan oleh riwayat kedaluwarsa.</value>
+    <comment>Message of the database dialog opened from Settings. {0} = database size, e.g. '1.3 GB'.</comment>
+  </data>
+  <data name="Suspend_Duration5Minutes" xml:space="preserve">
+    <value>5 menit</value>
+    <comment>Item in the 'Snooze for' and 'Suspend for' selection boxes of notifications and in the dashboard's snooze menu. Keep short.</comment>
+  </data>
+  <data name="Suspend_Duration15Minutes" xml:space="preserve">
+    <value>15 menit</value>
+    <comment>Item in the 'Suspend for' selection box of notifications. Keep short.</comment>
+  </data>
+  <data name="Suspend_Duration30Minutes" xml:space="preserve">
+    <value>30 menit</value>
+    <comment>Item in the 'Snooze for' and 'Suspend for' selection boxes of notifications and in the dashboard's snooze menu. Keep short.</comment>
+  </data>
+  <data name="Suspend_Duration1Hour" xml:space="preserve">
+    <value>1 jam</value>
+    <comment>Item in the 'Snooze for' and 'Suspend for' selection boxes of notifications and in the dashboard's snooze menu. Keep short.</comment>
+  </data>
+  <data name="Suspend_Duration1Day" xml:space="preserve">
+    <value>1 hari</value>
+    <comment>Item in the 'Snooze for' selection box of notifications and in the dashboard's snooze menu. Keep short.</comment>
+  </data>
+  <data name="Suspend_Duration1Week" xml:space="preserve">
+    <value>1 minggu</value>
+    <comment>Item in the 'Snooze for' selection box of notifications and in the dashboard's snooze menu. Keep short.</comment>
+  </data>
+  <data name="Suspend_UntilIResumeIt" xml:space="preserve">
+    <value>Sampai saya lanjutkan</value>
+    <comment>Last item in the 'Suspend for' selection box of notifications: the process stays suspended until the user resumes it. Keep short.</comment>
+  </data>
+  <data name="Suspend_GateTimeout" xml:space="preserve">
+    <value>Waktu habis saat menunggu penangguhan atau pelanjutan lain selesai.</value>
+    <comment>Error shown in the dashboard after 'Could not resume ...:' when another suspend or resume kept the process list locked too long.</comment>
+  </data>
+  <data name="Toast_SnoozeFor" xml:space="preserve">
+    <value>Tunda selama</value>
+    <comment>Title of the duration selection box in an alert notification. Keep short.</comment>
+  </data>
+  <data name="Toast_SuspendFor" xml:space="preserve">
+    <value>Tangguhkan selama</value>
+    <comment>Title of the duration selection box in a notification that offers to suspend a process. Keep short.</comment>
+  </data>
+  <data name="Toast_SuspendProcess" xml:space="preserve">
+    <value>Tangguhkan {0}</value>
+    <comment>Notification button that suspends the process. {0} = process name, e.g. 'HandBrake'. Keep short.</comment>
+  </data>
+  <data name="Toast_SnoozeProcess" xml:space="preserve">
+    <value>Tunda {0}</value>
+    <comment>Notification button that silences alerts for one process. {0} = process name, e.g. 'HandBrake'. Keep short.</comment>
+  </data>
+  <data name="Toast_SnoozeThisDisk" xml:space="preserve">
+    <value>Tunda disk ini</value>
+    <comment>Notification button on a drive endurance warning that silences it for the chosen time. Keep short.</comment>
+  </data>
+  <data name="Toast_SnoozeAllAlerts" xml:space="preserve">
+    <value>Tunda semua peringatan</value>
+    <comment>Notification button that silences every alert for the chosen time. Keep short.</comment>
+  </data>
+  <data name="Toast_Dismiss" xml:space="preserve">
+    <value>Abaikan</value>
+    <comment>Notification button that dismisses the alert or warning. Keep short.</comment>
+  </data>
+  <data name="Toast_SuspendNow" xml:space="preserve">
+    <value>Tangguhkan sekarang</value>
+    <comment>Notification button that confirms suspending a process for an auto-suspend rule. Keep short.</comment>
+  </data>
+  <data name="Toast_Ignore" xml:space="preserve">
+    <value>Biarkan</value>
+    <comment>Notification button that declines suspending a process. Keep short.</comment>
+  </data>
+  <data name="Toast_Resume" xml:space="preserve">
+    <value>Lanjutkan</value>
+    <comment>Notification button that resumes a suspended process. Keep short.</comment>
+  </data>
+  <data name="Toast_HighWritesTitle" xml:space="preserve">
+    <value>Penulisan logis tinggi: {0}</value>
+    <comment>Notification title when one process writes more than its hourly limit. {0} = process name, e.g. 'HandBrake'.</comment>
+  </data>
+  <data name="Toast_HighCombinedWritesTitle" xml:space="preserve">
+    <value>Penulisan logis gabungan tinggi</value>
+    <comment>Notification title when all processes together write more than their hourly limit.</comment>
+  </data>
+  <data name="Toast_WriteWindows" xml:space="preserve">
+    <value>5 mnt: {0}, 15 mnt: {1}, 30 mnt: {2}, 24 jam: {3}</value>
+    <comment>Start of several notification texts: amount written in the last 5 minutes, 15 minutes, 30 minutes and 24 hours. {0}-{3} = sizes, e.g. '1.2 GB'. Keep it compact; m = minutes, h = hours.</comment>
+  </data>
+  <data name="Toast_HourLimitBody" xml:space="preserve">
+    <value>{0}. Batas 1 jam: {1}.</value>
+    <comment>Notification text for an hourly write alert. {0} = the recent-writes summary (Toast_WriteWindows); {1} = hourly limit, e.g. '5 GB'. 1h = one hour.</comment>
+  </data>
+  <data name="Toast_DayLimitBody" xml:space="preserve">
+    <value>{0}. Batas 24 jam: {1}.</value>
+    <comment>Notification text for a daily drive-write warning. {0} = the recent-writes summary (Toast_WriteWindows); {1} = daily limit, e.g. '100 GB'. 24h = 24 hours.</comment>
+  </data>
+  <data name="Toast_DayCriticalLimitBody" xml:space="preserve">
+    <value>{0}. Batas kritis 24 jam: {1}.</value>
+    <comment>Notification text when a drive passes its critical daily write limit. {0} = the recent-writes summary (Toast_WriteWindows); {1} = critical daily limit, e.g. '250 GB'.</comment>
+  </data>
+  <data name="Toast_SsdWearBody" xml:space="preserve">
+    <value>Ketahanan SMART terpakai: {0:0.#}% (peringatan {1:0.#}%). Cadangkan data dan rencanakan penggantian.</value>
+    <comment>Notification text for an SSD wear alert. {0} = percentage of rated endurance used, e.g. '92'; {1} = warning threshold percentage, e.g. '85'. SMART is a technology name.</comment>
+  </data>
+  <data name="Toast_ProjectedLifeBody" xml:space="preserve">
+    <value>Perkiraan masa pakai: ~{0} pada laju tulis terkini.</value>
+    <comment>Notification text for a drive endurance projection. {0} = remaining time, e.g. '3.2 years' or '6 months' (Toast_Years, Toast_Months, Toast_OneMonth). ~ means approximately.</comment>
+  </data>
+  <data name="Toast_ProjectedLifeUnknownBody" xml:space="preserve">
+    <value>Perkiraan masa pakai: tidak dapat diperkirakan pada laju tulis terkini.</value>
+    <comment>Notification text for a drive endurance projection when the remaining time cannot be estimated.</comment>
+  </data>
+  <data name="Toast_UnknownTime" xml:space="preserve">
+    <value>waktu yang tidak diketahui</value>
+    <comment>Remaining drive life when it cannot be estimated, as a phrase inside a sentence.</comment>
+  </data>
+  <data name="Toast_Years" xml:space="preserve">
+    <value>{0:0.0} tahun</value>
+    <comment>Remaining drive life in a notification. {0} = number of years, 1 or more, e.g. '3.2'.</comment>
+  </data>
+  <data name="Toast_OneMonth" xml:space="preserve">
+    <value>1 bulan</value>
+    <comment>Remaining drive life of one month in a notification.</comment>
+  </data>
+  <data name="Toast_Months" xml:space="preserve">
+    <value>{0} bulan</value>
+    <comment>Remaining drive life in a notification. {0} = number of months, 2 to 12.</comment>
+  </data>
+  <data name="Toast_ControllerErrorBody" xml:space="preserve">
+    <value>Windows mencatat {0:0} kesalahan peristiwa Disk 11. Cadangkan data; periksa kabel, port, daya, wadah drive, atau pengontrol.</value>
+    <comment>Notification text when Windows logged one storage controller error. {0} = 1. 'Disk event 11' names the Windows event (source Disk, ID 11).</comment>
+  </data>
+  <data name="Toast_ControllerErrorsBody" xml:space="preserve">
+    <value>Windows mencatat {0:0} kesalahan peristiwa Disk 11. Cadangkan data; periksa kabel, port, daya, wadah drive, atau pengontrol.</value>
+    <comment>Notification text when Windows logged several storage controller errors. {0} = number of errors, e.g. '3'. 'Disk event 11' names the Windows event (source Disk, ID 11).</comment>
+  </data>
+  <data name="Toast_SuspendConfirmBody" xml:space="preserve">
+    <value>{0}. Batas 1 jam: {1:0.#} GB. Tangguhkan?</value>
+    <comment>Notification text asking whether to suspend a process. {0} = the recent-writes summary (Toast_WriteWindows); {1} = hourly limit in GB, e.g. '5'.</comment>
+  </data>
+  <data name="Toast_SuspendedTitle" xml:space="preserve">
+    <value>{0} ditangguhkan</value>
+    <comment>Notification title after an auto-suspend rule suspended a process. {0} = process name, e.g. 'HandBrake'.</comment>
+  </data>
+  <data name="Toast_AutoSuspendedTimedBody" xml:space="preserve">
+    <value>{0}. Batas 1 jam: {1:0.#} GB. Dilanjutkan dalam {2} mnt.</value>
+    <comment>Notification text after an auto-suspend. {0} = the recent-writes summary (Toast_WriteWindows); {1} = hourly limit in GB, e.g. '5'; {2} = minutes until the process resumes automatically, e.g. '30'.</comment>
+  </data>
+  <data name="Toast_AutoSuspendedManualBody" xml:space="preserve">
+    <value>{0}. Batas 1 jam: {1:0.#} GB. Lanjutkan secara manual.</value>
+    <comment>Notification text after an auto-suspend that lasts until the user resumes the process. {0} = the recent-writes summary (Toast_WriteWindows); {1} = hourly limit in GB, e.g. '5'.</comment>
+  </data>
+  <data name="Toast_CouldNotSuspendTitle" xml:space="preserve">
+    <value>Tidak dapat menangguhkan {0}</value>
+    <comment>Notification title when Windows refused to suspend a process. {0} = process name, e.g. 'HandBrake'.</comment>
+  </data>
+  <data name="Toast_AccessDeniedBody" xml:space="preserve">
+    <value>Batas tulis terlampaui; akses ditolak. Mungkin diperlukan hak administrator.</value>
+    <comment>Notification text when Windows refused to suspend a process. Elevation = running as administrator.</comment>
+  </data>
+  <data name="Toast_NotSuspendedTitle" xml:space="preserve">
+    <value>{0} tidak ditangguhkan</value>
+    <comment>Notification title when a process could not be suspended or was released again. {0} = process name, e.g. 'HandBrake'.</comment>
+  </data>
+  <data name="Toast_ProcessExitedBody" xml:space="preserve">
+    <value>Batas tulis terlampaui, tetapi proses sudah berakhir.</value>
+    <comment>Notification text when a process exited before it could be suspended.</comment>
+  </data>
+  <data name="Toast_StillSuspendedTitle" xml:space="preserve">
+    <value>{0} masih ditangguhkan</value>
+    <comment>Notification title when some instances of a process could not be resumed after the suspension interval. {0} = process name, e.g. 'HandBrake'.</comment>
+  </data>
+  <data name="Toast_ResumePartialBody" xml:space="preserve">
+    <value>Penangguhan berakhir. {0} instans dilanjutkan; {1} tidak dapat dilanjutkan dan tetap tercantum; DAM mencoba lagi setiap 5 menit.</value>
+    <comment>Notification text. {0} = number of process instances resumed, e.g. '2'; {1} = number still suspended, e.g. '1'. DAM = Disk Activity Monitor.</comment>
+  </data>
+  <data name="Toast_ResumeFailedBody" xml:space="preserve">
+    <value>Penangguhan berakhir. {0} tidak dapat dilanjutkan dan tetap tercantum; DAM mencoba lagi setiap 5 menit.</value>
+    <comment>Notification text. {0} = number of process instances still suspended, e.g. '1'. DAM = Disk Activity Monitor.</comment>
+  </data>
+  <data name="Toast_ResumedTitle" xml:space="preserve">
+    <value>{0} dilanjutkan</value>
+    <comment>Notification title when a suspension interval ended and the process runs again. {0} = process name, e.g. 'HandBrake'.</comment>
+  </data>
+  <data name="Toast_ResumedBody" xml:space="preserve">
+    <value>Penangguhan berakhir; proses dilanjutkan secara otomatis.</value>
+    <comment>Notification text when a suspension interval ended.</comment>
+  </data>
+  <data name="Toast_NoLongerSuspendedTitle" xml:space="preserve">
+    <value>{0} tidak lagi ditangguhkan</value>
+    <comment>Notification title when a suspension interval ended but the process had already exited or been resumed. {0} = process name, e.g. 'HandBrake'.</comment>
+  </data>
+  <data name="Toast_NoLongerSuspendedBody" xml:space="preserve">
+    <value>Penangguhan berakhir; proses sudah berakhir atau sudah dilanjutkan.</value>
+    <comment>Notification text when a suspension interval ended.</comment>
+  </data>
+  <data name="Toast_NotRecordedReleasedBody" xml:space="preserve">
+    <value>DAM tidak dapat menyimpan penangguhan ke database-nya, jadi DAM melanjutkan proses kembali.</value>
+    <comment>Notification text (title Toast_NotSuspendedTitle). DAM = Disk Activity Monitor.</comment>
+  </data>
+  <data name="Toast_StillSuspendedRecordedTitle" xml:space="preserve">
+    <value>{0} masih ditangguhkan</value>
+    <comment>Notification title when a suspension could not be saved at first and the process stays suspended. {0} = process name, e.g. 'HandBrake'.</comment>
+  </data>
+  <data name="Toast_NotRecordedListedBody" xml:space="preserve">
+    <value>DAM awalnya tidak dapat menyimpan penangguhan atau membatalkannya. PID {0} kini tercantum sebagai ditangguhkan; lanjutkan dari dasbor.</value>
+    <comment>Notification text. {0} = comma-separated Windows process IDs, e.g. '4812, 5120'. DAM = Disk Activity Monitor.</comment>
+  </data>
+  <data name="Toast_SuspendedWithoutRecordTitle" xml:space="preserve">
+    <value>{0} ditangguhkan tanpa catatan</value>
+    <comment>Notification title when a process stays suspended but the app could not record it. {0} = process name, e.g. 'HandBrake'.</comment>
+  </data>
+  <data name="Toast_NotRecordedStrandedBody" xml:space="preserve">
+    <value>DAM tidak dapat menyimpan penangguhan atau membatalkannya, sehingga tidak dapat melanjutkan PID {0}. Lanjutkan di Monitor Sumber Daya (klik kanan &gt; Lanjutkan Proses) atau mulai ulang prosesnya.</value>
+    <comment>Notification text. {0} = comma-separated Windows process IDs, e.g. '4812, 5120'. DAM = Disk Activity Monitor. 'Resource Monitor' and 'Resume Process' are the names Windows shows; use the names of the Windows version in your language.</comment>
+  </data>
+  <data name="Tray_OpenDashboard" xml:space="preserve">
+    <value>Buka dasbor</value>
+    <comment>Command in the tray icon's right-click menu.</comment>
+  </data>
+  <data name="Tray_OpenDataFolder" xml:space="preserve">
+    <value>Buka folder data</value>
+    <comment>Command in the tray icon's right-click menu that opens the folder holding the database and logs.</comment>
+  </data>
+  <data name="Tray_Exit" xml:space="preserve">
+    <value>Keluar</value>
+    <comment>Command in the tray icon's right-click menu that closes the app.</comment>
+  </data>
+  <data name="Tray_TooltipWrittenToday" xml:space="preserve">
+    <value>{0} hari ini: {1} ditulis</value>
+    <comment>Second line of the tray icon tooltip, under 'Disk Activity Monitor'. {0} = drive letter(s) or drive name, e.g. 'C:'; {1} = amount written today, e.g. '12.4 GB'. Windows cuts the whole tooltip at 63 characters, so keep it short.</comment>
+  </data>
+  <data name="Updates_ChecksDisabledTitle" xml:space="preserve">
+    <value>Pemeriksaan pembaruan dinonaktifkan</value>
+    <comment>Title of the application update dialog.</comment>
+  </data>
+  <data name="Updates_ChecksDisabledMessage" xml:space="preserve">
+    <value>Pilih Otomatis atau Hanya saat saya minta di Pengaturan &gt; Pembaruan, simpan pengaturan, lalu coba lagi.</value>
+    <comment>Message in the application update dialog. 'Automatic' and 'Only when I ask' are options of the update-check setting and 'Settings &gt; Updates' is its section; use the same translations as there.</comment>
+  </data>
+  <data name="Updates_CheckingTitle" xml:space="preserve">
+    <value>Memeriksa pembaruan</value>
+    <comment>Title of the application update dialog while it checks GitHub.</comment>
+  </data>
+  <data name="Updates_CheckingMessage" xml:space="preserve">
+    <value>Membaca rilis resmi Disk Activity Monitor dari GitHub...</value>
+    <comment>Message in the application update dialog while it checks GitHub.</comment>
+  </data>
+  <data name="Updates_CheckFailedTitle" xml:space="preserve">
+    <value>Pemeriksaan pembaruan tidak selesai</value>
+    <comment>Title of the application update dialog.</comment>
+  </data>
+  <data name="Updates_CheckFailedMessage" xml:space="preserve">
+    <value>Disk Activity Monitor tidak dapat membaca informasi rilis GitHub resmi. Periksa koneksi Anda dan coba lagi.</value>
+    <comment>Message in the application update dialog.</comment>
+  </data>
+  <data name="Updates_UpToDateTitle" xml:space="preserve">
+    <value>Disk Activity Monitor sudah versi terbaru</value>
+    <comment>Title of the application update dialog.</comment>
+  </data>
+  <data name="Updates_UpToDateMessage" xml:space="preserve">
+    <value>Anda menjalankan versi {0}, rilis resmi terbaru.</value>
+    <comment>Message in the application update dialog. {0} = installed version, e.g. '1.4.2'.</comment>
+  </data>
+  <data name="Updates_UnverifiedTitle" xml:space="preserve">
+    <value>Penginstal pembaruan tidak dapat diverifikasi</value>
+    <comment>Title of the application update dialog.</comment>
+  </data>
+  <data name="Updates_UnverifiedMessage" xml:space="preserve">
+    <value>Versi {0} tersedia, tetapi GitHub tidak menyediakan tepat satu penginstal yang sesuai arsitektur dengan metadata SHA-256 yang valid. Tidak ada yang diunduh.</value>
+    <comment>Message in the application update dialog. {0} = newest version, e.g. '1.5.0'. SHA-256 is a technical name.</comment>
+  </data>
+  <data name="Updates_AvailableTitle" xml:space="preserve">
+    <value>Disk Activity Monitor {0} tersedia</value>
+    <comment>Title of the application update dialog. {0} = new version, e.g. '1.5.0'.</comment>
+  </data>
+  <data name="Updates_AvailableMessage" xml:space="preserve">
+    <value>Anda menjalankan {0}. Penginstal yang sesuai arsitektur berukuran {1} MB dan memiliki digest SHA-256 dari GitHub.</value>
+    <comment>Message in the application update dialog. {0} = installed version, e.g. '1.4.2'; {1} = installer size in MB, e.g. '42.5'.</comment>
+  </data>
+  <data name="Updates_NoReleaseNotes" xml:space="preserve">
+    <value>Tidak ada catatan rilis yang disertakan.</value>
+    <comment>Shown in the release notes box of the application update dialog when the release has none.</comment>
+  </data>
+  <data name="Updates_Downloading" xml:space="preserve">
+    <value>Mengunduh {0}...</value>
+    <comment>Status line in the application update dialog. {0} = installer file name, e.g. 'DiskActivityMonitor-1.5.0-x64.msi'.</comment>
+  </data>
+  <data name="Updates_DownloadProgress" xml:space="preserve">
+    <value>{0} dari {1} MB telah diunduh</value>
+    <comment>Progress line in the application update dialog. {0} = megabytes downloaded, e.g. '12.5'; {1} = total megabytes, e.g. '42.5'.</comment>
+  </data>
+  <data name="Updates_DownloadVerificationFailed" xml:space="preserve">
+    <value>Penginstal yang diunduh gagal dalam verifikasi akhir ukuran atau SHA-256 dan telah dihapus.</value>
+    <comment>Status line in the application update dialog.</comment>
+  </data>
+  <data name="Updates_DownloadComplete" xml:space="preserve">
+    <value>Unduhan selesai. Verifikasi ukuran dan SHA-256 dari GitHub berhasil.</value>
+    <comment>Status line in the application update dialog.</comment>
+  </data>
+  <data name="Updates_InstallAndExit" xml:space="preserve">
+    <value>Instal dan keluar</value>
+    <comment>Main button of the application update dialog once the installer is downloaded. Keep short.</comment>
+  </data>
+  <data name="Updates_DownloadCanceled" xml:space="preserve">
+    <value>Unduhan dibatalkan.</value>
+    <comment>Status line in the application update dialog.</comment>
+  </data>
+  <data name="Updates_Reverifying" xml:space="preserve">
+    <value>Memverifikasi penginstal lagi sebelum dijalankan...</value>
+    <comment>Status line in the application update dialog.</comment>
+  </data>
+  <data name="Updates_InstallerMismatch" xml:space="preserve">
+    <value>Penginstal tidak lagi cocok dengan metadata ukuran dan SHA-256 dari GitHub. Penginstal telah dihapus dan tidak dijalankan.</value>
+    <comment>Status line in the application update dialog.</comment>
+  </data>
+  <data name="Updates_InstallerNotStarted" xml:space="preserve">
+    <value>Penginstal pembaruan tidak dimulai. Disk Activity Monitor tetap terbuka.</value>
+    <comment>Status line in the application update dialog.</comment>
+  </data>
+  <data name="Updates_InstallerStartFailed" xml:space="preserve">
+    <value>Penginstal pembaruan tidak dimulai: {0}</value>
+    <comment>Status line in the application update dialog. {0} = error message from the system (may be in English).</comment>
+  </data>
+  <data name="Updates_SkippedVersion" xml:space="preserve">
+    <value>Versi {0} dilewati.</value>
+    <comment>Status line under Settings &gt; Updates after 'Skip this version'. {0} = skipped version, e.g. '1.5.0'.</comment>
+  </data>
+  <data name="Updates_ChooseModeFirst" xml:space="preserve">
+    <value>Pilih Otomatis atau Hanya saat saya minta, lalu simpan pengaturan sebelum memeriksa.</value>
+    <comment>Status line under Settings &gt; Updates when 'Check now' is clicked while checks are off. 'Automatic' and 'Only when I ask' are options of the update-check setting; use the same translations as there.</comment>
+  </data>
+  <data name="Main_ChooseColorFor" xml:space="preserve">
+    <value>Pilih warna untuk {0}</value>
+    <comment>Screen-reader name of the color button on each row of the Configure chart dialog. {0} = chart series name, e.g. "C: read" or "Average".</comment>
+  </data>
+  <data name="Main_ProcessRowAutomationName" xml:space="preserve">
+    <value>{0}, {1} ditulis. Tampilkan file</value>
+    <comment>Screen-reader name of a row in the "Top application write requests" list; activating it opens the per-file breakdown. {0} = process name, e.g. "chrome"; {1} = amount written, e.g. "1.2 GB".</comment>
+  </data>
+  <data name="Main_IncludeDiskInFileActivity" xml:space="preserve">
+    <value>Sertakan {0} di aktivitas file</value>
+    <comment>Screen-reader name of a disk filter check box in the file activity view. {0} = drive name, e.g. "C:  (Samsung SSD 980)".</comment>
+  </data>
+  <data name="Main_LiveTailThisFile" xml:space="preserve">
+    <value>Pantau file ini secara langsung</value>
+    <comment>Tooltip of the eye button on a file row in the per-file breakdown; it streams new lines of the file as they are written.</comment>
+  </data>
+  <data name="Main_FileTypeCannotBeTailed" xml:space="preserve">
+    <value>Jenis file ini ada di daftar ekstensi biner, sehingga tidak dapat dipantau sebagai teks</value>
+    <comment>Tooltip of the disabled eye (live tail) button on a file row whose extension is configured as binary.</comment>
+  </data>
+  <data name="Main_LiveTailFile" xml:space="preserve">
+    <value>Pantau {0} secara langsung</value>
+    <comment>Screen-reader name of the eye (live tail) button on a file row. {0} = file name, e.g. "app.log".</comment>
+  </data>
+  <data name="Main_CopyFullPathFor" xml:space="preserve">
+    <value>Salin jalur lengkap untuk {0}</value>
+    <comment>Screen-reader name of the copy-path button on a file row. {0} = file name, e.g. "app.log".</comment>
+  </data>
+  <data name="Main_OpenContainingFolderFor" xml:space="preserve">
+    <value>Buka folder yang memuat {0}</value>
+    <comment>Screen-reader name of the open-folder button on a file row. {0} = file name, e.g. "app.log".</comment>
+  </data>
+  <data name="Main_FindProcessesHoldingFileOpen" xml:space="preserve">
+    <value>Cari proses yang membuka {0}</value>
+    <comment>Screen-reader name of the handle-trace button on a file row. {0} = file name, e.g. "app.log".</comment>
+  </data>
+  <data name="Main_DeleteFileNamed" xml:space="preserve">
+    <value>Hapus {0}</value>
+    <comment>Screen-reader name of the delete button on a file row. {0} = file name, e.g. "app.log".</comment>
+  </data>
+  <data name="Main_RangeLastMinute" xml:space="preserve">
+    <value>1 menit terakhir</value>
+    <comment>Item in the time-range drop-down of "Top application write requests" (150 px wide; keep short).</comment>
+  </data>
+  <data name="Main_RangeLast5Minutes" xml:space="preserve">
+    <value>5 menit terakhir</value>
+    <comment>Item in the time-range drop-down of "Top application write requests" (150 px wide; keep short).</comment>
+  </data>
+  <data name="Main_RangeLast15Minutes" xml:space="preserve">
+    <value>15 menit terakhir</value>
+    <comment>Item in the time-range drop-down of "Top application write requests" (150 px wide; keep short).</comment>
+  </data>
+  <data name="Main_RangeLast30Minutes" xml:space="preserve">
+    <value>30 menit terakhir</value>
+    <comment>Item in the time-range drop-down of "Top application write requests" (150 px wide; keep short).</comment>
+  </data>
+  <data name="Main_RangeLastHour" xml:space="preserve">
+    <value>1 jam terakhir</value>
+    <comment>Item in the time-range drop-down of "Top application write requests" (150 px wide; keep short).</comment>
+  </data>
+  <data name="Main_RangeLast3Hours" xml:space="preserve">
+    <value>3 jam terakhir</value>
+    <comment>Item in the time-range drop-down of "Top application write requests" (150 px wide; keep short).</comment>
+  </data>
+  <data name="Main_RangeLast6Hours" xml:space="preserve">
+    <value>6 jam terakhir</value>
+    <comment>Item in the time-range drop-down of "Top application write requests" (150 px wide; keep short).</comment>
+  </data>
+  <data name="Main_RangeLast12Hours" xml:space="preserve">
+    <value>12 jam terakhir</value>
+    <comment>Item in the time-range drop-down of "Top application write requests" (150 px wide; keep short).</comment>
+  </data>
+  <data name="Main_RangeLast24Hours" xml:space="preserve">
+    <value>24 jam terakhir</value>
+    <comment>Item in the time-range drop-down of "Top application write requests" (150 px wide; keep short). Also starts the subtitle of the per-file breakdown.</comment>
+  </data>
+  <data name="Main_RangePastWeek" xml:space="preserve">
+    <value>1 minggu terakhir</value>
+    <comment>Item in the time-range drop-down of "Top application write requests" (150 px wide; keep short).</comment>
+  </data>
+  <data name="Main_RangePast2Weeks" xml:space="preserve">
+    <value>2 minggu terakhir</value>
+    <comment>Item in the time-range drop-down of "Top application write requests" (150 px wide; keep short).</comment>
+  </data>
+  <data name="Main_RangePastMonth" xml:space="preserve">
+    <value>1 bulan terakhir</value>
+    <comment>Item in the time-range drop-down of "Top application write requests" (150 px wide; keep short).</comment>
+  </data>
+  <data name="Main_RangePast6Months" xml:space="preserve">
+    <value>6 bulan terakhir</value>
+    <comment>Item in the time-range drop-down of "Top application write requests" (150 px wide; keep short).</comment>
+  </data>
+  <data name="Main_RangePastYear" xml:space="preserve">
+    <value>1 tahun terakhir</value>
+    <comment>Item in the time-range drop-down of "Top application write requests" (150 px wide; keep short).</comment>
+  </data>
+  <data name="Main_TimesShownInLocalTime" xml:space="preserve">
+    <value>Waktu ditampilkan dalam waktu lokal ({0})</value>
+    <comment>Caption under the "Total written over time" chart title. {0} = Windows time zone id, shown as is, e.g. "Pacific Standard Time".</comment>
+  </data>
+  <data name="Main_PanelWrittenToday" xml:space="preserve">
+    <value>Ditulis hari ini</value>
+    <comment>Title a dashboard card shows while it is collapsed (the "WRITTEN TODAY" summary card); also used in the card's Expand/Collapse button name.</comment>
+  </data>
+  <data name="Main_PanelLast24Hours" xml:space="preserve">
+    <value>24 jam terakhir</value>
+    <comment>Title a dashboard card shows while it is collapsed (the "LAST 24 HOURS" summary card); also used in the card's Expand/Collapse button name.</comment>
+  </data>
+  <data name="Main_PanelLast7Days" xml:space="preserve">
+    <value>7 hari terakhir</value>
+    <comment>Title a dashboard card shows while it is collapsed (the "LAST 7 DAYS" summary card); also used in the card's Expand/Collapse button name.</comment>
+  </data>
+  <data name="Main_PanelSsdEndurance" xml:space="preserve">
+    <value>Ketahanan SSD</value>
+    <comment>Title the SSD endurance cards show while collapsed; also used in the card's Expand/Collapse button name.</comment>
+  </data>
+  <data name="Main_PanelDiskThroughput" xml:space="preserve">
+    <value>Throughput disk</value>
+    <comment>Title the "Disk throughput (MB/s)" card shows while collapsed; also used in the card's Expand/Collapse button name.</comment>
+  </data>
+  <data name="Main_CollapsePanel" xml:space="preserve">
+    <value>Ciutkan {0}</value>
+    <comment>Tooltip and screen-reader name of the chevron button at the top right of an expanded dashboard card. {0} = card title, e.g. "Alert center".</comment>
+  </data>
+  <data name="Main_ExpandPanel" xml:space="preserve">
+    <value>Perluas {0}</value>
+    <comment>Tooltip and screen-reader name of the chevron button of a collapsed dashboard card. {0} = card title, e.g. "Alert center".</comment>
+  </data>
+  <data name="Main_AllDisks" xml:space="preserve">
+    <value>Semua disk</value>
+    <comment>First entry of the "Disk" drop-down at the top of the dashboard; shows every drive combined.</comment>
+  </data>
+  <data name="Main_NoDisksDetected" xml:space="preserve">
+    <value>Belum ada disk yang terdeteksi - mulai layanan pengumpul.</value>
+    <comment>Subtitle under the app name in the dashboard header when the database has no drives yet.</comment>
+  </data>
+  <data name="Main_MediaUnknown" xml:space="preserve">
+    <value>media tidak diketahui</value>
+    <comment>Media type shown in a drive picker entry when Windows does not report whether the drive is an SSD or HDD (in place of "SSD", "HDD" or "Optane/SCM").</comment>
+  </data>
+  <data name="Main_DiskChoice" xml:space="preserve">
+    <value>{0}  -  {1}</value>
+    <comment>Entry in the dashboard "Disk" drop-down and the tray-tooltip drive picker in Settings. {0} = drive name, e.g. "C:  (Samsung SSD 980)"; {1} = media type, e.g. "SSD".</comment>
+  </data>
+  <data name="Main_DiskChoiceNotConnected" xml:space="preserve">
+    <value>{0}  -  {1}  -  tidak tersambung</value>
+    <comment>Entry in the dashboard "Disk" drop-down and the tray-tooltip drive picker for a drive that is recorded but not attached now. {0} = drive name, e.g. "E:  (WD Elements)"; {1} = media type, e.g. "HDD".</comment>
+  </data>
+  <data name="Main_ChartAverage" xml:space="preserve">
+    <value>Rata-rata</value>
+    <comment>Bar label in the "Disk throughput" chart and series name in its Configure chart dialog (short).</comment>
+  </data>
+  <data name="Main_ChartMedian" xml:space="preserve">
+    <value>Median</value>
+    <comment>Bar label in the "Disk throughput" chart and series name in its Configure chart dialog (short).</comment>
+  </data>
+  <data name="Main_ChartPeak" xml:space="preserve">
+    <value>Puncak</value>
+    <comment>Bar label in the "Disk throughput" chart and series name in its Configure chart dialog (short).</comment>
+  </data>
+  <data name="Main_MonitoringCoverage" xml:space="preserve">
+    <value>Cakupan pemantauan: {0:0.#}% ({1:N0} dari {2:N0} mnt).</value>
+    <comment>Coverage line under the "Disk throughput" chart. {0} = share of the period the collector was running, e.g. 97.5; {1} = monitored minutes, e.g. 1,404; {2} = minutes in the selected period, e.g. 1,440. Keep the format specifiers.</comment>
+  </data>
+  <data name="Main_NoMonitoredThroughput" xml:space="preserve">
+    <value>Belum ada throughput yang dipantau.</value>
+    <comment>Sentence appended after the monitoring coverage line under the "Disk throughput" chart when nothing has been recorded in the period.</comment>
+  </data>
+  <data name="Main_CalendarAverageWithheld" xml:space="preserve">
+    <value>Rata-rata dan median dihitung per menit yang dipantau; rata-rata kalender tidak ditampilkan.</value>
+    <comment>Sentence appended after the monitoring coverage line under the "Disk throughput" chart when coverage is too low for a calendar average.</comment>
+  </data>
+  <data name="Main_CalendarAverage" xml:space="preserve">
+    <value>Rata-rata kalender: {0} MB/s.</value>
+    <comment>Sentence appended after the monitoring coverage line under the "Disk throughput" chart. {0} = average rate over the whole period, e.g. "12.5".</comment>
+  </data>
+  <data name="Main_RollingCoverage" xml:space="preserve">
+    <value>Cakupan pemantauan bergulir {0} hari: {1:0.#}% ({2:N0} dari {3:N0} mnt).</value>
+    <comment>Coverage sentence in the SSD endurance cards. {0} = window length in days, e.g. 30; {1} = coverage percent, e.g. 97.5; {2} = monitored minutes; {3} = minutes in the window.</comment>
+  </data>
+  <data name="Main_CoverageSinceCollectionBegan" xml:space="preserve">
+    <value>Cakupan pemantauan sejak pengumpulan dimulai: {0:0.#}% ({1:N0} dari {2:N0} mnt).</value>
+    <comment>Coverage sentence in the SSD endurance cards while less history than the rolling window exists. {0} = coverage percent, e.g. 97.5; {1} = monitored minutes; {2} = minutes since the first sample.</comment>
+  </data>
+  <data name="Main_RollingCoverageExplanation" xml:space="preserve">
+    <value>Nilai ini hanya berubah saat menit yang dipantau atau yang terlewat masuk ke atau keluar dari rentang bergulir.</value>
+    <comment>Sentence appended after the rolling monitoring coverage sentence in the SSD endurance footnote.</comment>
+  </data>
+  <data name="Main_SeriesRead" xml:space="preserve">
+    <value>{0} baca</value>
+    <comment>Legend entry of the live disk activity chart and series name in its Configure chart dialog. {0} = drive letters or name, e.g. "C:".</comment>
+  </data>
+  <data name="Main_SeriesWrite" xml:space="preserve">
+    <value>{0} tulis</value>
+    <comment>Legend entry of the live disk activity chart and series name in its Configure chart dialog. {0} = drive letters or name, e.g. "C:".</comment>
+  </data>
+  <data name="Main_LiveDiskCurrentForDisk" xml:space="preserve">
+    <value>{0}  B {1}  T {2} MB/s</value>
+    <comment>Current rate of one drive in the line under the live disk activity chart when several drives are shown. {0} = drive, e.g. "C:"; R = read, W = write (one-letter abbreviations); {1}, {2} = rates, e.g. "1.25".</comment>
+  </data>
+  <data name="Main_LiveDiskCaption" xml:space="preserve">
+    <value>Throughput baca/tulis fisik dari {0:N0} mnt terakhir sampel terperinci pengumpul</value>
+    <comment>Caption under the "Live disk activity" title. {0} = minutes shown, e.g. 10.</comment>
+  </data>
+  <data name="Main_LiveDiskNotConnected" xml:space="preserve">
+    <value>Tidak tersambung - tidak ada throughput saat ini.</value>
+    <comment>Line under the live disk activity chart when the selected drive is not attached.</comment>
+  </data>
+  <data name="Main_LiveDiskWaiting" xml:space="preserve">
+    <value>Menunggu sampel terperinci berikutnya dari pengumpul.</value>
+    <comment>Line under the live disk activity chart before the first sample arrives.</comment>
+  </data>
+  <data name="Main_LiveDiskNowSingle" xml:space="preserve">
+    <value>Sekarang  Baca {0} MB/s   Tulis {1} MB/s</value>
+    <comment>Current rate line under the live disk activity chart for one drive. {0} = read rate, e.g. "1.25"; {1} = write rate, e.g. "0.4".</comment>
+  </data>
+  <data name="Main_LiveDiskNowMultiple" xml:space="preserve">
+    <value>Sekarang  {0}</value>
+    <comment>Current rate line under the live disk activity chart for several drives. {0} = one entry per drive (see Main_LiveDiskCurrentForDisk) separated by "   |   ".</comment>
+  </data>
+  <data name="Main_ReadAmount" xml:space="preserve">
+    <value>dibaca {0}</value>
+    <comment>Sub line under the amount written on the "Written today" and "Last 24 hours" cards. {0} = amount read, e.g. "3.4 GB".</comment>
+  </data>
+  <data name="Main_AveragePerDay" xml:space="preserve">
+    <value>rata-rata {0}/hari</value>
+    <comment>Sub line on the "Last 7 days" card. {0} = average written per day, e.g. "12.3 GB".</comment>
+  </data>
+  <data name="Main_DiskCount" xml:space="preserve">
+    <value>{0:N0} disk</value>
+    <comment>Big value of the SSD endurance summary card when "All disks" is selected. {0} = number of drives, e.g. 3.</comment>
+  </data>
+  <data name="Main_AggregateCombinedRate" xml:space="preserve">
+    <value>gabungan {0}/hari; waktu hingga TBW tetap spesifik per drive</value>
+    <comment>Sub line of the SSD endurance summary card when "All disks" is selected. {0} = combined amount written per day, e.g. "25 GB".</comment>
+  </data>
+  <data name="Main_AggregateCombinedActivity" xml:space="preserve">
+    <value>Aktivitas fisik gabungan; waktu hingga TBW tetap spesifik per drive.</value>
+    <comment>Sub line of the SSD endurance summary card when "All disks" is selected and nothing was written recently.</comment>
+  </data>
+  <data name="Main_AllDisksSelected" xml:space="preserve">
+    <value>Semua disk dipilih</value>
+    <comment>Drive name line of the SSD endurance card when "All disks" is selected.</comment>
+  </data>
+  <data name="Main_PerDiskRatings" xml:space="preserve">
+    <value>Nilai per disk</value>
+    <comment>Rating badge of the SSD endurance card when "All disks" is selected (TBW ratings are per drive).</comment>
+  </data>
+  <data name="Main_PerDrive" xml:space="preserve">
+    <value>Per drive</value>
+    <comment>Value shown in the "DRIVE LIFE USED" and "TIME TO TBW RATING" tiles when "All disks" is selected (short).</comment>
+  </data>
+  <data name="Main_AggregateSmartWear" xml:space="preserve">
+    <value>Keausan SMART dan TBW tidak dapat digabungkan dengan aman; pilih disk untuk melihat persentase ketahanannya.</value>
+    <comment>Text under the "DRIVE LIFE USED" tile when "All disks" is selected.</comment>
+  </data>
+  <data name="Main_AggregateProjectionHint" xml:space="preserve">
+    <value>pilih disk untuk melihat perkiraan waktu hingga TBW</value>
+    <comment>Text under the "TIME TO TBW RATING" tile when "All disks" is selected (lower case: continues the tile).</comment>
+  </data>
+  <data name="Main_AggregateCoverageNote" xml:space="preserve">
+    <value>Cakupan pemantauan terkini gabungan: {0:0.#}%. Total seumur pakai hanya mencakup disk yang menyediakannya; keausan per drive tetap tersedia dengan memilih disk tersebut.</value>
+    <comment>Footnote of the SSD endurance card when "All disks" is selected. {0} = combined coverage percent, e.g. 97.5.</comment>
+  </data>
+  <data name="Main_NoLifetimeTotals" xml:space="preserve">
+    <value>Tidak ada drive yang menyediakan total penulisan seumur pakai.</value>
+    <comment>Line under the drive life bar when "All disks" is selected and no drive reports SMART lifetime totals.</comment>
+  </data>
+  <data name="Main_AggregateLifetimeWritten" xml:space="preserve">
+    <value>{0} ditulis di {1:N0} disk yang melaporkan</value>
+    <comment>Line under the drive life bar when "All disks" is selected. {0} = total lifetime writes, e.g. "45.2 TB"; {1} = number of drives reporting it, e.g. 2.</comment>
+  </data>
+  <data name="Main_AggregateLifetimeWrittenRead" xml:space="preserve">
+    <value>{0} ditulis di {1:N0} disk yang melaporkan · {2} dibaca di {3:N0}</value>
+    <comment>Line under the drive life bar when "All disks" is selected. {0} = total lifetime writes, e.g. "45.2 TB"; {1} = drives reporting writes; {2} = total lifetime reads, e.g. "80 TB"; {3} = drives reporting reads.</comment>
+  </data>
+  <data name="Main_TbwRange" xml:space="preserve">
+    <value>{0:0.#} hingga {1:0.#} TBW</value>
+    <comment>A drive's TBW endurance rating given as a range; used on its own and inside other endurance sentences. {0} = lower rating, e.g. 150; {1} = upper rating, e.g. 600. TBW = terabytes written (keep as is).</comment>
+  </data>
+  <data name="Main_TbwSingle" xml:space="preserve">
+    <value>{0:0.#} TBW</value>
+    <comment>A drive's TBW endurance rating; used on its own and inside other endurance sentences. {0} = rating, e.g. 600. TBW = terabytes written (keep as is).</comment>
+  </data>
+  <data name="Main_TbwDefaultEstimate" xml:space="preserve">
+    <value>perkiraan default {0}</value>
+    <comment>Noun phrase used inside endurance sentences for an assumed (not configured) rating, e.g. "to 150 to 600 TBW default estimate at 20 GB/day". {0} = rating, e.g. "600 TBW" or "150 to 600 TBW".</comment>
+  </data>
+  <data name="Main_TbwLowerBound" xml:space="preserve">
+    <value>batas bawah {0:0.#} TBW</value>
+    <comment>Noun phrase used inside endurance sentences after "past the". {0} = lower rating, e.g. 150.</comment>
+  </data>
+  <data name="Main_TbwAssumedLowerBound" xml:space="preserve">
+    <value>batas bawah {0:0.#} TBW yang diasumsikan</value>
+    <comment>Noun phrase used inside endurance sentences after "past the" when the rating is the default estimate. {0} = lower rating, e.g. 150.</comment>
+  </data>
+  <data name="Main_RecordedOnlyNote" xml:space="preserve">
+    <value>; penulisan sebelum pemantauan dimulai tidak diketahui, jadi perkiraan ini mungkin terlalu optimistis</value>
+    <comment>Clause appended to the end of an endurance projection when the drive does not report its lifetime writes. Keep the leading "; " (or the equivalent clause separator).</comment>
+  </data>
+  <data name="Main_UpperTimeNoRecentWrites" xml:space="preserve">
+    <value>tidak ada penulisan terkini untuk memproyeksikan waktu hingga {0:0.#} TBW</value>
+    <comment>Clause used as {1} of Main_PastLowerBound. {0} = upper rating, e.g. 600.</comment>
+  </data>
+  <data name="Main_UpperTimeNeedsCoverage" xml:space="preserve">
+    <value>waktu hingga {0:0.#} TBW memerlukan cakupan pemantauan yang lebih tinggi</value>
+    <comment>Clause used as {1} of Main_PastLowerBound. {0} = upper rating, e.g. 600.</comment>
+  </data>
+  <data name="Main_Years" xml:space="preserve">
+    <value>{0} thn</value>
+    <comment>Projected years until the TBW rating is reached, in the SSD endurance cards (short). {0} = number, e.g. "4.2" or "100+".</comment>
+  </data>
+  <data name="Main_YearsOver100" xml:space="preserve">
+    <value>100+ thn</value>
+    <comment>Projected years until the TBW rating is reached when both ends of the range exceed 100 years (short).</comment>
+  </data>
+  <data name="Main_YearsRange" xml:space="preserve">
+    <value>{0} hingga {1} thn</value>
+    <comment>Projected years until the TBW rating range is reached (short). {0} = years to the lower rating, e.g. "2.1"; {1} = years to the upper rating, e.g. "8.4" or "100+".</comment>
+  </data>
+  <data name="Main_WearNoRating" xml:space="preserve">
+    <value>Nilai TBW belum diatur, jadi tidak ada waktu hingga TBW yang dapat diproyeksikan.</value>
+    <comment>Sub line of the SSD endurance summary card when the drive has no TBW rating.</comment>
+  </data>
+  <data name="Main_Reached" xml:space="preserve">
+    <value>Tercapai</value>
+    <comment>Big value of the SSD endurance summary card and "TIME TO TBW RATING" tile once lifetime writes passed the TBW rating (short).</comment>
+  </data>
+  <data name="Main_WearLifetimeExceeds" xml:space="preserve">
+    <value>penulisan seumur pakai sudah melebihi {0}</value>
+    <comment>Sub line of the SSD endurance summary card. {0} = rating, e.g. "600 TBW" or "600 TBW default estimate".</comment>
+  </data>
+  <data name="Main_WearPastLowerBoundProjection" xml:space="preserve">
+    <value>melewati {0}; hingga {1:0.#} TBW pada {2}/hari</value>
+    <comment>Sub line of the SSD endurance summary card under the projected years. {0} = Main_TbwLowerBound text, e.g. "150 TBW lower bound"; {1} = upper rating, e.g. 600; {2} = recent amount written per day, e.g. "20 GB".</comment>
+  </data>
+  <data name="Main_WearProjection" xml:space="preserve">
+    <value>hingga {0} pada {1}/hari</value>
+    <comment>Sub line of the SSD endurance summary card under the projected years ("4.2 yrs / to 600 TBW at 20 GB/day"). {0} = rating, e.g. "600 TBW"; {1} = recent amount written per day, e.g. "20 GB".</comment>
+  </data>
+  <data name="Main_LowerBoundReached" xml:space="preserve">
+    <value>Batas bawah tercapai</value>
+    <comment>Big value of the SSD endurance summary card and "TIME TO TBW RATING" tile once lifetime writes passed the lower end of the TBW range (short).</comment>
+  </data>
+  <data name="Main_PastLowerBound" xml:space="preserve">
+    <value>melewati {0}; {1}</value>
+    <comment>Sub line of the SSD endurance cards once the lower rating is passed. {0} = Main_TbwLowerBound text, e.g. "150 TBW lower bound"; {1} = Main_UpperTimeNoRecentWrites or Main_UpperTimeNeedsCoverage text.</comment>
+  </data>
+  <data name="Main_WearUsingNoRecentWrites" xml:space="preserve">
+    <value>Menggunakan {0}. Tidak ada penulisan yang tercatat baru-baru ini, jadi tidak ada yang dapat diproyeksikan.</value>
+    <comment>Sub line of the SSD endurance summary card. {0} = rating, e.g. "600 TBW default estimate".</comment>
+  </data>
+  <data name="Main_WearUsingCollecting" xml:space="preserve">
+    <value>Menggunakan {0}. Mengumpulkan data untuk memproyeksikan waktu hingga TBW.</value>
+    <comment>Sub line of the SSD endurance summary card while too little data exists. {0} = rating, e.g. "600 TBW default estimate".</comment>
+  </data>
+  <data name="Main_WearProjectionWithheld" xml:space="preserve">
+    <value>Proyeksi ditahan. {0} Memerlukan {1:0.#}%.</value>
+    <comment>Sub line of the SSD endurance summary card when monitoring coverage is too low. {0} = coverage sentence (Main_RollingCoverage or Main_CoverageSinceCollectionBegan); {1} = required coverage percent, e.g. 80.</comment>
+  </data>
+  <data name="Main_TbwNotSet" xml:space="preserve">
+    <value>TBW belum diatur</value>
+    <comment>Rating badge on the SSD endurance card when the drive has no TBW rating (short).</comment>
+  </data>
+  <data name="Main_TbwEstimated" xml:space="preserve">
+    <value>{0} (perkiraan)</value>
+    <comment>Rating badge on the SSD endurance card for an assumed default rating (short). {0} = rating, e.g. "150 to 600 TBW".</comment>
+  </data>
+  <data name="Main_TbwRated" xml:space="preserve">
+    <value>{0} (ditetapkan)</value>
+    <comment>Rating badge on the SSD endurance card for a configured rating (short). {0} = rating, e.g. "600 TBW".</comment>
+  </data>
+  <data name="Main_ApproxPercentRange" xml:space="preserve">
+    <value>~{0} hingga {1}</value>
+    <comment>Big value of the "DRIVE LIFE USED" tile when the rating is a range (short). {0}, {1} = percentages, e.g. "12.5%" and "50%".</comment>
+  </data>
+  <data name="Main_SmartWearEstimatedWithSmart" xml:space="preserve">
+    <value>diperkirakan dari penulisan seumur pakai ÷ {0}; SMART drive melaporkan {1}% terpakai (presisi persen bulat)</value>
+    <comment>Text under the "DRIVE LIFE USED" bar. {0} = rating, e.g. "600 TBW"; {1} = wear the drive reports, e.g. 3.</comment>
+  </data>
+  <data name="Main_SmartWearEstimatedNoSmart" xml:space="preserve">
+    <value>diperkirakan dari penulisan seumur pakai ÷ {0}; drive ini tidak melaporkan atribut keausan SMART</value>
+    <comment>Text under the "DRIVE LIFE USED" bar. {0} = rating, e.g. "600 TBW".</comment>
+  </data>
+  <data name="Main_SmartWearRemaining" xml:space="preserve">
+    <value>Sisa ketahanan {0}%, dari data SMART drive (presisi persen bulat)</value>
+    <comment>Text under the "DRIVE LIFE USED" bar. {0} = remaining endurance percent, e.g. 97.</comment>
+  </data>
+  <data name="Main_SmartWearRemainingWithAssumed" xml:space="preserve">
+    <value>Sisa ketahanan {0}%, dari data SMART drive (presisi persen bulat); penulisan seumur pakai sebesar {1} dari {2}, yang bukan nilai drive ini</value>
+    <comment>Text under the "DRIVE LIFE USED" bar. {0} = remaining endurance percent, e.g. 97; {1} = share of the assumed rating, e.g. "12.5%" or "3% to 12.5%"; {2} = assumed rating, e.g. "150 to 600 TBW default estimate".</comment>
+  </data>
+  <data name="Main_PercentRange" xml:space="preserve">
+    <value>{0} hingga {1}</value>
+    <comment>A range of two percentages used inside endurance texts. {0}, {1} = percentages, e.g. "3%" and "12.5%".</comment>
+  </data>
+  <data name="Main_NotApplicable" xml:space="preserve">
+    <value>T/A</value>
+    <comment>Big value of the "DRIVE LIFE USED" tile when the drive reports no wear data (short; "not available").</comment>
+  </data>
+  <data name="Main_SmartWearNoData" xml:space="preserve">
+    <value>Drive ini tidak melaporkan data ketahanan SMART (umum pada disk USB/RAID/virtual), atau pengumpul tidak berjalan dengan hak administrator.</value>
+    <comment>Text under the "DRIVE LIFE USED" bar when the drive reports no wear data.</comment>
+  </data>
+  <data name="Main_LifetimeWrittenTotal" xml:space="preserve">
+    <value>Total {0} ditulis</value>
+    <comment>Line under the "DRIVE LIFE USED" bar. {0} = lifetime writes the drive reports, e.g. "45.2 TB".</comment>
+  </data>
+  <data name="Main_LifetimeWrittenTotalRead" xml:space="preserve">
+    <value>Total {0} ditulis · {1} dibaca</value>
+    <comment>Line under the "DRIVE LIFE USED" bar. {0} = lifetime writes, e.g. "45.2 TB"; {1} = lifetime reads, e.g. "80 TB".</comment>
+  </data>
+  <data name="Main_ProjNoRating" xml:space="preserve">
+    <value>nilai TBW belum diatur; keausan SMART di atas adalah pengukuran drive itu sendiri</value>
+    <comment>Text under the "TIME TO TBW RATING" tile (lower case: continues the tile).</comment>
+  </data>
+  <data name="Main_ProjLifetimeExceeds" xml:space="preserve">
+    <value>penulisan seumur pakai sudah melebihi {0}; nilai TBW adalah anggaran penulisan, jadi periksa keausan SMART untuk sisa masa pakai</value>
+    <comment>Text under the "TIME TO TBW RATING" tile. {0} = rating, e.g. "600 TBW".</comment>
+  </data>
+  <data name="Main_ProjPastLowerBound" xml:space="preserve">
+    <value>melewati {0}; mencapai {1:0.#} TBW pada {2}/hari</value>
+    <comment>Text under the "TIME TO TBW RATING" tile. {0} = Main_TbwLowerBound text, e.g. "150 TBW lower bound"; {1} = upper rating, e.g. 600; {2} = recent amount written per day, e.g. "20 GB".</comment>
+  </data>
+  <data name="Main_ProjReaches" xml:space="preserve">
+    <value>mencapai {0} pada {1}/hari</value>
+    <comment>Text under the "TIME TO TBW RATING" tile for a rating range. {0} = rating, e.g. "150 to 600 TBW"; {1} = recent amount written per day, e.g. "20 GB".</comment>
+  </data>
+  <data name="Main_ProjReachesAbout" xml:space="preserve">
+    <value>mencapai {0} sekitar {1:MMM yyyy}, pada {2}/hari</value>
+    <comment>Text under the "TIME TO TBW RATING" tile. {0} = rating, e.g. "600 TBW"; {1} = projected month, formatted by the user's region (keep ":MMM yyyy"); {2} = recent amount written per day, e.g. "20 GB".</comment>
+  </data>
+  <data name="Main_ProjNoRecentWrites" xml:space="preserve">
+    <value>tidak ada penulisan yang tercatat baru-baru ini, jadi tidak ada yang dapat diproyeksikan</value>
+    <comment>Text under the "TIME TO TBW RATING" tile.</comment>
+  </data>
+  <data name="Main_ProjCollecting" xml:space="preserve">
+    <value>mengumpulkan data untuk memproyeksikan waktu hingga TBW</value>
+    <comment>Text under the "TIME TO TBW RATING" tile while too little data exists.</comment>
+  </data>
+  <data name="Main_ProjWithheld" xml:space="preserve">
+    <value>ditahan; {0} Memerlukan {1:0.#}%.</value>
+    <comment>Text under the "TIME TO TBW RATING" tile when monitoring coverage is too low. {0} = coverage sentence (Main_RollingCoverage or Main_CoverageSinceCollectionBegan); {1} = required coverage percent, e.g. 80.</comment>
+  </data>
+  <data name="Main_LifetimeFromDrive" xml:space="preserve">
+    <value>Seumur pakai (dari drive): {0} ditulis.</value>
+    <comment>First sentence of the SSD endurance footnote. {0} = lifetime writes the drive reports, e.g. "45.2 TB".</comment>
+  </data>
+  <data name="Main_LifetimeFromDriveRead" xml:space="preserve">
+    <value>Seumur pakai (dari drive): {0} ditulis, {1} dibaca.</value>
+    <comment>First sentence of the SSD endurance footnote. {0} = lifetime writes, e.g. "45.2 TB"; {1} = lifetime reads, e.g. "80 TB".</comment>
+  </data>
+  <data name="Main_LifetimeFromDriveOfRating" xml:space="preserve">
+    <value>Seumur pakai (dari drive): {0} ditulis — {1} dari {2}.</value>
+    <comment>First sentence of the SSD endurance footnote. {0} = lifetime writes, e.g. "45.2 TB"; {1} = share of the rating, e.g. "7.5%" or "7.5% to 30%"; {2} = rating, e.g. "600 TBW".</comment>
+  </data>
+  <data name="Main_LifetimeFromDriveReadOfRating" xml:space="preserve">
+    <value>Seumur pakai (dari drive): {0} ditulis, {1} dibaca — {2} dari {3}.</value>
+    <comment>First sentence of the SSD endurance footnote. {0} = lifetime writes, e.g. "45.2 TB"; {1} = lifetime reads, e.g. "80 TB"; {2} = share of the rating, e.g. "7.5%"; {3} = rating, e.g. "600 TBW".</comment>
+  </data>
+  <data name="Main_NoHistoryYet" xml:space="preserve">
+    <value>Belum ada riwayat yang tercatat.</value>
+    <comment>SSD endurance footnote when this app has recorded nothing for the drive yet.</comment>
+  </data>
+  <data name="Main_RecordedSince" xml:space="preserve">
+    <value>Dicatat oleh aplikasi ini sejak {0}: {1} ditulis. {2} Rata-rata dihitung per waktu yang dipantau.</value>
+    <comment>SSD endurance footnote. {0} = first sample date with time zone, e.g. "Mar 4 (Pacific Standard Time)"; {1} = amount written since, e.g. "1.2 TB"; {2} = coverage sentences (Main_RollingCoverage and its explanation).</comment>
+  </data>
+  <data name="Main_ChooseValidDateRange" xml:space="preserve">
+    <value>Pilih rentang tanggal yang valid.</value>
+    <comment>Range line of the "Total written over time" chart when the custom dates are invalid.</comment>
+  </data>
+  <data name="Main_TrendCaptionNoSamples" xml:space="preserve">
+    <value>Penulisan fisik kumulatif yang dicatat oleh aplikasi ini; tidak ada sampel dalam rentang ini.</value>
+    <comment>Caption of the "Total written over time" chart when the range holds no data.</comment>
+  </data>
+  <data name="Main_NoSamples" xml:space="preserve">
+    <value>Tidak ada sampel</value>
+    <comment>Change line of the "Total written over time" chart when the range holds no data (short).</comment>
+  </data>
+  <data name="Main_TrendTitleAllDisks" xml:space="preserve">
+    <value>Total yang ditulis dari waktu ke waktu · Semua disk</value>
+    <comment>Title of the "Total written over time" chart when "All disks" is selected.</comment>
+  </data>
+  <data name="Main_TrendCaptionCombinedAnchored" xml:space="preserve">
+    <value>Total seumur pakai gabungan drive berpatokan pada SMART; perubahan menggunakan penulisan fisik yang tercatat.</value>
+    <comment>Caption of the "Total written over time" chart for all disks when every drive reports its lifetime total.</comment>
+  </data>
+  <data name="Main_TrendCaptionCombinedPartlyAnchored" xml:space="preserve">
+    <value>Penulisan fisik kumulatif gabungan; patokan seumur pakai SMART digunakan jika tersedia.</value>
+    <comment>Caption of the "Total written over time" chart for all disks when some drives do not report a lifetime total.</comment>
+  </data>
+  <data name="Main_TrendCaptionAnchored" xml:space="preserve">
+    <value>Total seumur pakai drive berpatokan pada SMART; perubahan menggunakan penulisan fisik yang tercatat.</value>
+    <comment>Caption of the "Total written over time" chart for one drive that reports its lifetime total.</comment>
+  </data>
+  <data name="Main_TrendCaptionRecordedOnly" xml:space="preserve">
+    <value>Penulisan fisik kumulatif yang tercatat sejak pemantauan dimulai; total seumur pakai SMART tidak tersedia.</value>
+    <comment>Caption of the "Total written over time" chart for one drive that does not report its lifetime total.</comment>
+  </data>
+  <data name="Main_TrendCustomRangeInvalid" xml:space="preserve">
+    <value>Tanggal mulai harus sama dengan atau sebelum tanggal akhir dan tidak boleh di masa depan.</value>
+    <comment>Error under the custom From/Through date pickers of the "Total written over time" chart.</comment>
+  </data>
+  <data name="Main_ConfigureLiveDiskActivity" xml:space="preserve">
+    <value>Konfigurasikan aktivitas disk langsung</value>
+    <comment>Title of the Configure chart dialog opened from the live disk activity chart.</comment>
+  </data>
+  <data name="Main_SeriesTotalWritten" xml:space="preserve">
+    <value>Total ditulis {0}</value>
+    <comment>Series name in the Configure chart dialog of the "Total written over time" chart. {0} = drive letters or name, e.g. "C:".</comment>
+  </data>
+  <data name="Main_AllDisksTotalWritten" xml:space="preserve">
+    <value>Total ditulis semua disk</value>
+    <comment>Series name in the Configure chart dialog of the "Total written over time" chart when "All disks" is selected.</comment>
+  </data>
+  <data name="Main_ConfigureTotalWritten" xml:space="preserve">
+    <value>Konfigurasikan total yang ditulis</value>
+    <comment>Title of the Configure chart dialog opened from the "Total written over time" chart.</comment>
+  </data>
+  <data name="Main_ConfigureDiskThroughput" xml:space="preserve">
+    <value>Konfigurasikan throughput disk</value>
+    <comment>Title of the Configure chart dialog opened from the "Disk throughput" chart.</comment>
+  </data>
+  <data name="Main_ChartColorInvalid" xml:space="preserve">
+    <value>Masukkan warna heksadesimal enam digit untuk {0}.</value>
+    <comment>Error in the Configure chart dialog. {0} = series name, e.g. "C: read".</comment>
+  </data>
+  <data name="Main_DateRange" xml:space="preserve">
+    <value>{0} hingga {1}</value>
+    <comment>Range line of the "Total written over time" chart. {0}, {1} = start and end date/time, e.g. "Mar 4, 2:00 PM".</comment>
+  </data>
+  <data name="Main_TrendChangePerHour" xml:space="preserve">
+    <value>Kenaikan: +{0}  |  Rata-rata {1}/jam</value>
+    <comment>Change line of the "Total written over time" chart. {0} = increase over the range, e.g. "4.5 GB"; {1} = average increase per hour, e.g. "190 MB".</comment>
+  </data>
+  <data name="Main_TrendChangePerDay" xml:space="preserve">
+    <value>Kenaikan: +{0}  |  Rata-rata {1}/hari</value>
+    <comment>Change line of the "Total written over time" chart. {0} = increase over the range, e.g. "45 GB"; {1} = average increase per day, e.g. "6.4 GB".</comment>
+  </data>
+  <data name="Main_TrendChangePerWeek" xml:space="preserve">
+    <value>Kenaikan: +{0}  |  Rata-rata {1}/minggu</value>
+    <comment>Change line of the "Total written over time" chart. {0} = increase over the range, e.g. "1.2 TB"; {1} = average increase per week, e.g. "45 GB".</comment>
+  </data>
+  <data name="Main_FilesWrittenByProcess" xml:space="preserve">
+    <value>File yang ditulis oleh {0}</value>
+    <comment>Title of the per-file breakdown opened from a process row. {0} = process name, e.g. "chrome".</comment>
+  </data>
+  <data name="Main_FileTargetsProcessSubtitle" xml:space="preserve">
+    <value>{0}  ·  {1} permintaan tulis logis</value>
+    <comment>Subtitle of the per-file breakdown of one process. {0} = selected time range, e.g. "Last 24 hours"; {1} = amount the process asked to write, e.g. "1.2 GB".</comment>
+  </data>
+  <data name="Main_FileTargetsAllSubtitle" xml:space="preserve">
+    <value>{0}  ·  {1} permintaan tulis logis terlacak</value>
+    <comment>Subtitle of the all-files view. {0} = selected time range, e.g. "Last 24 hours"; {1} = tracked amount, e.g. "1.2 GB".</comment>
+  </data>
+  <data name="Main_AllFileTargetsNote" xml:space="preserve">
+    <value>Tampilan ini menggabungkan permintaan penulisan file logis terlacak dari semua proses. Keanggotaan disk ditentukan dari jalur huruf drive yang dinormalisasi; jalur jaringan, jalur yang tidak terpasang, dan jalur agregat yang tidak dapat ditetapkan ke disk dikecualikan.</value>
+    <comment>Note box at the top of the all-files view.</comment>
+  </data>
+  <data name="Main_SelectAtLeastOneDisk" xml:space="preserve">
+    <value>Pilih setidaknya satu disk untuk melihat aktivitas file terlacaknya.</value>
+    <comment>Empty-list text of the all-files view when every disk filter is cleared.</comment>
+  </data>
+  <data name="Main_NoFileRecordsForSelectedDisks" xml:space="preserve">
+    <value>Tidak ada catatan per file yang cocok dengan disk yang dipilih dalam rentang waktu ini. Perluas rentang waktu atau tunggu sebentar untuk data baru.</value>
+    <comment>Empty-list text of the all-files view.</comment>
+  </data>
+  <data name="Main_ShowMoreRows" xml:space="preserve">
+    <value>Tampilkan {0:N0} lagi</value>
+    <comment>Button under the all-files list that loads the next page. {0} = page size, e.g. 100.</comment>
+  </data>
+  <data name="Main_GroupedFromLoadedRows" xml:space="preserve">
+    <value>Dikelompokkan dari {0:N0} baris proses/file yang dimuat pada disk yang dipilih.</value>
+    <comment>Caption of the file-type breakdown chart in the all-files view. {0} = number of loaded rows, e.g. 200.</comment>
+  </data>
+  <data name="Main_OtherLocation" xml:space="preserve">
+    <value>Lokasi lain</value>
+    <comment>Context label of a file row in the all-files view whose path is on no recorded drive.</comment>
+  </data>
+  <data name="Main_FilesWrittenToSelectedDisks" xml:space="preserve">
+    <value>File yang ditulis ke disk yang dipilih</value>
+    <comment>Title of the all-files view when no disk filter is selected.</comment>
+  </data>
+  <data name="Main_FilesWrittenAcrossAllDisks" xml:space="preserve">
+    <value>File yang ditulis di semua disk</value>
+    <comment>Title of the all-files view when every disk is selected.</comment>
+  </data>
+  <data name="Main_FilesWrittenToDisk" xml:space="preserve">
+    <value>File yang ditulis ke {0}</value>
+    <comment>Title of the all-files view when one disk is selected. {0} = drive name, e.g. "C:  (Samsung SSD 980)".</comment>
+  </data>
+  <data name="Main_FilesWrittenAcrossDisks" xml:space="preserve">
+    <value>File yang ditulis di {0} disk</value>
+    <comment>Title of the all-files view when several (but not all) disks are selected. {0} = number of disks, e.g. 2.</comment>
+  </data>
+  <data name="Main_NoPhysicalDisksAvailable" xml:space="preserve">
+    <value>Tidak ada disk fisik yang tersedia saat ini; menampilkan semua jalur terlacak.</value>
+    <comment>Status line next to the disk filters of the all-files view.</comment>
+  </data>
+  <data name="Main_NoDisksSelected" xml:space="preserve">
+    <value>Tidak ada disk yang dipilih ({0} tersedia).</value>
+    <comment>Status line next to the disk filters of the all-files view. {0} = number of disks, e.g. 3.</comment>
+  </data>
+  <data name="Main_AllDisksSelectedCount" xml:space="preserve">
+    <value>Semua {0} disk dipilih.</value>
+    <comment>Status line next to the disk filters of the all-files view. {0} = number of disks, e.g. 3.</comment>
+  </data>
+  <data name="Main_SomeDisksSelected" xml:space="preserve">
+    <value>{0} dari {1} disk dipilih.</value>
+    <comment>Status line next to the disk filters of the all-files view. {0} = selected disks, e.g. 2; {1} = all disks, e.g. 3.</comment>
+  </data>
+  <data name="Main_ShowingTopRows" xml:space="preserve">
+    <value>Menampilkan {0:N0} baris teratas; masih ada lagi.</value>
+    <comment>Footer sentence of the all-files view. {0} = loaded rows, e.g. 100.</comment>
+  </data>
+  <data name="Main_ShowingAllRows" xml:space="preserve">
+    <value>Menampilkan semua {0:N0} baris yang cocok.</value>
+    <comment>Footer sentence of the all-files view. {0} = loaded rows, e.g. 42.</comment>
+  </data>
+  <data name="Main_PerFileHistoryKept" xml:space="preserve">
+    <value>Riwayat per file disimpan selama {0} hari.</value>
+    <comment>Footer sentence of the per-file views. {0} = retention in days, e.g. 7.</comment>
+  </data>
+  <data name="Main_LoadedRowsShare" xml:space="preserve">
+    <value>Baris yang dimuat mencakup {0:P0} dari penulisan terlacak pada disk yang dipilih.</value>
+    <comment>Footer sentence of the all-files view. {0} = share as a fraction formatted as a percentage (keep ":P0"), e.g. "85%".</comment>
+  </data>
+  <data name="Main_NoFileRecordsForProcess" xml:space="preserve">
+    <value>Tidak ada catatan per file untuk proses ini dalam rentang waktu yang dipilih. Atribusi per file memerlukan pengumpul ETW (layanan LocalSystem yang terinstal) dan hanya menyimpan file di atas batas ukuran minimum yang dikonfigurasi, sehingga penulisan singkat atau sangat kecil mungkin tidak muncul. Perluas rentang waktu atau tunggu sebentar untuk data baru.</value>
+    <comment>Empty-list text of the per-file breakdown of one process. ETW and LocalSystem are Windows terms (keep as is).</comment>
+  </data>
+  <data name="Main_FileAttributionOff" xml:space="preserve">
+    <value>Atribusi per file dinonaktifkan. Aktifkan "{0}" di Pengaturan; data baru akan muncul dalam satu menit.</value>
+    <comment>Empty-list text of the per-file breakdown when file tracking is off. {0} = name of the settings check box (Ui_RecordWhichFilesEachProcessWrites), e.g. "Record which files each process writes".</comment>
+  </data>
+  <data name="Main_ListedFilesShare" xml:space="preserve">
+    <value>File yang tercantum mencakup {0:P0} dari penulisan logis proses ini.</value>
+    <comment>Footer sentence of the per-file breakdown of one process. {0} = share as a fraction formatted as a percentage (keep ":P0"), e.g. "85%".</comment>
+  </data>
+  <data name="Main_AlertTimeRepeated" xml:space="preserve">
+    <value>{0}  ·  ×{1} sejak {2} ({3})</value>
+    <comment>Time line of an Alert center row for an alert raised several times. {0} = latest time, e.g. "Mar 4, 2:15 PM"; {1} = number of occurrences, e.g. 3 ("×3" means three times); {2} = first time, e.g. "1:05 PM"; {3} = Windows time zone id, e.g. "Pacific Standard Time".</comment>
+  </data>
+  <data name="Main_NoAlertsMatchSearch" xml:space="preserve">
+    <value>Tidak ada peringatan yang cocok dengan pencarian Anda.</value>
+    <comment>Empty-list text of the Alert center while a search filter is typed.</comment>
+  </data>
+  <data name="Main_AlertDismissed" xml:space="preserve">
+    <value>Diabaikan</value>
+    <comment>Status of an alert in the All alerts history dialog (short).</comment>
+  </data>
+  <data name="Main_AlertNotDismissed" xml:space="preserve">
+    <value>Tidak diabaikan</value>
+    <comment>Status of an alert in the All alerts history dialog (short).</comment>
+  </data>
+  <data name="Main_AlertHistorySummaryOne" xml:space="preserve">
+    <value>{0:N0} peringatan  ·  {1:N0} diabaikan</value>
+    <comment>Summary line of the All alerts history dialog when it holds one alert. {0} = 1; {1} = dismissed alerts, e.g. 0.</comment>
+  </data>
+  <data name="Main_AlertHistorySummaryMany" xml:space="preserve">
+    <value>{0:N0} peringatan  ·  {1:N0} diabaikan</value>
+    <comment>Summary line of the All alerts history dialog. {0} = number of alerts, e.g. 12; {1} = dismissed alerts, e.g. 5.</comment>
+  </data>
+  <data name="Main_PhysicalDiskNumber" xml:space="preserve">
+    <value>Disk fisik {0}</value>
+    <comment>Name of a drive the database has not recorded, scanned from a controller-error alert; shown in the live SMART scan dialog. {0} = Windows disk number, e.g. 2.</comment>
+  </data>
+  <data name="Main_SmartScanTargetNotAttached" xml:space="preserve">
+    <value>{0}  ·  tidak tersambung</value>
+    <comment>Target line of the live SMART scan dialog for a drive that is not connected. {0} = drive name, e.g. "E:  (WD Elements)".</comment>
+  </data>
+  <data name="Main_SmartTelemetryAvailable" xml:space="preserve">
+    <value>Tersedia</value>
+    <comment>Value of the "SMART ACCESS" tile in the live SMART scan dialog (short).</comment>
+  </data>
+  <data name="Main_SmartTelemetryLimited" xml:space="preserve">
+    <value>Terbatas</value>
+    <comment>Value of the "SMART ACCESS" tile in the live SMART scan dialog (short).</comment>
+  </data>
+  <data name="Main_ControllerErrorCount" xml:space="preserve">
+    <value>{0:N0} kesalahan</value>
+    <comment>Value of the "CONNECTION" tile in the live SMART scan dialog (short). {0} = controller errors Windows logged, e.g. 4.</comment>
+  </data>
+  <data name="Main_NoAlert" xml:space="preserve">
+    <value>Tidak ada peringatan</value>
+    <comment>Value of the "CONNECTION" tile in the live SMART scan dialog when no controller-error alert led to the scan (short).</comment>
+  </data>
+  <data name="Main_DiskEvent11Window" xml:space="preserve">
+    <value>Rentang peristiwa Disk 11</value>
+    <comment>Sub line of the "CONNECTION" tile in the live SMART scan dialog: the count covers the Windows Disk event 11 alert window.</comment>
+  </data>
+  <data name="Main_NoControllerErrorContext" xml:space="preserve">
+    <value>Tidak ada konteks kesalahan pengontrol</value>
+    <comment>Sub line of the "CONNECTION" tile in the live SMART scan dialog.</comment>
+  </data>
+  <data name="Main_NotExposed" xml:space="preserve">
+    <value>Tidak tersedia</value>
+    <comment>Value in the live SMART scan dialog (temperature or lifetime I/O) when the drive does not report it (short).</comment>
+  </data>
+  <data name="Main_RatedUpToTemperature" xml:space="preserve">
+    <value>dirancang hingga {0}°C</value>
+    <comment>Sub line of the "TEMPERATURE" tile in the live SMART scan dialog. {0} = maximum rated temperature, e.g. 70.</comment>
+  </data>
+  <data name="Main_SmartScanFailedHeadline" xml:space="preserve">
+    <value>Pemindaian SMART tidak dapat diselesaikan</value>
+    <comment>Headline of the live SMART scan dialog when the scan failed.</comment>
+  </data>
+  <data name="Main_SmartScanFailedFinding" xml:space="preserve">
+    <value>Pemindaian ini hanya-baca. Sambungkan ulang drive atau buka kembali dasbor, lalu coba lagi.</value>
+    <comment>Finding listed in the live SMART scan dialog when the scan failed.</comment>
+  </data>
+  <data name="Main_AmountWritten" xml:space="preserve">
+    <value>{0} ditulis</value>
+    <comment>Part of the "Lifetime I/O" value in the live SMART scan dialog. {0} = amount, e.g. "45.2 TB".</comment>
+  </data>
+  <data name="Main_AmountRead" xml:space="preserve">
+    <value>{0} dibaca</value>
+    <comment>Part of the "Lifetime I/O" value in the live SMART scan dialog. {0} = amount, e.g. "80 TB".</comment>
+  </data>
+  <data name="Main_TrayDiskAutomatic" xml:space="preserve">
+    <value>Otomatis (SSD tempat Windows terinstal)</value>
+    <comment>First entry of the "Drive shown in the tray icon tooltip" drop-down in Settings.</comment>
+  </data>
+  <data name="Main_TrayDiskNotRecorded" xml:space="preserve">
+    <value>ID disk {0} (tidak tercatat)</value>
+    <comment>Entry of the "Drive shown in the tray icon tooltip" drop-down for a saved drive the database no longer holds. {0} = drive id, e.g. 7.</comment>
+  </data>
+  <data name="Main_TbwSettingFor" xml:space="preserve">
+    <value>Pengaturan TBW untuk {0}</value>
+    <comment>Caption under "Per-drive TBW rating" in Settings. {0} = drive letters or disk label, e.g. "C:" or "Disk 2".</comment>
+  </data>
+  <data name="Main_EnduranceAlertScopeDefault" xml:space="preserve">
+    <value>Default untuk setiap SSD kecuali disk tersebut memiliki pengaturan pengganti.</value>
+    <comment>Caption under "Drive endurance alerts" in Settings when "All disks" is selected.</comment>
+  </data>
+  <data name="Main_EnduranceAlertScopeDisk" xml:space="preserve">
+    <value>{0}. Menggunakan default semua disk kecuali diganti di sini.</value>
+    <comment>Caption under "Drive endurance alerts" in Settings. {0} = drive name, e.g. "C:  (Samsung SSD 980)".</comment>
+  </data>
+  <data name="Main_EnduranceAlertDefaultDescription" xml:space="preserve">
+    <value>Default: peringatkan saat perkiraan waktu hingga batas ketahanan kurang dari 1 tahun, saat sisa ketahanan yang dilaporkan SMART 20% atau kurang, atau saat penulisan seumur pakai mencapai 80% dari nilai TBW.</value>
+    <comment>Note under the endurance alert fields in Settings when "All disks" is selected.</comment>
+  </data>
+  <data name="Main_EnduranceAlertOverridden" xml:space="preserve">
+    <value>Disk ini menggunakan nilai di atas, bukan default semua disk.</value>
+    <comment>Note under the endurance alert fields in Settings for a drive with a saved override.</comment>
+  </data>
+  <data name="Main_EnduranceAlertInherited" xml:space="preserve">
+    <value>Diwarisi dari default semua disk. Aktifkan penggantian untuk mengatur ambang batas yang berbeda untuk disk ini.</value>
+    <comment>Note under the endurance alert fields in Settings for a drive without an override.</comment>
+  </data>
+  <data name="Main_EnduranceAlertWillOverride" xml:space="preserve">
+    <value>Disk ini akan menggunakan nilai di atas, bukan default semua disk, setelah Anda menyimpan.</value>
+    <comment>Note under the endurance alert fields in Settings after "Override defaults for this disk" is ticked.</comment>
+  </data>
+  <data name="Main_EnduranceAlertWillInherit" xml:space="preserve">
+    <value>Diwarisi dari default semua disk. Simpan untuk menghapus penggantian disk ini.</value>
+    <comment>Note under the endurance alert fields in Settings after "Override defaults for this disk" is cleared.</comment>
+  </data>
+  <data name="Main_EnduranceAlertNoCondition" xml:space="preserve">
+    <value>Aktifkan setidaknya satu kondisi peringatan ketahanan.</value>
+    <comment>Validation message in the Settings status line after Save settings.</comment>
+  </data>
+  <data name="Main_EnduranceAlertLifeInvalid" xml:space="preserve">
+    <value>Perkiraan waktu hingga batas ketahanan harus lebih besar dari 0.</value>
+    <comment>Validation message in the Settings status line after Save settings.</comment>
+  </data>
+  <data name="Main_EnduranceAlertPercentInvalid" xml:space="preserve">
+    <value>Sisa ketahanan harus antara 0 dan 100%.</value>
+    <comment>Validation message in the Settings status line after Save settings.</comment>
+  </data>
+  <data name="Main_EnduranceAlertTbwInvalid" xml:space="preserve">
+    <value>Penulisan seumur pakai harus antara 1 dan 1000% dari nilai TBW.</value>
+    <comment>Validation message in the Settings status line after Save settings.</comment>
+  </data>
+  <data name="Main_MinimumTbwTb" xml:space="preserve">
+    <value>TBW minimum (TB)</value>
+    <comment>Field label for the lower end of a TBW rating range, in Settings and in the Change rated TBW dialog.</comment>
+  </data>
+  <data name="Main_TbwRatingTb" xml:space="preserve">
+    <value>Nilai TBW (TB)</value>
+    <comment>Field label for a single TBW rating in Settings.</comment>
+  </data>
+  <data name="Main_TbwLookupSerperOnlyHint" xml:space="preserve">
+    <value>Hanya menggunakan nilai eksplisit yang sesuai kapasitas dalam bukti Serper. Foundry Local tidak diinstal atau dijalankan.</value>
+    <comment>Hint under the evidence analysis choice in Settings when Serper-only parsing is chosen. Serper and Foundry Local are product names.</comment>
+  </data>
+  <data name="Main_TbwMinimumInvalid" xml:space="preserve">
+    <value>Masukkan TBW minimum yang lebih besar dari 0.</value>
+    <comment>Validation message for a TBW rating range (Settings status line and Change rated TBW dialog).</comment>
+  </data>
+  <data name="Main_TbwRatingInvalid" xml:space="preserve">
+    <value>Masukkan nilai TBW yang lebih besar dari 0.</value>
+    <comment>Validation message for a single TBW rating (Settings status line and Change rated TBW dialog).</comment>
+  </data>
+  <data name="Main_TbwMaximumInvalid" xml:space="preserve">
+    <value>TBW maksimum harus lebih besar dari TBW minimum.</value>
+    <comment>Validation message for a TBW rating range (Settings status line and Change rated TBW dialog).</comment>
+  </data>
+  <data name="Main_HighCoverageInvalid" xml:space="preserve">
+    <value>Cakupan pemantauan tinggi harus antara 1 dan 100%.</value>
+    <comment>Validation message in the Settings status line after Save settings.</comment>
+  </data>
+  <data name="Main_MaxInstallerSizeInvalid" xml:space="preserve">
+    <value>Ukuran penginstal maksimum harus lebih besar dari 0 MB.</value>
+    <comment>Validation message in the Settings status line after Save settings.</comment>
+  </data>
+  <data name="Main_Saved" xml:space="preserve">
+    <value>Tersimpan ✓</value>
+    <comment>Status line after Save settings or Save rules succeeded (short).</comment>
+  </data>
+  <data name="Main_SuspendedRow" xml:space="preserve">
+    <value>{0}  ·  ditangguhkan {1}</value>
+    <comment>Row of the "Currently suspended" list in the auto-suspend rules card. {0} = process name, e.g. "OneDrive"; {1} = time with time zone, e.g. "2:15 PM (Pacific Standard Time)".</comment>
+  </data>
+  <data name="Main_ResumeProcess" xml:space="preserve">
+    <value>Lanjutkan {0}</value>
+    <comment>Screen-reader name of the Resume button of a suspended-process row. {0} = process name, e.g. "OneDrive".</comment>
+  </data>
+  <data name="Main_SourceAutoRule" xml:space="preserve">
+    <value>Aturan penangguhan otomatis</value>
+    <comment>Who suspended the process, on a row of the "Suspended processes" card (short).</comment>
+  </data>
+  <data name="Main_SourceUser" xml:space="preserve">
+    <value>Ditangguhkan oleh Anda</value>
+    <comment>Who suspended the process, on a row of the "Suspended processes" card (short).</comment>
+  </data>
+  <data name="Main_SuspendedUntilResumed" xml:space="preserve">
+    <value>Ditangguhkan {0}. Tetap ditangguhkan hingga Anda melanjutkannya.</value>
+    <comment>Detail line of a row of the "Suspended processes" card. {0} = time with time zone, e.g. "2:15 PM (Pacific Standard Time)".</comment>
+  </data>
+  <data name="Main_SuspendedResumingNow" xml:space="preserve">
+    <value>Ditangguhkan {0}. Interval berakhir - sedang dilanjutkan.</value>
+    <comment>Detail line of a row of the "Suspended processes" card. {0} = time with time zone, e.g. "2:15 PM (Pacific Standard Time)".</comment>
+  </data>
+  <data name="Main_SuspendedResumesAt" xml:space="preserve">
+    <value>Ditangguhkan {0}. Dilanjutkan otomatis pada {1} (dalam {2}).</value>
+    <comment>Detail line of a row of the "Suspended processes" card. {0} = suspend time with time zone, e.g. "2:15 PM (Pacific Standard Time)"; {1} = resume time with time zone; {2} = time left, e.g. "25 min" or "1.5 h".</comment>
+  </data>
+  <data name="Main_LessThanAMinute" xml:space="preserve">
+    <value>kurang dari satu menit</value>
+    <comment>Time left until a suspended process resumes; used as {2} of Main_SuspendedResumesAt.</comment>
+  </data>
+  <data name="Main_MinutesShort" xml:space="preserve">
+    <value>{0} mnt</value>
+    <comment>Time left until a suspended process resumes, in minutes; used as {2} of Main_SuspendedResumesAt. {0} = minutes, e.g. 25.</comment>
+  </data>
+  <data name="Main_HoursShort" xml:space="preserve">
+    <value>{0:0.#} jam</value>
+    <comment>Time left until a suspended process resumes, in hours; used as {2} of Main_SuspendedResumesAt. {0} = hours, e.g. 1.5.</comment>
+  </data>
+  <data name="Main_CouldNotResumeError" xml:space="preserve">
+    <value>Tidak dapat melanjutkan '{0}': {1}</value>
+    <comment>Status line in the suspended-process lists after Resume failed. {0} = process name, e.g. "OneDrive"; {1} = error message from Windows.</comment>
+  </data>
+  <data name="Main_ResumedProcesses" xml:space="preserve">
+    <value>{0} proses dilanjutkan.</value>
+    <comment>Status line of the "Suspended processes" card after Resume all. {0} = number resumed, e.g. 3.</comment>
+  </data>
+  <data name="Main_ResumedProcessesWithFailures" xml:space="preserve">
+    <value>{0} proses dilanjutkan. Tidak dapat melanjutkan: {1}.</value>
+    <comment>Status line of the "Suspended processes" card after Resume all. {0} = number resumed, e.g. 2; {1} = comma-separated process names, e.g. "OneDrive, Teams".</comment>
+  </data>
+  <data name="Main_ResumeIdentityUnavailable" xml:space="preserve">
+    <value>Tidak dapat melanjutkan '{0}' dengan aman karena identitas proses yang tepat tidak tersedia.</value>
+    <comment>Status line in the suspended-process lists after Resume. {0} = process name, e.g. "OneDrive".</comment>
+  </data>
+  <data name="Main_ResumeAccessDeniedElevation" xml:space="preserve">
+    <value>Tidak dapat melanjutkan '{0}' (akses ditolak - mungkin memerlukan hak administrator).</value>
+    <comment>Status line of the "Suspended processes" card after Resume. {0} = process name, e.g. "OneDrive".</comment>
+  </data>
+  <data name="Main_ResumeAccessDenied" xml:space="preserve">
+    <value>Tidak dapat melanjutkan '{0}' (akses ditolak).</value>
+    <comment>Status line of the auto-suspend rules card after Resume. {0} = process name, e.g. "OneDrive".</comment>
+  </data>
+  <data name="Main_ResumedProcess" xml:space="preserve">
+    <value>'{0}' dilanjutkan.</value>
+    <comment>Status line in the suspended-process lists after Resume. {0} = process name, e.g. "OneDrive".</comment>
+  </data>
+  <data name="Main_ProcessNoLongerRunning" xml:space="preserve">
+    <value>'{0}' tidak lagi berjalan.</value>
+    <comment>Status line of the "Suspended processes" card after Resume. {0} = process name, e.g. "OneDrive".</comment>
+  </data>
+  <data name="Main_PickSeenProcessFirst" xml:space="preserve">
+    <value>Pilih proses yang pernah terdeteksi terlebih dahulu.</value>
+    <comment>Status line of the auto-suspend rules card after Add with no process chosen.</comment>
+  </data>
+  <data name="Main_SelectExecutableTitle" xml:space="preserve">
+    <value>Pilih file yang dapat dieksekusi untuk ditangguhkan otomatis</value>
+    <comment>Title of the Windows file-open dialog opened by "Browse for .exe...".</comment>
+  </data>
+  <data name="Main_ExecutableFileFilter" xml:space="preserve">
+    <value>File yang dapat dieksekusi (*.exe)|*.exe|Semua file (*.*)|*.*</value>
+    <comment>File-type filter of the "Browse for .exe..." file dialog. Translate only the two descriptions before each "|"; keep the "|" separators and the patterns *.exe and *.* unchanged.</comment>
+  </data>
+  <data name="Main_RuleAlreadyExists" xml:space="preserve">
+    <value>'{0}' sudah memiliki aturan.</value>
+    <comment>Status line of the auto-suspend rules card. {0} = process name, e.g. "OneDrive".</comment>
+  </data>
+  <data name="Main_RuleAdded" xml:space="preserve">
+    <value>'{0}' ditambahkan. Klik Simpan aturan.</value>
+    <comment>Status line of the auto-suspend rules card. {0} = process name, e.g. "OneDrive". "Save rules" is the button below (Ui_SaveRules).</comment>
+  </data>
+  <data name="Main_RuleRemoved" xml:space="preserve">
+    <value>Dihapus. Klik Simpan aturan.</value>
+    <comment>Status line of the auto-suspend rules card after a rule was removed. "Save rules" is the button below (Ui_SaveRules).</comment>
+  </data>
+  <data name="Main_HideApiKey" xml:space="preserve">
+    <value>Sembunyikan kunci API</value>
+    <comment>Tooltip and screen-reader name of the eye button next to the Serper API key while the key is visible (short).</comment>
+  </data>
+  <data name="Main_CouldNotOpenSerper" xml:space="preserve">
+    <value>Tidak dapat membuka Serper: {0}</value>
+    <comment>Error in the guided Serper setup dialog. {0} = error message from Windows.</comment>
+  </data>
+  <data name="Main_PasteSerperApiKey" xml:space="preserve">
+    <value>Tempelkan kunci API dari halaman API Keys di Serper.</value>
+    <comment>Error in the guided Serper setup dialog when the pasted key is too short.</comment>
+  </data>
+  <data name="Main_CouldNotSaveSerperKey" xml:space="preserve">
+    <value>Tidak dapat menyimpan kunci Serper: {0}</value>
+    <comment>Error in the guided Serper setup dialog. {0} = error message.</comment>
+  </data>
+  <data name="Main_TbwSavedForDrive" xml:space="preserve">
+    <value>{0} - disimpan untuk drive ini</value>
+    <comment>"CURRENT RATING" value in the Change rated TBW dialog. {0} = rating, e.g. "600 TBW" or "150 to 600 TBW".</comment>
+  </data>
+  <data name="Main_TbwDefaultEstimateCurrent" xml:space="preserve">
+    <value>{0} - perkiraan default</value>
+    <comment>"CURRENT RATING" value in the Change rated TBW dialog for an assumed rating. {0} = rating, e.g. "150 to 600 TBW".</comment>
+  </data>
+  <data name="Main_TbwEditRangeHint" xml:space="preserve">
+    <value>Gunakan rentang jika sumber tepercaya memublikasikan nilai yang berbeda. Keausan dan waktu hingga TBW akan ditampilkan sebagai rentang.</value>
+    <comment>Hint in the Change rated TBW dialog when "Value range" is chosen.</comment>
+  </data>
+  <data name="Main_TbwEditSingleHint" xml:space="preserve">
+    <value>Gunakan nilai tunggal jika pabrikan memublikasikan satu nilai untuk kapasitas drive yang persis ini.</value>
+    <comment>Hint in the Change rated TBW dialog when "Single value" is chosen.</comment>
+  </data>
+  <data name="Main_TbwEditPreviewRange" xml:space="preserve">
+    <value>Dasbor akan menggunakan {0:0.#} hingga {1:0.#} TBW dan langsung menghitung ulang keausan dan waktu hingga TBW sebagai rentang.</value>
+    <comment>"AFTER SAVING" preview in the Change rated TBW dialog. {0} = lower rating, e.g. 150; {1} = upper rating, e.g. 600.</comment>
+  </data>
+  <data name="Main_TbwEditPreviewSingle" xml:space="preserve">
+    <value>Dasbor akan menggunakan {0:0.#} TBW dan langsung menghitung ulang keausan dan waktu hingga TBW.</value>
+    <comment>"AFTER SAVING" preview in the Change rated TBW dialog. {0} = rating, e.g. 600.</comment>
+  </data>
+  <data name="Main_TbwLookupNotAvailableHeadline" xml:space="preserve">
+    <value>Pencarian TBW tidak tersedia untuk drive ini</value>
+    <comment>Headline of the rated TBW lookup dialog for a drive that is not an SSD.</comment>
+  </data>
+  <data name="Main_TbwLookupSsdOnly" xml:space="preserve">
+    <value>Pencarian nilai TBW tersedia untuk SSD dan drive storage-class memory.</value>
+    <comment>Status text of the rated TBW lookup dialog for a drive that is not an SSD.</comment>
+  </data>
+  <data name="Main_DriveModelUnavailable" xml:space="preserve">
+    <value>Model drive tidak tersedia</value>
+    <comment>Headline of the rated TBW lookup dialog when the drive reports no model name.</comment>
+  </data>
+  <data name="Main_DriveModelUnavailableDetail" xml:space="preserve">
+    <value>Drive ini tidak menyediakan nama model yang dapat digunakan untuk pencarian nilai TBW.</value>
+    <comment>Status text of the rated TBW lookup dialog when the drive reports no model name.</comment>
+  </data>
+  <data name="Main_TbwPreparingSerper" xml:space="preserve">
+    <value>Menyiapkan pencarian bukti Serper</value>
+    <comment>Progress headline of the rated TBW lookup dialog (Serper-only mode).</comment>
+  </data>
+  <data name="Main_TbwPreparingLocal" xml:space="preserve">
+    <value>Menyiapkan verifikasi lokal</value>
+    <comment>Progress headline of the rated TBW lookup dialog (local model mode).</comment>
+  </data>
+  <data name="Main_TbwPreparingSerperDetail" xml:space="preserve">
+    <value>Menyiapkan penguraian bukti deterministik untuk “{0}”…</value>
+    <comment>Progress text of the rated TBW lookup dialog. {0} = drive model, e.g. "Samsung SSD 980 PRO 1TB".</comment>
+  </data>
+  <data name="Main_TbwPreparingLocalDetail" xml:space="preserve">
+    <value>Menyiapkan model di perangkat untuk mencari ketahanan “{0}”…</value>
+    <comment>Progress text of the rated TBW lookup dialog. {0} = drive model, e.g. "Samsung SSD 980 PRO 1TB".</comment>
+  </data>
+  <data name="Main_TbwSearchingHeadline" xml:space="preserve">
+    <value>Mencari bukti web</value>
+    <comment>Progress headline of the rated TBW lookup dialog.</comment>
+  </data>
+  <data name="Main_TbwSearchingDetail" xml:space="preserve">
+    <value>Mencari spesifikasi ketahanan “{0}” di Serper…</value>
+    <comment>Progress text of the rated TBW lookup dialog. {0} = drive model, e.g. "Samsung SSD 980 PRO 1TB".</comment>
+  </data>
+  <data name="Main_TbwParsingHeadline" xml:space="preserve">
+    <value>Mengurai bukti TBW eksplisit</value>
+    <comment>Progress headline of the rated TBW lookup dialog (Serper-only mode).</comment>
+  </data>
+  <data name="Main_TbwVerifyingHeadline" xml:space="preserve">
+    <value>Memverifikasi dengan model lokal</value>
+    <comment>Progress headline of the rated TBW lookup dialog (local model mode).</comment>
+  </data>
+  <data name="Main_TbwParsingDetail" xml:space="preserve">
+    <value>Hanya menerima nilai TBW yang sesuai kapasitas dan tercantum secara eksplisit dalam judul dan cuplikan Serper…</value>
+    <comment>Progress text of the rated TBW lookup dialog (Serper-only mode).</comment>
+  </data>
+  <data name="Main_TbwVerifyingDetail" xml:space="preserve">
+    <value>Membaca bukti pencarian dengan model di perangkat dan menolak nilai yang tidak didukung bukti…</value>
+    <comment>Progress text of the rated TBW lookup dialog (local model mode).</comment>
+  </data>
+  <data name="Main_FoundryLocalRequired" xml:space="preserve">
+    <value>Foundry Local diperlukan</value>
+    <comment>Headline of the rated TBW lookup dialog when Foundry Local (product name) is not installed.</comment>
+  </data>
+  <data name="Main_InstallFoundryLocalReason" xml:space="preserve">
+    <value>Instal Foundry Local untuk mengaktifkan verifikasi di perangkat.</value>
+    <comment>Status text of the rated TBW lookup dialog when Foundry Local (product name) is not installed.</comment>
+  </data>
+  <data name="Main_InstallFoundryLocal" xml:space="preserve">
+    <value>Instal Foundry Local</value>
+    <comment>Action button of the rated TBW lookup dialog (short). Foundry Local is a product name.</comment>
+  </data>
+  <data name="Main_ModelDownloadGpu" xml:space="preserve">
+    <value>GPU terdeteksi. Unduh model AI di perangkat ({0}) untuk mencari nilai TBW drive ini di web.</value>
+    <comment>Status text of the rated TBW lookup dialog before the local model is downloaded. {0} = model name, e.g. "phi-4-mini".</comment>
+  </data>
+  <data name="Main_ModelDownloadCpu" xml:space="preserve">
+    <value>Unduh model AI di perangkat ({0}) untuk mengaktifkan pencarian TBW di web (hanya CPU — mungkin lambat).</value>
+    <comment>Status text of the rated TBW lookup dialog before the local model is downloaded, on a PC without a usable GPU. {0} = model name, e.g. "phi-4-mini".</comment>
+  </data>
+  <data name="Main_OnDeviceModelRequired" xml:space="preserve">
+    <value>Model di perangkat diperlukan</value>
+    <comment>Headline of the rated TBW lookup dialog before the local model is downloaded.</comment>
+  </data>
+  <data name="Main_DownloadModel" xml:space="preserve">
+    <value>Unduh model</value>
+    <comment>Action button of the rated TBW lookup dialog (short).</comment>
+  </data>
+  <data name="Main_LookupUnavailable" xml:space="preserve">
+    <value>Pencarian tidak tersedia</value>
+    <comment>Headline of the rated TBW lookup dialog when the lookup cannot run.</comment>
+  </data>
+  <data name="Main_WebTbwLookupUnavailable" xml:space="preserve">
+    <value>Pencarian TBW di web tidak tersedia.</value>
+    <comment>Status text of the rated TBW lookup dialog when the lookup cannot run and no reason is known.</comment>
+  </data>
+  <data name="Main_DeterministicParsing" xml:space="preserve">
+    <value>PENGURAIAN DETERMINISTIK</value>
+    <comment>Small caps heading of the analysis column in the rated TBW lookup dialog (Serper-only mode). Shown in capitals like "LOCAL VERIFICATION".</comment>
+  </data>
+  <data name="Main_SerperEvidenceOnly" xml:space="preserve">
+    <value>Hanya bukti Serper</value>
+    <comment>Title of the analysis column in the rated TBW lookup dialog (Serper-only mode).</comment>
+  </data>
+  <data name="Main_SerperOnlyAnalysisText" xml:space="preserve">
+    <value>Hanya menerima nilai TBW eksplisit yang sesuai kapasitas; tidak ada AI lokal yang digunakan.</value>
+    <comment>Text of the analysis column in the rated TBW lookup dialog (Serper-only mode).</comment>
+  </data>
+  <data name="Main_TbwLookupFooter" xml:space="preserve">
+    <value>Tidak ada yang berubah sampai Anda secara eksplisit menerapkan nilai tunggal atau rentang.</value>
+    <comment>Footer of the rated TBW lookup dialog.</comment>
+  </data>
+  <data name="Main_NoExplicitTbwEvidence" xml:space="preserve">
+    <value>Tidak ditemukan bukti TBW eksplisit</value>
+    <comment>Headline of the rated TBW lookup dialog when Serper-only mode found nothing.</comment>
+  </data>
+  <data name="Main_NoVerifiedTbwRating" xml:space="preserve">
+    <value>Tidak ditemukan nilai TBW terverifikasi</value>
+    <comment>Headline of the rated TBW lookup dialog when the local model verified nothing.</comment>
+  </data>
+  <data name="Main_NoTbwRatingFound" xml:space="preserve">
+    <value>Tidak ada nilai TBW yang ditemukan di web untuk drive ini.</value>
+    <comment>Status text of the rated TBW lookup dialog when nothing was found.</comment>
+  </data>
+  <data name="Main_EvidenceCandidateFound" xml:space="preserve">
+    <value>Kandidat bukti ditemukan</value>
+    <comment>Headline of the rated TBW lookup dialog (Serper-only mode, one value found).</comment>
+  </data>
+  <data name="Main_EvidenceCandidatesFound" xml:space="preserve">
+    <value>Kandidat bukti ditemukan</value>
+    <comment>Headline of the rated TBW lookup dialog (Serper-only mode, several values found).</comment>
+  </data>
+  <data name="Main_VerifiedCandidateFound" xml:space="preserve">
+    <value>Kandidat terverifikasi ditemukan</value>
+    <comment>Headline of the rated TBW lookup dialog (local model mode, one value found).</comment>
+  </data>
+  <data name="Main_VerifiedCandidatesFound" xml:space="preserve">
+    <value>Kandidat terverifikasi ditemukan</value>
+    <comment>Headline of the rated TBW lookup dialog (local model mode, several values found).</comment>
+  </data>
+  <data name="Main_SerperOnlyFoundOne" xml:space="preserve">
+    <value>Mode khusus Serper menemukan {0} nilai eksplisit yang sesuai kapasitas. Tidak ada verifikasi AI lokal yang digunakan.</value>
+    <comment>Status text of the rated TBW lookup dialog when one value was found. {0} = 1.</comment>
+  </data>
+  <data name="Main_SerperOnlyFoundMany" xml:space="preserve">
+    <value>Mode khusus Serper menemukan {0} nilai eksplisit yang sesuai kapasitas. Tidak ada verifikasi AI lokal yang digunakan.</value>
+    <comment>Status text of the rated TBW lookup dialog. {0} = number of values found, e.g. 3.</comment>
+  </data>
+  <data name="Main_VerifiedOneCandidate" xml:space="preserve">
+    <value>Satu kandidat TBW yang didukung sumber lolos validasi bukti. Tinjau sebelum menerapkannya.</value>
+    <comment>Status text of the rated TBW lookup dialog when one value was verified.</comment>
+  </data>
+  <data name="Main_VerifiedManyCandidates" xml:space="preserve">
+    <value>{0} kandidat yang didukung sumber lolos validasi. Keyakinan yang lebih tinggi berarti lebih banyak sumber independen yang sepakat.</value>
+    <comment>Status text of the rated TBW lookup dialog. {0} = number of values verified, e.g. 3.</comment>
+  </data>
+  <data name="Main_TbwRangeCandidate" xml:space="preserve">
+    <value>Rentang {0:0.#} hingga {1:0.#} TBW</value>
+    <comment>Title of the range row in the rated TBW lookup results. {0} = lowest value found, e.g. 300; {1} = highest, e.g. 600.</comment>
+  </data>
+  <data name="Main_TbwRangeCandidateDetail" xml:space="preserve">
+    <value>Mempertahankan semua {0} nilai berbeda yang didukung sumber, alih-alih memilih salah satu.</value>
+    <comment>Detail of the range row in the rated TBW lookup results. {0} = number of values found, e.g. 3.</comment>
+  </data>
+  <data name="Main_ApplyRange" xml:space="preserve">
+    <value>Terapkan rentang</value>
+    <comment>Button on the range row of the rated TBW lookup results (short).</comment>
+  </data>
+  <data name="Main_ApplySingle" xml:space="preserve">
+    <value>Terapkan nilai</value>
+    <comment>Button on a single-value row of the rated TBW lookup results (short).</comment>
+  </data>
+  <data name="Main_CandidateDetailOneSource" xml:space="preserve">
+    <value>Kesepakatan sumber ~{0}% · {1} sumber: {2}</value>
+    <comment>Detail of a value row in the rated TBW lookup results, backed by one source. {0} = confidence percent, e.g. 60; {1} = 1; {2} = source web site, e.g. "samsung.com".</comment>
+  </data>
+  <data name="Main_CandidateDetailManySources" xml:space="preserve">
+    <value>Kesepakatan sumber ~{0}% · {1} sumber: {2}</value>
+    <comment>Detail of a value row in the rated TBW lookup results. {0} = confidence percent, e.g. 90; {1} = number of sources, e.g. 4; {2} = comma-separated web sites, e.g. "samsung.com, anandtech.com +1".</comment>
+  </data>
+  <data name="Main_AppliedTbw" xml:space="preserve">
+    <value>{0:0.#} TBW diterapkan</value>
+    <comment>Headline of the rated TBW lookup dialog after a value was applied. {0} = rating, e.g. 600.</comment>
+  </data>
+  <data name="Main_AppliedTbwDetail" xml:space="preserve">
+    <value>Nilai ketahanan yang dipilih kini digunakan untuk proyeksi keausan dan waktu hingga TBW. Anda dapat mengubahnya kapan saja di Pengaturan.</value>
+    <comment>Status text of the rated TBW lookup dialog after a value was applied.</comment>
+  </data>
+  <data name="Main_AppliedTbwRange" xml:space="preserve">
+    <value>{0:0.#} hingga {1:0.#} TBW diterapkan</value>
+    <comment>Headline of the rated TBW lookup dialog after a range was applied. {0} = lower rating, e.g. 300; {1} = upper rating, e.g. 600.</comment>
+  </data>
+  <data name="Main_AppliedTbwRangeDetail" xml:space="preserve">
+    <value>Rentang ketahanan yang dipilih kini digunakan untuk proyeksi keausan dan waktu hingga TBW. Anda dapat mengubahnya kapan saja di Pengaturan.</value>
+    <comment>Status text of the rated TBW lookup dialog after a range was applied.</comment>
+  </data>
+  <data name="Main_RawProvider" xml:space="preserve">
+    <value>Penyedia: {0}</value>
+    <comment>Caption above the raw search response in the Lookup raw results dialog. {0} = search provider id, e.g. "serper".</comment>
+  </data>
+  <data name="Main_RawProviderNoBody" xml:space="preserve">
+    <value>Penyedia: {0} - tidak ada isi respons yang dikembalikan.</value>
+    <comment>Caption above the raw search response in the Lookup raw results dialog. {0} = search provider id, e.g. "serper".</comment>
+  </data>
+  <data name="Main_RawNoSearchResponse" xml:space="preserve">
+    <value>Tidak ada respons pencarian mentah yang dikembalikan. Permintaan mungkin gagal sebelum penyedia mengirim isi respons.</value>
+    <comment>Placeholder text of the Serper response tab in the Lookup raw results dialog.</comment>
+  </data>
+  <data name="Main_RawModel" xml:space="preserve">
+    <value>Model: {0} - respons penyelesaian apa adanya</value>
+    <comment>Caption above the raw model response in the Lookup raw results dialog. {0} = model name, e.g. "phi-4-mini", or Main_FoundryLocalModel.</comment>
+  </data>
+  <data name="Main_FoundryLocalModel" xml:space="preserve">
+    <value>Model Foundry Local</value>
+    <comment>Model name used in Main_RawModel when the exact model is unknown. Foundry Local is a product name.</comment>
+  </data>
+  <data name="Main_RawNoModelRequested" xml:space="preserve">
+    <value>Tidak ada respons model yang diminta atau dikembalikan untuk pencarian ini.</value>
+    <comment>Caption of the Model response tab in the Lookup raw results dialog.</comment>
+  </data>
+  <data name="Main_RawNoModelResponse" xml:space="preserve">
+    <value>Tidak ada respons model mentah yang tersedia. Pencarian khusus Serper tidak memanggil model, dan permintaan yang gagal mungkin tidak mengembalikan isi respons.</value>
+    <comment>Placeholder text of the Model response tab in the Lookup raw results dialog.</comment>
+  </data>
+  <data name="Main_DownloadingModelPercent" xml:space="preserve">
+    <value>Mengunduh model di perangkat… {0}%</value>
+    <comment>Progress text of the rated TBW lookup dialog. {0} = percent done, e.g. 42.</comment>
+  </data>
+  <data name="Main_DownloadingLocalModel" xml:space="preserve">
+    <value>Mengunduh model lokal</value>
+    <comment>Progress headline of the rated TBW lookup dialog.</comment>
+  </data>
+  <data name="Main_PreparingVerificationModel" xml:space="preserve">
+    <value>Menyiapkan model verifikasi di perangkat…</value>
+    <comment>Progress text of the rated TBW lookup dialog.</comment>
+  </data>
+  <data name="Main_ModelInstalled" xml:space="preserve">
+    <value>Model terinstal</value>
+    <comment>Progress headline of the rated TBW lookup dialog.</comment>
+  </data>
+  <data name="Main_StartingTbwSearch" xml:space="preserve">
+    <value>Memulai pencarian nilai TBW…</value>
+    <comment>Progress text of the rated TBW lookup dialog.</comment>
+  </data>
+  <data name="Main_ModelDownloadFailed" xml:space="preserve">
+    <value>Pengunduhan model gagal</value>
+    <comment>Headline of the rated TBW lookup dialog; the error message is shown below it.</comment>
+  </data>
+  <data name="Main_InstallingFoundryLocal" xml:space="preserve">
+    <value>Menginstal Foundry Local</value>
+    <comment>Progress headline of the rated TBW lookup dialog. Foundry Local is a product name.</comment>
+  </data>
+  <data name="Main_WingetPreparing" xml:space="preserve">
+    <value>Windows Package Manager sedang menyiapkan paket resmi Microsoft...</value>
+    <comment>Progress text of the rated TBW lookup dialog. Windows Package Manager is a product name.</comment>
+  </data>
+  <data name="Main_FoundryLocalInstalled" xml:space="preserve">
+    <value>Foundry Local terinstal</value>
+    <comment>Progress headline of the rated TBW lookup dialog. Foundry Local is a product name.</comment>
+  </data>
+  <data name="Main_CheckingVerificationModel" xml:space="preserve">
+    <value>Memeriksa model verifikasi di perangkat...</value>
+    <comment>Progress text of the rated TBW lookup dialog.</comment>
+  </data>
+  <data name="Main_FoundryLocalInstallFailed" xml:space="preserve">
+    <value>Penginstalan Foundry Local gagal</value>
+    <comment>Headline of the rated TBW lookup dialog; the error message is shown below it. Foundry Local is a product name.</comment>
+  </data>
+  <data name="Main_TryInstallAgain" xml:space="preserve">
+    <value>Coba instal lagi</value>
+    <comment>Action button of the rated TBW lookup dialog after the Foundry Local installation failed (short).</comment>
+  </data>
+  <data name="Main_AllOtherFiles" xml:space="preserve">
+    <value>(semua file lainnya)</value>
+    <comment>Name of the aggregate row in the per-file breakdown that combines every file not listed separately. Keep the parentheses or the equivalent so it does not look like a real file name.</comment>
+  </data>
+</root>

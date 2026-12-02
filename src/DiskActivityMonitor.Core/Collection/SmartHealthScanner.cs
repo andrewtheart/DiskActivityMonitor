@@ -22,11 +22,11 @@ public sealed class SmartHealthScanResult
     public string Model { get; init; } = "";
     public string SerialNumber { get; init; } = "";
     public string FirmwareVersion { get; init; } = "";
-    public string BusType { get; init; } = "Unknown";
-    public string WindowsHealth { get; init; } = "Unknown";
-    public string OperationalStatus { get; init; } = "Unknown";
-    public string DeviceStatus { get; init; } = "Unknown";
-    public string SmartAccess { get; init; } = "Not available";
+    public string BusType { get; init; } = CoreText.T("Smart_BusUnknown");
+    public string WindowsHealth { get; init; } = CoreText.T("Smart_Unknown");
+    public string OperationalStatus { get; init; } = CoreText.T("Smart_Unknown");
+    public string DeviceStatus { get; init; } = CoreText.T("Smart_Unknown");
+    public string SmartAccess { get; init; } = CoreText.T("Smart_AccessNotAvailable");
     public DateTime ScannedUtc { get; init; }
     public bool DiskPresent { get; init; }
     public bool SmartTelemetryAvailable { get; init; }
@@ -150,7 +150,7 @@ public static class SmartHealthScanner
         Func<DiskInfo, Evidence>? probe = null,
         TimeProvider? timeProvider = null)
     {
-        progress?.Report("Locating the physical disk in Windows Storage...");
+        progress?.Report(CoreText.T("Smart_ProgressLocating"));
         Evidence evidence;
         try
         {
@@ -160,10 +160,10 @@ public static class SmartHealthScanner
         {
             evidence = new Evidence();
         }
-        progress?.Report("Checking device status and firmware...");
-        progress?.Report("Requesting direct NVMe SMART/Health telemetry...");
+        progress?.Report(CoreText.T("Smart_ProgressDeviceStatus"));
+        progress?.Report(CoreText.T("Smart_ProgressNvmeTelemetry"));
         var result = Assess(disk, controllerErrorCount, evidence, (timeProvider ?? TimeProvider.System).GetUtcNow().UtcDateTime);
-        progress?.Report("Preparing the health report...");
+        progress?.Report(CoreText.T("Smart_ProgressPreparingReport"));
         return result;
     }
 
@@ -180,15 +180,18 @@ public static class SmartHealthScanner
         var grade = DetermineGrade(present, smartAvailable, evidence.HealthStatus, operationalCodes,
             evidence.DeviceStatus, direct?.CriticalWarning, direct?.MediaErrors, evidence.ReadErrorsUncorrected,
             evidence.WriteErrorsUncorrected, controllerErrorCount);
-        string smartAccess = directAvailable && evidence.ReliabilityAvailable ? "Direct NVMe + Windows counters"
-            : directAvailable ? "Direct NVMe SMART/Health"
-            : evidence.ReliabilityAvailable ? "Windows reliability counters"
-            : evidence.BusType == "USB" && evidence.ReliabilityQueried ? "Not exposed by USB bridge" : "Not exposed to this process";
+        string smartAccess = directAvailable && evidence.ReliabilityAvailable ? CoreText.T("Smart_AccessDirectAndWindows")
+            : directAvailable ? CoreText.T("Smart_AccessDirectNvme")
+            : evidence.ReliabilityAvailable ? CoreText.T("Smart_AccessWindowsCounters")
+            : evidence.BusType == "USB" && evidence.ReliabilityQueried ? CoreText.T("Smart_AccessNotExposedUsb") : CoreText.T("Smart_AccessNotExposedProcess");
+        // The device status and bus type stay in their reported (English) form for the checks above;
+        // only the text shown in the report is translated.
+        string deviceStatus = evidence.DeviceStatus == NotReported ? CoreText.T("Smart_NotReported") : evidence.DeviceStatus;
         var (headline, summary) = BuildSummary(grade, evidence.HealthStatus, health, operational,
-            evidence.DeviceStatus, WindowsReportsAttention(evidence.HealthStatus, operationalCodes, evidence.DeviceStatus),
+            deviceStatus, WindowsReportsAttention(evidence.HealthStatus, operationalCodes, evidence.DeviceStatus),
             (direct?.CriticalWarning & NvmeTemperatureWarning) > 0, controllerErrorCount, evidence.BusType);
         var findings = BuildFindings(present, health, operational, evidence.OperationalDetails ?? [],
-            evidence.DeviceStatus, evidence.BusType, smartAvailable, evidence.ReliabilityQueried, controllerErrorCount,
+            deviceStatus, evidence.BusType, smartAvailable, evidence.ReliabilityQueried, controllerErrorCount,
             direct?.TemperatureC, direct?.PercentUsed, direct?.AvailableSparePercent,
             direct?.CriticalWarning, direct?.MediaErrors, evidence.ReliabilityAvailable,
             evidence.ReadErrorsTotal, evidence.ReadErrorsUncorrected,
@@ -197,8 +200,8 @@ public static class SmartHealthScanner
         {
             DiskId = disk.DiskId, DevicePath = DevicePathOf(disk), DisplayName = disk.DisplayName,
             Model = detected.FriendlyName, SerialNumber = detected.SerialNumber.Trim(), FirmwareVersion = evidence.FirmwareVersion.Trim(),
-            BusType = evidence.BusType, WindowsHealth = health, OperationalStatus = operational,
-            DeviceStatus = evidence.DeviceStatus, SmartAccess = smartAccess, ScannedUtc = scannedUtc,
+            BusType = DisplayBusType(evidence.BusType), WindowsHealth = health, OperationalStatus = operational,
+            DeviceStatus = deviceStatus, SmartAccess = smartAccess, ScannedUtc = scannedUtc,
             DiskPresent = present, SmartTelemetryAvailable = smartAvailable, ControllerErrorCount = Math.Max(0, controllerErrorCount),
             TemperatureC = direct?.TemperatureC, TemperatureMaxC = evidence.TemperatureMaxC, WearPercent = direct?.PercentUsed,
             AvailableSparePercent = direct?.AvailableSparePercent, CriticalWarning = direct?.CriticalWarning,
@@ -213,7 +216,7 @@ public static class SmartHealthScanner
 
     /// <summary>The disk's device path, or "Not attached" when no Windows disk number is known for it.</summary>
     public static string DevicePathOf(DiskInfo disk)
-        => disk.DeviceNumber is int number ? $@"\\.\PhysicalDrive{number}" : "Not attached";
+        => disk.DeviceNumber is int number ? $@"\\.\PhysicalDrive{number}" : CoreText.T("Smart_NotAttached");
 
     private static Evidence ProbeWindows(DiskInfo disk)
     {
@@ -545,26 +548,30 @@ public static class SmartHealthScanner
     public static string DescribeNvmeCriticalWarning(int warning)
     {
         var flags = new List<string>();
-        if ((warning & 0x01) != 0) flags.Add("available spare below threshold");
-        if ((warning & NvmeTemperatureWarning) != 0) flags.Add("temperature outside its threshold");
-        if ((warning & 0x04) != 0) flags.Add("reliability degraded by media or internal errors");
-        if ((warning & 0x08) != 0) flags.Add("media placed in read-only mode");
-        if ((warning & 0x10) != 0) flags.Add("volatile memory backup failed");
-        if ((warning & 0x20) != 0) flags.Add("persistent memory region read-only or unreliable");
-        if ((warning & ~0x3F) != 0) flags.Add("reserved bits set");
-        return flags.Count == 0 ? "none" : string.Join("; ", flags);
+        if ((warning & 0x01) != 0) flags.Add(CoreText.T("Smart_NvmeWarningSpare"));
+        if ((warning & NvmeTemperatureWarning) != 0) flags.Add(CoreText.T("Smart_NvmeWarningTemperature"));
+        if ((warning & 0x04) != 0) flags.Add(CoreText.T("Smart_NvmeWarningReliability"));
+        if ((warning & 0x08) != 0) flags.Add(CoreText.T("Smart_NvmeWarningReadOnly"));
+        if ((warning & 0x10) != 0) flags.Add(CoreText.T("Smart_NvmeWarningBackupFailed"));
+        if ((warning & 0x20) != 0) flags.Add(CoreText.T("Smart_NvmeWarningPersistentMemory"));
+        if ((warning & ~0x3F) != 0) flags.Add(CoreText.T("Smart_NvmeWarningReservedBits"));
+        return flags.Count == 0 ? CoreText.T("Smart_NvmeWarningNone") : string.Join("; ", flags);
     }
 
     public static string DescribeHealthStatus(ushort? status) => status switch
     {
-        0 => "Healthy",
-        1 => "Warning",
-        2 => "Unhealthy",
-        5 => "Unknown",
-        null => "Not reported",
-        _ => $"Status {status}",
+        0 => CoreText.T("Smart_HealthHealthy"),
+        1 => CoreText.T("Smart_HealthWarning"),
+        2 => CoreText.T("Smart_HealthUnhealthy"),
+        5 => CoreText.T("Smart_Unknown"),
+        null => CoreText.T("Smart_NotReported"),
+        _ => CoreText.F("Smart_StatusCode", status),
     };
 
+    /// <summary>
+    /// Names a MSFT_PhysicalDisk bus type. The name stays in English because the scan compares it
+    /// (for example with "USB"); the report shows it through <see cref="DisplayBusType"/>.
+    /// </summary>
     public static string DescribeBusType(ushort? busType) => busType switch
     {
         1 => "SCSI", 2 => "ATAPI", 3 => "ATA", 4 => "IEEE 1394", 6 => "Fibre Channel",
@@ -573,23 +580,42 @@ public static class SmartHealthScanner
         17 => "NVMe", 18 => "Storage-class memory", 19 => "UFS", 0 or null => "Unknown", _ => $"Bus {busType}",
     };
 
+    /// <summary>A bus type named by <see cref="DescribeBusType"/>, in the user's language.</summary>
+    private static string DisplayBusType(string busType) => busType switch
+    {
+        "Unknown" => CoreText.T("Smart_BusUnknown"),
+        "Virtual" => CoreText.T("Smart_BusVirtual"),
+        "File-backed virtual" => CoreText.T("Smart_BusFileBackedVirtual"),
+        "Storage Spaces" => CoreText.T("Smart_BusStorageSpaces"),
+        "Storage-class memory" => CoreText.T("Smart_BusStorageClassMemory"),
+        _ when busType.StartsWith("Bus ", StringComparison.Ordinal) => CoreText.F("Smart_BusCode", busType[4..]),
+        _ => busType,
+    };
+
     public static string DescribeOperationalStatus(IEnumerable<ushort> statuses)
     {
         var text = statuses.Select(s => s switch
         {
-            0 => "Unknown", 1 => "Other", 2 => "OK", 3 => "Degraded", 4 => "Stressed",
-            5 => "Predictive failure", 6 => "Error", 7 => "Non-recoverable error", 8 => "Starting",
-            9 => "Stopping", 10 => "Stopped", 11 => "In service", 12 => "No contact",
-            13 => "Lost communication", 14 => "Aborted", 15 => "Dormant",
-            16 => "Supporting entity in error", 17 => "Completed", 18 => "Power mode", 19 => "Relocating",
-            0xD004 => "Failed media", 0xD005 => "Split", 0xD006 => "Stale metadata", 0xD007 => "IO error",
-            0xD008 => "Unrecognized metadata", 0xD015 => "Removing from pool", 0xD016 => "In maintenance mode",
-            0xD017 => "Updating firmware", 0xD018 => "Device hardware error", 0xD019 => "Not usable",
-            0xD01A => "Transient error", 0xD01C => "Starting maintenance mode", 0xD01D => "Stopping maintenance mode",
-            0xD025 => "Threshold exceeded", 0xD026 => "Abnormal latency",
-            _ => $"Status {s}",
+            0 => CoreText.T("Smart_Unknown"), 1 => CoreText.T("Smart_OpOther"), 2 => CoreText.T("Smart_OpOk"),
+            3 => CoreText.T("Smart_OpDegraded"), 4 => CoreText.T("Smart_OpStressed"),
+            5 => CoreText.T("Smart_OpPredictiveFailure"), 6 => CoreText.T("Smart_OpError"),
+            7 => CoreText.T("Smart_OpNonRecoverableError"), 8 => CoreText.T("Smart_OpStarting"),
+            9 => CoreText.T("Smart_OpStopping"), 10 => CoreText.T("Smart_OpStopped"), 11 => CoreText.T("Smart_OpInService"),
+            12 => CoreText.T("Smart_OpNoContact"), 13 => CoreText.T("Smart_OpLostCommunication"),
+            14 => CoreText.T("Smart_OpAborted"), 15 => CoreText.T("Smart_OpDormant"),
+            16 => CoreText.T("Smart_OpSupportingEntityInError"), 17 => CoreText.T("Smart_OpCompleted"),
+            18 => CoreText.T("Smart_OpPowerMode"), 19 => CoreText.T("Smart_OpRelocating"),
+            0xD004 => CoreText.T("Smart_OpFailedMedia"), 0xD005 => CoreText.T("Smart_OpSplit"),
+            0xD006 => CoreText.T("Smart_OpStaleMetadata"), 0xD007 => CoreText.T("Smart_OpIoError"),
+            0xD008 => CoreText.T("Smart_OpUnrecognizedMetadata"), 0xD015 => CoreText.T("Smart_OpRemovingFromPool"),
+            0xD016 => CoreText.T("Smart_OpInMaintenanceMode"), 0xD017 => CoreText.T("Smart_OpUpdatingFirmware"),
+            0xD018 => CoreText.T("Smart_OpDeviceHardwareError"), 0xD019 => CoreText.T("Smart_OpNotUsable"),
+            0xD01A => CoreText.T("Smart_OpTransientError"), 0xD01C => CoreText.T("Smart_OpStartingMaintenanceMode"),
+            0xD01D => CoreText.T("Smart_OpStoppingMaintenanceMode"),
+            0xD025 => CoreText.T("Smart_OpThresholdExceeded"), 0xD026 => CoreText.T("Smart_OpAbnormalLatency"),
+            _ => CoreText.F("Smart_StatusCode", s),
         }).Distinct().ToList();
-        return text.Count == 0 ? "Not reported" : string.Join(", ", text);
+        return text.Count == 0 ? CoreText.T("Smart_NotReported") : string.Join(", ", text);
     }
 
     private static (string Headline, string Summary) BuildSummary(
@@ -603,41 +629,49 @@ public static class SmartHealthScanner
         int controllerErrorCount,
         string busType)
     {
-        string errors = $"{controllerErrorCount} controller error{(controllerErrorCount == 1 ? "" : "s")}";
-        string alsoErrors = controllerErrorCount > 0 ? $" This alert also records {errors}." : "";
+        string alsoErrors = controllerErrorCount <= 0 ? ""
+            : " " + (controllerErrorCount == 1
+                ? CoreText.F("Smart_AlsoRecordsErrorsOne", controllerErrorCount)
+                : CoreText.F("Smart_AlsoRecordsErrorsMany", controllerErrorCount));
         return grade switch
         {
             SmartScanGrade.Critical => (
-                "Drive health warning detected",
-                $"The live scan found a SMART or Windows storage fault. Windows health is {health}; operational status is {operational}. Back up important data now."),
+                CoreText.T("Smart_HeadlineCritical"),
+                CoreText.F("Smart_SummaryCritical", health, operational)),
             SmartScanGrade.Attention when windowsAttention => (
-                "Windows reports a storage warning",
-                $"Windows storage health is {health}; operational status is {operational}; device status is {deviceStatus}. Back up important data and check the drive with its manufacturer's tool.{alsoErrors}"),
+                CoreText.T("Smart_HeadlineWindowsWarning"),
+                CoreText.F("Smart_SummaryWindowsWarning", health, operational, deviceStatus) + alsoErrors),
             SmartScanGrade.Attention when temperatureWarning => (
-                "Drive temperature warning",
-                $"The drive's NVMe critical warning reports a temperature outside its threshold, which can be too hot or too cold. Bring the drive back within its rated operating temperature range, then scan again.{alsoErrors}"),
+                CoreText.T("Smart_HeadlineTemperature"),
+                CoreText.T("Smart_SummaryTemperature") + alsoErrors),
             SmartScanGrade.Attention => (
-                "Connection instability needs attention",
+                CoreText.T("Smart_HeadlineConnection"),
                 healthStatus is null
-                    ? $"Windows did not report storage health for this disk, and this alert records {errors}. SMART cannot rule out cable, port, power, or enclosure faults."
-                    : $"Windows currently reports {health}, but this alert records {errors}. SMART cannot rule out cable, port, power, or enclosure faults."),
+                    ? controllerErrorCount == 1
+                        ? CoreText.F("Smart_SummaryConnectionNoHealthOne", controllerErrorCount)
+                        : CoreText.F("Smart_SummaryConnectionNoHealthMany", controllerErrorCount)
+                    : controllerErrorCount == 1
+                        ? CoreText.F("Smart_SummaryConnectionOne", health, controllerErrorCount)
+                        : CoreText.F("Smart_SummaryConnectionMany", health, controllerErrorCount)),
             SmartScanGrade.Healthy => (
-                "No drive-level warning signs detected",
+                CoreText.T("Smart_HeadlineHealthy"),
                 healthStatus switch
                 {
-                    0 => "Live SMART telemetry and Windows storage health report no current drive-level warning. Continue monitoring because a point-in-time scan cannot prove a connection is stable.",
-                    null => "Live SMART telemetry reports no current drive-level warning; Windows did not report storage health for this disk. Continue monitoring because a point-in-time scan cannot prove a connection is stable.",
-                    _ => $"Live SMART telemetry reports no current drive-level warning; Windows storage health is {health}. Continue monitoring because a point-in-time scan cannot prove a connection is stable.",
+                    0 => CoreText.T("Smart_SummaryHealthy"),
+                    null => CoreText.T("Smart_SummaryHealthyNoWindowsHealth"),
+                    _ => CoreText.F("Smart_SummaryHealthyWindowsHealth", health),
                 }),
             SmartScanGrade.Limited => (
-                healthStatus == 0 ? "Windows reports healthy; SMART access is limited" : "SMART access is limited",
-                healthStatus is null
-                    ? $"Windows did not report storage health for this disk, and detailed SMART telemetry is not exposed over {ExposurePath(busType)}. This is not a clean bill of health."
-                    : $"Windows reports {health}, but detailed SMART telemetry is not exposed over {ExposurePath(busType)}. This is not a clean bill of health."),
-            _ => ("Physical disk not available", "Windows could not locate this physical disk for a live scan."),
+                healthStatus == 0 ? CoreText.T("Smart_HeadlineLimitedWindowsHealthy") : CoreText.T("Smart_HeadlineLimited"),
+                (healthStatus is null, busType == "Unknown") switch
+                {
+                    (true, true) => CoreText.T("Smart_SummaryLimitedNoHealth"),
+                    (true, false) => CoreText.F("Smart_SummaryLimitedNoHealthBus", DisplayBusType(busType)),
+                    (false, true) => CoreText.F("Smart_SummaryLimited", health),
+                    (false, false) => CoreText.F("Smart_SummaryLimitedBus", health, DisplayBusType(busType)),
+                }),
+            _ => (CoreText.T("Smart_HeadlineUnavailable"), CoreText.T("Smart_SummaryUnavailable")),
         };
-
-        static string ExposurePath(string bus) => bus == "Unknown" ? "this connection" : $"this {bus} path";
     }
 
     private static IReadOnlyList<string> BuildFindings(
@@ -664,33 +698,36 @@ public static class SmartHealthScanner
         var findings = new List<string>();
         if (!present) return findings;
 
-        findings.Add($"Windows storage health: {health}; operational status: {operational}; device status: {win32Status}.");
+        findings.Add(CoreText.F("Smart_FindingWindowsHealth", health, operational, win32Status));
         if (operationalDetails.Count > 0)
-            findings.Add($"Windows operational details: {string.Join(", ", operationalDetails)}.");
+            findings.Add(CoreText.F("Smart_FindingOperationalDetails", string.Join(", ", operationalDetails)));
         if (controllerErrorCount > 0)
-            findings.Add($"Alert context: {controllerErrorCount} Disk event 11 controller error{(controllerErrorCount == 1 ? "" : "s")}. These occur in the connection/controller path and may not change SMART health.");
+            findings.Add(controllerErrorCount == 1
+                ? CoreText.F("Smart_FindingControllerErrorsOne", controllerErrorCount)
+                : CoreText.F("Smart_FindingControllerErrorsMany", controllerErrorCount));
         if (!smartAvailable)
         {
             findings.Add(busType == "USB" && reliabilityQueried
-                ? "The USB bridge did not expose detailed SMART telemetry. Try the manufacturer's diagnostic tool or connect the drive directly if supported."
+                ? CoreText.T("Smart_FindingUsbBridgeNoSmart")
                 : reliabilityQueried
-                    ? "Detailed SMART telemetry was unavailable to this process or storage controller."
-                    : "Detailed SMART telemetry was unavailable to this scan: direct SMART is read only from NVMe drives, and Windows returns its reliability counters only to a dashboard running as administrator.");
+                    ? CoreText.T("Smart_FindingSmartUnavailable")
+                    : CoreText.T("Smart_FindingSmartUnavailableToScan"));
         }
-        if (temperature is int temp) findings.Add($"Current drive temperature (direct NVMe SMART): {temp}\u00B0C.");
-        if (wear is int wearValue) findings.Add($"Reported endurance used (direct NVMe SMART): {wearValue}%.");
-        if (spare is int spareValue) findings.Add($"NVMe available spare: {spareValue}%.");
+        if (temperature is int temp) findings.Add(CoreText.F("Smart_FindingTemperature", temp));
+        if (wear is int wearValue) findings.Add(CoreText.F("Smart_FindingEnduranceUsed", wearValue));
+        if (spare is int spareValue) findings.Add(CoreText.F("Smart_FindingAvailableSpare", spareValue));
         // Measured zeroes are shown too, so a clean direct reading stays visible next to a Windows warning.
         if (criticalWarning is int warning)
-            findings.Add($"NVMe critical warning 0x{warning:X2} (direct SMART): {DescribeNvmeCriticalWarning(warning)}.");
+            findings.Add(CoreText.F("Smart_FindingCriticalWarning", warning, DescribeNvmeCriticalWarning(warning)));
         if (mediaErrors is long media)
-            findings.Add($"Direct NVMe SMART reports {media:N0} media/data-integrity error(s).");
+            findings.Add(CoreText.F("Smart_FindingMediaErrors", media));
         if (reliabilityAvailable || readErrorsUncorrected > 0 || writeErrorsUncorrected > 0)
-            findings.Add($"Windows reliability counters - read errors: total {Reported(readErrorsTotal)}, uncorrected {Reported(readErrorsUncorrected)}; write errors: total {Reported(writeErrorsTotal)}, uncorrected {Reported(writeErrorsUncorrected)}.");
+            findings.Add(CoreText.F("Smart_FindingReliabilityCounters",
+                Reported(readErrorsTotal), Reported(readErrorsUncorrected), Reported(writeErrorsTotal), Reported(writeErrorsUncorrected)));
         if (controllerErrorCount > 0)
-            findings.Add("Recommended: back up important data, reseat or replace the cable, try another port and power source, and test the enclosure/controller.");
+            findings.Add(CoreText.T("Smart_FindingRecommendedConnection"));
         return findings;
 
-        static string Reported(long? count) => count is long value ? value.ToString("N0", CultureInfo.CurrentCulture) : "not reported";
+        static string Reported(long? count) => count is long value ? value.ToString("N0", CultureInfo.CurrentCulture) : CoreText.T("Smart_CountNotReported");
     }
 }

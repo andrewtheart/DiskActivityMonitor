@@ -17,6 +17,13 @@ public sealed class TotalWrittenChart : FrameworkElement
     public Brush AxisBrush { get; set; } = new SolidColorBrush(Color.FromRgb(0x55, 0x5A, 0x60));
     public Brush TextBrush { get; set; } = new SolidColorBrush(Color.FromRgb(0xB8, 0xBE, 0xC6));
 
+    public TotalWrittenChart()
+    {
+        // The chart draws its own text and keeps a left-to-right time axis in every language, so a
+        // right-to-left window must not mirror it.
+        FlowDirection = System.Windows.FlowDirection.LeftToRight;
+    }
+
     public void SetData(
         IReadOnlyList<Trends.TotalWrittenPoint>? points,
         Func<double, string> valueFormatter)
@@ -45,7 +52,7 @@ public sealed class TotalWrittenChart : FrameworkElement
         if (_points.Count < 2)
         {
             FormattedText empty = MakeText(
-                "No write history in this range yet.", typeface, 12, TextBrush, dpi);
+                Loc.T("Chart_NoWriteHistory"), typeface, 12, TextBrush, dpi);
             drawingContext.DrawText(
                 empty,
                 new Point((width - empty.Width) / 2, (height - empty.Height) / 2));
@@ -106,7 +113,7 @@ public sealed class TotalWrittenChart : FrameworkElement
             Point rendered = PlotPoint(point);
             _hits.Add(new PointChartHit(
                 rendered,
-                $"{LocalTimeDisplay.FormatUtcWithZone(point.TimestampUtc, "MMM d, yyyy h:mm:ss tt")}\n{_valueFormatter(point.TotalBytes)} written"));
+                $"{LocalTimeDisplay.FormatUtcWithZone(point.TimestampUtc, "MMM d, yyyy h:mm:ss tt")}\n{Loc.F("Chart_ValueWritten", _valueFormatter(point.TotalBytes))}"));
             drawingContext.DrawEllipse(LineBrush, null, rendered, 2.4, 2.4);
         }
 

@@ -75,12 +75,13 @@ public partial class MainWindow : Window
     private sealed class ChartColorRow : INotifyPropertyChanged
     {
         private string _hex;
+        private string _label;
         private Brush _previewBrush;
 
         public ChartColorRow(string key, string label, Color defaultColor, string? configured)
         {
             Key = key;
-            Label = label;
+            _label = label;
             DefaultColor = defaultColor;
             _hex = TryParseChartColor(configured, out Color parsed)
                 ? FormatChartColor(parsed)
@@ -89,9 +90,20 @@ public partial class MainWindow : Window
         }
 
         public string Key { get; }
-        public string Label { get; }
+        public string Label => _label;
         public Color DefaultColor { get; }
-        public string ChooseAutomationName => $"Choose color for {Label}";
+        public string ChooseAutomationName => Loc.F("Main_ChooseColorFor", Label);
+
+        /// <summary>Builds the label again in the current language; null for a label that never changes.</summary>
+        public Func<string>? LabelSource { get; init; }
+
+        public void RefreshLabel()
+        {
+            if (LabelSource is null) return;
+            _label = LabelSource();
+            OnPropertyChanged(nameof(Label));
+            OnPropertyChanged(nameof(ChooseAutomationName));
+        }
 
         public string Hex
         {
@@ -127,7 +139,7 @@ public partial class MainWindow : Window
     }
     private sealed record ProcessRow(string Name, string WriteText, string ReadText, double BarWidth)
     {
-        public string AutomationName => $"{Name}, {WriteText} written. Show files";
+        public string AutomationName => Loc.F("Main_ProcessRowAutomationName", Name, WriteText);
     }
 
     private sealed class FileTargetDiskFilterRow : INotifyPropertyChanged
@@ -142,7 +154,11 @@ public partial class MainWindow : Window
 
         public DiskInfo Disk { get; }
         public string Label { get; }
-        public string AutomationName => $"Include {Label} in file activity";
+        public string AutomationName => Loc.F("Main_IncludeDiskInFileActivity", Label);
+
+        /// <summary>Re-reads the text built from resources, after the UI language changed.</summary>
+        public void RefreshText()
+            => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(AutomationName)));
 
         public bool IsSelected
         {
@@ -166,14 +182,20 @@ public partial class MainWindow : Window
         public bool CanTail { get; init; } = true;
 
         public string TailToolTip => CanTail
-            ? "Live tail this file"
-            : "This file type is on the binary extensions list, so it cannot be tailed as text";
+            ? Loc.T("Main_LiveTailThisFile")
+            : Loc.T("Main_FileTypeCannotBeTailed");
 
-        public string TailAutomationName => $"Live tail {FileName}";
-        public string CopyAutomationName => $"Copy full path for {FileName}";
-        public string FolderAutomationName => $"Open containing folder for {FileName}";
-        public string TraceAutomationName => $"Find processes holding {FileName} open";
-        public string DeleteAutomationName => $"Delete {FileName}";
+        public string TailAutomationName => Loc.F("Main_LiveTailFile", FileName);
+        public string CopyAutomationName => Loc.F("Main_CopyFullPathFor", FileName);
+        public string FolderAutomationName => Loc.F("Main_OpenContainingFolderFor", FileName);
+        public string TraceAutomationName => Loc.F("Main_FindProcessesHoldingFileOpen", FileName);
+        public string DeleteAutomationName => Loc.F("Main_DeleteFileNamed", FileName);
+
+        /// <summary>
+        /// The path as shown. The aggregate remainder row's stored path is a fixed English marker, so it
+        /// is shown by its label instead; <see cref="Path"/> keeps the real value for every action.
+        /// </summary>
+        public string DisplayPath => IsOtherFilesPath(Path) ? Loc.T("Main_AllOtherFiles") : Path;
         public bool CanOpenContainingFolder { get; init; }
         public string ContextLabel { get; init; } = "";
         public Visibility ContextVisibility { get; init; } = Visibility.Collapsed;
@@ -232,23 +254,26 @@ public partial class MainWindow : Window
     /// <summary>A selectable rolling window for the "Top writing processes" list.</summary>
     private sealed record ProcRange(string Label, TimeSpan Span);
 
-    private static readonly ProcRange[] ProcessRanges =
-    {
-        new("Last minute", TimeSpan.FromMinutes(1)),
-        new("Last 5 minutes", TimeSpan.FromMinutes(5)),
-        new("Last 15 minutes", TimeSpan.FromMinutes(15)),
-        new("Last 30 minutes", TimeSpan.FromMinutes(30)),
-        new("Last hour", TimeSpan.FromHours(1)),
-        new("Last 3 hours", TimeSpan.FromHours(3)),
-        new("Last 6 hours", TimeSpan.FromHours(6)),
-        new("Last 12 hours", TimeSpan.FromHours(12)),
-        new("Last 24 hours", TimeSpan.FromHours(24)),
-        new("Past week", TimeSpan.FromDays(7)),
-        new("Past 2 weeks", TimeSpan.FromDays(14)),
-        new("Past month", TimeSpan.FromDays(30)),
-        new("Past 6 months", TimeSpan.FromDays(182)),
-        new("Past year", TimeSpan.FromDays(365)),
-    };
+    /// <summary>The process-list windows, labelled in the current UI language.</summary>
+    private static ProcRange[] BuildProcessRanges() =>
+    [
+        new(Loc.T("Main_RangeLastMinute"), TimeSpan.FromMinutes(1)),
+        new(Loc.T("Main_RangeLast5Minutes"), TimeSpan.FromMinutes(5)),
+        new(Loc.T("Main_RangeLast15Minutes"), TimeSpan.FromMinutes(15)),
+        new(Loc.T("Main_RangeLast30Minutes"), TimeSpan.FromMinutes(30)),
+        new(Loc.T("Main_RangeLastHour"), TimeSpan.FromHours(1)),
+        new(Loc.T("Main_RangeLast3Hours"), TimeSpan.FromHours(3)),
+        new(Loc.T("Main_RangeLast6Hours"), TimeSpan.FromHours(6)),
+        new(Loc.T("Main_RangeLast12Hours"), TimeSpan.FromHours(12)),
+        new(Loc.T("Main_RangeLast24Hours"), TimeSpan.FromHours(24)),
+        new(Loc.T("Main_RangePastWeek"), TimeSpan.FromDays(7)),
+        new(Loc.T("Main_RangePast2Weeks"), TimeSpan.FromDays(14)),
+        new(Loc.T("Main_RangePastMonth"), TimeSpan.FromDays(30)),
+        new(Loc.T("Main_RangePast6Months"), TimeSpan.FromDays(182)),
+        new(Loc.T("Main_RangePastYear"), TimeSpan.FromDays(365)),
+    ];
+
+    private bool _reloadingProcessRanges;
 
     private TimeSpan _processWindow = TimeSpan.FromHours(24);
     private TimeSpan _throughputWindow = TimeSpan.FromHours(24);
@@ -315,9 +340,10 @@ public partial class MainWindow : Window
         TrendStartDate.SelectedDate = DateTime.Today.AddDays(-30);
         TrendEndDate.SelectedDate = DateTime.Today;
         TpBtn24h.IsChecked = true;
-        ProcessRangeSelector.ItemsSource = ProcessRanges;
-        ProcessRangeSelector.SelectedItem = ProcessRanges.First(r => r.Span == _processWindow);
-        TrendTimeZoneText.Text = LocalTimeDisplay.ZoneLabel();
+        ProcRange[] processRanges = BuildProcessRanges();
+        ProcessRangeSelector.ItemsSource = processRanges;
+        ProcessRangeSelector.SelectedItem = processRanges.First(r => r.Span == _processWindow);
+        TrendTimeZoneText.Text = Loc.F("Main_TimesShownInLocalTime", LocalTimeDisplay.ZoneId());
         AlertSearchBox.TextChanged += AlertSearch_TextChanged;
         ChartColorList.ItemsSource = _chartColorRows;
         SuspendRuleList.ItemsSource = _suspendRules;
@@ -326,6 +352,7 @@ public partial class MainWindow : Window
         LoadSuspendRules();
         LoadDisks();
         LoadSettingsFields();
+        InitializeLanguagePicker();
         RefreshAll();
 
         _refreshTimer = new DispatcherTimer();
@@ -394,7 +421,7 @@ public partial class MainWindow : Window
     {
         HashSet<string> collapsed = _userSettings.Current.CollapsedPanels;
         List<System.Windows.Controls.Border> cards = FindLogicalChildren<System.Windows.Controls.Border>(this)
-            .Where(border => border.Tag is string key && PanelTitles.ContainsKey(key))
+            .Where(border => border.Tag is string key && PanelKeys.Contains(key))
             .ToList();
         foreach (System.Windows.Controls.Border card in cards)
             InitializeCollapsiblePanel(card, collapsed);
@@ -405,7 +432,7 @@ public partial class MainWindow : Window
         IReadOnlySet<string> collapsed)
     {
         string key = card.Tag as string ?? "";
-        if (!PanelTitles.ContainsKey(key) || card.Child is not FrameworkElement body)
+        if (!PanelKeys.Contains(key) || card.Child is not FrameworkElement body)
             return;
 
         card.VerticalAlignment = System.Windows.VerticalAlignment.Top;
@@ -418,7 +445,7 @@ public partial class MainWindow : Window
         var header = new System.Windows.Controls.Grid { Height = 20 };
         var title = new System.Windows.Controls.TextBlock
         {
-            Text = PanelTitles[key],
+            Text = PanelTitle(key),
             VerticalAlignment = VerticalAlignment.Center,
             Visibility = Visibility.Collapsed,
         };
@@ -443,9 +470,9 @@ public partial class MainWindow : Window
             Background = Brushes.Transparent,
             BorderThickness = new Thickness(0),
             Content = chevron,
-            ToolTip = $"Collapse {PanelTitles[key]}",
+            ToolTip = Loc.F("Main_CollapsePanel", PanelTitle(key)),
         };
-        AutomationProperties.SetName(button, $"Collapse {PanelTitles[key]}");
+        AutomationProperties.SetName(button, Loc.F("Main_CollapsePanel", PanelTitle(key)));
         button.Click += (_, _) => SetPanelCollapsed(key, !IsPanelCollapsed(key));
 
         header.Children.Add(title);
@@ -460,23 +487,29 @@ public partial class MainWindow : Window
         ApplyPanelCollapsed(key, collapsed.Contains(key));
     }
 
-    private static readonly IReadOnlyDictionary<string, string> PanelTitles =
-        new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
-        {
-            ["summary-today"] = "Written today",
-            ["summary-24h"] = "Last 24 hours",
-            ["summary-7d"] = "Last 7 days",
-            ["summary-endurance"] = "SSD endurance",
-            ["endurance"] = "SSD endurance",
-            ["live-activity"] = "Live disk activity",
-            ["total-written"] = "Total written over time",
-            ["throughput"] = "Disk throughput",
-            ["processes"] = "Top application write requests",
-            ["alerts"] = "Alert center",
-            ["suspended"] = "Suspended processes",
-            ["auto-suspend"] = "Auto-suspend rules",
-            ["settings"] = "Settings & thresholds",
-        };
+    private static readonly IReadOnlySet<string> PanelKeys = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+    {
+        "summary-today", "summary-24h", "summary-7d", "summary-endurance", "endurance", "live-activity",
+        "total-written", "throughput", "processes", "alerts", "suspended", "auto-suspend", "settings",
+    };
+
+    /// <summary>The title a collapsed card shows, in the current UI language.</summary>
+    private static string PanelTitle(string key) => key.ToLowerInvariant() switch
+    {
+        "summary-today" => Loc.T("Main_PanelWrittenToday"),
+        "summary-24h" => Loc.T("Main_PanelLast24Hours"),
+        "summary-7d" => Loc.T("Main_PanelLast7Days"),
+        "summary-endurance" or "endurance" => Loc.T("Main_PanelSsdEndurance"),
+        "live-activity" => Loc.T("Ui_LiveDiskActivity"),
+        "total-written" => Loc.T("Ui_TotalWrittenOverTime"),
+        "throughput" => Loc.T("Main_PanelDiskThroughput"),
+        "processes" => Loc.T("Ui_TopApplicationWriteRequests"),
+        "alerts" => Loc.T("Ui_AlertCenter"),
+        "suspended" => Loc.T("Ui_SuspendedProcesses"),
+        "auto-suspend" => Loc.T("Ui_AutoSuspendRules"),
+        "settings" => Loc.T("Ui_SettingsThresholds"),
+        _ => key,
+    };
 
     private static IEnumerable<T> FindLogicalChildren<T>(DependencyObject root) where T : DependencyObject
     {
@@ -511,13 +544,16 @@ public partial class MainWindow : Window
         if (!_collapsibleCards.TryGetValue(key, out CollapsibleCard? card)) return;
         card.Body.Visibility = collapsed ? Visibility.Collapsed : Visibility.Visible;
         card.CollapsedTitle.Visibility = collapsed ? Visibility.Visible : Visibility.Collapsed;
+        card.CollapsedTitle.Text = PanelTitle(key);
         card.Chevron.Data = System.Windows.Media.Geometry.Parse(
             collapsed ? "M 1 2 L 5 6 L 9 2" : "M 1 6 L 5 2 L 9 6");
         if (card.Chevron.Parent is System.Windows.Controls.Button button)
         {
-            string action = collapsed ? "Expand" : "Collapse";
-            button.ToolTip = $"{action} {PanelTitles[key]}";
-            AutomationProperties.SetName(button, $"{action} {PanelTitles[key]}");
+            string label = collapsed
+                ? Loc.F("Main_ExpandPanel", PanelTitle(key))
+                : Loc.F("Main_CollapsePanel", PanelTitle(key));
+            button.ToolTip = label;
+            AutomationProperties.SetName(button, label);
         }
     }
 
@@ -537,20 +573,20 @@ public partial class MainWindow : Window
             .OrderByDescending(d => d.IsAttached)
             .ThenByDescending(d => d.IsSsd)
             .ThenBy(d => d.DiskId)
-            .Select(d => new DiskChoice(d, $"{d.DisplayName}  -  {MediaTag(d)}{(d.IsAttached ? "" : "  -  not connected")}"))
+            .Select(d => new DiskChoice(d, DiskChoiceText(d.DisplayName, d)))
             .ToList();
 
         var previousChoice = DiskSelector.SelectedItem as DiskChoice;
         string? previous = previousChoice?.Disk?.DiskId;
         bool keepAll = previousChoice?.IsAll == true;
-        choices.Insert(0, new DiskChoice(null, "All disks"));
+        choices.Insert(0, new DiskChoice(null, Loc.T("Main_AllDisks")));
         _reloadingDiskChoices = true;
         try { DiskSelector.ItemsSource = choices; }
         finally { _reloadingDiskChoices = false; }
 
         if (disks.Count == 0)
         {
-            SubtitleText.Text = "No disks detected yet - start the collector service.";
+            SetLocalizedText(SubtitleText, () => Loc.T("Main_NoDisksDetected"));
             _editorDiskKey = null;
             LoadTbwField();
             LoadEnduranceAlertFields();
@@ -586,8 +622,59 @@ public partial class MainWindow : Window
         DiskMediaType.Ssd => "SSD",
         DiskMediaType.Scm => "Optane/SCM",
         DiskMediaType.Hdd => "HDD",
-        _ => "unknown media",
+        _ => Loc.T("Main_MediaUnknown"),
     };
+
+    /// <summary>A drive's entry in a drive picker: its name, media type and whether it is connected.</summary>
+    private static string DiskChoiceText(string name, DiskInfo disk)
+        => disk.IsAttached
+            ? Loc.F("Main_DiskChoice", name, MediaTag(disk))
+            : Loc.F("Main_DiskChoiceNotConnected", name, MediaTag(disk));
+
+    /// <summary>
+    /// Rebuilds the dashboard drive picker's entries in the current UI language, keeping the same
+    /// drives and the same selection.
+    /// </summary>
+    private void RelocalizeDiskChoices()
+    {
+        if (DiskSelector.ItemsSource is not List<DiskChoice> previous)
+            return;
+        int selectedIndex = DiskSelector.SelectedItem is DiskChoice selected ? previous.IndexOf(selected) : -1;
+        var choices = previous
+            .Select(choice => choice.Disk is DiskInfo disk
+                ? choice with { Display = DiskChoiceText(disk.DisplayName, disk) }
+                : choice with { Display = Loc.T("Main_AllDisks") })
+            .ToList();
+        _reloadingDiskChoices = true;
+        try
+        {
+            DiskSelector.ItemsSource = choices;
+            if (selectedIndex >= 0)
+                DiskSelector.SelectedItem = choices[selectedIndex];
+        }
+        finally { _reloadingDiskChoices = false; }
+
+        if (TrayDiskSelector.ItemsSource is not null)
+        {
+            var disks = _repo.GetDisks();
+            string? saved = _userSettings.Current.VerifiedTrayDiskId(disks);
+            LoadTrayDiskChoices(disks,
+                TrayDiskSelector.SelectedItem is TrayDiskChoice draft ? draft.DiskId : saved,
+                saved);
+        }
+    }
+
+    private void RelocalizeProcessRanges()
+    {
+        ProcRange[] ranges = BuildProcessRanges();
+        _reloadingProcessRanges = true;
+        try
+        {
+            ProcessRangeSelector.ItemsSource = ranges;
+            ProcessRangeSelector.SelectedItem = ranges.FirstOrDefault(range => range.Span == _processWindow);
+        }
+        finally { _reloadingProcessRanges = false; }
+    }
 
     /// <summary>The selected drive as the database records it now; the collector updates a drive's record between selector reloads.</summary>
     private DiskInfo? SelectedDisk
@@ -621,6 +708,76 @@ public partial class MainWindow : Window
         CheckDatabaseSize();
     }
 
+    /// <summary>
+    /// Re-sets text this window assigns from code and that no periodic refresh rebuilds, after the
+    /// UI language changes. XAML text follows the language through {l:Loc} bindings by itself.
+    /// Nothing here saves settings, starts a scan or lookup, or changes what the user selected.
+    /// </summary>
+    private void RefreshLocalizedCodeText()
+    {
+        TrendTimeZoneText.Text = Loc.F("Main_TimesShownInLocalTime", LocalTimeDisplay.ZoneId());
+        foreach (string key in _collapsibleCards.Keys.ToList())
+            ApplyPanelCollapsed(key, IsPanelCollapsed(key));
+        RelocalizeProcessRanges();
+        RelocalizeDiskChoices();
+        foreach (ChartColorRow row in _chartColorRows)
+            row.RefreshLabel();
+        RefreshLocalizedTexts();
+
+        GearButton.ToolTip = SettingsPanel.Visibility == Visibility.Visible
+            ? Loc.T("Ui_BackToDashboard")
+            : Loc.T("Ui_Settings");
+        string revealLabel = TbwSetupSerperKeyRevealButton.IsChecked == true
+            ? Loc.T("Main_HideApiKey")
+            : Loc.T("Ui_ShowAPIKey");
+        TbwSetupSerperKeyRevealButton.ToolTip = revealLabel;
+        AutomationProperties.SetName(TbwSetupSerperKeyRevealButton, revealLabel);
+
+        if (_tbwEditDisk is not null)
+            UpdateTbwEditMode();
+        if (AlertHistoryOverlay.Visibility == Visibility.Visible)
+            UpdateAlertHistory();
+        if (FileTargetsOverlay.Visibility == Visibility.Visible)
+        {
+            foreach (FileTargetDiskFilterRow row in _fileTargetDiskFilters)
+                row.RefreshText();
+            if (_fileTargetsAllProcesses)
+                RefreshAllFileTargets();
+            else if (!string.IsNullOrWhiteSpace(_fileTargetsProcess))
+                ShowFileTargets(_fileTargetsProcess);
+        }
+    }
+
+    // Text set from code that no periodic refresh rebuilds, with how to build it again in another language.
+    private readonly Dictionary<(DependencyObject Target, DependencyProperty Property), (Func<string> Build, string Shown)> _localizedCodeText = new();
+
+    /// <summary>Shows <paramref name="build"/>'s text and builds it again if the UI language changes while it is shown.</summary>
+    private void SetLocalizedText(System.Windows.Controls.TextBlock target, Func<string> build)
+        => SetLocalized(target, System.Windows.Controls.TextBlock.TextProperty, build);
+
+    /// <summary>Shows <paramref name="build"/>'s text as a control's content, rebuilt if the UI language changes.</summary>
+    private void SetLocalizedContent(System.Windows.Controls.ContentControl target, Func<string> build)
+        => SetLocalized(target, System.Windows.Controls.ContentControl.ContentProperty, build);
+
+    private void SetLocalized(DependencyObject target, DependencyProperty property, Func<string> build)
+    {
+        string text = build();
+        _localizedCodeText[(target, property)] = (build, text);
+        target.SetValue(property, text);
+    }
+
+    private void RefreshLocalizedTexts()
+    {
+        foreach (var (key, entry) in _localizedCodeText.ToList())
+        {
+            // Text another path has replaced since is no longer this entry's to rebuild.
+            if (key.Target.GetValue(key.Property) is string shown && shown == entry.Shown)
+                SetLocalized(key.Target, key.Property, entry.Build);
+            else
+                _localizedCodeText.Remove(key);
+        }
+    }
+
     // ----------------------------------------------------------- Compiled help
 
     private async void Help_Click(object sender, RoutedEventArgs e)
@@ -634,13 +791,12 @@ public partial class MainWindow : Window
         HelpFallbackPanel.Visibility = Visibility.Collapsed;
         HelpWebView.Visibility = Visibility.Collapsed;
 
-        string htmlPath = Path.Combine(AppContext.BaseDirectory, "HELP.html");
-        string markdownPath = Path.Combine(AppContext.BaseDirectory, "HELP.md");
+        var (htmlPath, markdownPath) = HelpDocumentPaths(AppContext.BaseDirectory, Loc.Instance.Language);
         try
         {
             if (!File.Exists(htmlPath))
             {
-                ShowHelpFallback("The generated HELP.html file was not found. Rebuild the tray project with pandoc installed.", markdownPath);
+                ShowHelpFallback(Loc.T("Help_HtmlMissing"), markdownPath);
                 return;
             }
 
@@ -660,7 +816,7 @@ public partial class MainWindow : Window
         }
         catch (Exception ex)
         {
-            ShowHelpFallback($"WebView2 could not render compiled help: {ex.Message}", markdownPath);
+            ShowHelpFallback(Loc.F("Help_WebViewFailed", ex.Message), markdownPath);
         }
     }
 
@@ -700,8 +856,8 @@ public partial class MainWindow : Window
         }
         else
         {
-            ShowHelpFallback($"Compiled help navigation failed ({e.WebErrorStatus}).",
-                Path.Combine(AppContext.BaseDirectory, "HELP.md"));
+            ShowHelpFallback(Loc.F("Help_NavigationFailed", e.WebErrorStatus),
+                HelpDocumentPaths(AppContext.BaseDirectory, Loc.Instance.Language).Markdown);
         }
     }
 
@@ -712,7 +868,7 @@ public partial class MainWindow : Window
         HelpFallbackMessage.Text = message;
         HelpFallbackText.Text = File.Exists(markdownPath)
             ? MarkdownToPlainText(File.ReadAllText(markdownPath))
-            : "The fallback HELP.md file was also not found.";
+            : Loc.T("Help_MarkdownMissing");
         HelpFallbackPanel.Visibility = Visibility.Visible;
     }
 
@@ -769,9 +925,9 @@ public partial class MainWindow : Window
 
         var bars = new List<ChartBar>
         {
-            new("Average", stats.AverageMbps, Brush: ChartBrush("throughput:average", SeriesPalette[0])),
-            new("Median", stats.MedianMbps, Brush: ChartBrush("throughput:median", SeriesPalette[6])),
-            new("Peak", stats.PeakMbps, Highlight: true, Brush: ChartBrush("throughput:peak", SeriesPalette[1])),
+            new(Loc.T("Main_ChartAverage"), stats.AverageMbps, Brush: ChartBrush("throughput:average", SeriesPalette[0])),
+            new(Loc.T("Main_ChartMedian"), stats.MedianMbps, Brush: ChartBrush("throughput:median", SeriesPalette[6])),
+            new(Loc.T("Main_ChartPeak"), stats.PeakMbps, Highlight: true, Brush: ChartBrush("throughput:peak", SeriesPalette[1])),
         };
         ThroughputChart.SetData(bars, v => $"{FormatMbps(v)} MB/s");
         ThroughputCoverageText.Text = FormatCoverageSummary(rates);
@@ -779,13 +935,13 @@ public partial class MainWindow : Window
 
     internal static string FormatCoverageSummary(MonitoringRateStats rates)
     {
-        string coverage = $"Monitoring coverage: {rates.CoveragePercent:0.#}% ({rates.MonitoredMinutes:N0} of {rates.RequestedMinutes:N0} min).";
+        string coverage = Loc.F("Main_MonitoringCoverage", rates.CoveragePercent, rates.MonitoredMinutes, rates.RequestedMinutes);
         if (rates.MonitoredMinutes == 0)
-            return coverage + " No monitored throughput is available yet.";
+            return coverage + " " + Loc.T("Main_NoMonitoredThroughput");
         if (!rates.HasHighCoverage)
-            return coverage + " Average and median are per monitored minute; calendar average is withheld.";
+            return coverage + " " + Loc.T("Main_CalendarAverageWithheld");
         double calendarMbps = rates.CalendarBytesPerHour / 3600.0 / 1_000_000.0;
-        return coverage + $" Calendar average: {FormatMbps(calendarMbps)} MB/s.";
+        return coverage + " " + Loc.F("Main_CalendarAverage", FormatMbps(calendarMbps));
     }
 
     internal static string FormatRecentCoverage(
@@ -795,12 +951,11 @@ public partial class MainWindow : Window
     {
         int windowDays = Math.Clamp(configuredWindowDays, 1, 365);
         bool rollingWindow = rates.RequestedMinutes >= windowDays * 24 * 60;
-        string scope = rollingWindow
-            ? $"Rolling {windowDays}-day monitoring coverage"
-            : "Monitoring coverage since collection began";
-        string result = $"{scope}: {rates.CoveragePercent:0.#}% ({rates.MonitoredMinutes:N0} of {rates.RequestedMinutes:N0} min).";
+        string result = rollingWindow
+            ? Loc.F("Main_RollingCoverage", windowDays, rates.CoveragePercent, rates.MonitoredMinutes, rates.RequestedMinutes)
+            : Loc.F("Main_CoverageSinceCollectionBegan", rates.CoveragePercent, rates.MonitoredMinutes, rates.RequestedMinutes);
         return explainRollingWindow && rollingWindow
-            ? result + " It changes only as monitored or missing minutes enter or leave the rolling window."
+            ? result + " " + Loc.T("Main_RollingCoverageExplanation")
             : result;
     }
 
@@ -840,12 +995,12 @@ public partial class MainWindow : Window
             Brush writeBrush = ChartBrush(LiveColorKey(disk.DiskId, "write"), SeriesPalette[((diskIndex * 2) + 1) % SeriesPalette.Length]);
             series.Add(new ChartSeries(
                 LiveColorKey(disk.DiskId, "read"),
-                $"{label} read",
+                Loc.F("Main_SeriesRead", label),
                 readBrush,
                 points.Select(point => new TimeValuePoint(point.TimestampUtc, point.ReadMbps)).ToList()));
             series.Add(new ChartSeries(
                 LiveColorKey(disk.DiskId, "write"),
-                $"{label} write",
+                Loc.F("Main_SeriesWrite", label),
                 writeBrush,
                 points.Select(point => new TimeValuePoint(point.TimestampUtc, point.WriteMbps)).ToList()));
             // Only an attached drive has a current rate; a departed drive keeps its plotted history.
@@ -854,25 +1009,25 @@ public partial class MainWindow : Window
                 LiveDiskPoint current = points[^1];
                 if (disks.Count == 1)
                     singleCurrent = current;
-                latest.Add($"{label}  R {FormatMbps(current.ReadMbps)}  W {FormatMbps(current.WriteMbps)} MB/s");
+                latest.Add(Loc.F("Main_LiveDiskCurrentForDisk", label, FormatMbps(current.ReadMbps), FormatMbps(current.WriteMbps)));
             }
             diskIndex++;
         }
         LiveDiskActivityChart.SetSeries(series);
         LiveDiskLegend.ItemsSource = series.Select(item => new ChartLegendItem(item.Label, item.Brush)).ToList();
-        LiveDiskCaption.Text = $"Physical read/write throughput from the last {_liveGraphWindowMinutes:N0} min of granular collector samples";
+        LiveDiskCaption.Text = Loc.F("Main_LiveDiskCaption", _liveGraphWindowMinutes);
 
         if (latest.Count == 0)
         {
             LiveDiskCurrent.Text = disks.Count > 0 && disks.All(disk => !disk.IsAttached)
-                ? "Not connected - no current throughput."
-                : "Waiting for the collector's next granular sample.";
+                ? Loc.T("Main_LiveDiskNotConnected")
+                : Loc.T("Main_LiveDiskWaiting");
             return;
         }
 
         LiveDiskCurrent.Text = singleCurrent is LiveDiskPoint one
-            ? $"Now  Read {FormatMbps(one.ReadMbps)} MB/s   Write {FormatMbps(one.WriteMbps)} MB/s"
-            : "Now  " + string.Join("   |   ", latest);
+            ? Loc.F("Main_LiveDiskNowSingle", FormatMbps(one.ReadMbps), FormatMbps(one.WriteMbps))
+            : Loc.F("Main_LiveDiskNowMultiple", string.Join("   |   ", latest));
     }
 
     internal static IReadOnlyList<LiveDiskPoint> BuildLiveDiskPoints(
@@ -905,11 +1060,11 @@ public partial class MainWindow : Window
         var week7 = SumDiskTotals(disks, nowUtc.AddDays(-7), nowUtc);
 
         TodayMetric.Text = ByteFormat.Humanize(today.Write);
-        TodayReadSub.Text = $"read {ByteFormat.Humanize(today.Read)}";
+        TodayReadSub.Text = Loc.F("Main_ReadAmount", ByteFormat.Humanize(today.Read));
         Day24Metric.Text = ByteFormat.Humanize(day24.Write);
-        Day24ReadSub.Text = $"read {ByteFormat.Humanize(day24.Read)}";
+        Day24ReadSub.Text = Loc.F("Main_ReadAmount", ByteFormat.Humanize(day24.Read));
         Week7Metric.Text = ByteFormat.Humanize(week7.Write);
-        Week7AvgSub.Text = $"avg {ByteFormat.Humanize(week7.Write / 7.0)}/day";
+        Week7AvgSub.Text = Loc.F("Main_AveragePerDay", ByteFormat.Humanize(week7.Write / 7.0));
 
         if (disks.Count == 1)
         {
@@ -942,17 +1097,17 @@ public partial class MainWindow : Window
         double perHour = rates.MonitoredBytesPerHour;
         double perDay = perHour * 24;
 
-        WearMetric.Text = $"{disks.Count:N0} disks";
+        WearMetric.Text = Loc.F("Main_DiskCount", disks.Count);
         WearSub.Text = perDay > 0
-            ? $"combined {ByteFormat.Humanize(perDay)}/day; time to TBW remains drive-specific"
-            : "Combined physical activity; time to TBW remains drive-specific.";
-        EnduranceDiskText.Text = "All disks selected";
-        EnduranceRatedText.Text = "Per-disk ratings";
+            ? Loc.F("Main_AggregateCombinedRate", ByteFormat.Humanize(perDay))
+            : Loc.T("Main_AggregateCombinedActivity");
+        EnduranceDiskText.Text = Loc.T("Main_AllDisksSelected");
+        EnduranceRatedText.Text = Loc.T("Main_PerDiskRatings");
         EnduranceRatedBadge.IsEnabled = false;
-        SmartWearValue.Text = "Per drive";
+        SmartWearValue.Text = Loc.T("Main_PerDrive");
         SmartWearFillCol.Width = new GridLength(0, GridUnitType.Star);
         SmartWearRestCol.Width = new GridLength(100, GridUnitType.Star);
-        SmartWearText.Text = "SMART wear and TBW cannot be safely combined; select a disk for its endurance percentage.";
+        SmartWearText.Text = Loc.T("Main_AggregateSmartWear");
 
         long lifetimeWrite = 0;
         long lifetimeRead = 0;
@@ -977,13 +1132,12 @@ public partial class MainWindow : Window
             lifetimeRead,
             lifetimeReadCount);
         SmartWearLifeText.Visibility = Visibility.Visible;
-        EnduranceProjValue.Text = "Per drive";
-        EnduranceProjSub.Text = "select a disk for its projected time to TBW";
+        EnduranceProjValue.Text = Loc.T("Main_PerDrive");
+        EnduranceProjSub.Text = Loc.T("Main_AggregateProjectionHint");
         EnduranceAvgHour.Text = perHour > 0 ? ByteFormat.Humanize(perHour) : "-";
         EnduranceAvgDay.Text = perDay > 0 ? ByteFormat.Humanize(perDay) : "-";
         EnduranceAvgWeek.Text = perDay > 0 ? ByteFormat.Humanize(perDay * 7) : "-";
-        EnduranceConsumedText.Text = $"Combined recent monitoring coverage: {rates.CoveragePercent:0.#}%. "
-            + "Lifetime totals include only disks that expose them; per-drive wear remains available by selecting that disk.";
+        EnduranceConsumedText.Text = Loc.F("Main_AggregateCoverageNote", rates.CoveragePercent);
     }
 
     private (long Read, long Write) SumDiskTotals(
@@ -1013,9 +1167,11 @@ public partial class MainWindow : Window
                 long lifetimeRead,
                 int lifetimeReadCount)
                 => lifetimeWriteCount == 0
-                        ? "No drives expose lifetime-write totals."
-                        : $"{ByteFormat.Humanize(lifetimeWrite)} written across {lifetimeWriteCount:N0} reporting disk(s)"
-                            + (lifetimeReadCount > 0 ? $" · {ByteFormat.Humanize(lifetimeRead)} read across {lifetimeReadCount:N0}" : "");
+                        ? Loc.T("Main_NoLifetimeTotals")
+                        : lifetimeReadCount > 0
+                            ? Loc.F("Main_AggregateLifetimeWrittenRead", ByteFormat.Humanize(lifetimeWrite), lifetimeWriteCount,
+                                ByteFormat.Humanize(lifetimeRead), lifetimeReadCount)
+                            : Loc.F("Main_AggregateLifetimeWritten", ByteFormat.Humanize(lifetimeWrite), lifetimeWriteCount);
 
     private void UpdateEndurance(DiskInfo disk, DateTime nowUtc)
     {
@@ -1042,9 +1198,11 @@ public partial class MainWindow : Window
         bool estimatedTbw = !cfg.HasConfiguredTbw(disk.DiskId);
         double tbwLowBytes = tbwLow * 1_000_000_000_000d;            // TBW specs use decimal terabytes.
         double tbwHighBytes = (tbwHigh ?? tbwLow) * 1_000_000_000_000d;
-        string tbwLabel = ranged ? $"{tbwLow:0.#} to {tbwHigh:0.#} TBW" : $"{tbwLow:0.#} TBW";
-        string tbwBasisLabel = estimatedTbw ? $"{tbwLabel} default estimate" : tbwLabel;
-        string lowerBoundLabel = $"{(estimatedTbw ? "assumed " : "")}{tbwLow:0.#} TBW lower bound";
+        string tbwLabel = ranged ? Loc.F("Main_TbwRange", tbwLow, tbwHigh) : Loc.F("Main_TbwSingle", tbwLow);
+        string tbwBasisLabel = estimatedTbw ? Loc.F("Main_TbwDefaultEstimate", tbwLabel) : tbwLabel;
+        string lowerBoundLabel = estimatedTbw
+            ? Loc.F("Main_TbwAssumedLowerBound", tbwLow)
+            : Loc.F("Main_TbwLowerBound", tbwLow);
 
         // Prefer the drive's own lifetime-written total (from SMART) over what we've observed.
         long? lifeWritten = disk.LifetimeBytesWritten;
@@ -1061,53 +1219,55 @@ public partial class MainWindow : Window
         bool tbwReached = tbwHighBytes > 0 && consumedBytes >= tbwHighBytes;
         bool lowerTbwReached = tbwLowBytes > 0 && consumedBytes >= tbwLowBytes;
         string rateText = ByteFormat.Humanize(avgPerDay);
-        string recordedOnlyNote = lifeWritten is null ? "; writes before monitoring began are unknown, so this may be optimistic" : "";
+        string recordedOnlyNote = lifeWritten is null ? Loc.T("Main_RecordedOnlyNote") : "";
         bool idleWithCoverage = recentRate.HasHighCoverage && avgPerDay <= 0;
         string upperTimeUnavailable = idleWithCoverage
-            ? $"no recent writes to project the time to {tbwHigh:0.#} TBW"
-            : $"the time to {tbwHigh:0.#} TBW needs more monitoring coverage";
+            ? Loc.F("Main_UpperTimeNoRecentWrites", tbwHigh)
+            : Loc.F("Main_UpperTimeNeedsCoverage", tbwHigh);
         string yearsText;
         if (double.IsNaN(yearsLow)) yearsText = "-";
-        else if (!ranged) yearsText = $"{FormatYearsShort(yearsLow)} yrs";
-        else if (yearsLow >= 100 && yearsHigh >= 100) yearsText = "100+ yrs";
-        else yearsText = $"{FormatYearsShort(yearsLow)} to {FormatYearsShort(yearsHigh)} yrs";
+        else if (!ranged) yearsText = Loc.F("Main_Years", FormatYearsShort(yearsLow));
+        else if (yearsLow >= 100 && yearsHigh >= 100) yearsText = Loc.T("Main_YearsOver100");
+        else yearsText = Loc.F("Main_YearsRange", FormatYearsShort(yearsLow), FormatYearsShort(yearsHigh));
 
         // A crossing already behind the drive is known without a write rate or coverage.
         if (!hasTbwRating)
         {
             WearMetric.Text = "-";
-            WearSub.Text = "No TBW rating is set, so there is no time to TBW to project.";
+            WearSub.Text = Loc.T("Main_WearNoRating");
         }
         else if (tbwReached)
         {
-            WearMetric.Text = "Reached";
-            WearSub.Text = $"lifetime writes already exceed {tbwBasisLabel}";
+            WearMetric.Text = Loc.T("Main_Reached");
+            WearSub.Text = Loc.F("Main_WearLifetimeExceeds", tbwBasisLabel);
         }
         else if (canProject)
         {
             WearMetric.Text = yearsText;
             WearSub.Text = (lowerTbwReached
-                ? $"past the {lowerBoundLabel}; to {tbwHigh:0.#} TBW at {rateText}/day"
-                : $"to {tbwBasisLabel} at {rateText}/day") + recordedOnlyNote;
+                ? Loc.F("Main_WearPastLowerBoundProjection", lowerBoundLabel, tbwHigh, rateText)
+                : Loc.F("Main_WearProjection", tbwBasisLabel, rateText)) + recordedOnlyNote;
         }
         else if (lowerTbwReached)
         {
-            WearMetric.Text = "Lower bound reached";
-            WearSub.Text = $"past the {lowerBoundLabel}; {upperTimeUnavailable}";
+            WearMetric.Text = Loc.T("Main_LowerBoundReached");
+            WearSub.Text = Loc.F("Main_PastLowerBound", lowerBoundLabel, upperTimeUnavailable);
         }
         else
         {
             WearMetric.Text = "-";
             WearSub.Text = idleWithCoverage
-                ? $"Using {tbwBasisLabel}. No writes recorded recently, so there is nothing to project."
+                ? Loc.F("Main_WearUsingNoRecentWrites", tbwBasisLabel)
                 : recentRate.MonitoredMinutes == 0
-                    ? $"Using {tbwBasisLabel}. Collecting data to project the time to TBW."
-                    : $"Projection withheld. {FormatRecentCoverage(recentRate, cfg.EnduranceCoverageWindowDays)} Requires {cfg.HighCoveragePercent:0.#}%.";
+                    ? Loc.F("Main_WearUsingCollecting", tbwBasisLabel)
+                    : Loc.F("Main_WearProjectionWithheld", FormatRecentCoverage(recentRate, cfg.EnduranceCoverageWindowDays), cfg.HighCoveragePercent);
         }
 
         // Endurance panel.
         EnduranceDiskText.Text = disk.DisplayName;
-        EnduranceRatedText.Text = !hasTbwRating ? "TBW not set" : estimatedTbw ? $"{tbwLabel} estimated" : $"{tbwLabel} rated";
+        EnduranceRatedText.Text = !hasTbwRating
+            ? Loc.T("Main_TbwNotSet")
+            : estimatedTbw ? Loc.F("Main_TbwEstimated", tbwLabel) : Loc.F("Main_TbwRated", tbwLabel);
 
         // Headline 1: precise lifetime writes / configured TBW when available. Drive SMART wear is
         // typically reported only as a whole percentage, so retain it as supporting context rather
@@ -1117,14 +1277,13 @@ public partial class MainWindow : Window
         {
             double fill = Math.Clamp(pctHigh, 0, 100);
             SmartWearValue.Text = ranged
-                ? $"~{FormatPercent(pctLow)} to {FormatPercent(pctHigh)}"
+                ? Loc.F("Main_ApproxPercentRange", FormatPercent(pctLow), FormatPercent(pctHigh))
                 : $"~{FormatPercent(pctHigh)}";
             SmartWearFillCol.Width = new GridLength(fill, GridUnitType.Star);
             SmartWearRestCol.Width = new GridLength(100 - fill, GridUnitType.Star);
-            string smartContext = disk.WearPercent is int wear
-                ? $"; drive SMART reports {wear}% used (whole-percent precision)"
-                : "; this drive reports no SMART wear attribute";
-            SmartWearText.Text = $"estimated from lifetime writes \u00f7 {tbwBasisLabel}{smartContext}";
+            SmartWearText.Text = disk.WearPercent is int wear
+                ? Loc.F("Main_SmartWearEstimatedWithSmart", tbwBasisLabel, wear)
+                : Loc.F("Main_SmartWearEstimatedNoSmart", tbwBasisLabel);
         }
         else if (disk.WearPercent is int wear)
         {
@@ -1132,24 +1291,28 @@ public partial class MainWindow : Window
             SmartWearValue.Text = FormatPercent(wear);
             SmartWearFillCol.Width = new GridLength(wc, GridUnitType.Star);
             SmartWearRestCol.Width = new GridLength(100 - wc, GridUnitType.Star);
-            string assumedContext = lifeWritten is not null && tbwLowBytes > 0
-                ? $"; lifetime writes are {(ranged ? $"{FormatPercent(pctLow)} to {FormatPercent(pctHigh)}" : FormatPercent(pctHigh))} of the {tbwBasisLabel}, which is not this drive's rating"
-                : "";
-            SmartWearText.Text = $"{Math.Max(0, 100 - wear)}% endurance remaining, from the drive's SMART data (whole-percent precision){assumedContext}";
+            int remainingPercent = Math.Max(0, 100 - wear);
+            SmartWearText.Text = lifeWritten is not null && tbwLowBytes > 0
+                ? Loc.F("Main_SmartWearRemainingWithAssumed",
+                    remainingPercent,
+                    ranged ? Loc.F("Main_PercentRange", FormatPercent(pctLow), FormatPercent(pctHigh)) : FormatPercent(pctHigh),
+                    tbwBasisLabel)
+                : Loc.F("Main_SmartWearRemaining", remainingPercent);
         }
         else
         {
-            SmartWearValue.Text = "N/A";
+            SmartWearValue.Text = Loc.T("Main_NotApplicable");
             SmartWearFillCol.Width = new GridLength(0, GridUnitType.Star);
             SmartWearRestCol.Width = new GridLength(100, GridUnitType.Star);
-            SmartWearText.Text = "This drive reports no SMART endurance data (common on USB/RAID/virtual disks), or the collector isn't elevated.";
+            SmartWearText.Text = Loc.T("Main_SmartWearNoData");
         }
 
         // Total lifetime data written, straight from SMART (shown beneath the wear bar).
         if (lifeWritten is long lifeWrittenBytes)
         {
-            string readPart = disk.LifetimeBytesRead is long lr ? $" \u00b7 {ByteFormat.Humanize(lr)} read" : "";
-            SmartWearLifeText.Text = $"{ByteFormat.Humanize(lifeWrittenBytes)} written total{readPart}";
+            SmartWearLifeText.Text = disk.LifetimeBytesRead is long lr
+                ? Loc.F("Main_LifetimeWrittenTotalRead", ByteFormat.Humanize(lifeWrittenBytes), ByteFormat.Humanize(lr))
+                : Loc.F("Main_LifetimeWrittenTotal", ByteFormat.Humanize(lifeWrittenBytes));
             SmartWearLifeText.Visibility = Visibility.Visible;
         }
         else
@@ -1162,36 +1325,36 @@ public partial class MainWindow : Window
         if (!hasTbwRating)
         {
             EnduranceProjValue.Text = "-";
-            EnduranceProjSub.Text = "no TBW rating is set; SMART wear above is the drive's own measurement";
+            EnduranceProjSub.Text = Loc.T("Main_ProjNoRating");
         }
         else if (tbwReached)
         {
-            EnduranceProjValue.Text = "Reached";
-            EnduranceProjSub.Text = $"lifetime writes already exceed {tbwBasisLabel}; a TBW rating is a write budget, so check SMART wear for remaining life";
+            EnduranceProjValue.Text = Loc.T("Main_Reached");
+            EnduranceProjSub.Text = Loc.F("Main_ProjLifetimeExceeds", tbwBasisLabel);
         }
         else if (canProject)
         {
             EnduranceProjValue.Text = yearsText;
             EnduranceProjSub.Text = (lowerTbwReached
-                    ? $"past the {lowerBoundLabel}; reaches {tbwHigh:0.#} TBW at {rateText}/day"
+                    ? Loc.F("Main_ProjPastLowerBound", lowerBoundLabel, tbwHigh, rateText)
                     : ranged
-                        ? $"reaches {tbwBasisLabel} at {rateText}/day"
-                        : $"reaches {tbwLabel} about {DateTime.Now.AddDays(Math.Min(yearsLow, 5000) * 365.0):MMM yyyy}, at {rateText}/day")
+                        ? Loc.F("Main_ProjReaches", tbwBasisLabel, rateText)
+                        : Loc.F("Main_ProjReachesAbout", tbwLabel, DateTime.Now.AddDays(Math.Min(yearsLow, 5000) * 365.0), rateText))
                 + recordedOnlyNote;
         }
         else if (lowerTbwReached)
         {
-            EnduranceProjValue.Text = "Lower bound reached";
-            EnduranceProjSub.Text = $"past the {lowerBoundLabel}; {upperTimeUnavailable}";
+            EnduranceProjValue.Text = Loc.T("Main_LowerBoundReached");
+            EnduranceProjSub.Text = Loc.F("Main_PastLowerBound", lowerBoundLabel, upperTimeUnavailable);
         }
         else
         {
             EnduranceProjValue.Text = "-";
             EnduranceProjSub.Text = idleWithCoverage
-                ? "no writes recorded recently, so there is nothing to project"
+                ? Loc.T("Main_ProjNoRecentWrites")
                 : recentRate.MonitoredMinutes == 0
-                    ? "collecting data to project the time to TBW"
-                    : $"withheld; {FormatRecentCoverage(recentRate, cfg.EnduranceCoverageWindowDays)} Requires {cfg.HighCoveragePercent:0.#}%.";
+                    ? Loc.T("Main_ProjCollecting")
+                    : Loc.F("Main_ProjWithheld", FormatRecentCoverage(recentRate, cfg.EnduranceCoverageWindowDays), cfg.HighCoveragePercent);
         }
 
         // Averages.
@@ -1203,15 +1366,25 @@ public partial class MainWindow : Window
         string lifeLine = "";
         if (lifeWritten is long lw)
         {
-            string readPart = disk.LifetimeBytesRead is long lr ? $", {ByteFormat.Humanize(lr)} read" : "";
-            string pctText = ranged ? $"{FormatPercent(pctLow)} to {FormatPercent(pctHigh)}" : FormatPercent(pctHigh);
-            lifeLine = hasTbwRating
-                ? $"Lifetime (from the drive): {ByteFormat.Humanize(lw)} written{readPart} \u2014 {pctText} of {tbwBasisLabel}. "
-                : $"Lifetime (from the drive): {ByteFormat.Humanize(lw)} written{readPart}. ";
+            string written = ByteFormat.Humanize(lw);
+            string? read = disk.LifetimeBytesRead is long lr ? ByteFormat.Humanize(lr) : null;
+            string pctText = ranged
+                ? Loc.F("Main_PercentRange", FormatPercent(pctLow), FormatPercent(pctHigh))
+                : FormatPercent(pctHigh);
+            lifeLine = (hasTbwRating
+                ? read is null
+                    ? Loc.F("Main_LifetimeFromDriveOfRating", written, pctText, tbwBasisLabel)
+                    : Loc.F("Main_LifetimeFromDriveReadOfRating", written, read, pctText, tbwBasisLabel)
+                : read is null
+                    ? Loc.F("Main_LifetimeFromDrive", written)
+                    : Loc.F("Main_LifetimeFromDriveRead", written, read)) + " ";
         }
         string sinceLine = earliest is null
-            ? "No history recorded yet."
-            : $"Recorded by this app since {LocalTimeDisplay.FormatUtcWithZone(earliest.Value, "MMM d")}: {ByteFormat.Humanize(observedBytes)} written. {FormatRecentCoverage(recentRate, cfg.EnduranceCoverageWindowDays, explainRollingWindow: true)} Averages are per monitored time.";
+            ? Loc.T("Main_NoHistoryYet")
+            : Loc.F("Main_RecordedSince",
+                LocalTimeDisplay.FormatUtcWithZone(earliest.Value, "MMM d"),
+                ByteFormat.Humanize(observedBytes),
+                FormatRecentCoverage(recentRate, cfg.EnduranceCoverageWindowDays, explainRollingWindow: true));
         EnduranceConsumedText.Text = lifeLine + sinceLine;
     }
 
@@ -1227,7 +1400,7 @@ public partial class MainWindow : Window
         if (!TryGetTrendRange(nowUtc, out DateTime fromUtc, out DateTime toUtc))
         {
             TotalWrittenTrendChart.SetData([], ByteFormat.Humanize);
-            TrendRangeText.Text = "Choose a valid date range.";
+            TrendRangeText.Text = Loc.T("Main_ChooseValidDateRange");
             TrendChangeText.Text = "";
             return;
         }
@@ -1263,9 +1436,9 @@ public partial class MainWindow : Window
         if (!hasRecordedHistory && disks.All(disk => disk.LifetimeBytesWritten is null))
         {
             TotalWrittenTrendChart.SetData([], ByteFormat.Humanize);
-            TrendCaption.Text = "Cumulative physical writes recorded by this app; no samples exist in this range.";
+            TrendCaption.Text = Loc.T("Main_TrendCaptionNoSamples");
             TrendRangeText.Text = FormatTrendRange(fromUtc, toUtc);
-            TrendChangeText.Text = "No samples";
+            TrendChangeText.Text = Loc.T("Main_NoSamples");
             return;
         }
 
@@ -1280,14 +1453,14 @@ public partial class MainWindow : Window
         TotalWrittenTrendChart.SetData(points, ByteFormat.Humanize);
 
         long increase = Math.Max(0, points[^1].TotalBytes - points[0].TotalBytes);
-        TrendTitle.Text = disks.Count == 1 ? "Total written over time" : "Total written over time · All disks";
+        TrendTitle.Text = disks.Count == 1 ? Loc.T("Ui_TotalWrittenOverTime") : Loc.T("Main_TrendTitleAllDisks");
         TrendCaption.Text = disks.Count > 1
             ? allLifetimeAnchored
-                ? "Combined drive lifetime totals anchored to SMART; changes use recorded physical writes."
-                : "Combined cumulative physical writes; SMART lifetime anchors are used where available."
+                ? Loc.T("Main_TrendCaptionCombinedAnchored")
+                : Loc.T("Main_TrendCaptionCombinedPartlyAnchored")
             : allLifetimeAnchored
-                ? "Drive lifetime total anchored to SMART; changes use recorded physical writes."
-                : "Cumulative physical writes recorded since monitoring began; lifetime SMART total is unavailable.";
+                ? Loc.T("Main_TrendCaptionAnchored")
+                : Loc.T("Main_TrendCaptionRecordedOnly");
         TrendRangeText.Text = FormatTrendRange(fromUtc, toUtc);
         TrendChangeText.Text = FormatTrendChange(increase, toUtc - fromUtc);
     }
@@ -1351,7 +1524,7 @@ public partial class MainWindow : Window
                 nowUtc);
             if (custom is null)
             {
-                TrendCustomError.Text = "Start must be on or before the end date and cannot be in the future.";
+                TrendCustomError.Text = Loc.T("Main_TrendCustomRangeInvalid");
                 TrendCustomError.Visibility = Visibility.Visible;
                 return false;
             }
@@ -1411,31 +1584,34 @@ public partial class MainWindow : Window
                     string label = DiskChartLabel(disk);
                     AddChartColorRow(
                         LiveColorKey(disk.DiskId, "read"),
-                        $"{label} read",
+                        () => Loc.F("Main_SeriesRead", label),
                         SeriesPalette[(diskIndex * 2) % SeriesPalette.Length],
                         settings);
                     AddChartColorRow(
                         LiveColorKey(disk.DiskId, "write"),
-                        $"{label} write",
+                        () => Loc.F("Main_SeriesWrite", label),
                         SeriesPalette[((diskIndex * 2) + 1) % SeriesPalette.Length],
                         settings);
                     diskIndex++;
                 }
-                ChartConfigTitle.Text = "Configure live disk activity";
+                SetLocalizedText(ChartConfigTitle, () => Loc.T("Main_ConfigureLiveDiskActivity"));
                 break;
             case "total":
                 string totalKey = disks.Count == 1 ? $"total:{disks[0].DiskId}" : "total:all";
-                string totalLabel = disks.Count == 1
-                    ? $"{DiskChartLabel(disks[0])} total written"
-                    : "All disks total written";
-                AddChartColorRow(totalKey, totalLabel, SeriesPalette[1], settings);
-                ChartConfigTitle.Text = "Configure total written";
+                string singleLabel = DiskChartLabel(disks[0]);
+                bool single = disks.Count == 1;
+                AddChartColorRow(
+                    totalKey,
+                    () => single ? Loc.F("Main_SeriesTotalWritten", singleLabel) : Loc.T("Main_AllDisksTotalWritten"),
+                    SeriesPalette[1],
+                    settings);
+                SetLocalizedText(ChartConfigTitle, () => Loc.T("Main_ConfigureTotalWritten"));
                 break;
             case "throughput":
-                AddChartColorRow("throughput:average", "Average", SeriesPalette[0], settings);
-                AddChartColorRow("throughput:median", "Median", SeriesPalette[6], settings);
-                AddChartColorRow("throughput:peak", "Peak", SeriesPalette[1], settings);
-                ChartConfigTitle.Text = "Configure disk throughput";
+                AddChartColorRow("throughput:average", () => Loc.T("Main_ChartAverage"), SeriesPalette[0], settings);
+                AddChartColorRow("throughput:median", () => Loc.T("Main_ChartMedian"), SeriesPalette[6], settings);
+                AddChartColorRow("throughput:peak", () => Loc.T("Main_ChartPeak"), SeriesPalette[1], settings);
+                SetLocalizedText(ChartConfigTitle, () => Loc.T("Main_ConfigureDiskThroughput"));
                 break;
             default:
                 return;
@@ -1446,12 +1622,15 @@ public partial class MainWindow : Window
         ChartConfigOverlay.Focus();
     }
 
-    private void AddChartColorRow(string key, string label, Color fallback, UserSettings settings)
+    private void AddChartColorRow(string key, Func<string> label, Color fallback, UserSettings settings)
         => _chartColorRows.Add(new ChartColorRow(
             key,
-            label,
+            label(),
             fallback,
-            settings.ChartColors.GetValueOrDefault(key)));
+            settings.ChartColors.GetValueOrDefault(key))
+        {
+            LabelSource = label,
+        });
 
     private void ChartColorChoose_Click(object sender, RoutedEventArgs e)
     {
@@ -1489,7 +1668,7 @@ public partial class MainWindow : Window
         ChartColorRow? invalid = _chartColorRows.FirstOrDefault(row => !TryParseChartColor(row.Hex, out _));
         if (invalid is not null)
         {
-            ChartConfigError.Text = $"Enter a six-digit hex color for {invalid.Label}.";
+            SetLocalizedText(ChartConfigError, () => Loc.F("Main_ChartColorInvalid", invalid.Label));
             ChartConfigError.Visibility = Visibility.Visible;
             return;
         }
@@ -1516,30 +1695,25 @@ public partial class MainWindow : Window
     private static string FormatTrendRange(DateTime fromUtc, DateTime toUtc)
     {
         string format = toUtc - fromUtc <= TimeSpan.FromDays(2) ? "MMM d, h:mm tt" : "MMM d, yyyy";
-        return $"{LocalTimeDisplay.FormatUtc(fromUtc, format)} to {LocalTimeDisplay.FormatUtc(toUtc, format)}";
+        return Loc.F("Main_DateRange", LocalTimeDisplay.FormatUtc(fromUtc, format), LocalTimeDisplay.FormatUtc(toUtc, format));
     }
 
     internal static string FormatTrendChange(long increase, TimeSpan duration)
     {
-        double units;
-        string unit;
+        string total = ByteFormat.Humanize(increase);
         if (duration <= TimeSpan.FromDays(2))
         {
-            units = Math.Max(duration.TotalHours, 1.0 / 60);
-            unit = "hour";
+            double hours = Math.Max(duration.TotalHours, 1.0 / 60);
+            return Loc.F("Main_TrendChangePerHour", total, ByteFormat.Humanize(increase / hours));
         }
-        else if (duration <= TimeSpan.FromDays(90))
+        if (duration <= TimeSpan.FromDays(90))
         {
-            units = Math.Max(duration.TotalDays, 1.0 / 24);
-            unit = "day";
-        }
-        else
-        {
-            units = Math.Max(duration.TotalDays / 7.0, 1.0 / (24 * 7));
-            unit = "week";
+            double days = Math.Max(duration.TotalDays, 1.0 / 24);
+            return Loc.F("Main_TrendChangePerDay", total, ByteFormat.Humanize(increase / days));
         }
 
-        return $"Increase: +{ByteFormat.Humanize(increase)}  |  Avg {ByteFormat.HumanizeRate(increase / units, unit)}";
+        double weeks = Math.Max(duration.TotalDays / 7.0, 1.0 / (24 * 7));
+        return Loc.F("Main_TrendChangePerWeek", total, ByteFormat.Humanize(increase / weeks));
     }
 
     private void UpdateProcesses()
@@ -1590,8 +1764,8 @@ public partial class MainWindow : Window
         long processWrite = _repo.GetProcessWrite(processName, startUtc, endUtc);
         long attributed = _repo.GetFileTargetWriteTotal(processName, startUtc, endUtc);
 
-        FileTargetsTitle.Text = $"Files written by {processName}";
-        FileTargetsSubtitle.Text = $"{ProcessRangeLabel()}  \u00b7  {ByteFormat.Humanize(processWrite)} of logical write requests";
+        FileTargetsTitle.Text = Loc.F("Main_FilesWrittenByProcess", processName);
+        FileTargetsSubtitle.Text = Loc.F("Main_FileTargetsProcessSubtitle", ProcessRangeLabel(), ByteFormat.Humanize(processWrite));
 
         string? note = FileTargetNormalizer.ExplainProcess(processName);
         FileTargetsNote.Text = note ?? "";
@@ -1603,7 +1777,7 @@ public partial class MainWindow : Window
         FileTargetsList.ItemsSource = targets
             .Select(t => new FileTargetRow(
                 t.Path,
-                FileNameOf(t.Path),
+                FileTargetDisplayName(t.Path),
                 FileTargetNormalizer.Label(t.Kind),
                 ByteFormat.Humanize(t.WriteBytes),
                 Math.Max(2, t.WriteBytes / max * barArea),
@@ -1695,12 +1869,11 @@ public partial class MainWindow : Window
         FileTargetsList.ItemsSource = _allFileTargetRows;
 
         FileTargetsTitle.Text = FileTargetScopeTitle(selected, _fileTargetDiskFilters.Count);
-        FileTargetsSubtitle.Text = $"{ProcessRangeLabel()}  \u00b7  {ByteFormat.Humanize(_allFileTargetsTrackedWrite)} of tracked logical write requests";
+        FileTargetsSubtitle.Text = Loc.F("Main_FileTargetsAllSubtitle", ProcessRangeLabel(), ByteFormat.Humanize(_allFileTargetsTrackedWrite));
         FileTargetsDiskFilterStatus.Text = FileTargetDiskFilterStatus(selected.Count, _fileTargetDiskFilters.Count);
         FileTargetsSelectAllDisksButton.IsEnabled = selected.Count < _fileTargetDiskFilters.Count;
 
-        FileTargetsNote.Text =
-            "This view aggregates tracked logical file-write requests across processes. Disk membership is derived from normalized drive-letter paths; network, unmounted, and aggregate paths that cannot be assigned to a disk are excluded.";
+        FileTargetsNote.Text = Loc.T("Main_AllFileTargetsNote");
         FileTargetsNoteBorder.Visibility = Visibility.Visible;
 
         LoadNextAllFileTargetPage();
@@ -1739,7 +1912,7 @@ public partial class MainWindow : Window
             _loadedAllFileTargets.Add(target);
             _allFileTargetRows.Add(new FileTargetRow(
                 target.Path,
-                FileNameOf(target.Path),
+                FileTargetDisplayName(target.Path),
                 FileTargetNormalizer.Label(target.Kind),
                 ByteFormat.Humanize(target.WriteBytes),
                 Math.Max(2, target.WriteBytes / _allFileTargetMaxWrite * barArea),
@@ -1753,10 +1926,10 @@ public partial class MainWindow : Window
         }
 
         FileTargetsEmpty.Text = _fileTargetDiskFilters.All(row => !row.IsSelected)
-            ? "Select at least one disk to see its tracked file activity."
-            : "No per-file records matched the selected disks in this window. Widen the time range or wait a minute for new data.";
+            ? Loc.T("Main_SelectAtLeastOneDisk")
+            : Loc.T("Main_NoFileRecordsForSelectedDisks");
         FileTargetsEmpty.Visibility = _allFileTargetRows.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
-        BtnFileTargetsShowMore.Content = $"Show {pageSize:N0} more";
+        BtnFileTargetsShowMore.Content = Loc.F("Main_ShowMoreRows", pageSize);
         BtnFileTargetsShowMore.Visibility = _allFileTargetsHasMore ? Visibility.Visible : Visibility.Collapsed;
         FileTargetsFooter.Text = AllFileTargetsCoverage(
             _loadedAllFileTargets.Sum(target => target.WriteBytes),
@@ -1767,7 +1940,7 @@ public partial class MainWindow : Window
 
         SetFileTypeBreakdown(
             _loadedAllFileTargets.Select(target => (target.Path, target.WriteBytes)),
-            $"Grouped from the {_loadedAllFileTargets.Count:N0} loaded process/file row(s) on the selected disks.");
+            Loc.F("Main_GroupedFromLoadedRows", _loadedAllFileTargets.Count));
     }
 
     private IReadOnlyCollection<string>? SelectedFileTargetVolumeRoots(
@@ -1819,7 +1992,7 @@ public partial class MainWindow : Window
             }
         }
 
-        return "Other location";
+        return Loc.T("Main_OtherLocation");
     }
 
     private static string FileTargetScopeTitle(
@@ -1827,23 +2000,23 @@ public partial class MainWindow : Window
         int diskCount)
     {
         if (selected.Count == 0)
-            return "Files written to selected disks";
+            return Loc.T("Main_FilesWrittenToSelectedDisks");
         if (selected.Count == diskCount)
-            return "Files written across all disks";
+            return Loc.T("Main_FilesWrittenAcrossAllDisks");
         if (selected.Count == 1)
-            return $"Files written to {selected[0].Label}";
-        return $"Files written across {selected.Count} disks";
+            return Loc.F("Main_FilesWrittenToDisk", selected[0].Label);
+        return Loc.F("Main_FilesWrittenAcrossDisks", selected.Count);
     }
 
     internal static string FileTargetDiskFilterStatus(int selectedCount, int diskCount)
     {
         if (diskCount == 0)
-            return "No physical disks are currently available; showing every tracked path.";
+            return Loc.T("Main_NoPhysicalDisksAvailable");
         if (selectedCount == 0)
-            return $"No disks selected ({diskCount} available).";
+            return Loc.F("Main_NoDisksSelected", diskCount);
         if (selectedCount == diskCount)
-            return $"All {diskCount} disk(s) selected.";
-        return $"{selectedCount} of {diskCount} disks selected.";
+            return Loc.F("Main_AllDisksSelectedCount", diskCount);
+        return Loc.F("Main_SomeDisksSelected", selectedCount, diskCount);
     }
 
     internal static string AllFileTargetsCoverage(
@@ -1854,14 +2027,14 @@ public partial class MainWindow : Window
         bool hasMore)
     {
         string rows = hasMore
-            ? $"Showing the top {loadedRows:N0} rows; more are available."
-            : $"Showing all {loadedRows:N0} matching row(s).";
-        string retention = $"Per-file history is kept for {retentionDays} day(s).";
+            ? Loc.F("Main_ShowingTopRows", loadedRows)
+            : Loc.F("Main_ShowingAllRows", loadedRows);
+        string retention = Loc.F("Main_PerFileHistoryKept", retentionDays);
         if (trackedBytes <= 0 || listedBytes <= 0)
             return $"{rows} {retention}";
 
         double share = Math.Min(1, (double)listedBytes / trackedBytes);
-        return $"{rows} Loaded rows account for {share:P0} of tracked writes on the selected disks. {retention}";
+        return $"{rows} {Loc.F("Main_LoadedRowsShare", share)} {retention}";
     }
 
     private string ProcessRangeLabel()
@@ -1869,18 +2042,18 @@ public partial class MainWindow : Window
 
     internal static string FileTargetsEmptyText(bool trackingEnabled)
         => trackingEnabled
-            ? "No per-file records for this process in the selected window. Per-file attribution needs the ETW collector (the installed LocalSystem service) and only stores files above the configured size floor, so brief or tiny writes may not appear. Widen the window or wait a minute for new data."
-            : "Per-file attribution is turned off. Enable \"Record which files each process writes\" in Settings; new data appears within a minute.";
+            ? Loc.T("Main_NoFileRecordsForProcess")
+            : Loc.F("Main_FileAttributionOff", Loc.T("Ui_RecordWhichFilesEachProcessWrites"));
 
     /// <summary>States how much of the process total the listed files account for.</summary>
     internal static string FileTargetsCoverage(long processWriteBytes, long attributedBytes, int retentionDays)
     {
-        string retention = $"Per-file history is kept for {retentionDays} day(s).";
+        string retention = Loc.F("Main_PerFileHistoryKept", retentionDays);
         if (processWriteBytes <= 0 || attributedBytes <= 0)
             return retention;
 
         double share = Math.Min(1, (double)attributedBytes / processWriteBytes);
-        return $"Listed files account for {share:P0} of this process's logical writes. {retention}";
+        return $"{Loc.F("Main_ListedFilesShare", share)} {retention}";
     }
 
     private static string FileNameOf(string path)
@@ -1888,6 +2061,13 @@ public partial class MainWindow : Window
         int slash = path.LastIndexOf('\\');
         return slash >= 0 && slash < path.Length - 1 ? path[(slash + 1)..] : path;
     }
+
+    private static bool IsOtherFilesPath(string path)
+        => string.Equals(path, FileTargetNormalizer.OtherFilesPath, StringComparison.Ordinal);
+
+    /// <summary>The name a file row shows: the file's name, or a label for the aggregate remainder row.</summary>
+    private static string FileTargetDisplayName(string path)
+        => IsOtherFilesPath(path) ? Loc.T("Main_AllOtherFiles") : FileNameOf(path);
 
     internal static bool IsExplorerFilePath(string path)
         => path.StartsWith("\\\\", StringComparison.Ordinal)
@@ -1935,7 +2115,9 @@ public partial class MainWindow : Window
                 return new AlertRow(
                     latest.Title,
                     latest.Message,
-                    $"{(count > 1 ? $"{time}  \u00b7  \u00d7{count} since {LocalTimeDisplay.FormatUtc(g.Min(a => a.TimestampUtc), "h:mm tt")}" : time)} ({LocalTimeDisplay.ZoneId()})",
+                    count > 1
+                        ? Loc.F("Main_AlertTimeRepeated", time, count, LocalTimeDisplay.FormatUtc(g.Min(a => a.TimestampUtc), "h:mm tt"), LocalTimeDisplay.ZoneId())
+                        : $"{time} ({LocalTimeDisplay.ZoneId()})",
                     latest.Severity switch
                     {
                         AlertSeverity.Critical => CriticalBrush,
@@ -2011,8 +2193,8 @@ public partial class MainWindow : Window
         AlertList.ItemsSource = visibleRows;
         AlertSearchClearButton.Visibility = hasQuery ? Visibility.Visible : Visibility.Collapsed;
         AlertEmpty.Text = hasQuery
-            ? "No alerts match your search."
-            : "No visible alerts in the last hour. Dismissed alerts remain available under All alerts.";
+            ? Loc.T("Main_NoAlertsMatchSearch")
+            : Loc.T("Ui_NoVisibleAlertsInTheLastHour");
         AlertEmpty.Visibility = visibleRows.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
     }
 
@@ -2030,7 +2212,7 @@ public partial class MainWindow : Window
                 AlertSeverity.Warning => WarningBrush,
                 _ => InfoBrush,
             },
-            a.Acknowledged ? "Dismissed" : "Not dismissed",
+            a.Acknowledged ? Loc.T("Main_AlertDismissed") : Loc.T("Main_AlertNotDismissed"),
             a.Acknowledged ? Brushes.Gray : InfoBrush,
             a.Acknowledged ? Visibility.Collapsed : Visibility.Visible,
             a.Acknowledged ? Visibility.Visible : Visibility.Collapsed))
@@ -2038,7 +2220,9 @@ public partial class MainWindow : Window
 
         AlertHistoryList.ItemsSource = rows;
         int dismissed = alerts.Count(a => a.Acknowledged);
-        AlertHistorySummary.Text = $"{alerts.Count:N0} alert{(alerts.Count == 1 ? "" : "s")}  \u00b7  {dismissed:N0} dismissed";
+        AlertHistorySummary.Text = alerts.Count == 1
+            ? Loc.F("Main_AlertHistorySummaryOne", alerts.Count, dismissed)
+            : Loc.F("Main_AlertHistorySummaryMany", alerts.Count, dismissed);
         AlertHistoryEmpty.Visibility = rows.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
     }
 
@@ -2107,7 +2291,7 @@ public partial class MainWindow : Window
             DiskId = label,
             InstanceName = label,
             DeviceNumber = number,
-            FriendlyName = $"Physical disk {number}",
+            FriendlyName = Loc.F("Main_PhysicalDiskNumber", number),
         };
         var scan = StartSmartScanAsync(disk, controllerErrorCount);
         _smartScanEventNumber = number;
@@ -2121,8 +2305,10 @@ public partial class MainWindow : Window
         _smartScanControllerErrors = Math.Max(0, controllerErrorCount);
         int generation = ++_smartScanGeneration;
 
-        SmartScanTargetText.Text = $"{disk.DisplayName}  \u00b7  {(disk.DeviceNumber is int number ? $"PhysicalDrive{number}" : "not attached")}";
-        SmartScanProgressText.Text = "Preparing scan...";
+        SmartScanTargetText.Text = disk.DeviceNumber is int number
+            ? $"{disk.DisplayName}  \u00b7  PhysicalDrive{number}"
+            : Loc.F("Main_SmartScanTargetNotAttached", disk.DisplayName);
+        SmartScanProgressText.Text = Loc.T("Ui_PreparingScan");
         SmartScanProgressPanel.Visibility = Visibility.Visible;
         SmartScanResultPanel.Visibility = Visibility.Collapsed;
         SmartScanAgainButton.Visibility = Visibility.Collapsed;
@@ -2166,31 +2352,30 @@ public partial class MainWindow : Window
 
         SmartScanWindowsValue.Text = result.WindowsHealth;
         // Colour the Windows-reported value itself; the overall grade may come from direct SMART instead.
-        SmartScanWindowsValue.Foreground = result.WindowsHealth switch
-        {
-            "Unhealthy" => CriticalBrush,
-            "Warning" => WarningBrush,
-            "Healthy" => InfoBrush,
-            _ => Frozen(0x9A, 0xA0, 0xA8),
-        };
+        // The value is display text in the UI language, so compare it with the scanner's own wording.
+        SmartScanWindowsValue.Foreground =
+            string.Equals(result.WindowsHealth, SmartHealthScanner.DescribeHealthStatus(2), StringComparison.Ordinal) ? CriticalBrush
+            : string.Equals(result.WindowsHealth, SmartHealthScanner.DescribeHealthStatus(1), StringComparison.Ordinal) ? WarningBrush
+            : string.Equals(result.WindowsHealth, SmartHealthScanner.DescribeHealthStatus(0), StringComparison.Ordinal) ? InfoBrush
+            : Frozen(0x9A, 0xA0, 0xA8);
         SmartScanWindowsSub.Text = result.OperationalStatus;
 
-        SmartScanTelemetryValue.Text = result.SmartTelemetryAvailable ? "Available" : "Limited";
+        SmartScanTelemetryValue.Text = result.SmartTelemetryAvailable ? Loc.T("Main_SmartTelemetryAvailable") : Loc.T("Main_SmartTelemetryLimited");
         SmartScanTelemetryValue.Foreground = result.SmartTelemetryAvailable ? InfoBrush : WarningBrush;
         SmartScanTelemetrySub.Text = result.SmartAccess;
 
         SmartScanConnectionValue.Text = result.ControllerErrorCount > 0
-            ? $"{result.ControllerErrorCount:N0} errors"
-            : "No alert";
+            ? Loc.F("Main_ControllerErrorCount", result.ControllerErrorCount)
+            : Loc.T("Main_NoAlert");
         SmartScanConnectionValue.Foreground = result.ControllerErrorCount > 0 ? WarningBrush : InfoBrush;
-        SmartScanConnectionSub.Text = result.ControllerErrorCount > 0 ? "Disk event 11 window" : "No controller-error context";
+        SmartScanConnectionSub.Text = result.ControllerErrorCount > 0 ? Loc.T("Main_DiskEvent11Window") : Loc.T("Main_NoControllerErrorContext");
 
-        SmartScanTempValue.Text = result.TemperatureC is int temperature ? $"{temperature}\u00B0C" : "Not exposed";
+        SmartScanTempValue.Text = result.TemperatureC is int temperature ? $"{temperature}\u00B0C" : Loc.T("Main_NotExposed");
         SmartScanTempValue.Foreground = result.TemperatureC is >= 60 ? CriticalBrush
             : result.TemperatureC is >= 50 ? WarningBrush
             : result.TemperatureC is not null ? InfoBrush
             : Frozen(0x9A, 0xA0, 0xA8);
-        SmartScanTempSub.Text = result.TemperatureMaxC is int maximum ? $"rated up to {maximum}\u00B0C" : result.BusType;
+        SmartScanTempSub.Text = result.TemperatureMaxC is int maximum ? Loc.F("Main_RatedUpToTemperature", maximum) : result.BusType;
 
         SmartScanModelValue.Text = BlankAsDash(result.Model);
         SmartScanFirmwareValue.Text = BlankAsDash(result.FirmwareVersion);
@@ -2218,9 +2403,9 @@ public partial class MainWindow : Window
             ScannedUtc = DateTime.UtcNow,
             ControllerErrorCount = _smartScanControllerErrors,
             Grade = SmartScanGrade.Unavailable,
-            Headline = "SMART scan could not complete",
+            Headline = Loc.T("Main_SmartScanFailedHeadline"),
             Summary = message,
-            Findings = ["The scan is read-only. Reconnect the drive or reopen the dashboard, then try again."],
+            Findings = [Loc.T("Main_SmartScanFailedFinding")],
         });
     }
 
@@ -2248,10 +2433,10 @@ public partial class MainWindow : Window
 
     internal static string FormatLifetime(long? written, long? read)
     {
-        if (written is null && read is null) return "Not exposed";
+        if (written is null && read is null) return Loc.T("Main_NotExposed");
         var parts = new List<string>();
-        if (written is long w) parts.Add($"{ByteFormat.Humanize(w)} written");
-        if (read is long r) parts.Add($"{ByteFormat.Humanize(r)} read");
+        if (written is long w) parts.Add(Loc.F("Main_AmountWritten", ByteFormat.Humanize(w)));
+        if (read is long r) parts.Add(Loc.F("Main_AmountRead", ByteFormat.Humanize(r)));
         return string.Join(" \u00b7 ", parts);
     }
 
@@ -2264,18 +2449,17 @@ public partial class MainWindow : Window
     /// </summary>
     private void LoadTrayDiskChoices(IReadOnlyList<DiskInfo> disks, string? selectedDiskId, string? savedDiskId)
     {
-        var choices = new List<TrayDiskChoice> { new(null, "Automatic (the SSD that holds Windows)") };
+        var choices = new List<TrayDiskChoice> { new(null, Loc.T("Main_TrayDiskAutomatic")) };
         choices.AddRange(disks
             .OrderByDescending(disk => disk.IsAttached)
             .ThenByDescending(disk => disk.IsSsd)
             .ThenBy(disk => disk.DiskId)
-            .Select(disk => new TrayDiskChoice(disk.DiskId,
-                $"{TrayDiskName(disk)}  -  {MediaTag(disk)}{(disk.IsAttached ? "" : "  -  not connected")}")));
+            .Select(disk => new TrayDiskChoice(disk.DiskId, DiskChoiceText(TrayDiskName(disk), disk))));
         foreach (string? kept in new[] { savedDiskId, selectedDiskId })
         {
             if (!string.IsNullOrWhiteSpace(kept)
                 && !choices.Any(choice => string.Equals(choice.DiskId, kept, StringComparison.OrdinalIgnoreCase)))
-                choices.Add(new TrayDiskChoice(kept, $"Disk ID {kept} (not recorded)"));
+                choices.Add(new TrayDiskChoice(kept, Loc.F("Main_TrayDiskNotRecorded", kept)));
         }
 
         TrayDiskSelector.ItemsSource = choices;
@@ -2360,8 +2544,7 @@ public partial class MainWindow : Window
         }
         TbwSettingsSection.Visibility = Visibility.Visible;
         var cfg = _config.Current;
-        var label = string.IsNullOrWhiteSpace(disk.Volumes) ? disk.DiskLabel : disk.Volumes.Trim();
-        TbwLabel.Text = $"TBW setting for {label}";
+        UpdateTbwSettingLabel(disk);
         double lower = cfg.EffectiveTbw(disk.DiskId);
         var upper = cfg.EffectiveTbwUpper(disk.DiskId);
         TxtTbw.Text = lower.ToString(CultureInfo.InvariantCulture);
@@ -2384,9 +2567,7 @@ public partial class MainWindow : Window
             ? AppConfig.CloneEnduranceAlert(config.DefaultEnduranceAlert)
             : config.EffectiveEnduranceAlert(disk.DiskId);
 
-        EnduranceAlertScopeText.Text = disk is null
-            ? "Default for every SSD unless that disk has an override."
-            : $"{disk.DisplayName}. Uses the all-disks default unless overridden here.";
+        UpdateEnduranceAlertScopeText(disk);
         ChkEnduranceAlertOverride.Visibility = disk is null ? Visibility.Collapsed : Visibility.Visible;
         ChkEnduranceAlertOverride.IsChecked = hasOverride;
         ChkEnduranceLife.IsChecked = threshold.EnableProjectedLife;
@@ -2399,12 +2580,21 @@ public partial class MainWindow : Window
 
         bool editable = disk is null || hasOverride;
         SetEnduranceAlertEditorEnabled(editable);
-        EnduranceAlertInheritanceText.Text = disk is null
-            ? "Default: warn when the projected time to the endurance limit falls below 1 year, at or below 20% SMART-reported endurance remaining, or when lifetime writes reach 80% of the TBW rating."
+        SetLocalizedText(EnduranceAlertInheritanceText, disk is null
+            ? () => Loc.T("Main_EnduranceAlertDefaultDescription")
             : hasOverride
-                ? "This disk uses the values above instead of the all-disks default."
-                : "Inherited from the all-disks default. Enable the override to set different thresholds for this disk.";
+                ? () => Loc.T("Main_EnduranceAlertOverridden")
+                : () => Loc.T("Main_EnduranceAlertInherited"));
     }
+
+    private void UpdateTbwSettingLabel(DiskInfo disk)
+        => SetLocalizedText(TbwLabel, () => Loc.F("Main_TbwSettingFor",
+            string.IsNullOrWhiteSpace(disk.Volumes) ? disk.DiskLabel : disk.Volumes.Trim()));
+
+    private void UpdateEnduranceAlertScopeText(DiskInfo? disk)
+        => SetLocalizedText(EnduranceAlertScopeText, disk is null
+            ? () => Loc.T("Main_EnduranceAlertScopeDefault")
+            : () => Loc.F("Main_EnduranceAlertScopeDisk", disk.DisplayName));
 
     private void SelectEnduranceUnit(EnduranceAlertTimeUnit unit)
     {
@@ -2437,9 +2627,9 @@ public partial class MainWindow : Window
             return;
         bool enabled = ChkEnduranceAlertOverride.IsChecked == true;
         SetEnduranceAlertEditorEnabled(enabled);
-        EnduranceAlertInheritanceText.Text = enabled
-            ? "This disk will use the values above instead of the all-disks default after you save."
-            : "Inherited from the all-disks default. Save to remove this disk's override.";
+        SetLocalizedText(EnduranceAlertInheritanceText, enabled
+            ? () => Loc.T("Main_EnduranceAlertWillOverride")
+            : () => Loc.T("Main_EnduranceAlertWillInherit"));
     }
 
     internal static bool TryParseEnduranceAlert(
@@ -2462,7 +2652,7 @@ public partial class MainWindow : Window
         };
         if (!enableLife && !enablePercent && !enableTbw)
         {
-            error = "Enable at least one endurance alert condition.";
+            error = Loc.T("Main_EnduranceAlertNoCondition");
             return false;
         }
 
@@ -2474,13 +2664,13 @@ public partial class MainWindow : Window
         bool lifeReadable = TryReadNumber(lifeValueText, out double lifeValue);
         if (enableLife && (!lifeReadable || lifeValue <= 0))
         {
-            error = "Projected time to the endurance limit must be greater than 0.";
+            error = Loc.T("Main_EnduranceAlertLifeInvalid");
             return false;
         }
         bool percentReadable = TryReadNumber(percentText, out double percent);
         if (enablePercent && (!percentReadable || percent is < 0 or > 100))
         {
-            error = "Endurance remaining must be between 0 and 100%.";
+            error = Loc.T("Main_EnduranceAlertPercentInvalid");
             return false;
         }
         bool tbwReadable = TryReadNumber(tbwPercentText, out double tbwPercent);
@@ -2488,7 +2678,7 @@ public partial class MainWindow : Window
             || tbwPercent < AppConfig.MinTbwConsumedPercent
             || tbwPercent > AppConfig.MaxTbwConsumedPercent))
         {
-            error = "Lifetime writes must be between 1 and 1000% of the TBW rating.";
+            error = Loc.T("Main_EnduranceAlertTbwInvalid");
             return false;
         }
         threshold.RemainingLifeValue = lifeReadable ? Math.Max(0, lifeValue) : 1;
@@ -2520,7 +2710,7 @@ public partial class MainWindow : Window
 
         bool range = RadTbwRange.IsChecked == true;
         TbwUpperPanel.Visibility = range ? Visibility.Visible : Visibility.Collapsed;
-        TbwLowerLabel.Text = range ? "Minimum TBW (TB)" : "TBW rating (TB)";
+        SetLocalizedText(TbwLowerLabel, range ? () => Loc.T("Main_MinimumTbwTb") : () => Loc.T("Main_TbwRatingTb"));
     }
 
     internal void TbwLookupMethod_Checked(object sender, RoutedEventArgs e)
@@ -2532,9 +2722,9 @@ public partial class MainWindow : Window
         if (serperOnly)
             SelectProviderItem("serper");
         TbwProviderSelector.IsEnabled = !serperOnly;
-        TbwLookupMethodHint.Text = serperOnly
-            ? "Uses only explicit, capacity-matched values in Serper evidence. Foundry Local is not installed or started."
-            : "Foundry verifies search evidence with an on-device model before candidates are shown.";
+        SetLocalizedText(TbwLookupMethodHint, serperOnly
+            ? () => Loc.T("Main_TbwLookupSerperOnlyHint")
+            : () => Loc.T("Ui_FoundryVerifiesSearchEvidenceWithAnOn"));
     }
 
     private void SelectProviderItem(string provider)
@@ -2547,6 +2737,13 @@ public partial class MainWindow : Window
     }
 
     private static string? NullIfBlank(string? s) => string.IsNullOrWhiteSpace(s) ? null : s.Trim();
+
+    /// <summary>The current-language error <see cref="TryParseTbwRating"/> gives for this input.</summary>
+    private static string TbwRatingError(string lowerText, string upperText, bool useRange)
+    {
+        TryParseTbwRating(lowerText, upperText, useRange, out _, out _, out string error);
+        return error;
+    }
 
     internal static bool TryParseTbwRating(
         string lowerText,
@@ -2561,7 +2758,7 @@ public partial class MainWindow : Window
             || !double.IsFinite(lower)
             || lower <= 0)
         {
-            error = useRange ? "Enter a minimum TBW greater than 0." : "Enter a TBW rating greater than 0.";
+            error = useRange ? Loc.T("Main_TbwMinimumInvalid") : Loc.T("Main_TbwRatingInvalid");
             return false;
         }
 
@@ -2571,7 +2768,7 @@ public partial class MainWindow : Window
                 || !double.IsFinite(parsedUpper)
                 || parsedUpper <= lower)
             {
-                error = "Maximum TBW must be greater than minimum TBW.";
+                error = Loc.T("Main_TbwMaximumInvalid");
                 return false;
             }
             upper = parsedUpper;
@@ -2602,14 +2799,14 @@ public partial class MainWindow : Window
 
         if (!TryParseHighCoveragePercent(TxtHighCoveragePercent.Text, out double highCoveragePercent))
         {
-            SaveStatus.Text = "High monitoring coverage must be between 1 and 100%.";
+            SetLocalizedText(SaveStatus, () => Loc.T("Main_HighCoverageInvalid"));
             return;
         }
 
         var appUpdateMode = SelectedAppUpdateMode();
         if (!TryParseMaximumInstallerSize(TxtMaxInstallerSizeMb.Text, out int maxInstallerSizeMb))
         {
-            SaveStatus.Text = "Maximum installer size must be greater than 0 MB.";
+            SetLocalizedText(SaveStatus, () => Loc.T("Main_MaxInstallerSizeInvalid"));
             return;
         }
         bool requestAutomaticUpdateCheck = appUpdateMode == Core.Updates.AppUpdateCheckMode.Automatic
@@ -2620,15 +2817,18 @@ public partial class MainWindow : Window
         bool useTbwRange = RadTbwRange.IsChecked == true;
         if (disk is not null)
         {
+            string tbwText = TxtTbw.Text;
+            string tbwUpperText = TxtTbwUpper.Text;
             if (!TryParseTbwRating(
-                    TxtTbw.Text,
-                    TxtTbwUpper.Text,
+                    tbwText,
+                    tbwUpperText,
                     useTbwRange,
                     out double lower,
                     out double? upper,
-                    out string error))
+                    out _))
             {
-                SaveStatus.Text = error;
+                // Built again from the same input if the language changes while the error shows.
+                SetLocalizedText(SaveStatus, () => TbwRatingError(tbwText, tbwUpperText, useTbwRange));
                 return;
             }
             tbwLower = lower;
@@ -2637,19 +2837,31 @@ public partial class MainWindow : Window
 
         EnduranceAlertThreshold? enduranceAlert = null;
         bool writeEnduranceAlert = disk is null || ChkEnduranceAlertOverride.IsChecked == true;
+        bool lifeEnabled = ChkEnduranceLife.IsChecked == true;
+        string lifeText = TxtEnduranceLifeValue.Text;
+        EnduranceAlertTimeUnit lifeUnit = SelectedEnduranceUnit();
+        bool percentEnabled = ChkEndurancePercent.IsChecked == true;
+        string percentText = TxtEnduranceRemainingPercent.Text;
+        bool tbwEnabled = ChkEnduranceTbw.IsChecked == true;
+        string tbwPercentText = TxtEnduranceTbwPercent.Text;
         if (writeEnduranceAlert
             && !TryParseEnduranceAlert(
-                ChkEnduranceLife.IsChecked == true,
-                TxtEnduranceLifeValue.Text,
-                SelectedEnduranceUnit(),
-                ChkEndurancePercent.IsChecked == true,
-                TxtEnduranceRemainingPercent.Text,
-                ChkEnduranceTbw.IsChecked == true,
-                TxtEnduranceTbwPercent.Text,
+                lifeEnabled,
+                lifeText,
+                lifeUnit,
+                percentEnabled,
+                percentText,
+                tbwEnabled,
+                tbwPercentText,
                 out enduranceAlert,
-                out string enduranceError))
+                out _))
         {
-            SaveStatus.Text = enduranceError;
+            SetLocalizedText(SaveStatus, () =>
+            {
+                TryParseEnduranceAlert(lifeEnabled, lifeText, lifeUnit, percentEnabled, percentText,
+                    tbwEnabled, tbwPercentText, out _, out string enduranceError);
+                return enduranceError;
+            });
             return;
         }
 
@@ -2742,7 +2954,7 @@ public partial class MainWindow : Window
             settings.AppUpdateCheckMode = appUpdateMode;
             settings.MaxInstallerSizeMb = maxInstallerSizeMb;
         });
-        SaveStatus.Text = "Saved \u2713";
+        SetLocalizedText(SaveStatus, () => Loc.T("Main_Saved"));
         if (requestAutomaticUpdateCheck)
             AutomaticUpdateCheckRequested();
         ApplyRefreshInterval();
@@ -2796,7 +3008,7 @@ public partial class MainWindow : Window
         var nowUtc = DateTime.UtcNow;
 
         SuspendedList.ItemsSource = states
-            .Select(s => new SuspendedRow(s.Name, $"{s.Name}  \u00b7  suspended {LocalTimeDisplay.FormatUtcWithZone(s.SuspendedUtc, "h:mm tt")}"))
+            .Select(s => new SuspendedRow(s.Name, Loc.F("Main_SuspendedRow", s.Name, LocalTimeDisplay.FormatUtcWithZone(s.SuspendedUtc, "h:mm tt"))))
             .ToList();
         SuspendedHeader.Visibility = states.Count == 0 ? Visibility.Collapsed : Visibility.Visible;
 
@@ -2805,33 +3017,33 @@ public partial class MainWindow : Window
                 s.Name,
                 SourceLabel(s.Source),
                 FormatSuspensionDetail(s, nowUtc),
-                $"Resume {s.Name}"))
+                Loc.F("Main_ResumeProcess", s.Name)))
             .ToList();
         SuspendedProcessEmpty.Visibility = states.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
         ResumeAllSuspendedButton.Visibility = states.Count == 0 ? Visibility.Collapsed : Visibility.Visible;
     }
 
     internal static string SourceLabel(SuspendSource source)
-        => source == SuspendSource.AutoRule ? "Auto-suspend rule" : "Suspended by you";
+        => source == SuspendSource.AutoRule ? Loc.T("Main_SourceAutoRule") : Loc.T("Main_SourceUser");
 
     /// <summary>Describes when a process was suspended and when (or whether) it comes back.</summary>
     internal static string FormatSuspensionDetail(SuspendedProcessState state, DateTime nowUtc)
     {
-        string suspended = $"Suspended {LocalTimeDisplay.FormatUtcWithZone(state.SuspendedUtc, "h:mm tt")}";
+        string suspendedAt = LocalTimeDisplay.FormatUtcWithZone(state.SuspendedUtc, "h:mm tt");
         if (state.ResumeAtUtc is not DateTime resumeAt)
-            return $"{suspended}. Stays suspended until you resume it.";
+            return Loc.F("Main_SuspendedUntilResumed", suspendedAt);
 
         string at = LocalTimeDisplay.FormatUtcWithZone(resumeAt, "h:mm tt");
         double minutesLeft = (resumeAt - nowUtc).TotalMinutes;
         if (minutesLeft <= 0)
-            return $"{suspended}. Interval elapsed - resuming now.";
+            return Loc.F("Main_SuspendedResumingNow", suspendedAt);
 
         string remaining = minutesLeft < 1
-            ? "less than a minute"
+            ? Loc.T("Main_LessThanAMinute")
             : minutesLeft < 60
-                ? $"{Math.Round(minutesLeft)} min"
-                : $"{minutesLeft / 60:0.#} h";
-        return $"{suspended}. Resumes automatically at {at} (in {remaining}).";
+                ? Loc.F("Main_MinutesShort", Math.Round(minutesLeft))
+                : Loc.F("Main_HoursShort", minutesLeft / 60);
+        return Loc.F("Main_SuspendedResumesAt", suspendedAt, at, remaining);
     }
 
     private void ResumeSuspendedProcess_Click(object sender, RoutedEventArgs e)
@@ -2844,7 +3056,8 @@ public partial class MainWindow : Window
         }
         catch (Exception ex)
         {
-            SetSuspendedStatus($"Could not resume '{row.Name}': {ex.Message}");
+            string message = ex.Message;
+            SetSuspendedStatus(() => Loc.F("Main_CouldNotResumeError", row.Name, message));
         }
         RefreshSuspended();
     }
@@ -2871,23 +3084,23 @@ public partial class MainWindow : Window
         }
 
         SetSuspendedStatus(failed.Count == 0
-            ? $"Resumed {resumed} process(es)."
-            : $"Resumed {resumed} process(es). Could not resume: {string.Join(", ", failed)}.");
+            ? () => Loc.F("Main_ResumedProcesses", resumed)
+            : () => Loc.F("Main_ResumedProcessesWithFailures", resumed, string.Join(", ", failed)));
         RefreshSuspended();
     }
 
     private void ReportResume(string name, ProcessControl.Result result)
         => SetSuspendedStatus(result.IdentityUnavailable
-            ? $"Could not safely resume '{name}' because its exact process identity is unavailable."
+            ? () => Loc.F("Main_ResumeIdentityUnavailable", name)
             : result.AccessDenied
-                ? $"Could not resume '{name}' (access denied - it may require elevation)."
+                ? () => Loc.F("Main_ResumeAccessDeniedElevation", name)
                 : result.Affected > 0
-                    ? $"Resumed '{name}'."
-                    : $"'{name}' is no longer running.");
+                    ? () => Loc.F("Main_ResumedProcess", name)
+                    : () => Loc.F("Main_ProcessNoLongerRunning", name));
 
-    private void SetSuspendedStatus(string message)
+    private void SetSuspendedStatus(Func<string> message)
     {
-        SuspendedProcessStatus.Text = message;
+        SetLocalizedText(SuspendedProcessStatus, message);
         SuspendedProcessStatus.Visibility = Visibility.Visible;
     }
 
@@ -2896,15 +3109,15 @@ public partial class MainWindow : Window
         if (ProcessPickList.SelectedItem is string name && !string.IsNullOrWhiteSpace(name))
             AddRule(name, null);
         else
-            SuspendStatus.Text = "Pick a seen process first.";
+            SetLocalizedText(SuspendStatus, () => Loc.T("Main_PickSeenProcessFirst"));
     }
 
     private void BrowseExe_Click(object sender, RoutedEventArgs e)
     {
         var dlg = new Microsoft.Win32.OpenFileDialog
         {
-            Title = "Select an executable to auto-suspend",
-            Filter = "Executables (*.exe)|*.exe|All files (*.*)|*.*",
+            Title = Loc.T("Main_SelectExecutableTitle"),
+            Filter = Loc.T("Main_ExecutableFileFilter"),
             CheckFileExists = true,
         };
         if (dlg.ShowDialog(this) == true)
@@ -2915,7 +3128,7 @@ public partial class MainWindow : Window
     {
         if (_suspendRules.Any(r => string.Equals(r.ProcessName, name, StringComparison.OrdinalIgnoreCase)))
         {
-            SuspendStatus.Text = $"'{name}' already has a rule.";
+            SetLocalizedText(SuspendStatus, () => Loc.F("Main_RuleAlreadyExists", name));
             return;
         }
         double dflt = _config.Current.ProcessWarnGbPerHour > 0 ? _config.Current.ProcessWarnGbPerHour : 5;
@@ -2927,7 +3140,7 @@ public partial class MainWindow : Window
             Enabled = true,
             ExecutablePath = path,
         });
-        SuspendStatus.Text = $"Added '{name}'. Click Save rules.";
+        SetLocalizedText(SuspendStatus, () => Loc.F("Main_RuleAdded", name));
     }
 
     private void RemoveRule_Click(object sender, RoutedEventArgs e)
@@ -2935,7 +3148,7 @@ public partial class MainWindow : Window
         if ((sender as FrameworkElement)?.DataContext is SuspendRuleVm vm)
         {
             _suspendRules.Remove(vm);
-            SuspendStatus.Text = "Removed. Click Save rules.";
+            SetLocalizedText(SuspendStatus, () => Loc.T("Main_RuleRemoved"));
         }
     }
 
@@ -2960,7 +3173,7 @@ public partial class MainWindow : Window
             settings.AutoSuspendRules = rules;
             settings.DefaultSuspendMinutes = ParseSuspendMinutes(TxtSuspendMinutes.Text, settings.DefaultSuspendMinutes);
         });
-        SuspendStatus.Text = "Saved \u2713";
+        SetLocalizedText(SuspendStatus, () => Loc.T("Main_Saved"));
         LoadSuspendRules();
     }
 
@@ -2981,15 +3194,16 @@ public partial class MainWindow : Window
             }
             catch (Exception ex)
             {
-                SuspendStatus.Text = $"Could not resume '{row.Name}': {ex.Message}";
+                string message = ex.Message;
+                SetLocalizedText(SuspendStatus, () => Loc.F("Main_CouldNotResumeError", row.Name, message));
                 return;
             }
             RefreshSuspended();
-            SuspendStatus.Text = result.IdentityUnavailable
-                ? $"Could not safely resume '{row.Name}' because its exact process identity is unavailable."
+            SetLocalizedText(SuspendStatus, result.IdentityUnavailable
+                ? () => Loc.F("Main_ResumeIdentityUnavailable", row.Name)
                 : result.AccessDenied
-                ? $"Could not resume '{row.Name}' (access denied)."
-                : $"Resumed '{row.Name}'.";
+                ? () => Loc.F("Main_ResumeAccessDenied", row.Name)
+                : () => Loc.F("Main_ResumedProcess", row.Name));
         }
     }
 
@@ -3014,7 +3228,7 @@ public partial class MainWindow : Window
         SettingsPanel.Visibility = showSettings ? Visibility.Visible : Visibility.Collapsed;
         SettingsHeader.Visibility = showSettings ? Visibility.Visible : Visibility.Collapsed;
         DashboardPanel.Visibility = showSettings ? Visibility.Collapsed : Visibility.Visible;
-        GearButton.ToolTip = showSettings ? "Back to dashboard" : "Settings";
+        GearButton.ToolTip = showSettings ? Loc.T("Ui_BackToDashboard") : Loc.T("Ui_Settings");
         BodyScroller.ScrollToTop();
     }
 
@@ -3071,8 +3285,8 @@ public partial class MainWindow : Window
         TbwSetupSerperKey.Visibility = Visibility.Collapsed;
         TbwSetupSerperKeyReveal.Visibility = Visibility.Visible;
         TbwSetupSerperKeyRevealGlyph.Text = "\uE8F5";
-        TbwSetupSerperKeyRevealButton.ToolTip = "Hide API key";
-        AutomationProperties.SetName(TbwSetupSerperKeyRevealButton, "Hide API key");
+        TbwSetupSerperKeyRevealButton.ToolTip = Loc.T("Main_HideApiKey");
+        AutomationProperties.SetName(TbwSetupSerperKeyRevealButton, Loc.T("Main_HideApiKey"));
         TbwSetupSerperKeyReveal.Focus();
         TbwSetupSerperKeyReveal.CaretIndex = TbwSetupSerperKeyReveal.Text.Length;
     }
@@ -3092,8 +3306,8 @@ public partial class MainWindow : Window
         TbwSetupSerperKey.Visibility = Visibility.Visible;
         TbwSetupSerperKeyRevealButton.IsChecked = false;
         TbwSetupSerperKeyRevealGlyph.Text = "\uE890";
-        TbwSetupSerperKeyRevealButton.ToolTip = "Show API key";
-        AutomationProperties.SetName(TbwSetupSerperKeyRevealButton, "Show API key");
+        TbwSetupSerperKeyRevealButton.ToolTip = Loc.T("Ui_ShowAPIKey");
+        AutomationProperties.SetName(TbwSetupSerperKeyRevealButton, Loc.T("Ui_ShowAPIKey"));
     }
 
     private void ClearTbwSetupSecretEntry()
@@ -3111,7 +3325,8 @@ public partial class MainWindow : Window
         }
         catch (Exception ex)
         {
-            TbwSetupErrorText.Text = $"Could not open Serper: {ex.Message}";
+            string message = ex.Message;
+            SetLocalizedText(TbwSetupErrorText, () => Loc.F("Main_CouldNotOpenSerper", message));
             TbwSetupErrorText.Visibility = Visibility.Visible;
         }
     }
@@ -3123,7 +3338,7 @@ public partial class MainWindow : Window
             : TbwSetupSerperKey.Password).Trim();
         if (key.Length < 20)
         {
-            TbwSetupErrorText.Text = "Paste the API key from Serper's API Keys page.";
+            SetLocalizedText(TbwSetupErrorText, () => Loc.T("Main_PasteSerperApiKey"));
             TbwSetupErrorText.Visibility = Visibility.Visible;
             return;
         }
@@ -3152,7 +3367,8 @@ public partial class MainWindow : Window
         }
         catch (Exception ex)
         {
-            TbwSetupErrorText.Text = $"Could not save the Serper key: {ex.Message}";
+            string message = ex.Message;
+            SetLocalizedText(TbwSetupErrorText, () => Loc.F("Main_CouldNotSaveSerperKey", message));
             TbwSetupErrorText.Visibility = Visibility.Visible;
         }
     }
@@ -3181,9 +3397,11 @@ public partial class MainWindow : Window
 
         _tbwEditDisk = disk;
         TbwEditTargetText.Text = disk.DisplayName;
-        TbwEditCurrentText.Text = upper.HasValue
-            ? $"{lower:0.#} to {upper:0.#} TBW{(savedForDrive ? " - saved for this drive" : " - default estimate")}"
-            : $"{lower:0.#} TBW{(savedForDrive ? " - saved for this drive" : " - default estimate")}";
+        SetLocalizedText(TbwEditCurrentText, () =>
+        {
+            string rating = upper.HasValue ? Loc.F("Main_TbwRange", lower, upper) : Loc.F("Main_TbwSingle", lower);
+            return savedForDrive ? Loc.F("Main_TbwSavedForDrive", rating) : Loc.F("Main_TbwDefaultEstimateCurrent", rating);
+        });
         TbwEditLowerText.Text = lower.ToString(CultureInfo.InvariantCulture);
         TbwEditUpperText.Text = upper?.ToString(CultureInfo.InvariantCulture) ?? "";
         TbwEditRange.IsChecked = upper.HasValue;
@@ -3207,10 +3425,10 @@ public partial class MainWindow : Window
 
         bool useRange = TbwEditRange.IsChecked == true;
         TbwEditUpperPanel.Visibility = useRange ? Visibility.Visible : Visibility.Collapsed;
-        TbwEditLowerLabel.Text = useRange ? "Minimum TBW (TB)" : "Rated TBW (TB)";
+        TbwEditLowerLabel.Text = useRange ? Loc.T("Main_MinimumTbwTb") : Loc.T("Ui_RatedTBWTB");
         TbwEditModeHint.Text = useRange
-            ? "Use a range when credible sources publish different ratings. Wear and time to TBW will be shown as ranges."
-            : "Use a single value when the manufacturer publishes one rating for this exact drive capacity.";
+            ? Loc.T("Main_TbwEditRangeHint")
+            : Loc.T("Main_TbwEditSingleHint");
         UpdateTbwEditPreview();
     }
 
@@ -3242,8 +3460,8 @@ public partial class MainWindow : Window
         }
 
         TbwEditPreviewText.Text = upper.HasValue
-            ? $"The dashboard will use {lower:0.#} to {upper:0.#} TBW and immediately recalculate wear and time to TBW as ranges."
-            : $"The dashboard will use {lower:0.#} TBW and immediately recalculate wear and time to TBW.";
+            ? Loc.F("Main_TbwEditPreviewRange", lower, upper)
+            : Loc.F("Main_TbwEditPreviewSingle", lower);
         TbwEditPreviewText.Foreground = (Brush)FindResource("TextPrimary");
     }
 
@@ -3254,15 +3472,17 @@ public partial class MainWindow : Window
             return;
 
         bool useRange = TbwEditRange.IsChecked == true;
+        string lowerText = TbwEditLowerText.Text;
+        string upperText = TbwEditUpperText.Text;
         if (!TryParseTbwRating(
-                TbwEditLowerText.Text,
-                TbwEditUpperText.Text,
+                lowerText,
+                upperText,
                 useRange,
                 out double lower,
                 out double? upper,
-                out string error))
+                out _))
         {
-            TbwEditErrorText.Text = error;
+            SetLocalizedText(TbwEditErrorText, () => TbwRatingError(lowerText, upperText, useRange));
             TbwEditErrorText.Visibility = Visibility.Visible;
             return;
         }
@@ -3332,8 +3552,8 @@ public partial class MainWindow : Window
                 TbwCandidateList.Children.Clear();
                 TbwLookupAction.Visibility = Visibility.Collapsed;
                 SetTbwLookupOutcome(
-                    "TBW lookup is not available for this drive",
-                    "Rated TBW lookup is available for SSDs and storage-class memory drives.",
+                    Loc.T("Main_TbwLookupNotAvailableHeadline"),
+                    Loc.T("Main_TbwLookupSsdOnly"),
                     TbwLookupOutcome.Unavailable);
             }
             else
@@ -3357,8 +3577,8 @@ public partial class MainWindow : Window
                 TbwCandidateList.Children.Clear();
                 TbwLookupAction.Visibility = Visibility.Collapsed;
                 SetTbwLookupOutcome(
-                    "Drive model unavailable",
-                    "This drive does not expose a usable model name for a rated TBW lookup.",
+                    Loc.T("Main_DriveModelUnavailable"),
+                    Loc.T("Main_DriveModelUnavailableDetail"),
                     TbwLookupOutcome.Unavailable);
             }
             else
@@ -3383,10 +3603,10 @@ public partial class MainWindow : Window
         var ct = _tbwCts.Token;
         bool serperOnly = userSettings.TbwLookupMethod == TbwLookupMethod.SerperOnly;
         SetTbwLookupProgress(
-            serperOnly ? "Preparing Serper evidence search" : "Preparing local verification",
+            serperOnly ? Loc.T("Main_TbwPreparingSerper") : Loc.T("Main_TbwPreparingLocal"),
             serperOnly
-                ? $"Preparing deterministic evidence parsing for \u201C{model}\u201D\u2026"
-                : $"Preparing the on-device model to look up \u201C{model}\u201D endurance\u2026");
+                ? Loc.F("Main_TbwPreparingSerperDetail", model)
+                : Loc.F("Main_TbwPreparingLocalDetail", model));
 
         try
         {
@@ -3421,13 +3641,13 @@ public partial class MainWindow : Window
         TbwLookupStatus.Text = stage switch
         {
             TbwLookupStage.Searching => SetTbwLookupProgress(
-                "Searching web evidence",
-                $"Searching Serper for \u201C{model}\u201D endurance specifications\u2026"),
+                Loc.T("Main_TbwSearchingHeadline"),
+                Loc.F("Main_TbwSearchingDetail", model)),
             TbwLookupStage.Analyzing => SetTbwLookupProgress(
-                serperOnly ? "Parsing explicit TBW evidence" : "Verifying with the local model",
+                serperOnly ? Loc.T("Main_TbwParsingHeadline") : Loc.T("Main_TbwVerifyingHeadline"),
                 serperOnly
-                    ? "Accepting only capacity-matched TBW values explicitly present in Serper titles and snippets\u2026"
-                    : "Reading the search evidence with the on-device model and rejecting unsupported values\u2026"),
+                    ? Loc.T("Main_TbwParsingDetail")
+                    : Loc.T("Main_TbwVerifyingDetail")),
             _ => TbwLookupStatus.Text,
         };
         return TbwLookupStatus.Text;
@@ -3441,10 +3661,10 @@ public partial class MainWindow : Window
         if (readiness.NeedsFoundryInstall)
         {
             SetTbwLookupOutcome(
-                "Foundry Local required",
-                readiness.Reason ?? "Install Foundry Local to enable on-device verification.",
+                Loc.T("Main_FoundryLocalRequired"),
+                readiness.Reason ?? Loc.T("Main_InstallFoundryLocalReason"),
                 TbwLookupOutcome.Unavailable);
-            TbwLookupAction.Content = "Install Foundry Local";
+            TbwLookupAction.Content = Loc.T("Main_InstallFoundryLocal");
             TbwLookupAction.Tag = "install-foundry";
             TbwLookupAction.Visibility = Visibility.Visible;
             TbwLookupAgainButton.Visibility = Visibility.Collapsed;
@@ -3452,10 +3672,10 @@ public partial class MainWindow : Window
         else if (readiness.NeedsModelDownload)
         {
             string reason = readiness.HasUsableGpu
-                ? $"A GPU was detected. Download the on-device AI model ({readiness.DownloadAlias}) to search the web for this drive's TBW rating."
-                : $"Download the on-device AI model ({readiness.DownloadAlias}) to enable the web TBW lookup (CPU-only \u2014 may be slow).";
-            SetTbwLookupOutcome("On-device model required", reason, TbwLookupOutcome.Unavailable);
-            TbwLookupAction.Content = "Download model";
+                ? Loc.F("Main_ModelDownloadGpu", readiness.DownloadAlias)
+                : Loc.F("Main_ModelDownloadCpu", readiness.DownloadAlias);
+            SetTbwLookupOutcome(Loc.T("Main_OnDeviceModelRequired"), reason, TbwLookupOutcome.Unavailable);
+            TbwLookupAction.Content = Loc.T("Main_DownloadModel");
             TbwLookupAction.Tag = "download";
             TbwLookupAction.Visibility = Visibility.Visible;
             TbwLookupAgainButton.Visibility = Visibility.Collapsed;
@@ -3463,8 +3683,8 @@ public partial class MainWindow : Window
         else
         {
             SetTbwLookupOutcome(
-                "Lookup unavailable",
-                readiness.Reason ?? "Web TBW lookup is unavailable.",
+                Loc.T("Main_LookupUnavailable"),
+                readiness.Reason ?? Loc.T("Main_WebTbwLookupUnavailable"),
                 TbwLookupOutcome.Unavailable);
         }
         return false;
@@ -3480,12 +3700,12 @@ public partial class MainWindow : Window
     private void UpdateTbwLookupMethodUi(TbwLookupMethod method)
     {
         bool serperOnly = method == TbwLookupMethod.SerperOnly;
-        TbwLookupAnalysisHeading.Text = serperOnly ? "DETERMINISTIC PARSING" : "LOCAL VERIFICATION";
-        TbwLookupAnalysisTitle.Text = serperOnly ? "Serper evidence only" : "On-device model";
-        TbwLookupAnalysisText.Text = serperOnly
-            ? "Accepts only explicit, capacity-matched TBW values; no local AI is used."
-            : "Extracts candidates; unsupported values are rejected.";
-        TbwLookupFooterText.Text = "Nothing changes until you explicitly apply a single value or range.";
+        SetLocalizedText(TbwLookupAnalysisHeading, serperOnly ? () => Loc.T("Main_DeterministicParsing") : () => Loc.T("Ui_LOCALVERIFICATION"));
+        SetLocalizedText(TbwLookupAnalysisTitle, serperOnly ? () => Loc.T("Main_SerperEvidenceOnly") : () => Loc.T("Ui_OnDeviceModel"));
+        SetLocalizedText(TbwLookupAnalysisText, serperOnly
+            ? () => Loc.T("Main_SerperOnlyAnalysisText")
+            : () => Loc.T("Ui_ExtractsCandidatesUnsupportedValuesAreRejected"));
+        SetLocalizedText(TbwLookupFooterText, () => Loc.T("Main_TbwLookupFooter"));
     }
 
     /// <summary>Renders the candidate TBW values with confidence scores and per-value Apply buttons.</summary>
@@ -3499,21 +3719,24 @@ public partial class MainWindow : Window
         if (!result.HasCandidates)
         {
             SetTbwLookupOutcome(
-                serperOnly ? "No explicit TBW evidence found" : "No verified TBW rating found",
-                result.Note ?? "No TBW rating was found on the web for this drive.",
+                serperOnly ? Loc.T("Main_NoExplicitTbwEvidence") : Loc.T("Main_NoVerifiedTbwRating"),
+                result.Note ?? Loc.T("Main_NoTbwRatingFound"),
                 TbwLookupOutcome.Empty);
             return;
         }
 
+        int candidateCount = result.Candidates.Count;
         SetTbwLookupOutcome(
             serperOnly
-                ? result.Candidates.Count == 1 ? "Evidence candidate found" : "Evidence candidates found"
-                : result.Candidates.Count == 1 ? "Verified candidate found" : "Verified candidates found",
+                ? candidateCount == 1 ? Loc.T("Main_EvidenceCandidateFound") : Loc.T("Main_EvidenceCandidatesFound")
+                : candidateCount == 1 ? Loc.T("Main_VerifiedCandidateFound") : Loc.T("Main_VerifiedCandidatesFound"),
             serperOnly
-                ? $"Serper-only mode found {result.Candidates.Count} explicit, capacity-matched value{(result.Candidates.Count == 1 ? "" : "s")}. No local AI verification was used."
-                : result.Candidates.Count == 1
-                    ? "One source-backed TBW candidate passed evidence validation. Review it before applying."
-                    : $"{result.Candidates.Count} source-backed candidates passed validation. Higher confidence means more independent sources agree.",
+                ? candidateCount == 1
+                    ? Loc.F("Main_SerperOnlyFoundOne", candidateCount)
+                    : Loc.F("Main_SerperOnlyFoundMany", candidateCount)
+                : candidateCount == 1
+                    ? Loc.T("Main_VerifiedOneCandidate")
+                    : Loc.F("Main_VerifiedManyCandidates", candidateCount),
             TbwLookupOutcome.Success);
 
         var textPrimary = (Brush)FindResource("TextPrimary");
@@ -3571,9 +3794,9 @@ public partial class MainWindow : Window
             double lower = orderedCandidates[0].TbwTerabytes;
             double upper = orderedCandidates[^1].TbwTerabytes;
             AddCandidateRow(
-                $"{lower:0.#} to {upper:0.#} TBW range",
-                $"Preserves all {orderedCandidates.Count} distinct source-backed values instead of choosing one.",
-                "Apply range",
+                Loc.F("Main_TbwRangeCandidate", lower, upper),
+                Loc.F("Main_TbwRangeCandidateDetail", orderedCandidates.Count),
+                Loc.T("Main_ApplyRange"),
                 () => ApplyTbwRange(disk, lower, upper));
         }
 
@@ -3583,9 +3806,11 @@ public partial class MainWindow : Window
             string sources = string.Join(", ", candidate.Sources.Take(3))
                 + (candidate.Sources.Count > 3 ? $" +{candidate.Sources.Count - 3}" : "");
             AddCandidateRow(
-                $"{candidate.TbwTerabytes:0.#} TBW",
-                $"~{pct}% source agreement \u00B7 {candidate.SourceCount} source{(candidate.SourceCount == 1 ? "" : "s")}: {sources}",
-                "Apply single",
+                Loc.F("Main_TbwSingle", candidate.TbwTerabytes),
+                candidate.SourceCount == 1
+                    ? Loc.F("Main_CandidateDetailOneSource", pct, candidate.SourceCount, sources)
+                    : Loc.F("Main_CandidateDetailManySources", pct, candidate.SourceCount, sources),
+                Loc.T("Main_ApplySingle"),
                 () => ApplyTbwCandidate(disk, candidate.TbwTerabytes));
         }
     }
@@ -3602,8 +3827,8 @@ public partial class MainWindow : Window
         TbwCandidateList.Children.Clear();
         TbwLookupAction.Visibility = Visibility.Collapsed;
         SetTbwLookupOutcome(
-            $"Applied {tbw:0.#} TBW",
-            "The selected endurance rating is now used for wear and time-to-TBW projections. You can change it anytime in Settings.",
+            Loc.F("Main_AppliedTbw", tbw),
+            Loc.T("Main_AppliedTbwDetail"),
             TbwLookupOutcome.Success);
         LoadTbwField();
         RefreshAll();
@@ -3620,8 +3845,8 @@ public partial class MainWindow : Window
         TbwCandidateList.Children.Clear();
         TbwLookupAction.Visibility = Visibility.Collapsed;
         SetTbwLookupOutcome(
-            $"Applied {lowerTbw:0.#} to {upperTbw:0.#} TBW",
-            "The selected endurance range is now used for wear and time-to-TBW projections. You can change it anytime in Settings.",
+            Loc.F("Main_AppliedTbwRange", lowerTbw, upperTbw),
+            Loc.T("Main_AppliedTbwRangeDetail"),
             TbwLookupOutcome.Success);
         LoadTbwField();
         RefreshAll();
@@ -3675,18 +3900,18 @@ public partial class MainWindow : Window
             return;
 
         TbwRawSearchMeta.Text = diagnostics.HasSearchResponse
-            ? $"Provider: {diagnostics.SearchProvider}"
-            : $"Provider: {diagnostics.SearchProvider} - no response body was returned.";
+            ? Loc.F("Main_RawProvider", diagnostics.SearchProvider)
+            : Loc.F("Main_RawProviderNoBody", diagnostics.SearchProvider);
         TbwRawSearchText.Text = FormatTbwRawResponse(
             diagnostics.SearchResponseJson,
-            "No raw search response was returned. The request may have failed before the provider sent a body.");
+            Loc.T("Main_RawNoSearchResponse"));
 
         TbwRawModelMeta.Text = diagnostics.HasModelResponse
-            ? $"Model: {diagnostics.ModelName ?? "Foundry Local model"} - exact completion response"
-            : "No model response was requested or returned for this lookup.";
+            ? Loc.F("Main_RawModel", diagnostics.ModelName ?? Loc.T("Main_FoundryLocalModel"))
+            : Loc.T("Main_RawNoModelRequested");
         TbwRawModelText.Text = FormatTbwRawResponse(
             diagnostics.ModelResponseJson,
-            "No raw model response is available. Serper-only lookups do not call a model, and failed requests may return no body.");
+            Loc.T("Main_RawNoModelResponse"));
 
         TbwRawResultsTabs.SelectedItem = diagnostics.HasSearchResponse ? TbwRawSearchTab : TbwRawModelTab;
         TbwRawResultsOverlay.Visibility = Visibility.Visible;
@@ -3763,17 +3988,17 @@ public partial class MainWindow : Window
         try
         {
             var svc = TbwLookup;
-            var progress = new Progress<int>(p => TbwLookupStatus.Text = $"Downloading on-device model\u2026 {p}%");
-            SetTbwLookupProgress("Downloading the local model", "Preparing the on-device verification model\u2026");
+            var progress = new Progress<int>(p => TbwLookupStatus.Text = Loc.F("Main_DownloadingModelPercent", p));
+            SetTbwLookupProgress(Loc.T("Main_DownloadingLocalModel"), Loc.T("Main_PreparingVerificationModel"));
             await TbwModelDownloader(progress, ct);
             if (ct.IsCancellationRequested) return;
-            SetTbwLookupProgress("Model installed", "Starting the rated TBW search\u2026");
+            SetTbwLookupProgress(Loc.T("Main_ModelInstalled"), Loc.T("Main_StartingTbwSearch"));
             await StartTbwLookupAsync(disk, force: _tbwLookupForceRequested, userInitiated: true);
         }
         catch (OperationCanceledException) { /* cancelled */ }
         catch (Exception ex)
         {
-            SetTbwLookupOutcome("Model download failed", ex.Message, TbwLookupOutcome.Error);
+            SetTbwLookupOutcome(Loc.T("Main_ModelDownloadFailed"), ex.Message, TbwLookupOutcome.Error);
         }
     }
 
@@ -3786,22 +4011,22 @@ public partial class MainWindow : Window
         {
             var progress = new Progress<string>(message => TbwLookupStatus.Text = message);
             SetTbwLookupProgress(
-                "Installing Foundry Local",
-                "Windows Package Manager is preparing the official Microsoft package...");
+                Loc.T("Main_InstallingFoundryLocal"),
+                Loc.T("Main_WingetPreparing"));
             await FoundryLocalInstaller(progress, ct);
             if (ct.IsCancellationRequested) return;
 
             _tbwLookup = null;
             SetTbwLookupProgress(
-                "Foundry Local installed",
-                "Checking for an on-device verification model...");
+                Loc.T("Main_FoundryLocalInstalled"),
+                Loc.T("Main_CheckingVerificationModel"));
             await TbwPostInstallLookup(disk);
         }
         catch (OperationCanceledException) { /* cancelled */ }
         catch (Exception ex)
         {
-            SetTbwLookupOutcome("Foundry Local installation failed", ex.Message, TbwLookupOutcome.Error);
-            TbwLookupAction.Content = "Try install again";
+            SetTbwLookupOutcome(Loc.T("Main_FoundryLocalInstallFailed"), ex.Message, TbwLookupOutcome.Error);
+            TbwLookupAction.Content = Loc.T("Main_TryInstallAgain");
             TbwLookupAction.Tag = "install-foundry";
             TbwLookupAction.Visibility = Visibility.Visible;
             TbwLookupAgainButton.Visibility = Visibility.Collapsed;
@@ -3836,12 +4061,15 @@ public partial class MainWindow : Window
     {
         if (SelectedDisk is not DiskInfo disk)
             return;
-        TbwLabel.Text = $"TBW setting for {(string.IsNullOrWhiteSpace(disk.Volumes) ? disk.DiskLabel : disk.Volumes.Trim())}";
-        EnduranceAlertScopeText.Text = $"{disk.DisplayName}. Uses the all-disks default unless overridden here.";
+        UpdateTbwSettingLabel(disk);
+        UpdateEnduranceAlertScopeText(disk);
     }
 
     private void ProcessRange_SelectionChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
     {
+        // Relabelling the ranges for another language keeps the same window; nothing to reload.
+        if (_reloadingProcessRanges)
+            return;
         if (ProcessRangeSelector.SelectedItem is ProcRange r)
         {
             _processWindow = r.Span;

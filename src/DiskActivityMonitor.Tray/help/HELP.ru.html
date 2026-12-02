@@ -1,0 +1,2571 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="ru" xml:lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Справка Disk Activity Monitor</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid #1a1a1a;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #15181b;
+      --surface: #1e2228;
+      --surface-2: #252a31;
+      --border: #343b45;
+      --text: #e6e9ed;
+      --muted: #a8afb9;
+      --accent: #64a7ff;
+      --toc-width: 280px;
+    }
+
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      box-sizing: border-box;
+      font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+      line-height: 1.6;
+      margin: 0;
+      max-width: 1260px;
+      padding: 24px 42px 80px calc(var(--toc-width) + 34px);
+      text-rendering: optimizeLegibility;
+    }
+
+    h1, h2, h3, h4 {
+      color: #fff;
+      font-family: "Segoe UI Variable Display", "Segoe UI Semibold", "Segoe UI", sans-serif;
+      line-height: 1.25;
+      scroll-margin-top: 18px;
+    }
+    h1 { font-size: 30px; margin-top: 0; }
+    h2 { border-bottom: 1px solid var(--border); font-size: 22px; margin-top: 42px; padding-bottom: 8px; }
+    h3 { font-size: 17px; margin-top: 28px; }
+    a { color: var(--accent); }
+    strong { color: #fff; }
+    blockquote {
+      background: var(--surface);
+      border-left: 4px solid var(--accent);
+      margin: 18px 0;
+      padding: 10px 16px;
+    }
+    code {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      color: #d9e8ff;
+      font-family: "Cascadia Mono", Consolas, monospace;
+      font-size: .9em;
+      padding: 1px 5px;
+    }
+    pre {
+      background: #111418;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: auto;
+      padding: 14px 16px;
+    }
+    pre code { background: none; border: 0; padding: 0; }
+    table { border-collapse: collapse; display: block; max-width: 100%; overflow-x: auto; }
+    th, td { border: 1px solid var(--border); padding: 7px 10px; text-align: left; vertical-align: top; }
+    th { background: var(--surface-2); color: #fff; }
+    tr:nth-child(even) { background: rgba(255,255,255,.025); }
+    hr { border: 0; border-top: 1px solid var(--border); margin: 34px 0; }
+
+    #TOC {
+      background: #111418;
+      border-right: 1px solid var(--border);
+      bottom: 0;
+      box-sizing: border-box;
+      font-size: 13px;
+      left: 0;
+      overflow: auto;
+      padding: 18px 12px 32px;
+      position: fixed;
+      top: 0;
+      width: var(--toc-width);
+    }
+    #toc-brand {
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 10px;
+      padding: 2px 9px 14px;
+    }
+    .toc-brand-title { color: #fff; display: block; font-size: 16px; font-weight: 700; }
+    .toc-brand-sub { color: var(--muted); display: block; font-size: 11px; margin-top: 3px; }
+    #TOC ul { list-style: none; margin: 0; padding: 0; }
+    #TOC ul ul { border-left: 1px solid rgba(255,255,255,.1); margin-left: 9px; padding-left: 12px; }
+    #TOC a {
+      border-radius: 5px;
+      color: #cbd1da;
+      display: block;
+      padding: 5px 8px;
+      text-decoration: none;
+    }
+    #TOC a:hover, #TOC a.active { background: rgba(100,167,255,.16); color: #fff; }
+    #TOC > ul > li > a { font-weight: 650; }
+
+    /* Right-to-left help (pandoc sets dir="rtl" on <html> for Arabic): mirror the fixed contents rail. */
+    [dir="rtl"] body { padding: 24px calc(var(--toc-width) + 34px) 80px 42px; }
+    [dir="rtl"] #TOC { border-left: 1px solid var(--border); border-right: 0; left: auto; right: 0; }
+    [dir="rtl"] #TOC ul ul { border-left: 0; border-right: 1px solid rgba(255,255,255,.1); margin-left: 0; margin-right: 9px; padding-left: 0; padding-right: 12px; }
+    [dir="rtl"] blockquote { border-left: 0; border-right: 4px solid var(--accent); }
+    [dir="rtl"] th, [dir="rtl"] td { text-align: right; }
+    [dir="rtl"] pre, [dir="rtl"] code { direction: ltr; unicode-bidi: isolate; }
+
+    @media (max-width: 800px) {
+      :root { --toc-width: 220px; }
+      body { padding-left: calc(var(--toc-width) + 22px); padding-right: 22px; }
+      [dir="rtl"] body { padding-left: 22px; padding-right: calc(var(--toc-width) + 22px); }
+    }
+  </style>
+  <script>
+    (function () {
+      function initializeHelpNavigation() {
+        var toc = document.getElementById("TOC");
+        if (!toc) return;
+
+        var brand = document.createElement("div");
+        brand.id = "toc-brand";
+        var subtitles = {
+          "en": "Help &amp; troubleshooting",
+          "zh-Hans": "帮助与故障排除",
+          "hi": "सहायता और समस्या निवारण",
+          "es": "Ayuda y solución de problemas",
+          "ar": "المساعدة واستكشاف الأخطاء وإصلاحها",
+          "fr": "Aide et dépannage",
+          "bn": "সহায়তা ও সমস্যা সমাধান",
+          "pt": "Ajuda e solução de problemas",
+          "ru": "Справка и устранение неполадок",
+          "id": "Bantuan &amp; pemecahan masalah"
+        };
+        var lang = document.documentElement.getAttribute("lang") || "en";
+        var subtitle = subtitles[lang] || subtitles[lang.split("-")[0]] || subtitles.en;
+        brand.innerHTML = '<span class="toc-brand-title">Disk Activity Monitor</span><span class="toc-brand-sub">' + subtitle + '</span>';
+        toc.insertBefore(brand, toc.firstChild);
+
+        var links = {};
+        toc.querySelectorAll('a[href^="#"]').forEach(function (link) {
+          try { links[decodeURIComponent(link.getAttribute("href").slice(1))] = link; } catch (_) {}
+        });
+        var headings = document.querySelectorAll("h2[id], h3[id]");
+        if (!headings.length || typeof IntersectionObserver === "undefined") return;
+        var active = null;
+        var observer = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (!entry.isIntersecting) return;
+            var link = links[entry.target.id];
+            if (!link) return;
+            if (active) active.classList.remove("active");
+            link.classList.add("active");
+            active = link;
+            link.scrollIntoView({ block: "nearest" });
+          });
+        }, { rootMargin: "0px 0px -76% 0px" });
+        headings.forEach(function (heading) { observer.observe(heading); });
+      }
+
+      if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initializeHelpNavigation);
+      else initializeHelpNavigation();
+    })();
+  </script>
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#disk-activity-monitor-help-guide"
+id="toc-disk-activity-monitor-help-guide">Руководство по Disk Activity
+Monitor</a>
+<ul>
+<li><a href="#contents" id="toc-contents">Содержание</a></li>
+<li><a href="#what-disk-activity-monitor-measures"
+id="toc-what-disk-activity-monitor-measures">Что измеряет Disk Activity
+Monitor</a>
+<ul>
+<li><a href="#units" id="toc-units">Единицы измерения</a></li>
+</ul></li>
+<li><a href="#install-and-start" id="toc-install-and-start">Установка и
+запуск</a>
+<ul>
+<li><a href="#recommended-self-contained-installer"
+id="toc-recommended-self-contained-installer">Рекомендуется: автономный
+установщик</a></li>
+<li><a href="#reinstalling-or-upgrading"
+id="toc-reinstalling-or-upgrading">Переустановка или обновление</a></li>
+<li><a href="#development-launch" id="toc-development-launch">Запуск для
+разработки</a></li>
+<li><a href="#scripted-service-installation"
+id="toc-scripted-service-installation">Установка службы с помощью
+скрипта</a></li>
+</ul></li>
+<li><a href="#dashboard-tour" id="toc-dashboard-tour">Обзор панели
+мониторинга</a>
+<ul>
+<li><a href="#header" id="toc-header">Заголовок</a></li>
+<li><a href="#summary-cards" id="toc-summary-cards">Карточки
+сводки</a></li>
+<li><a href="#ssd-endurance-panel" id="toc-ssd-endurance-panel">Панель
+ресурса SSD</a></li>
+<li><a href="#trend-chart" id="toc-trend-chart">График динамики</a></li>
+<li><a href="#throughput" id="toc-throughput">Скорость обмена</a></li>
+<li><a href="#chart-appearance-and-collapsible-panels"
+id="toc-chart-appearance-and-collapsible-panels">Внешний вид графиков и
+сворачиваемые панели</a></li>
+<li><a href="#processes-and-alert-center"
+id="toc-processes-and-alert-center">Процессы и центр оповещений</a></li>
+<li><a href="#tray-behavior" id="toc-tray-behavior">Поведение в области
+уведомлений</a></li>
+</ul></li>
+<li><a href="#ssd-endurance-and-drive-life-used"
+id="toc-ssd-endurance-and-drive-life-used">Ресурс SSD и износ диска</a>
+<ul>
+<li><a href="#rated-tbw" id="toc-rated-tbw">Заявленный TBW</a></li>
+<li><a href="#drive-life-used-precision"
+id="toc-drive-life-used-precision">Точность износа диска</a></li>
+<li><a href="#projection-caveats" id="toc-projection-caveats">Оговорки о
+прогнозе</a></li>
+<li><a href="#endurance-alerts" id="toc-endurance-alerts">Оповещения о
+ресурсе</a></li>
+</ul></li>
+<li><a href="#rated-tbw-lookup" id="toc-rated-tbw-lookup">Поиск
+заявленного TBW</a>
+<ul>
+<li><a href="#guided-setup" id="toc-guided-setup">Пошаговая
+настройка</a></li>
+<li><a href="#choose-an-analysis-method"
+id="toc-choose-an-analysis-method">Выбор метода анализа</a></li>
+<li><a href="#install-foundry-local-in-app"
+id="toc-install-foundry-local-in-app">Установка Foundry Local из
+приложения</a></li>
+<li><a href="#privacy-and-data-flow"
+id="toc-privacy-and-data-flow">Конфиденциальность и поток
+данных</a></li>
+<li><a href="#api-key-storage" id="toc-api-key-storage">Хранение ключей
+API</a></li>
+<li><a href="#run-a-lookup" id="toc-run-a-lookup">Выполнение
+поиска</a></li>
+</ul></li>
+<li><a href="#alerts-dismissal-and-snoozing"
+id="toc-alerts-dismissal-and-snoozing">Оповещения, скрытие и
+отсрочка</a>
+<ul>
+<li><a href="#alert-types" id="toc-alert-types">Типы оповещений</a></li>
+<li><a href="#alert-center" id="toc-alert-center">Центр
+оповещений</a></li>
+<li><a href="#dismiss-an-alert" id="toc-dismiss-an-alert">Скрытие
+оповещения</a></li>
+<li><a href="#view-or-restore-dismissed-alerts"
+id="toc-view-or-restore-dismissed-alerts">Просмотр и восстановление
+скрытых оповещений</a></li>
+<li><a href="#snooze-versus-dismiss"
+id="toc-snooze-versus-dismiss">Отсрочка и скрытие</a></li>
+<li><a href="#tray-icon" id="toc-tray-icon">Значок в области
+уведомлений</a></li>
+</ul></li>
+<li><a href="#live-smart-scan" id="toc-live-smart-scan">Оперативная
+проверка SMART</a>
+<ul>
+<li><a href="#usb-raid-and-virtual-disk-limitations"
+id="toc-usb-raid-and-virtual-disk-limitations">Ограничения USB, RAID и
+виртуальных дисков</a></li>
+</ul></li>
+<li><a href="#top-application-write-requests"
+id="toc-top-application-write-requests">Приложения с наибольшим объёмом
+запросов записи</a>
+<ul>
+<li><a href="#why-so-much-is-attributed-to-system"
+id="toc-why-so-much-is-attributed-to-system">Почему так много записи
+относится к «System»</a></li>
+<li><a href="#which-files-a-process-wrote"
+id="toc-which-files-a-process-wrote">В какие файлы записывал
+процесс</a></li>
+<li><a href="#file-activity-across-disks"
+id="toc-file-activity-across-disks">Файловая активность на всех
+дисках</a></li>
+<li><a href="#analytics-in-the-per-file-breakdown"
+id="toc-analytics-in-the-per-file-breakdown">Аналитика в разбивке по
+файлам</a></li>
+<li><a href="#row-actions" id="toc-row-actions">Действия со
+строками</a></li>
+<li><a href="#sysinternals-handle"
+id="toc-sysinternals-handle">Sysinternals Handle</a></li>
+<li><a href="#live-tail-settings" id="toc-live-tail-settings">Параметры
+отслеживания файла</a></li>
+<li><a href="#database-size-and-compaction"
+id="toc-database-size-and-compaction">Размер базы данных и
+сжатие</a></li>
+</ul></li>
+<li><a href="#auto-suspend-rules" id="toc-auto-suspend-rules">Правила
+автоприостановки</a>
+<ul>
+<li><a href="#create-a-rule" id="toc-create-a-rule">Создание
+правила</a></li>
+<li><a href="#suspend-from-an-alert"
+id="toc-suspend-from-an-alert">Приостановка из оповещения</a></li>
+<li><a href="#resume-a-process" id="toc-resume-a-process">Возобновление
+процесса</a></li>
+<li><a href="#safety-notes" id="toc-safety-notes">Замечания о
+безопасности</a></li>
+</ul></li>
+<li><a href="#language" id="toc-language">Язык</a></li>
+<li><a href="#settings-reference" id="toc-settings-reference">Справочник
+по параметрам</a></li>
+<li><a href="#command-line-guide"
+id="toc-command-line-guide">Руководство по командной строке</a>
+<ul>
+<li><a href="#status-and-inventory"
+id="toc-status-and-inventory">Состояние и список дисков</a></li>
+<li><a href="#process-activity" id="toc-process-activity">Активность
+процессов</a></li>
+<li><a href="#endurance" id="toc-endurance">Ресурс</a></li>
+<li><a href="#alerts" id="toc-alerts">Оповещения</a></li>
+<li><a href="#snooze" id="toc-snooze">Отсрочка</a></li>
+<li><a href="#configuration"
+id="toc-configuration">Конфигурация</a></li>
+<li><a href="#live-terminal-dashboard"
+id="toc-live-terminal-dashboard">Панель мониторинга в терминале</a></li>
+</ul></li>
+<li><a href="#files-privacy-and-backup"
+id="toc-files-privacy-and-backup">Файлы, конфиденциальность и резервное
+копирование</a>
+<ul>
+<li><a href="#machine-wide-files" id="toc-machine-wide-files">Общие
+файлы компьютера</a></li>
+<li><a href="#per-user-files" id="toc-per-user-files">Файлы
+пользователя</a></li>
+<li><a href="#backup" id="toc-backup">Резервное копирование</a></li>
+</ul></li>
+<li><a href="#troubleshooting" id="toc-troubleshooting">Устранение
+неполадок</a>
+<ul>
+<li><a href="#dashboard-says-no-disks-are-detected"
+id="toc-dashboard-says-no-disks-are-detected">Панель мониторинга
+сообщает, что диски не обнаружены</a></li>
+<li><a href="#charts-are-empty" id="toc-charts-are-empty">Графики
+пусты</a></li>
+<li><a href="#one-drives-coverage-is-low-while-the-service-is-running"
+id="toc-one-drives-coverage-is-low-while-the-service-is-running">Покрытие
+одного диска низкое, хотя служба работает</a></li>
+<li><a href="#process-totals-are-absent-or-unexpectedly-high"
+id="toc-process-totals-are-absent-or-unexpectedly-high">Итоги по
+процессам отсутствуют или неожиданно велики</a></li>
+<li><a href="#smart-data-is-unavailable"
+id="toc-smart-data-is-unavailable">Данные SMART недоступны</a></li>
+<li><a href="#controller-error-alert-names-the-wrong-volume"
+id="toc-controller-error-alert-names-the-wrong-volume">Оповещение об
+ошибке контроллера указывает не тот том</a></li>
+<li><a href="#online-tbw-lookup-cannot-run"
+id="toc-online-tbw-lookup-cannot-run">Поиск TBW в интернете не
+запускается</a></li>
+<li><a href="#notifications-do-not-appear"
+id="toc-notifications-do-not-appear">Уведомления не появляются</a></li>
+<li><a href="#auto-suspend-reports-access-denied"
+id="toc-auto-suspend-reports-access-denied">Автоприостановка сообщает об
+отказе в доступе</a></li>
+<li><a href="#database-is-busy-or-wal-is-large"
+id="toc-database-is-busy-or-wal-is-large">База данных занята или WAL
+слишком велик</a></li>
+<li><a href="#service-diagnostics"
+id="toc-service-diagnostics">Диагностика службы</a></li>
+</ul></li>
+<li><a href="#uninstall-and-reset" id="toc-uninstall-and-reset">Удаление
+и сброс</a>
+<ul>
+<li><a href="#packaged-uninstaller"
+id="toc-packaged-uninstaller">Программа удаления из пакета</a></li>
+<li><a href="#scripted-uninstall" id="toc-scripted-uninstall">Удаление с
+помощью скрипта</a></li>
+<li><a href="#remove-all-data" id="toc-remove-all-data">Удаление всех
+данных</a></li>
+</ul></li>
+<li><a href="#developer-and-release-workflows"
+id="toc-developer-and-release-workflows">Процессы разработки и
+выпуска</a>
+<ul>
+<li><a href="#build-and-test" id="toc-build-and-test">Сборка и
+тестирование</a></li>
+<li><a href="#build-installers" id="toc-build-installers">Сборка
+установщиков</a></li>
+<li><a href="#commit-push-and-release"
+id="toc-commit-push-and-release">Фиксация, отправка и выпуск</a></li>
+<li><a href="#publish-the-authenticated-download-site"
+id="toc-publish-the-authenticated-download-site">Публикация сайта
+загрузки с проверкой подлинности</a></li>
+</ul></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="disk-activity-monitor-help-guide">Руководство по Disk Activity
+Monitor</h1>
+<p>В этом руководстве описаны установка, повседневное использование,
+оповещения, диагностика состояния дисков, поиск заявленного TBW,
+интерфейс командной строки, обслуживание, устранение неполадок и сборка
+выпусков.</p>
+<p>На панели мониторинга нажмите кнопку <strong>?</strong> вверху, чтобы
+открыть это руководство в модальном окне. При сборке этот исходный файл
+Markdown преобразуется в оформленный файл <code>HELP.html</code> с
+навигацией; внешние ссылки открываются в браузере по умолчанию, а
+клавиша <code>Esc</code> закрывает окно.</p>
+<p>Сведения об архитектуре и информацию для участников разработки см. в
+<a href="README.md">README.md</a>. Заметки об установщике см. в <a
+href="installer/README.md">installer/README.md</a>.</p>
+<h2 id="contents">Содержание</h2>
+<ul>
+<li><a href="#what-disk-activity-monitor-measures">Что измеряет Disk
+Activity Monitor</a></li>
+<li><a href="#install-and-start">Установка и запуск</a></li>
+<li><a href="#dashboard-tour">Обзор панели мониторинга</a></li>
+<li><a href="#ssd-endurance-and-drive-life-used">Ресурс SSD и износ
+диска</a></li>
+<li><a href="#rated-tbw-lookup">Поиск заявленного TBW</a></li>
+<li><a href="#alerts-dismissal-and-snoozing">Оповещения, скрытие и
+отсрочка</a></li>
+<li><a href="#live-smart-scan">Оперативная проверка SMART</a></li>
+<li><a href="#top-application-write-requests">Приложения с наибольшим
+объёмом запросов записи</a></li>
+<li><a href="#auto-suspend-rules">Правила автоприостановки</a></li>
+<li><a href="#language">Язык</a></li>
+<li><a href="#settings-reference">Справочник по параметрам</a></li>
+<li><a href="#command-line-guide">Руководство по командной
+строке</a></li>
+<li><a href="#files-privacy-and-backup">Файлы, конфиденциальность и
+резервное копирование</a></li>
+<li><a href="#troubleshooting">Устранение неполадок</a></li>
+<li><a href="#uninstall-and-reset">Удаление и сброс</a></li>
+<li><a href="#developer-and-release-workflows">Процессы разработки и
+выпуска</a></li>
+</ul>
+<hr />
+<h2 id="what-disk-activity-monitor-measures">Что измеряет Disk Activity
+Monitor</h2>
+<p>Disk Activity Monitor объединяет несколько источников данных
+Windows:</p>
+<ul>
+<li><strong>Счётчики производительности физических дисков</strong>
+показывают фактический трафик чтения и записи, доходящий до каждого
+диска.</li>
+<li><strong>События FileIO ядра в ETW</strong> относят запросы
+логического файлового ввода-вывода к процессам.</li>
+<li><strong>Данные хранилища Windows/WMI</strong> определяют диски, тип
+носителя, сопоставление томов, состояние и сведения о надёжности.</li>
+<li><strong>Телеметрия SMART/NVMe</strong> предоставляет общий объём
+записи, износ, температуру, резервную ёмкость, ошибки носителя,
+небезопасные отключения и связанные поля, если диск их
+поддерживает.</li>
+<li><strong>Событие 11 источника Disk в системном журнале
+Windows</strong> выявляет повторяющиеся ошибки на пути к контроллеру,
+которые могут указывать на нестабильность кабеля, порта, питания,
+корпуса или контроллера.</li>
+</ul>
+<p>Два похожих на вид числа означают разное:</p>
+<ol type="1">
+<li><strong>Запись по дискам</strong> — это трафик физических устройств;
+именно она служит надёжной основой для учёта ресурса SSD.</li>
+<li><strong>Запись по процессам</strong> — это запросы логической записи
+в файлы, сделанные программами. Из-за кэширования, объединения операций,
+перезаписи данных и работы с несколькими дисками эти итоги могут
+отличаться от физической записи на диск.</li>
+</ol>
+<p>Сборщик объединяет замеры в поминутные блоки SQLite. Затем панель
+мониторинга сводит эти блоки в почасовые, суточные и недельные
+представления.</p>
+<h3 id="units">Единицы измерения</h3>
+<p>Все объёмы данных и скорости передачи указываются в десятичных
+единицах СИ — так же, как ёмкость дисков и заявленный производителем
+TBW: 1 KB = 1 000 байт, 1 MB = 1 000 000 байт, 1 GB = 10^9 байт и 1 TB =
+10^12 байт. Поэтому общий объём записи можно напрямую сравнивать с
+заявленным TBW. В тех же единицах задаются параметры размера: пороги
+оповещений о записи, порог шума для процессов, минимум на файл,
+предупреждение о размере базы данных и максимальный размер установщика.
+Единственное исключение — два ограничения памяти для отслеживания файла,
+которые указаны в KiB (1 KiB = 1024 байта).</p>
+<p>Версии до 1.4.18 показывали двоичные величины с десятичными
+обозначениями, поэтому тот же общий объём записи выглядел примерно на 9%
+меньше в TB, а порог <code>10</code> GB на деле означал 10,74 десятичных
+GB. Пороговые значения в существующих параметрах сохраняются в том виде,
+в каком были введены, и теперь означают показанный десятичный объём.</p>
+<hr />
+<h2 id="install-and-start">Установка и запуск</h2>
+<h3 id="recommended-self-contained-installer">Рекомендуется: автономный
+установщик</h3>
+<p>Скачайте подходящий установщик из <a
+href="https://github.com/andrewtheart/DiskActivityMonitor/releases/latest">последнего
+выпуска на GitHub</a>:</p>
+<ul>
+<li><code>DiskActivityMonitor-Setup-&lt;version&gt;-x64.exe</code> — для
+обычных 64-разрядных компьютеров с Windows.</li>
+<li><code>DiskActivityMonitor-Setup-&lt;version&gt;-x86.exe</code> — для
+32-разрядной Windows.</li>
+</ul>
+<p>Установщик автономный: на целевом компьютере не нужна отдельно
+установленная среда выполнения .NET. Он устанавливает:</p>
+<ul>
+<li>Службу Windows <code>DiskActivityMonitor</code>, которая работает от
+имени LocalSystem и запускается автоматически.</li>
+<li>Панель мониторинга в области уведомлений.</li>
+<li>Ярлыки в меню «Пуск» и, по желанию, автозапуск при входе в
+систему.</li>
+</ul>
+<h3 id="reinstalling-or-upgrading">Переустановка или обновление</h3>
+<p>Программа установки останавливает приложение в области уведомлений,
+останавливает и отменяет регистрацию существующей службы, ждёт, пока
+Windows действительно удалит регистрацию, заменяет файлы и снова
+регистрирует службу. Если установка прервана после отмены регистрации
+службы, программа установки восстанавливает регистрацию из того
+исполняемого файла службы, который остался на диске.</p>
+<p>Если найдены данные предыдущей установки, задаются два вопроса. В
+обоих предлагаются одни и те же две кнопки: <strong>Удалить существующие
+данные</strong> слева и <strong>Сохранить существующие данные</strong>
+справа; по умолчанию выбрано сохранение.</p>
+<ol type="1">
+<li><strong>Параметры</strong> — сохранить существующие пороги,
+настройки и учётные данные API или начать со значений по умолчанию.</li>
+<li><strong>База данных</strong> — сохранить историю мониторинга или
+начать новую пустую базу данных. В запросе показаны путь к базе данных,
+её размер, время начала сбора и время последнего обновления. Если
+выбрать удаление, существующий файл <code>diskactivity.db</code> и его
+файлы журнала <code>-wal</code>/<code>-shm</code> переименовываются в
+<code>diskactivity-replaced-&lt;timestamp&gt;.db</code> в той же папке,
+поэтому на самом деле ничего не стирается и вы можете сами удалить или
+повторно изучить архив.</li>
+</ol>
+<p>Оба запроса пропускаются, если программа установки запущена с ключом
+<code>/SUPPRESSMSGBOXES</code>; в этом случае применяются значения по
+умолчанию (сохранить параметры, сохранить базу данных).</p>
+<h3 id="development-launch">Запуск для разработки</h3>
+<p>Из корня репозитория:</p>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\run<span class="op">.</span><span class="fu">ps1</span></span></code></pre></div>
+<p>Принудительно выполнить сборку перед запуском:</p>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\run<span class="op">.</span><span class="fu">ps1</span> <span class="op">-</span>Build</span></code></pre></div>
+<p>Или запустить процессы службы и приложения в области уведомлений для
+разработки по отдельности:</p>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\scripts\run-dev<span class="op">.</span><span class="fu">ps1</span></span></code></pre></div>
+<p>Для разработки поддерживается запуск сборщика без повышенных прав, но
+тогда отнесение записи к процессам через ETW и часть данных SMART и
+надёжности могут быть недоступны. В этом случае сборщик переходит на
+более грубые счётчики ввода-вывода процессов Win32.</p>
+<h3 id="scripted-service-installation">Установка службы с помощью
+скрипта</h3>
+<p>Из командной строки PowerShell с повышенными правами в корне
+репозитория:</p>
+<div class="sourceCode" id="cb4"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\scripts\install<span class="op">.</span><span class="fu">ps1</span></span></code></pre></div>
+<p>Скрипт публикует промежуточные файлы в каталог <code>publish</code>
+репозитория, копирует исполняемые файлы в защищённый списком ACL каталог
+<code>%ProgramFiles%\Disk Activity Monitor Dev</code>, заново создаёт
+службу из этого защищённого пути, запускает её, добавляет ярлык в
+автозагрузку и открывает панель мониторинга.</p>
+<hr />
+<h2 id="dashboard-tour">Обзор панели мониторинга</h2>
+<h3 id="header">Заголовок</h3>
+<ul>
+<li><strong>Выбор диска:</strong> выбирает один физический диск или
+<strong>Все диски</strong>. Диски, которые сборщик видит сейчас,
+перечислены первыми, а среди них — сначала SSD. При первом открытии
+панель мониторинга выбирает SSD, на котором установлена Windows, если
+такой есть. В режиме всех дисков суммируются значения сводок, динамики и
+скорости обмена; график в реальном времени сохраняет отдельные линии
+чтения и записи для каждого диска. Износ по SMART, процент TBW и время
+до TBW остаются для каждого диска отдельными, потому что эти показатели
+состояния нельзя корректно объединить.</li>
+<li><strong>Заменённые или отключённые диски:</strong> история, общие
+итоги, а также заявленный TBW и параметры оповещений каждого диска
+относятся к физическому диску, который распознаётся по сообщаемому
+Windows идентификатору, а не по номеру диска в Windows, который может
+измениться после переподключения или перезагрузки. Диск, который больше
+не подключён, сохраняет свою историю и отображается как <strong>не
+подключён</strong>; другой диск, получивший его прежний номер, начинает
+с собственной историей и параметрами.</li>
+<li><strong>Обновить:</strong> немедленно перечитывает текущие
+данные.</li>
+<li><strong>Параметры:</strong> переключает между панелью мониторинга и
+редактируемой конфигурацией.</li>
+</ul>
+<h3 id="summary-cards">Карточки сводки</h3>
+<p>Карточки показывают:</p>
+<ul>
+<li>Запись за сегодня.</li>
+<li>Запись за последние 24 часа.</li>
+<li>Запись за последние семь дней.</li>
+<li>Прогнозируемое время до настроенного заявленного TBW при недавней
+интенсивности записи.</li>
+</ul>
+<h3 id="ssd-endurance-panel">Панель ресурса SSD</h3>
+<p>На этой панели отображаются:</p>
+<ul>
+<li>Заявленный TBW или настроенный диапазон значений.</li>
+<li>Износ диска.</li>
+<li>Общий объём записанных и прочитанных байтов, если диск их
+сообщает.</li>
+<li>Время до заявленного TBW.</li>
+<li>Недавняя средняя запись в час, в день и в неделю.</li>
+</ul>
+<h3 id="trend-chart">График динамики</h3>
+<p>Линия <strong>Общий объём записи по времени</strong> может
+показывать:</p>
+<ul>
+<li><strong>1 ч:</strong> последний час.</li>
+<li><strong>24 ч:</strong> последние сутки.</li>
+<li><strong>7 дн.:</strong> последнюю неделю.</li>
+<li><strong>30 дн.:</strong> последний месяц.</li>
+<li><strong>Период:</strong> выбранные вами даты начала и окончания.
+Дата окончания включается в период; если выбрать сегодняшний день,
+период заканчивается текущим моментом.</li>
+</ul>
+<p>Карточка показывает абсолютный прирост за период и среднюю
+интенсивность в час, в день или в неделю. График автоматически выбирает
+точки с шагом в минуту, час или день, чтобы длинные периоды оставались
+читаемыми. Наведите указатель на график и прокрутите колёсиком мыши или
+жестом на сенсорной панели, чтобы переходить к более коротким или более
+длинным интервалам. График активности в реальном времени поддерживает
+тот же жест в пределах настроенного окна хранения. Наведите указатель на
+вершину линии, чтобы увидеть точную местную отметку времени и числовое
+значение. Столбцы и сегменты кольцевых диаграмм показывают такие же
+подсказки с точными значениями.</p>
+<p>Если диск сообщает общий объём записанных байтов через SMART/NVMe,
+текущий конец линии привязывается к этому значению диска. Более ранние
+значения восстанавливаются вычитанием физической записи,
+зарегистрированной сборщиком. Если общий объём записи недоступен, линия
+показывает суммарную физическую запись, зарегистрированную с начала
+мониторинга. Период, когда служба или компьютер были остановлены,
+неизвестен: график не придумывает запись и не распределяет её по этому
+промежутку.</p>
+<h3 id="throughput">Скорость обмена</h3>
+<p>Карточка скорости обмена показывает среднюю, медианную и пиковую (за
+самую загруженную минуту) скорость в MB/s за 1 час, 24 часа, 7 дней или
+30 дней.</p>
+<p>Среднее и медиана учитывают только те минуты, когда сборщик
+действительно вёл мониторинг и прочитал счётчики каждого выбранного
+диска. Минута мониторинга без активности диска считается нулевой;
+минута, пропущенная из-за остановки службы или компьютера либо из-за
+того, что счётчики выбранного диска не удалось прочитать, не
+учитывается. Карточка показывает покрытие мониторингом за выбранный
+период. Когда покрытие достигает настроенного порога требуемого
+покрытия, показывается также календарное среднее. Ниже этого порога
+календарное среднее не показывается, чтобы не считать пропущенное время
+простоем.</p>
+<h3 id="chart-appearance-and-collapsible-panels">Внешний вид графиков и
+сворачиваемые панели</h3>
+<p>Щёлкните график на панели мониторинга правой кнопкой мыши и выберите
+<strong>Настроить график</strong>, чтобы изменить цвета видимых линий.
+График в реальном времени предлагает по одному цвету чтения и записи для
+каждого выбранного диска; у сводных показателей свой цвет. Введите
+шестизначный шестнадцатеричный код цвета или воспользуйтесь палитрой
+Windows. Эти настройки хранятся для текущего пользователя Windows.</p>
+<p>У каждой карточки верхнего уровня на панели мониторинга и в
+параметрах есть небольшая стрелка в правом верхнем углу. Свёрнутая
+карточка сохраняет видимым заголовок, а её состояние запоминается для
+текущего пользователя Windows.</p>
+<h3 id="processes-and-alert-center">Процессы и центр оповещений</h3>
+<ul>
+<li><strong>Приложения с наибольшим объёмом запросов записи</strong> —
+рейтинг логической записи по процессам за выбранный период.</li>
+<li><strong>Центр оповещений</strong> показывает нескрытые оповещения за
+последний час.</li>
+<li><strong>Поиск оповещений</strong> фильтрует видимые строки центра
+оповещений по заголовку или тексту без учёта регистра.</li>
+<li><strong>Все оповещения</strong> открывает полную сохранённую историю
+оповещений, включая скрытые записи.</li>
+</ul>
+<h3 id="tray-behavior">Поведение в области уведомлений</h3>
+<p>Закрытие панели мониторинга лишь скрывает её; сбор данных
+продолжается. Чтобы снова открыть её, используйте значок в области
+уведомлений. Меню значка содержит:</p>
+<ul>
+<li>Открыть панель мониторинга.</li>
+<li>Открыть папку данных.</li>
+<li>Выход.</li>
+</ul>
+<p>Выход из приложения в области уведомлений не останавливает службу
+Windows.</p>
+<hr />
+<h2 id="ssd-endurance-and-drive-life-used">Ресурс SSD и износ диска</h2>
+<h3 id="rated-tbw">Заявленный TBW</h3>
+<p>TBW (<strong>terabytes written</strong>, записанные терабайты) —
+заявленный производителем ресурс записи. По возможности задайте значение
+для каждого SSD. Если оно неизвестно, панель мониторинга использует
+консервативную оценку <strong>от 150 до 600 TBW</strong> и помечает её
+соответствующим образом.</p>
+<p>Значение может быть:</p>
+<ul>
+<li>Одним числом, например <code>600 TBW</code>.</li>
+<li>Диапазоном (нижняя и верхняя граница), если точная модель или
+ёмкость неизвестны.</li>
+</ul>
+<p>В параметрах есть явный выбор <strong>Одно значение</strong> /
+<strong>Диапазон</strong>. В режиме диапазона максимум должен быть
+больше минимума. Диапазоны на панели мониторинга всегда показываются от
+меньшего к большему, например
+<code>Drive Life Used: 3% to 10%</code>.</p>
+<h3 id="drive-life-used-precision">Точность износа диска</h3>
+<p>Если доступны и телеметрия общего объёма записи, и заявленный TBW,
+износ диска вычисляется так:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">Drive Life Used</mtext><mo>=</mo><mfrac><mtext mathvariant="normal">Lifetime Bytes Written</mtext><mtext mathvariant="normal">Rated TBW in Bytes</mtext></mfrac><mo>×</mo><mn>100</mn></mrow><annotation encoding="application/x-tex">
+\text{Drive Life Used} = \frac{\text{Lifetime Bytes Written}}{\text{Rated TBW in Bytes}} \times 100
+</annotation></semantics></math></p>
+<p>Панель мониторинга показывает до двух знаков после запятой, например
+<code>~10.38%</code>.</p>
+<p>Многие диски сообщают собственное поле износа SMART только целым
+числом. Если для этого диска настроен заявленный TBW, основным
+показателем служит точный расчёт «общий объём записи / TBW», а
+целочисленное значение SMART показывается как дополнительный контекст.
+Если используется только предполагаемый диапазон по умолчанию, основным
+показателем становится собственный износ диска по SMART, а доля
+предполагаемого диапазона показывается как контекст, потому что типовое
+значение ничего не говорит об этом конкретном диске. Если общий объём
+записи недоступен, панель мониторинга использует целочисленный износ
+диска по SMART; если недоступен износ по SMART, используется общий объём
+записи относительно действующего заявленного значения.</p>
+<h3 id="projection-caveats">Оговорки о прогнозе</h3>
+<p>Прогноз в годах до TBW использует недавнее среднее по времени
+мониторинга и показывается, только когда недавнее покрытие мониторингом
+достигает настроенного порога требуемого покрытия. Это не позволяет
+длительной остановке службы искусственно увеличить срок службы диска.
+Это не прогноз отказа и не гарантийный расчёт. Изменение нагрузки может
+существенно изменить прогноз.</p>
+<p>Покрытие для диска учитывает только те минуты, в которые были
+прочитаны собственные счётчики производительности этого диска. Если
+Windows перестаёт возвращать показания одного диска, а сборщик
+продолжает работать, эти минуты считаются для этого диска пропущенными,
+а не простоем: они снижают его покрытие, а интенсивность записи
+рассчитывается по минутам, когда он измерялся. У подключённого, но
+простаивающего диска покрытие остаётся полным, потому что его счётчики
+возвращают допустимые нулевые показания. Отключённый диск никто не
+ожидает прочитать, поэтому его отсутствие не снижает покрытие. Если диск
+не измеряется две минуты подряд, служба записывает в журнал
+предупреждение с именем диска и ошибкой счётчика, а также ещё одно
+предупреждение, когда показания возобновляются.</p>
+<p>Когда накоплено достаточно истории для настроенного <strong>окна
+покрытия для ресурса</strong>, недавнее покрытие рассчитывается как
+скользящее значение за это число дней (по умолчанию 7, можно задать от 1
+до 365). Каждая новая минута мониторинга также исключает из окна минуту,
+отстоящую ровно на одно окно назад. Поэтому покрытие может не меняться
+во время мониторинга, если одна минута мониторинга заменяет другую
+минуту мониторинга; оно растёт, когда из окна уходит старая пропущенная
+минута. Панель мониторинга показывает и процент, и количество минут
+мониторинга из запрошенных, чтобы это поведение было наглядным.</p>
+<h3 id="endurance-alerts">Оповещения о ресурсе</h3>
+<p>Профиль по умолчанию применяется ко всем SSD и содержит три
+независимо включаемых условия:</p>
+<ul>
+<li><strong>Прогнозируемое время до предела ресурса</strong> становится
+меньше <strong>1 года</strong>.</li>
+<li><strong>Оставшийся ресурс по данным SMART</strong> снижается до
+<strong>20% или меньше</strong>. Используется только собственное
+значение износа SMART/NVMe диска.</li>
+<li><strong>Общий объём записи достигает 80% заявленного TBW</strong>
+(допустимый диапазон 1–1000%). Если настроен диапазон значений, процент
+отсчитывается от нижней границы. Параметры, сохранённые версией до
+1.4.18, когда условие по оставшемуся проценту охватывало и расход TBW,
+наследуют этот выбор: условие включено, только если было включено
+условие по оставшемуся проценту, со значением
+<code>100 - remaining%</code> (например, 5% оставшегося ресурса
+превращаются в 95% от TBW).</li>
+</ul>
+<p>Каждое условие использует наиболее конкретные доступные данные:</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Условие</th>
+<th>Источник в порядке предпочтения</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Оставшийся ресурс по данным SMART</td>
+<td>Только износ диска по SMART. Диски, которые не сообщают износ,
+никогда его не вызывают.</td>
+</tr>
+<tr>
+<td>Общий объём записи относительно TBW</td>
+<td>Настроенный заявленный TBW этого диска. Предполагаемый диапазон по
+умолчанию используется, только если диск не сообщает износ по
+SMART.</td>
+</tr>
+<tr>
+<td>Прогнозируемое время до предела ресурса</td>
+<td>Настроенный заявленный TBW этого диска; иначе 100% износа по SMART,
+экстраполированные по скорости износа диска; иначе предполагаемый
+диапазон по умолчанию.</td>
+</tr>
+</tbody>
+</table>
+<p>Диски NVMe продолжают считать износ после 100%, когда заявленный
+ресурс превышен (до 255%), и эти значения сохраняются: у диска,
+сообщающего об израсходованных 115%, осталось 0%.</p>
+<p>Экстраполяция по SMART делит общий объём записи на сообщаемый износ.
+Поскольку диски сообщают целые проценты, прогноз показывается как
+диапазон между <code>w%</code> и <code>w+1%</code> израсходованного
+ресурса, и с порогом сравнивается более короткий конец диапазона.</p>
+<p>Каждое уведомление называет измерение, которое его вызвало, сообщает,
+настроен ли заявленный TBW или предполагается, и включает износ диска по
+SMART, если диск его сообщает, — сразу после первой причины, чтобы он
+сохранился, даже когда Windows сокращает длинное уведомление. К совету
+запланировать замену приводит только износ по SMART — собственное
+измерение износа диском. Настроенный заявленный TBW — это бюджет записи,
+а не момент окончания срока службы, поэтому уведомления на основе TBW
+советуют создать резервную копию и следить за состоянием SMART. Если
+единственное основание — предполагаемый TBW, уведомление предлагает
+задать заявленный TBW диска (или воспользоваться кнопкой <strong>Найти
+заявленный TBW</strong>).</p>
+<p>Если общий объём записи уже превысил целевое значение TBW,
+уведомление и панель мониторинга сообщают об этом («Достигнут» или, для
+диапазона, «Нижняя граница достигнута») вместо прогноза оставшегося
+времени. Превышение — известный факт, поэтому о нём сообщается ещё до
+того, как накоплено достаточно покрытия мониторингом для прогноза по
+интенсивности записи; аналогично, если заявленный TBW для диска не
+настроен, диск, у которого износ по SMART уже 100% или больше, вызывает
+условие прогнозируемого времени, не требуя счётчика общего объёма
+записи. Достижение заявленного TBW не означает окончания срока службы;
+ориентируйтесь на износ по SMART — собственное измерение диска. У
+полностью отслеживаемого диска, который в последнее время ничего не
+записывал, нет интенсивности записи для прогноза, и панель мониторинга,
+CLI и уведомления сообщают об этом вместо того чтобы требовать большего
+покрытия мониторингом. Если действующий заявленный TBW равен 0
+(например, <code>defaultSsdTbw</code> равен 0 и для диска не задано
+значение), проценты TBW и время до TBW не показываются, и сработать
+могут только условия на основе SMART.</p>
+<p>Время задаётся в единицах <strong>дни</strong>,
+<strong>месяцы</strong> или <strong>годы</strong>. Чтобы изменить
+профиль по умолчанию, выберите <strong>Все диски</strong>, прежде чем
+открыть параметры. Выберите один диск и включите <strong>Переопределить
+значения по умолчанию для этого диска</strong>, чтобы задать другие
+условия только для этого диска. Если снять переопределение, диск сразу
+возвращается к общему профилю.</p>
+<p>Прогнозы на основе TBW вычитают общий объём записи, если диск его
+сообщает, а иначе — запись, наблюдаемую с начала мониторинга. Тогда
+запись до начала мониторинга неизвестна, поэтому панель мониторинга,
+команда <code>dam endurance</code> и уведомление предупреждают, что
+прогноз может быть оптимистичным. Прогнозы оцениваются только при
+достаточном покрытии мониторингом. Сработавшее условие создаёт строку в
+центре оповещений и стандартное уведомление Windows. В обоих местах
+доступны одинаковые варианты отсрочки: 5 минут, 30 минут, 1 час, 1 день
+и 1 неделя. Такая отсрочка относится только к правилу ресурса этого
+диска; другие диски и типы оповещений продолжают работать как
+обычно.</p>
+<hr />
+<h2 id="rated-tbw-lookup">Поиск заявленного TBW</h2>
+<h3 id="guided-setup">Пошаговая настройка</h3>
+<p>Если ключ Serper не настроен, при обычном запуске приложения в
+области уведомлений предлагается необязательная настройка поиска в
+интернете:</p>
+<ul>
+<li><strong>Настроить:</strong> открывает шаг настройки Serper.</li>
+<li><strong>Не сейчас:</strong> закрывает запрос; он появится снова при
+следующем запуске.</li>
+<li><strong>Больше не показывать:</strong> отключает запрос при
+запуске.</li>
+</ul>
+<p>Пошаговую настройку можно в любое время снова открыть из
+параметров.</p>
+<h3 id="choose-an-analysis-method">Выбор метода анализа</h3>
+<p>В параметрах есть два варианта:</p>
+<ul>
+<li><strong>Проверка через Foundry Local:</strong> модель на устройстве
+извлекает утверждения, после чего каждое утверждение проверяется по
+исходным данным.</li>
+<li><strong>Разбор данных только из Serper:</strong> упрощённый режим, в
+котором Foundry никогда не устанавливается и не запускается. Он
+детерминированно принимает только те значения TBW, которые в заголовках
+и фрагментах Serper явно связаны с ёмкостью запрошенной модели.</li>
+</ul>
+<p>В обоих режимах заявленное значение диска меняется только после
+явного действия <strong>Применить значение</strong> или
+<strong>Применить диапазон</strong>. Если несколько значений,
+подкреплённых источниками, расходятся, применение полного диапазона
+сохраняет эту неопределённость.</p>
+<h3 id="install-foundry-local-in-app">Установка Foundry Local из
+приложения</h3>
+<p>Если окно поиска сообщает, что Foundry Local отсутствует, нажмите
+<strong>Установить Foundry Local</strong>. После этого приложение:</p>
+<ol type="1">
+<li>С помощью диспетчера пакетов Windows устанавливает именно
+официальный пакет <code>Microsoft.FoundryLocal</code> из источника
+<code>winget</code>.</li>
+<li>Проверяет установку командой <code>foundry --version</code>.</li>
+<li>Ищет совместимую модель на устройстве.</li>
+<li>Если модель ещё нужна, предлагает отдельно скачать её, а затем
+продолжает поиск.</li>
+</ol>
+<p>Установка начинается только после нажатия кнопки. Соглашения пакета и
+источника принимаются для этой запрошенной установки, и Windows может
+запросить подтверждение. Если <code>winget</code> недоступен, установите
+или обновите <strong>Установщик приложений</strong> из Microsoft Store и
+повторите попытку. Текущие требования Microsoft для Foundry Local
+включают Windows 11 версии 24H2 или более поздней и GPU с поддержкой
+DirectX 12; на неподдерживаемых системах в окне показывается ошибка
+диспетчера пакетов.</p>
+<h3 id="privacy-and-data-flow">Конфиденциальность и поток данных</h3>
+<p>Поиск с Foundry проходит в два этапа:</p>
+<ol type="1">
+<li><strong>Поиск в интернете через Serper:</strong> в Serper
+отправляются модель диска и условия поиска.</li>
+<li><strong>Проверка через Foundry Local:</strong> полученные данные
+анализируются локально на компьютере.</li>
+</ol>
+<p>Приложение отклоняет варианты, которые не подтверждены явно исходным
+текстом или не соответствуют ёмкости запрошенного диска.</p>
+<p>Режим «только Serper» выполняет тот же поиск в интернете, но заменяет
+второй этап детерминированным разбором. Он явно помечен как упрощённый и
+не заявляет о проверке локальным ИИ.</p>
+<h3 id="api-key-storage">Хранение ключей API</h3>
+<p>Ключи API Google и Serper хранятся отдельно для каждого пользователя
+Windows в файле:</p>
+<p><code>%LOCALAPPDATA%\DiskActivityMonitor\ai-secrets.json</code></p>
+<p>Ключи шифруются с помощью Windows DPAPI в области
+<code>CurrentUser</code>. Ключ, зашифрованный для одной учётной записи
+Windows, не может быть расшифрован другой учётной записью. Устаревшие
+поля ключей в открытом виде при загрузке переносятся в защищённые
+поля.</p>
+<p>Также поддерживаются переменные среды:</p>
+<ul>
+<li><code>SERPER_API_KEY</code></li>
+<li><code>GOOGLE_API_KEY</code></li>
+<li><code>GOOGLE_CSE_ID</code></li>
+</ul>
+<p>Serper — поставщик по умолчанию, рекомендуемый для новых
+пользователей. Google Custom Search доступен только существующим
+клиентам, которые подключились раньше.</p>
+<h3 id="run-a-lookup">Выполнение поиска</h3>
+<ol type="1">
+<li>Выберите SSD.</li>
+<li>Щёлкните правой кнопкой мыши значок <strong>TBW
+(заявлено/оценка)</strong>.</li>
+<li>Выберите <strong>Найти заявленный TBW</strong>.</li>
+<li>Просмотрите источники, степень согласия источников и варианты
+значений.</li>
+<li>Нажмите <strong>Применить значение</strong>, чтобы выбрать одно
+значение, или <strong>Применить диапазон</strong>, чтобы сохранить
+противоречащие друг другу подтверждённые значения.</li>
+</ol>
+<p>Ничего не меняется, пока вариант не применён явно.</p>
+<hr />
+<h2 id="alerts-dismissal-and-snoozing">Оповещения, скрытие и
+отсрочка</h2>
+<h3 id="alert-types">Типы оповещений</h3>
+<p>Сборщик может создавать оповещения о следующем:</p>
+<ul>
+<li>Большой объём записи на SSD за один час.</li>
+<li>Большой или критический объём записи на SSD за 24 часа.</li>
+<li>Большой объём записи отдельным процессом за один час.</li>
+<li>Большой суммарный объём записи процессами.</li>
+<li>Оставшийся ресурс по данным SMART, достижение общим объёмом записи
+заданной доли заявленного TBW или снижение прогнозируемого времени до
+предела ресурса ниже настроенных порогов.</li>
+<li>Повторяющиеся ошибки контроллера (событие 11 источника Disk в
+Windows).</li>
+</ul>
+<p>Интервал повтора не позволяет одному и тому же правилу для одного и
+того же объекта непрерывно создавать оповещения.</p>
+<h3 id="alert-center">Центр оповещений</h3>
+<p>Основной центр оповещений показывает по одной сгруппированной строке
+на правило для нескрытых случаев за последний час. Повторы сводятся в
+счётчик.</p>
+<h3 id="dismiss-an-alert">Скрытие оповещения</h3>
+<p>Используйте один из способов:</p>
+<ul>
+<li>Кнопку <strong>x</strong> в строке.</li>
+<li>Щелчок правой кнопкой мыши и команду <strong>Скрыть из центра
+оповещений</strong>.</li>
+</ul>
+<p>Поскольку строка может представлять несколько повторов, скрытие
+строки скрывает все представленные ею случаи. Скрытие сохраняется после
+перезапуска.</p>
+<p>Скрытие <strong>не</strong> отключает правило оповещения. Новый
+случай может появиться снова.</p>
+<h3 id="view-or-restore-dismissed-alerts">Просмотр и восстановление
+скрытых оповещений</h3>
+<ol type="1">
+<li>Нажмите <strong>Все оповещения</strong> в правом верхнем углу центра
+оповещений.</li>
+<li>Найдите запись с отметкой <strong>Скрыто</strong>.</li>
+<li>Нажмите <strong>Восстановить</strong>, чтобы этот случай снова мог
+появиться в основном центре оповещений (если он ещё попадает в окно
+последнего часа).</li>
+</ol>
+<p>Скрытые записи хранятся, пока их не удалит обычная очистка по сроку
+хранения.</p>
+<h3 id="snooze-versus-dismiss">Отсрочка и скрытие</h3>
+<ul>
+<li><strong>Скрыть</strong> — скрывает зарегистрированные случаи
+оповещений.</li>
+<li><strong>Отложить</strong> для процесса — подавляет новые оповещения
+для одного процесса до выбранного времени. Оповещения по процессам
+проверяют трёх крупнейших записывающих процессов за последний час, для
+которых нет отсрочки, поэтому отложенный процесс никогда не скрывает
+другой процесс, превысивший порог.</li>
+<li><strong>Отложить предупреждение о ресурсе</strong> — подавляет
+только правило ресурса этого диска до выбранного времени.</li>
+<li><strong>Отложить все</strong> — приостанавливает проверку всех новых
+оповещений до выбранного времени.</li>
+</ul>
+<p>Скрывайте оповещение, когда вы уже ознакомились с уведомлением.
+Откладывайте, когда ожидаете известную нагрузку и временно не хотите
+получать новые оповещения.</p>
+<h3 id="tray-icon">Значок в области уведомлений</h3>
+<p>Значок в области уведомлений отражает самое серьёзное нескрытое
+оповещение за последний час:</p>
+<ul>
+<li>Зелёный: нет видимых предупреждений или критических оповещений.</li>
+<li>Жёлтый: предупреждение.</li>
+<li>Красный: критическое оповещение.</li>
+</ul>
+<p>При наведении указателя на значок показывается, сколько данных
+сегодня записано на один диск. Выберите этот диск в разделе
+<strong>Параметры -&gt; Оповещения об активности записи -&gt; Диск в
+подсказке значка в области уведомлений</strong>. Вариант
+<strong>Автоматически</strong> выбирает SSD, на котором установлена
+Windows; если такого нет — первый подключённый SSD; если SSD нет вообще
+— диск, на котором установлена Windows. Если выбранный диск не
+подключён, до его возвращения используется вариант «Автоматически».
+Диск, который не сообщает ни серийный номер, ни уникальный
+идентификатор, невозможно распознать после отключения, поэтому выберите
+его снова после переподключения. Если база данных мониторинга сброшена и
+диск, записанный под вашим выбором, оказался другим диском, подсказка
+возвращается к варианту «Автоматически».</p>
+<p>Метка SSD/HDD берётся из типа носителя, который сообщает Windows.
+Старые диски часто не сообщают тип носителя; тогда монитор использует
+скорость вращения диска, а затем спрашивает у диска, есть ли у него
+задержка позиционирования (она есть только у вращающихся дисков). Если
+ответа нет, диск, который Windows считает вращающимся с неизвестной
+скоростью, считается HDD, а диск NVMe — SSD. В остальных случаях диск
+отображается как <strong>неизвестный тип носителя</strong>, а не
+принимается за SSD. Как и жёсткие диски, диски с неизвестным типом
+носителя не получают оповещений об объёме записи на SSD и о ресурсе,
+даже если для них сохранён параметр оповещений.</p>
+<hr />
+<h2 id="live-smart-scan">Оперативная проверка SMART</h2>
+<p>У оповещений об ошибках контроллера есть контекстная команда
+<strong>Запустить оперативную проверку SMART</strong>.</p>
+<p>Проверка только читает данные. Она объединяет доступные сведения из
+следующих источников:</p>
+<ul>
+<li>Состояние работоспособности, рабочее состояние и рабочие сведения
+<code>MSFT_PhysicalDisk</code>.</li>
+<li>Счётчики ошибок <code>MSFT_StorageReliabilityCounter</code> и
+заявленная максимальная рабочая температура диска. Windows возвращает их
+только процессу с повышенными правами, поэтому панель мониторинга без
+повышенных прав их пропускает.</li>
+<li>Идентификация и состояние <code>Win32_DiskDrive</code>.</li>
+<li>Страница журнала NVMe SMART/Health <code>0x02</code>, считываемая
+напрямую, если доступна.</li>
+<li>Количество ошибок контроллера, представленное оповещением.</li>
+</ul>
+<p>Значения, сообщаемые Windows, и телеметрия SMART, считанная напрямую,
+показываются отдельно, каждое с указанием источника, чтобы было видно,
+когда они расходятся; измеренный диском ноль показывается как ноль.
+Значение, которое не сообщил ни один источник, показывается как
+<strong>Не сообщается</strong>, а не считается нормальным, а диск,
+который не удалось найти ни одному источнику, отмечается как
+недоступный. Состояние в Windows сопоставляется с диском по его
+локальному номеру диска и показывается как <strong>Не
+сообщается</strong>, если сопоставление неоднозначно. Каждый запрос к
+Windows прекращает ожидание результатов через 10 секунд.</p>
+<p>Критическое предупреждение NVMe раскладывается на отдельные флаги.
+Предупреждение, сообщающее только о температуре за пределами порога
+диска (слишком высокой или слишком низкой), оценивается как требующее
+внимания, потому что диск восстанавливается, когда его температура
+возвращается в допустимый диапазон; любой другой флаг оценивается как
+критический. Такие рабочие состояния Windows, как сбой носителя, ошибка
+ввода-вывода, аппаратная ошибка устройства и «непригоден для
+использования», оцениваются как критические.</p>
+<p>Возможные оценки результата: исправен, требует внимания, критично,
+доступ ограничен и недоступен.</p>
+<h3 id="usb-raid-and-virtual-disk-limitations">Ограничения USB, RAID и
+виртуальных дисков</h3>
+<p>Многие мосты USB, контроллеры RAID, виртуальные диски и некоторые
+драйверы хранилища не передают команды SMART. <strong>Ограничен</strong>
+означает, что телеметрию прочитать не удалось; это не доказывает, что
+диск или подключение исправны.</p>
+<p>При повторяющихся ошибках контроллера:</p>
+<ol type="1">
+<li>Создайте резервную копию важных данных.</li>
+<li>Попробуйте другой кабель и порт.</li>
+<li>Не используйте концентраторы без внешнего питания.</li>
+<li>Проверьте питание и охлаждение корпуса.</li>
+<li>По возможности сравните поведение при прямом подключении
+SATA/NVMe.</li>
+<li>Проверьте, повторяются ли события в системном журнале Windows.</li>
+</ol>
+<hr />
+<h2 id="top-application-write-requests">Приложения с наибольшим объёмом
+запросов записи</h2>
+<p>Таблица процессов показывает, какие программы запрашивают запись в
+файлы. Она не относит каждую физическую запись на диск к какому-либо
+процессу.</p>
+<p>Доступные периоды — от последней минуты до последнего года. Записи
+<code>svchost</code> включают имена размещённых служб, если Windows их
+сообщает.</p>
+<p>Для точного отнесения записи через ETW запускайте сборщик как
+установленную службу LocalSystem или выполняйте сбор для разработки с
+повышенными правами. Если ETW не удаётся запустить, сборщик записывает
+предупреждение в журнал и использует накопительные счётчики ввода-вывода
+процессов Win32, которые учитывают также ввод-вывод каналов и устройств
+и поэтому завышают активность, связанную с диском.</p>
+<p>Если работающий сеанс ETW останавливается сам, сборщик замечает это
+при следующем замере, записывает ошибку в журнал событий Windows
+«Приложение» (источник <strong>DiskActivityMonitor.Service</strong>),
+сохраняет уже учтённый ввод-вывод и запускает новый сеанс ETW.
+Ввод-вывод процессов с момента остановки сеанса до его замены не
+регистрируется; журнал и <code>dam status</code> указывают оба момента,
+поэтому промежуток можно определить. Если ETW не удаётся перезапустить
+или он снова останавливается в течение часа после перезапуска, сборщик
+переходит на счётчики Win32 до перезапуска службы и создаёт оповещение
+<strong>Учёт записи процессов переключён на счётчики Win32</strong>.
+<code>dam status</code> показывает текущий режим учёта и последний
+перерыв.</p>
+<h3 id="why-so-much-is-attributed-to-system">Почему так много записи
+относится к «System»</h3>
+<p><code>System</code> — это само ядро Windows (PID 4), а не приложение.
+Его запись выполняют компоненты ядра от имени всей системы:</p>
+<ul>
+<li><strong>диспетчер кэша</strong>, сбрасывающий страницы, изменённые
+другими приложениями;</li>
+<li>обновления <strong>метаданных и журнала NTFS</strong>
+(<code>$Mft</code>, <code>$LogFile</code>, <code>$Bitmap</code>,
+<code>$UsnJrnl</code>);</li>
+<li><strong>диспетчер памяти</strong>, записывающий
+<code>pagefile.sys</code>;</li>
+<li><strong>драйверы</strong> режима ядра и драйверы-фильтры.</li>
+</ul>
+<p>Поэтому по имени процесса нельзя понять, какая работа выполняется, —
+это можно понять по целевому файлу.</p>
+<h3 id="which-files-a-process-wrote">В какие файлы записывал
+процесс</h3>
+<p>Щёлкните небольшой значок сведений в строке списка <strong>Приложения
+с наибольшим объёмом запросов записи</strong>, чтобы открыть разбивку по
+файлам для этого процесса, или переместите на значок фокус клавиатуры и
+нажмите Enter. При наведении указателя на значок показывается только его
+подсказка. Для каждого файла показываются его доля в объёме,
+классификация (метаданные NTFS, файл подкачки, куст реестра, виртуальный
+диск, индекс поиска, Defender, журнал событий, теневая копия, временный
+файл, файл журнала, база данных, сетевой путь) и одна строка с
+объяснением, что вызывает такую запись. Для <code>System</code> также
+показывается приведённое выше объяснение о ядре.</p>
+<p>Те же данные доступны в CLI:</p>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>dam files System <span class="op">--</span>minutes <span class="dv">60</span> <span class="op">--</span>count <span class="dv">15</span></span></code></pre></div>
+<p>Пофайловый учёт требует сборщика ETW и настраивается в
+параметрах:</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Параметр</th>
+<th>По умолчанию</th>
+<th>Значение</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Регистрировать, в какие файлы записывает каждый процесс</td>
+<td>вкл.</td>
+<td>Главный переключатель пофайлового учёта.</td>
+</tr>
+<tr>
+<td>Файлов на процесс в минуту</td>
+<td>15</td>
+<td>Сколько самых активных файлов сохраняется для каждого процесса
+каждую минуту.</td>
+</tr>
+<tr>
+<td>Минимум на файл (KB/мин)</td>
+<td>64</td>
+<td>Файлы с меньшим объёмом за минуту объединяются в сводную строку
+остальных файлов.</td>
+</tr>
+<tr>
+<td>История файлов (дни)</td>
+<td>30</td>
+<td>Пофайловых строк гораздо больше, поэтому они устаревают раньше, чем
+сводка по процессам. Можно задать от 1 до 365 дней.</td>
+</tr>
+<tr>
+<td>Файлов отслеживается в памяти</td>
+<td>20000</td>
+<td>Верхний предел числа разных файлов, отслеживаемых между
+замерами.</td>
+</tr>
+<tr>
+<td>Строк на страницу</td>
+<td>100</td>
+<td>Сколько строк процесс/файл добавляется за раз в представлении всех
+дисков. Можно задать от 25 до 1000.</td>
+</tr>
+</tbody>
+</table>
+<p>Из-за минимального порога перечисленные файлы обычно охватывают
+большую часть — но не всю — логической записи процесса; точная доля
+указывается в окне.</p>
+<h3 id="file-activity-across-disks">Файловая активность на всех
+дисках</h3>
+<p>Нажмите <strong>Все файлы</strong> рядом с заголовком
+<strong>Приложения с наибольшим объёмом запросов записи</strong>, чтобы
+открыть то же представление анализа файлов для всех отслеживаемых
+дисков. При каждом открытии представления выбраны все диски. С помощью
+флажков дисков оставьте любой один диск или любое их сочетание, а
+кнопкой <strong>Выбрать все</strong> восстановите полное представление.
+Пути к файлам записываются с буквой диска, поэтому каждая буква
+отображается под диском, которому она принадлежит сейчас; диск, который
+больше не подключён, отображается, только если ни один подключённый диск
+не использует его буквы.</p>
+<p>Строки файлов, кольцевая диаграмма долей процессов, временная шкала
+записи, сводка по типам файлов, итоги и текст о покрытии — всё
+обновляется по одному и тому же выбору дисков. Сводные строки включают
+имя процесса и том диска, чтобы источник записи и место назначения
+оставались видны. Принадлежность к диску определяется по нормализованным
+путям с буквами дисков; сетевые пути, неподключённые пути и сводные
+записи, которые нельзя отнести к физическому диску, в это представление
+не входят.</p>
+<p>Сначала представление запрашивает и отображает только настроенное
+значение <strong>Строк на страницу</strong>. Нажмите <strong>Показать
+больше</strong>, чтобы добавить следующую страницу рейтинга, не
+перестраивая уже отображённые строки. Нижний колонтитул сообщает,
+сколько строк загружено и есть ли ещё. Изменение фильтра дисков или
+периода возвращает список к первой странице. Итоги по процессам и
+временная шкала остаются сводными за весь выбранный период; сводка по
+типам файлов описывает уже загруженные строки.</p>
+<h3 id="analytics-in-the-per-file-breakdown">Аналитика в разбивке по
+файлам</h3>
+<p>Кнопка <strong>Аналитика</strong> в заголовке разбивки показывает или
+скрывает полосу графиков над списком файлов:</p>
+<ul>
+<li><strong>Доля записи по процессам</strong> — кольцевая диаграмма со
+всеми процессами, записывавшими в выбранном периоде; открытый вами
+процесс выдвинут и выделен. В центре показан общий объём, так что сразу
+видно, основной ли это источник записи или второстепенный.</li>
+<li><strong>Объём записи по времени</strong> — собственная запись
+процесса, разбитая по интервалам периода (не более 48 интервалов).
+Одиночный высокий столбец — это всплеск; ровный ряд — постоянная фоновая
+запись. Самый загруженный интервал выделен.</li>
+<li><strong>Объём записи по типам файлов</strong> — отслеживаемые файлы,
+сгруппированные по расширению. Это отвечает на вопрос «это журналы, базы
+данных или временные файлы?» без просмотра каждого пути.</li>
+</ul>
+<h3 id="row-actions">Действия со строками</h3>
+<p>У каждой строки файла справа есть четыре действия, а та же команда
+копирования есть в контекстном меню:</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Значок</th>
+<th>Действие</th>
+<th>Примечания</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Копирование</td>
+<td>Копировать полный путь</td>
+<td>Копирует точный путь в буфер обмена. Также доступно как
+<strong>Копировать полный путь</strong> в контекстном меню.</td>
+</tr>
+<tr>
+<td>Глаз</td>
+<td>Отслеживание в реальном времени</td>
+<td>Выводит новые строки по мере их записи. Недоступно для двоичных
+расширений.</td>
+</tr>
+<tr>
+<td>Папка</td>
+<td>Открыть содержащую папку</td>
+<td>Открывает проводник с выделенным файлом. Недоступно для путей,
+которые проводник не может открыть.</td>
+</tr>
+<tr>
+<td>Замок</td>
+<td>Найти открытые дескрипторы</td>
+<td>Перечисляет процессы, которые сейчас держат этот файл открытым.</td>
+</tr>
+<tr>
+<td>Корзина</td>
+<td>Удалить</td>
+<td>Запрашивает подтверждение, а затем точно сообщает, почему удаление
+не удалось.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Отслеживание в реальном времени</strong> открывает файл с
+общим доступом на чтение, запись и удаление, поэтому никогда не
+блокирует процесс, который в него пишет. Сначала представление
+заполняется последними строками, затем файл опрашивается раз в секунду.
+<em>Следовать</em> держит последнюю строку в поле зрения, а
+<em>Пауза</em> замораживает отображение, не останавливая запись. Если
+файл усечён или заменён при ротации, просмотр начинается заново с
+соответствующим сообщением. Файлы, расширение которых есть в списке
+двоичных, не открываются как текст; вместо этого средство просмотра
+объясняет причину.</p>
+<p>Безопасность отслеживания основана на ограничении объёма работы, а не
+общего размера файла. Средство чтения сразу переходит в конец файла и
+декодирует только настроенное окно в конце, поэтому для
+многогигабайтного журнала не нужно читать весь файл. Контрольные тесты
+на разреженных файлах размером от 1 MiB до 8 GiB показали практически
+постоянное время чтения при окне 512 KiB (около 1–5 мс после прогрева,
+примерно 3 MiB временно выделяемой управляемой памяти). Окно 4 MiB
+выделяло около 24 MiB на чтение, поэтому консервативным значением по
+умолчанию остаётся 512 KiB. Для отображения действует отдельный предел в
+1 MiB декодированного текста для минифицированных файлов с очень
+длинными строками.</p>
+<p><strong>Удаление</strong> никогда не использует корзину. Если оно не
+удалось, причина классифицируется, а не показывается как необработанная
+ошибка:</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Результат</th>
+<th>Значение</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Только чтение</td>
+<td>У файла установлен атрибут «Только чтение». Снимите его и повторите
+попытку.</td>
+</tr>
+<tr>
+<td>Доступ запрещён</td>
+<td>Проблема с разрешениями, владельцем или повышением прав.</td>
+</tr>
+<tr>
+<td>Используется другим процессом</td>
+<td>Другой процесс держит конфликтующий дескриптор.</td>
+</tr>
+</tbody>
+</table>
+<p>В последних двух случаях кнопка <strong>Найти, что его
+блокирует</strong> запускает Sysinternals Handle и называет удерживающие
+процессы с их PID. Без прав администратора дескрипторы других учётных
+записей не видны, и приложение сообщает об этом, а не выдаёт вводящее в
+заблуждение «ничего не найдено».</p>
+<h3 id="sysinternals-handle">Sysinternals Handle</h3>
+<p>Кнопка <strong>Трассировка дескрипторов</strong> в нижней части
+разбивки перечисляет все файлы, разделы реестра и объекты, которые
+процесс сейчас держит открытыми. И эта функция, и поиск блокировок файла
+требуют <code>handle.exe</code>; приложение ищет его в следующем
+порядке:</p>
+<ol type="1">
+<li>Рядом с базой данных мониторинга в
+<code>%ProgramData%\DiskActivityMonitor</code>.</li>
+<li>В любом каталоге из <code>PATH</code>.</li>
+</ol>
+<p>Если утилиты нет, приложение объясняет, что это такое, и предлагает
+её скачать. Скачивание выполняется только с официального HTTPS-адреса
+Sysinternals
+(<code>https://download.sysinternals.com/files/Handle.zip</code>);
+перенаправления на любой другой узел отклоняются, извлекаются только
+исполняемые файлы Handle и лицензионное соглашение, а результат
+сохраняется рядом с базой данных. Ничего не устанавливается в систему, и
+повышенные права не требуются.</p>
+<p>Handle перечисляет дескрипторы других пользователей, только когда сам
+Disk Activity Monitor запущен с повышенными правами. Каждая трассировка
+указывает, выполнялась ли она с повышенными правами, чтобы пустой
+результат не был неверно истолкован.</p>
+<h3 id="live-tail-settings">Параметры отслеживания файла</h3>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Параметр</th>
+<th>По умолчанию</th>
+<th>Значение</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Расширения двоичных файлов</td>
+<td>Набор Yagu по умолчанию для двоичных, мультимедийных файлов, архивов
+и баз данных</td>
+<td>Расширения, которые значок глаза никогда не открывает как текст.
+Разделяются точкой с запятой.</td>
+</tr>
+<tr>
+<td>Строк при открытии</td>
+<td>200</td>
+<td>Сколько последних строк показывается при открытии отслеживания.</td>
+</tr>
+<tr>
+<td>Максимум строк в буфере</td>
+<td>5000</td>
+<td>Предел числа хранимых строк, чтобы активный журнал не мог расти
+бесконечно.</td>
+</tr>
+<tr>
+<td>Максимум декодируемых данных за опрос (KiB)</td>
+<td>512</td>
+<td>Ограничивает каждое чтение независимо от общего размера файла или
+объёма всплеска дописывания.</td>
+</tr>
+<tr>
+<td>Максимум отображаемого текста (KiB)</td>
+<td>1024</td>
+<td>Ограничивает объём хранимого декодированного текста даже при очень
+длинных строках.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Восстановить расширения по умолчанию</strong> возвращает
+поставляемый список. Если полностью очистить поле, сохранится предыдущий
+список, а не будет разрешено отслеживание любых файлов.</p>
+<h3 id="database-size-and-compaction">Размер базы данных и сжатие</h3>
+<p>Disk Activity Monitor следит за собственной базой данных и
+предупреждает, когда она превышает порог.</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Параметр</th>
+<th>По умолчанию</th>
+<th>Значение</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Предупреждать при превышении (GB)</td>
+<td>1</td>
+<td>Общий размер базы данных, её журнала упреждающей записи и индекса.
+Задайте 0, чтобы отключить.</td>
+</tr>
+<tr>
+<td>Повторять предупреждение через (часы)</td>
+<td>12</td>
+<td>Минимальный интервал между повторными предупреждениями.</td>
+</tr>
+</tbody>
+</table>
+<p>Предупреждение предлагает кнопку <strong>Сжать сейчас</strong>,
+которая записывает контрольную точку журнала упреждающей записи и
+выполняет SQLite <code>VACUUM</code>. Удаление устаревшей истории лишь
+помечает страницы как доступные для повторного использования, поэтому
+база данных, из которой удалено много данных, остаётся большой на диске,
+пока её не перестроят; сжатие возвращает это место. История не теряется,
+но перестроение ненадолго блокирует сборщик и для большого файла может
+занять несколько минут.</p>
+<p>Если в момент превышения порога панель мониторинга свёрнута,
+находится в области уведомлений или не в фокусе, предупреждение приходит
+также как уведомление Windows с кнопкой <strong>Сжать сейчас</strong>.
+Сжатие всегда выполняется на панели мониторинга, а не в кратковременном
+процессе уведомления. Сжать базу данных можно и в любое время в разделе
+<strong>Параметры -&gt; Размер базы данных -&gt; Сжать базу данных
+сейчас</strong>.</p>
+<hr />
+<h2 id="auto-suspend-rules">Правила автоприостановки</h2>
+<p>Автоприостановка замораживает все потоки подходящих процессов, когда
+их запросы логической записи за скользящий час превышают порог.</p>
+<h3 id="create-a-rule">Создание правила</h3>
+<ol type="1">
+<li>Откройте параметры.</li>
+<li>Выберите процесс, уже замеченный сборщиком, чтобы создать правило по
+имени, или укажите исполняемый файл, чтобы привязать правило к этому
+точному пути.</li>
+<li>Задайте порог в GB в час.</li>
+<li>Выберите поведение:
+<ul>
+<li><strong>Подтверждение:</strong> перед приостановкой запрашивать
+подтверждение во всплывающем уведомлении.</li>
+</ul></li>
+</ol>
+<ul>
+<li><strong>Авто:</strong> правило с точным путём приостанавливает
+процесс сразу и уведомляет после этого. Правила по имени работают только
+с подтверждением.</li>
+</ul>
+<ol start="5" type="1">
+<li>Нажмите <strong>Сохранить правила</strong>.</li>
+</ol>
+<h3 id="suspend-from-an-alert">Приостановка из оповещения</h3>
+<p>Оповещение об одном процессе с интенсивной записью предлагает кнопку
+<strong>Приостановить <code>&lt;process&gt;</code></strong> и список
+<strong>Приостановить на</strong>: 5 минут, 15 минут, 30 минут, 1 час
+или «До возобновления». Предварительно выбранное значение берётся из
+параметра <strong>Приостанавливать на (минуты)</strong> и по умолчанию
+равно 30 минутам; задайте <code>0</code>, чтобы приостановка длилась до
+возобновления вручную. Всплывающее уведомление с подтверждением,
+создаваемое правилом автоприостановки, предлагает тот же список.</p>
+<p>По истечении выбранного интервала приложение автоматически
+возобновляет процесс и показывает уведомление. Приостановки с вариантом
+«До возобновления» никогда не снимаются автоматически. Если экземпляр не
+удаётся возобновить (например, доступ запрещён), он остаётся в списке,
+уведомление сообщает об этом, и приложение повторяет попытку каждые 5
+минут; возобновлённые или завершившиеся экземпляры исчезают из
+списка.</p>
+<p>Приостановка уже приостановленного процесса, например из более
+старого уведомления, не приостанавливает его повторно: Windows считает
+вложенные приостановки, и одно возобновление оставило бы процесс
+замороженным. Новые экземпляры той же программы добавляются к
+существующей записи, а запись сохраняет более позднее из текущего и
+нового времени возобновления (вариант «До возобновления» считается самым
+поздним). Правило автоприостановки никогда не меняет уже существующую
+запись. Процесс, приостановленный другим средством, остаётся как есть и
+не попадает в список, поэтому приложение никогда не возобновляет
+приостановку, которую не делало само.</p>
+<h3 id="resume-a-process">Возобновление процесса</h3>
+<p>Карточка <strong>Приостановленные процессы</strong> на панели
+мониторинга перечисляет все процессы, приостановленные этим приложением,
+— как правилом автоприостановки, так и вами. В каждой строке указаны
+источник, время приостановки и то, возобновится ли процесс по расписанию
+или ждёт вас, а также есть кнопка <strong>Возобновить</strong>;
+<strong>Возобновить все</strong> возобновляет их все сразу. Тот же
+список отображается в разделе «Сейчас приостановлены» в параметрах, а во
+всплывающих уведомлениях о приостановке есть действие
+<strong>Возобновить</strong>.</p>
+<h3 id="safety-notes">Замечания о безопасности</h3>
+<ul>
+<li>Правила, созданные из списка замеченных процессов, сопоставляются по
+имени исполняемого образа и могут затрагивать несколько процессов с этим
+именем. Правила, созданные выбором файла, сопоставляются только с
+выбранным путём к исполняемому файлу.</li>
+<li>При возобновлении проверяются записанные идентификатор процесса,
+время создания и путь к исполняемому файлу, чтобы случайно не
+возобновить процесс с повторно использованным идентификатором или
+одноимённый исполняемый файл. Записанный процесс исчезает из списка,
+только когда он возобновлён или достоверно завершился; процесс, который
+не удаётся проверить или возобновить, остаётся в списке.</li>
+<li>Если в старой или повреждённой записи о приостановке нет точных
+идентификаторов, возобновление безопасно отказывает и сохраняет запись,
+а не выбирает процесс по имени.</li>
+<li>Если приложение приостановило процесс, но не может сохранить это в
+базе данных, оно снова возобновляет процесс и сообщает об этом в
+уведомлении. Правило автоприостановки, попытка которого завершилась
+такой ошибкой или была отклонена (например, отказано в доступе),
+выжидает 5 минут перед повторной попыткой для этого процесса. Если не
+удаётся и возобновить его, уведомление указывает идентификатор процесса;
+возобновите его в мониторе ресурсов (щелчок правой кнопкой &gt;
+«Возобновить процесс») или перезапустите.</li>
+<li>Приостановка системных процессов, процессов безопасности, хранилища
+или оболочки может нарушить стабильность Windows или прервать операции с
+данными.</li>
+<li>Приложение в области уведомлений может управлять обычными процессами
+текущего пользователя. Для процессов с повышенными правами или процессов
+других пользователей может потребоваться экземпляр приложения,
+запущенный с повышенными правами.</li>
+<li>Пока правило не проверено, предпочитайте режим подтверждения.</li>
+</ul>
+<hr />
+<h2 id="language">Язык</h2>
+<p>Disk Activity Monitor доступен на английском, китайском (упрощённое
+письмо), хинди, испанском, арабском, французском, бенгальском,
+португальском, русском и индонезийском языках — десяти самых
+распространённых языках по общему числу носителей. Переведены панель
+мониторинга, меню значка в области уведомлений, уведомления, оповещения,
+командная строка <code>dam</code>, установщик и это руководство.
+Переводы выполнены с помощью машинного перевода; о неудачных
+формулировках сообщайте в GitHub Issues.</p>
+<ul>
+<li><strong>По умолчанию:</strong> приложение использует язык интерфейса
+Windows. Если в Windows используется язык, которого нет в списке,
+приложение использует английский. Региональные варианты сопоставляются
+со своим языком, поэтому французский (Канада) использует французский, а
+португальский (Португалия) — португальский.</li>
+<li><strong>Выбор языка:</strong> откройте <strong>Параметры -&gt;
+Язык</strong> и выберите язык. Изменение сразу применяется к открытой
+панели мониторинга, меню значка и последующим уведомлениям и сохраняется
+для вашей учётной записи Windows. Выберите <strong>Язык интерфейса
+Windows</strong>, чтобы снова следовать языку Windows.</li>
+<li><strong>Справа налево:</strong> на арабском языке макет панели
+мониторинга отражается зеркально. На графиках ось времени остаётся
+направленной слева направо, и пути к файлам тоже остаются слева
+направо.</li>
+<li><strong>Оповещения:</strong> служба сборщика записывает текст
+каждого оповещения в момент его создания. Оповещения, созданные после
+смены языка, используют новый язык; уже записанные оповещения сохраняют
+язык, на котором были записаны. Если пользователей Windows несколько,
+служба использует язык того пользователя, чья панель мониторинга
+последней запускалась или меняла язык.</li>
+<li><strong>Командная строка:</strong> <code>dam</code> использует
+сохранённый вами выбор или язык Windows, если вы его не выбирали. Чтобы
+переопределить язык для одного сеанса оболочки, задайте переменной среды
+<code>DAM_LANGUAGE</code> код языка (<code>en</code>,
+<code>zh-Hans</code>, <code>hi</code>, <code>es</code>, <code>ar</code>,
+<code>fr</code>, <code>bn</code>, <code>pt</code>, <code>ru</code>,
+<code>id</code>), например <code>$env:DAM_LANGUAGE = 'en'</code>. Имена
+команд, параметры и вывод JSON никогда не переводятся.</li>
+<li><strong>Установщик:</strong> программа установки автоматически
+выбирает язык интерфейса Windows и спрашивает, только если не может его
+сопоставить.</li>
+<li><strong>Числа и даты</strong> на всех языках следуют региональным
+параметрам Windows.</li>
+</ul>
+<hr />
+<h2 id="settings-reference">Справочник по параметрам</h2>
+<p>Общие для компьютера параметры сборщика хранятся в
+<code>%ProgramData%\DiskActivityMonitor\config.json</code>. Служба
+отслеживает этот файл и перезагружает допустимые изменения. Некорректные
+файлы и файлы больше 1 MiB игнорируются, сохраняются последние заведомо
+правильные параметры.</p>
+<table>
+<colgroup>
+<col style="width: 30%" />
+<col style="width: 40%" />
+<col style="width: 30%" />
+</colgroup>
+<thead>
+<tr>
+<th>Параметр</th>
+<th style="text-align: right;">По умолчанию</th>
+<th>Значение</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>sampleIntervalSeconds</code></td>
+<td style="text-align: right;"><code>5</code></td>
+<td>Интервал замера физических дисков.</td>
+</tr>
+<tr>
+<td><code>dashboardRefreshSeconds</code></td>
+<td style="text-align: right;"><code>15</code></td>
+<td>Интервал обновления панели мониторинга.</td>
+</tr>
+<tr>
+<td><code>retentionDays</code></td>
+<td style="text-align: right;"><code>365</code></td>
+<td>Возраст, после которого удаляются поминутные замеры и история
+оповещений.</td>
+</tr>
+<tr>
+<td><code>processMinMbPerMinute</code></td>
+<td style="text-align: right;"><code>0.5</code></td>
+<td>Порог шума для процессов, в десятичных MB в минуту.</td>
+</tr>
+<tr>
+<td><code>ssdWarnGbPerHour</code></td>
+<td style="text-align: right;"><code>10</code></td>
+<td>Порог предупреждения SSD за один час, в десятичных GB.</td>
+</tr>
+<tr>
+<td><code>ssdWarnGbPerDay</code></td>
+<td style="text-align: right;"><code>100</code></td>
+<td>Порог предупреждения SSD за 24 часа, в десятичных GB.</td>
+</tr>
+<tr>
+<td><code>ssdCriticalGbPerDay</code></td>
+<td style="text-align: right;"><code>250</code></td>
+<td>Критический порог SSD за 24 часа, в десятичных GB.</td>
+</tr>
+<tr>
+<td><code>processWarnGbPerHour</code></td>
+<td style="text-align: right;"><code>5</code></td>
+<td>Порог логической записи одного процесса, в десятичных GB.</td>
+</tr>
+<tr>
+<td><code>allProcessesWarnGbPerHour</code></td>
+<td style="text-align: right;"><code>20</code></td>
+<td>Порог суммарной логической записи, в десятичных GB.</td>
+</tr>
+<tr>
+<td><code>alertCooldownMinutes</code></td>
+<td style="text-align: right;"><code>5</code></td>
+<td>Минимальный интервал повтора для одного правила и объекта.</td>
+</tr>
+<tr>
+<td><code>enableControllerErrorAlerts</code></td>
+<td style="text-align: right;"><code>true</code></td>
+<td>Отслеживать в системном журнале событие 11 поставщика
+<code>disk</code>.</td>
+</tr>
+<tr>
+<td><code>controllerErrorWindowDays</code></td>
+<td style="text-align: right;"><code>14</code></td>
+<td>Окно накопления событий 11.</td>
+</tr>
+<tr>
+<td><code>controllerErrorWarnCount</code></td>
+<td style="text-align: right;"><code>3</code></td>
+<td>Количество ошибок контроллера для предупреждения.</td>
+</tr>
+<tr>
+<td><code>controllerErrorCriticalCount</code></td>
+<td style="text-align: right;"><code>10</code></td>
+<td>Количество ошибок контроллера для критического оповещения.</td>
+</tr>
+<tr>
+<td><code>defaultSsdTbw</code></td>
+<td style="text-align: right;"><code>150</code></td>
+<td>Нижняя граница оценки, используемой, когда TBW неизвестен.</td>
+</tr>
+<tr>
+<td><code>defaultSsdTbwUpper</code></td>
+<td style="text-align: right;"><code>600</code></td>
+<td>Верхняя граница оценки, используемой, когда TBW неизвестен.</td>
+</tr>
+<tr>
+<td><code>diskTbwRatings</code></td>
+<td style="text-align: right;">пусто</td>
+<td>Нижние или точные значения TBW для каждого диска.</td>
+</tr>
+<tr>
+<td><code>diskTbwRatingsUpper</code></td>
+<td style="text-align: right;">пусто</td>
+<td>Верхние значения TBW для каждого диска.</td>
+</tr>
+<tr>
+<td><code>defaultEnduranceAlert</code></td>
+<td style="text-align: right;">1 год / 20% / 80%</td>
+<td>Общий профиль: прогнозируемое время до предела ресурса, оставшийся
+ресурс по данным SMART и общий объём записи как доля заявленного TBW
+(<code>enableTbwConsumed</code>, <code>tbwConsumedPercent</code>).</td>
+</tr>
+<tr>
+<td><code>diskEnduranceAlertOverrides</code></td>
+<td style="text-align: right;">пусто</td>
+<td>Полные профили для отдельных дисков, заменяющие общие условия
+оповещений о ресурсе.</td>
+</tr>
+<tr>
+<td><code>diskIdentities</code></td>
+<td style="text-align: right;">пусто</td>
+<td>Записывается при сохранении параметра отдельного диска или диска для
+подсказки значка: какому физическому диску принадлежит каждый
+идентификатор диска, чтобы новая база данных мониторинга присвоила этому
+диску тот же идентификатор. Поля, отсутствующие при более позднем
+сохранении, берутся из предыдущей записи.</td>
+</tr>
+<tr>
+<td><code>highCoveragePercent</code></td>
+<td style="text-align: right;"><code>90</code></td>
+<td>Минимальное покрытие мониторингом, необходимое для календарной
+интенсивности и прогнозов ресурса.</td>
+</tr>
+<tr>
+<td><code>enduranceCoverageWindowDays</code></td>
+<td style="text-align: right;"><code>7</code></td>
+<td>Скользящее окно истории для проверки прогнозов ресурса (1–365
+дней).</td>
+</tr>
+<tr>
+<td><code>trackFileTargets</code></td>
+<td style="text-align: right;"><code>true</code></td>
+<td>Главный переключатель пофайлового учёта.</td>
+</tr>
+<tr>
+<td><code>fileTargetsPerProcessPerMinute</code></td>
+<td style="text-align: right;"><code>15</code></td>
+<td>Сколько самых активных файлов сохраняется на процесс в минуту.</td>
+</tr>
+<tr>
+<td><code>fileTargetMinKbPerMinute</code></td>
+<td style="text-align: right;"><code>64</code></td>
+<td>Минимальный объём на файл за минуту в десятичных KB, при котором
+минута сохраняется.</td>
+</tr>
+<tr>
+<td><code>fileTargetRetentionDays</code></td>
+<td style="text-align: right;"><code>30</code></td>
+<td>Возраст, после которого удаляются пофайловые строки (1–365).</td>
+</tr>
+<tr>
+<td><code>fileTargetTrackingLimit</code></td>
+<td style="text-align: right;"><code>20000</code></td>
+<td>Число разных файлов, отслеживаемых в памяти между замерами.</td>
+</tr>
+<tr>
+<td><code>fileTargetPageSize</code></td>
+<td style="text-align: right;"><code>100</code></td>
+<td>Строк, добавляемых за страницу в файловой активности по всем дискам
+(25–1000).</td>
+</tr>
+<tr>
+<td><code>databaseSizeWarnGb</code></td>
+<td style="text-align: right;"><code>1</code></td>
+<td>Предупреждать, когда база данных, WAL и индекс вместе превышают это
+число десятичных GB. <code>0</code> отключает.</td>
+</tr>
+<tr>
+<td><code>databaseSizeAlertCooldownHours</code></td>
+<td style="text-align: right;"><code>12</code></td>
+<td>Минимальный интервал между повторными предупреждениями о размере
+базы данных.</td>
+</tr>
+<tr>
+<td><code>alertLanguage</code></td>
+<td style="text-align: right;">Windows</td>
+<td>Код языка, на котором сборщик записывает текст новых оповещений.
+Панель мониторинга задаёт язык, выбранный её пользователем; пустое
+значение означает язык интерфейса Windows учётной записи службы.</td>
+</tr>
+<tr>
+<td><code>binaryExtensions</code></td>
+<td style="text-align: right;">см. ниже</td>
+<td>Расширения, которые отслеживание файла никогда не открывает как
+текст.</td>
+</tr>
+<tr>
+<td><code>tailInitialLines</code></td>
+<td style="text-align: right;"><code>200</code></td>
+<td>Сколько последних строк показывается при открытии отслеживания.</td>
+</tr>
+<tr>
+<td><code>tailMaxLines</code></td>
+<td style="text-align: right;"><code>5000</code></td>
+<td>Максимальное число строк, хранимых при отслеживании.</td>
+</tr>
+<tr>
+<td><code>tailMaxReadKb</code></td>
+<td style="text-align: right;"><code>512</code></td>
+<td>Максимум KiB, декодируемых за одно начальное или последующее
+чтение.</td>
+</tr>
+<tr>
+<td><code>tailMaxBufferKb</code></td>
+<td style="text-align: right;"><code>1024</code></td>
+<td>Примерный максимум KiB декодированного текста UTF-16, хранимого в
+средстве просмотра.</td>
+</tr>
+<tr>
+<td><code>liveGraphRetentionMinutes</code></td>
+<td style="text-align: right;"><code>15</code></td>
+<td>Сколько минут подробных замеров физических дисков хранится для
+графика в реальном времени (1–120).</td>
+</tr>
+</tbody>
+</table>
+<p><code>binaryExtensions</code> — список через точку с запятой,
+изначально заполненный наборами Yagu по умолчанию для двоичных,
+пропускаемых и архивных расширений, поэтому исполняемые файлы,
+мультимедиа, шрифты, документы, базы данных, дампы и архивы исключены из
+отслеживания. Изменить его можно в разделе <strong>Параметры -&gt;
+Отслеживание файла в реальном времени</strong>, где кнопка
+<strong>Восстановить расширения по умолчанию</strong> возвращает
+поставляемый список.</p>
+<p>Предпочитайте панель мониторинга или CLI ручному редактированию. При
+ручном редактировании JSON соблюдайте синтаксис JSON и сохраняйте
+числовые и логические типы.</p>
+<p>Параметры сеанса и использования сети хранятся отдельно для каждого
+пользователя Windows в
+<code>%LOCALAPPDATA%\DiskActivityMonitor\user-settings.json</code>.</p>
+<table>
+<colgroup>
+<col style="width: 30%" />
+<col style="width: 40%" />
+<col style="width: 30%" />
+</colgroup>
+<thead>
+<tr>
+<th>Параметр</th>
+<th style="text-align: right;">По умолчанию</th>
+<th>Значение</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>enableNotifications</code></td>
+<td style="text-align: right;"><code>true</code></td>
+<td>Показывать этому пользователю уведомления об оповещениях на рабочем
+столе.</td>
+</tr>
+<tr>
+<td><code>enableTbwWebLookup</code></td>
+<td style="text-align: right;"><code>true</code></td>
+<td>Включить поиск заявленного TBW в интернете для этого
+пользователя.</td>
+</tr>
+<tr>
+<td><code>suppressTbwOnlineSetupPrompt</code></td>
+<td style="text-align: right;"><code>false</code></td>
+<td>Не показывать этому пользователю запрос пошаговой настройки поиска
+при запуске.</td>
+</tr>
+<tr>
+<td><code>webSearchProvider</code></td>
+<td style="text-align: right;"><code>serper</code></td>
+<td>Поисковая служба этого пользователя: <code>serper</code> или
+<code>google</code>.</td>
+</tr>
+<tr>
+<td><code>tbwLookupMethod</code></td>
+<td style="text-align: right;"><code>FoundryLocal</code></td>
+<td>Проверка <code>FoundryLocal</code> или упрощённый разбор
+<code>SerperOnly</code>.</td>
+</tr>
+<tr>
+<td><code>tbwLookupModel</code></td>
+<td style="text-align: right;">автоматически</td>
+<td>Необязательная модель Foundry Local для этого пользователя.</td>
+</tr>
+<tr>
+<td><code>autoSuspendRules</code></td>
+<td style="text-align: right;">пусто</td>
+<td>Правила, которым разрешено приостанавливать процессы в сеансе этого
+пользователя.</td>
+</tr>
+<tr>
+<td><code>chartColors</code></td>
+<td style="text-align: right;">пусто</td>
+<td>Цвета для отдельных графиков, дисков и показателей в формате
+<code>#RRGGBB</code>.</td>
+</tr>
+<tr>
+<td><code>collapsedPanels</code></td>
+<td style="text-align: right;">пусто</td>
+<td>Идентификаторы панелей мониторинга и параметров, свёрнутых этим
+пользователем.</td>
+</tr>
+<tr>
+<td><code>trayDiskId</code></td>
+<td style="text-align: right;">автоматически</td>
+<td>Диск, запись на который за сегодня показывает подсказка значка;
+пустое значение — SSD, на котором установлена Windows.</td>
+</tr>
+<tr>
+<td><code>trayDiskIdentity</code></td>
+<td style="text-align: right;">пусто</td>
+<td>Серийный номер, уникальный идентификатор, размер и модель этого
+диска на момент выбора; выбор игнорируется, если диск, записанный сейчас
+под <code>trayDiskId</code>, им противоречит.</td>
+</tr>
+<tr>
+<td><code>language</code></td>
+<td style="text-align: right;">Windows</td>
+<td>Код языка панели мониторинга и CLI этого пользователя
+(<code>en</code>, <code>zh-Hans</code>, <code>hi</code>,
+<code>es</code>, <code>ar</code>, <code>fr</code>, <code>bn</code>,
+<code>pt</code>, <code>ru</code>, <code>id</code>); пустое значение —
+язык интерфейса Windows.</td>
+</tr>
+</tbody>
+</table>
+<p>При первом запуске после обновления с версии, где параметры были
+общими для компьютера, параметры уведомлений и поиска в интернете
+копируются в файл текущего пользователя. Устаревшие правила
+автоприостановки не импортируются; создайте их заново осознанно на
+панели мониторинга каждого пользователя.</p>
+<hr />
+<h2 id="command-line-guide">Руководство по командной строке</h2>
+<p>Во время разработки используйте вспомогательный скрипт
+репозитория:</p>
+<div class="sourceCode" id="cb6"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> <span class="op">&lt;</span>command<span class="op">&gt;</span> <span class="op">[</span>options<span class="op">]</span></span></code></pre></div>
+<p>Установленные или опубликованные сборки могут вызывать
+<code>dam.exe</code> напрямую.</p>
+<h3 id="status-and-inventory">Состояние и список дисков</h3>
+<div class="sourceCode" id="cb7"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> status</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> disks</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> summary <span class="op">--</span>all</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> summary <span class="op">--</span>disk <span class="dv">0</span></span></code></pre></div>
+<p><code>--disk</code> принимает значение из столбца <strong>ID</strong>
+вывода <code>dam disks</code>. Этот ID закреплён за физическим диском,
+поэтому после добавления, удаления или перенумерации дисков он может
+отличаться от текущего номера диска в Windows. Диски, которые больше не
+подключены, отмечаются как <strong>не подключён</strong>.</p>
+<p><code>dam status</code> также показывает строку <strong>Учёт
+процессов</strong>: относит ли сборщик ввод-вывод к процессам через ETW
+или через резервные счётчики Win32 и с какого момента. Если сеанс ETW
+остановился сам, строка <strong>Последний перерыв</strong> сообщает
+причину и то, был ли ETW перезапущен или сборщик перешёл на резервные
+счётчики.</p>
+<h3 id="process-activity">Активность процессов</h3>
+<div class="sourceCode" id="cb8"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> top <span class="op">--</span>minutes <span class="dv">60</span> <span class="op">--</span>count <span class="dv">15</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> <span class="cf">process</span> Code</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> trends <span class="op">--</span>range hour <span class="op">--</span>count <span class="dv">24</span> <span class="op">--</span>disk <span class="dv">0</span></span></code></pre></div>
+<p>Имена процессов с пробелами заключайте в кавычки.</p>
+<h3 id="endurance">Ресурс</h3>
+<div class="sourceCode" id="cb9"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> endurance <span class="op">--</span>all</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> endurance <span class="op">--</span>disk <span class="dv">0</span></span></code></pre></div>
+<h3 id="alerts">Оповещения</h3>
+<div class="sourceCode" id="cb10"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Outstanding/non-dismissed alerts</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> alerts</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Include acknowledged/dismissed alerts</span></span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> alerts <span class="op">--</span>all <span class="op">--</span>count <span class="dv">100</span> <span class="op">--</span>full</span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a><span class="co"># Acknowledge/dismiss selected records</span></span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> ack <span class="dv">120</span> <span class="dv">121</span></span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a><span class="co"># Acknowledge all records</span></span>
+<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> ack <span class="op">--</span>all</span></code></pre></div>
+<p>В CLI сохраняется исторический термин <strong>подтверждение</strong>
+(acknowledge) для состояния базы данных, которое на панели мониторинга
+соответствует скрытию.</p>
+<h3 id="snooze">Отсрочка</h3>
+<div class="sourceCode" id="cb11"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> snooze list</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> snooze <span class="cf">process</span> Code 1h</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> snooze all 30m</span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> snooze <span class="fu">clear</span> Code</span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> snooze <span class="fu">clear</span> <span class="op">--</span>global</span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> snooze <span class="fu">clear</span> <span class="op">--</span>all</span></code></pre></div>
+<p>Примеры длительности: <code>30m</code>, <code>1h</code>,
+<code>1d</code>, <code>1w</code>.</p>
+<h3 id="configuration">Конфигурация</h3>
+<div class="sourceCode" id="cb12"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> config get</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> config get ssdWarnGbPerHour</span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> config <span class="fu">set</span> ssdWarnGbPerHour <span class="dv">20</span></span></code></pre></div>
+<p>Параметры уведомлений, поиска в интернете и автоприостановки меняйте
+на панели мониторинга; это не общие для компьютера параметры CLI.</p>
+<h3 id="live-terminal-dashboard">Панель мониторинга в терминале</h3>
+<div class="sourceCode" id="cb13"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> watch <span class="op">--</span>interval <span class="dv">5</span></span></code></pre></div>
+<p>Чтобы прекратить наблюдение, нажмите <code>Ctrl+C</code>.</p>
+<hr />
+<h2 id="files-privacy-and-backup">Файлы, конфиденциальность и резервное
+копирование</h2>
+<h3 id="machine-wide-files">Общие файлы компьютера</h3>
+<p><code>%ProgramData%\DiskActivityMonitor\</code></p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Файл</th>
+<th>Назначение</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>diskactivity.db</code></td>
+<td>База данных SQLite с дисками, поминутными сводками, оповещениями,
+отсрочками и состоянием приостановленных процессов.</td>
+</tr>
+<tr>
+<td><code>diskactivity.db-wal</code> /
+<code>diskactivity.db-shm</code></td>
+<td>Вспомогательные файлы WAL SQLite, которые могут существовать, пока
+процессы активны.</td>
+</tr>
+<tr>
+<td><code>config.json</code></td>
+<td>Общая конфигурация компьютера.</td>
+</tr>
+<tr>
+<td><code>toast-error.log</code></td>
+<td>Ошибки приложения в области уведомлений и всплывающих уведомлений
+(по возможности); создаётся только при необходимости.</td>
+</tr>
+<tr>
+<td><code>logs\</code></td>
+<td>Зарезервированный каталог журналов приложения.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="per-user-files">Файлы пользователя</h3>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Файл</th>
+<th>Назначение</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>%LOCALAPPDATA%\DiskActivityMonitor\user-settings.json</code></td>
+<td>Параметры уведомлений, поиска и автоприостановки для каждого
+пользователя.</td>
+</tr>
+<tr>
+<td><code>%LOCALAPPDATA%\DiskActivityMonitor\ai-secrets.json</code></td>
+<td>Защищённые DPAPI значения ключей API и несекретный идентификатор
+Google CSE.</td>
+</tr>
+</tbody>
+</table>
+<p>Установщик привязывает исполняемые файлы службы к ожидаемому каталогу
+Program Files. Он открывает каталоги дескрипторами без перехода по
+ссылкам, отклоняет точки повторного анализа по метаданным дескриптора,
+удерживает идентичность каталога, пока применяет защищённого владельца и
+списки ACL, и предоставляет обычным пользователям доступ на чтение и
+выполнение только к коду службы. Установка и удаление останавливают
+только исполняемый файл приложения в области уведомлений, находящийся
+точно по этому пути. Запросы Foundry Local принимают только адреса
+замыкания на себя (loopback), не следуют HTTP-перенаправлениям и не
+используют системный прокси-сервер. Поисковые запросы с учётными данными
+также отклоняют перенаправления, чтобы заголовки с ключами API не
+попадали к другим источникам. Общая база данных в
+<code>%ProgramData%</code> и конфигурация компьютера по-прежнему
+допускают запись из приложения в области уведомлений и CLI и не являются
+защищённой от подделки границей между взаимно недоверенными локальными
+учётными записями: другой локальный пользователь может изменить
+телеметрию или вызвать отказ в обслуживании, но не может изменить
+защищённый код службы или прочитать секреты DPAPI другого пользователя.
+Поэтому параметры управления процессами и использования сети, важные для
+безопасности, хранятся только в файле пользователя.</p>
+<h3 id="backup">Резервное копирование</h3>
+<p>Чтобы получить согласованную копию базы данных:</p>
+<ol type="1">
+<li>Остановите службу <code>DiskActivityMonitor</code>.</li>
+<li>Закройте приложение в области уведомлений.</li>
+<li>Скопируйте весь каталог
+<code>%ProgramData%\DiskActivityMonitor</code>.</li>
+<li>Снова запустите службу и приложение в области уведомлений.</li>
+</ol>
+<p>Также создайте резервную копию файлов параметров и секретов
+пользователя, если эти настройки должны перейти вместе с той же учётной
+записью Windows. Защищённые DPAPI ключи, как правило, нельзя перенести в
+другую учётную запись Windows; вместо этого введите ключи там
+заново.</p>
+<hr />
+<h2 id="troubleshooting">Устранение неполадок</h2>
+<h3 id="dashboard-says-no-disks-are-detected">Панель мониторинга
+сообщает, что диски не обнаружены</h3>
+<ul>
+<li><p>Убедитесь, что служба запущена:</p>
+<div class="sourceCode" id="cb14"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="fu">Get-Service</span> DiskActivityMonitor</span></code></pre></div></li>
+<li><p>Откройте <code>%ProgramData%\DiskActivityMonitor</code> и
+убедитесь, что <code>diskactivity.db</code> существует.</p></li>
+<li><p>Подождите хотя бы один интервал замера.</p></li>
+<li><p>Перезапустите службу, если оборудование хранения было добавлено
+или удалено и не появляется после повторного сканирования.</p></li>
+</ul>
+<h3 id="charts-are-empty">Графики пусты</h3>
+<p>Поминутным блокам нужно время, чтобы накопиться. Подождите несколько
+минут, выберите нужный диск и нажмите <strong>Обновить</strong>.
+Проверьте состояние службы командой <code>dam status</code>.</p>
+<h3
+id="one-drives-coverage-is-low-while-the-service-is-running">Покрытие
+одного диска низкое, хотя служба работает</h3>
+<p>Служба не смогла прочитать счётчики производительности
+<code>PhysicalDisk</code> этого диска в течение части периода, поэтому
+эти минуты исключены из покрытия и интенсивности записи диска. Найдите в
+журнале событий Windows «Приложение» предупреждение от источника
+<strong>DiskActivityMonitor.Service</strong>, в котором указаны диск и
+ошибка счётчика. Если счётчики остаются неисправными, их перестроение
+(<code>lodctr /R</code> из командной строки с повышенными правами) и
+перезапуск службы могут восстановить показания.</p>
+<h3 id="process-totals-are-absent-or-unexpectedly-high">Итоги по
+процессам отсутствуют или неожиданно велики</h3>
+<ul>
+<li>Установите и запустите сборщик как службу Windows, чтобы получить
+доступ к ETW с повышенными правами.</li>
+<li>Когда ETW недоступен, резервные счётчики учитывают и нефайловые
+дескрипторы, например каналы и устройства.</li>
+<li>Выполните <code>dam status</code> и проверьте строку <strong>Учёт
+процессов</strong>: если в ней указаны счётчики Win32 после оповещения
+<strong>Учёт записи процессов переключён на счётчики Win32</strong>,
+перезапустите службу, чтобы вернуться к ETW.</li>
+<li>Итоги по процессам — это логические запросы, а не физическая запись
+на диск.</li>
+</ul>
+<h3 id="smart-data-is-unavailable">Данные SMART недоступны</h3>
+<ul>
+<li>Убедитесь, что служба работает с повышенными правами
+(LocalSystem).</li>
+<li>Уровни USB, RAID, дисковых пространств и виртуальных дисков могут
+скрывать данные SMART.</li>
+<li>По возможности попробуйте прямое подключение накопителя.</li>
+<li>Считайте состояния «Ограничен» и «Недоступен» отсутствием данных, а
+не признаком исправности.</li>
+</ul>
+<h3 id="controller-error-alert-names-the-wrong-volume">Оповещение об
+ошибке контроллера указывает не тот том</h3>
+<p>Записи события 11 Windows указывают <code>HarddiskN</code>. Номера
+съёмных дисков и дисков USB могут меняться после переподключения.
+Оповещение сохраняет исходный путь устройства из события, но показывает
+<strong>текущее</strong> сопоставление томов, а <strong>Запустить
+оперативную проверку SMART</strong> проверяет диск, подключённый под
+этим номером сейчас. Прежде чем действовать, сверьте номер диска и
+отметки времени событий.</p>
+<h3 id="online-tbw-lookup-cannot-run">Поиск TBW в интернете не
+запускается</h3>
+<p>Проверьте следующее:</p>
+<ol type="1">
+<li>В параметрах панели мониторинга этого пользователя установлен флажок
+<strong>Искать в интернете заявленный TBW каждого SSD при
+запуске</strong>.</li>
+<li>Для новой настройки выбран поставщик <strong>serper</strong>.</li>
+<li>Ключ Serper сохранён при пошаговой настройке или задана переменная
+<code>SERPER_API_KEY</code>.</li>
+<li>Для режима <strong>Проверка через Foundry Local</strong> установлены
+Foundry Local и подходящая модель. Если Foundry отсутствует, нажмите
+<strong>Установить Foundry Local</strong> в окне поиска; для этого нужен
+диспетчер пакетов Windows (<code>winget</code>).</li>
+<li>В режиме <strong>Разбор данных только из Serper</strong> поисковая
+служба зафиксирована на Serper; Foundry и локальная модель не
+нужны.</li>
+<li>Доступ в интернет разрешает обращение к выбранному API поиска.</li>
+</ol>
+<p>Если подтверждённый результат не найден, не принимайте значение
+ближайшей модели. Если заявленное производителем значение известно,
+введите его вручную.</p>
+<h3 id="notifications-do-not-appear">Уведомления не появляются</h3>
+<ul>
+<li>Убедитесь, что уведомления включены в параметрах панели мониторинга
+этого пользователя.</li>
+<li>Проверьте параметры уведомлений Windows и режимы «Помощник по
+фокусировке» / «Не беспокоить».</li>
+<li>Убедитесь, что приложение в области уведомлений запущено.</li>
+<li>Просмотрите
+<code>%ProgramData%\DiskActivityMonitor\toast-error.log</code>, если
+этот файл существует.</li>
+</ul>
+<h3 id="auto-suspend-reports-access-denied">Автоприостановка сообщает об
+отказе в доступе</h3>
+<p>Скорее всего, целевой процесс работает с повышенными правами или под
+другой учётной записью. Запускайте приложение в области уведомлений с
+повышенными правами, только если управление процессами действительно
+необходимо и последствия для безопасности понятны.</p>
+<h3 id="database-is-busy-or-wal-is-large">База данных занята или WAL
+слишком велик</h3>
+<p>Режим WAL SQLite позволяет службе и приложению в области уведомлений
+совместно использовать данные. Сборщик периодически и при завершении
+работы записывает контрольные точки. Закройте читающие программы и
+перезапустите службу, чтобы контрольная точка записалась полностью. Не
+удаляйте только WAL, пока процессы используют базу данных.</p>
+<h3 id="service-diagnostics">Диагностика службы</h3>
+<p>Полезные проверки:</p>
+<div class="sourceCode" id="cb15"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="fu">Get-Service</span> DiskActivityMonitor</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="fu">sc</span><span class="op">.</span><span class="fu">exe</span> query DiskActivityMonitor</span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> status</span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a><span class="fu">Get-WinEvent</span> <span class="op">-</span>LogName System <span class="op">-</span>MaxEvents <span class="dv">100</span> <span class="op">|</span></span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">Where-Object</span> ProviderName <span class="op">-eq</span> <span class="st">&#39;disk&#39;</span></span></code></pre></div>
+<p>При интерактивном запуске сборщик выводит структурированные журналы в
+консоль. Когда он работает как служба Windows, сообщения о размещении и
+жизненном цикле можно также просмотреть в средстве просмотра событий
+Windows, если оно доступно.</p>
+<hr />
+<h2 id="uninstall-and-reset">Удаление и сброс</h2>
+<h3 id="packaged-uninstaller">Программа удаления из пакета</h3>
+<p>Программа удаления из пакета спрашивает, сохранить ли параметры для
+будущей переустановки. Если отказаться от сохранения, удаляются общий
+для компьютера <code>config.json</code> и
+<code>user-settings.json</code> учётной записи Windows, запустившей
+удаление; история мониторинга и защищённые DPAPI ключи API остаются.
+Последующий установщик обнаруживает сохранённые параметры компьютера или
+текущей учётной записи и спрашивает, использовать ли их повторно.
+Существующие значения сохраняются, а параметры, добавленные в более
+новой версии, получают текущие значения по умолчанию.</p>
+<h3 id="scripted-uninstall">Удаление с помощью скрипта</h3>
+<p>Запустите с повышенными правами:</p>
+<div class="sourceCode" id="cb16"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\scripts\uninstall<span class="op">.</span><span class="fu">ps1</span></span></code></pre></div>
+<p>Скрипт удаляет службу и ярлык автозагрузки и останавливает приложение
+в области уведомлений. История мониторинга и параметры намеренно
+сохраняются.</p>
+<h3 id="remove-all-data">Удаление всех данных</h3>
+<p>После удаления программы и проверки того, что процессы службы и
+приложения в области уведомлений остановлены, удалите:</p>
+<ul>
+<li><code>%ProgramData%\DiskActivityMonitor</code></li>
+<li><code>%LOCALAPPDATA%\DiskActivityMonitor</code> для каждого
+пользователя, чьи секреты поиска нужно удалить</li>
+</ul>
+<p>Удаление каталога данных безвозвратно удаляет историю, оповещения,
+отсрочки, конфигурацию и сохранённое состояние приостановок.</p>
+<hr />
+<h2 id="developer-and-release-workflows">Процессы разработки и
+выпуска</h2>
+<h3 id="build-and-test">Сборка и тестирование</h3>
+<div class="sourceCode" id="cb17"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>dotnet build <span class="op">.</span>\DiskActivityMonitor<span class="op">.</span><span class="fu">slnx</span> <span class="op">-</span>c Release</span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>dotnet test <span class="op">.</span>\tests\DiskActivityMonitor<span class="op">.</span><span class="fu">Tests</span>\DiskActivityMonitor<span class="op">.</span><span class="fu">Tests</span><span class="op">.</span><span class="fu">csproj</span> <span class="op">-</span>c Release</span></code></pre></div>
+<h3 id="build-installers">Сборка установщиков</h3>
+<p>Собрать x64 и x86 с одной версией и общей сводкой:</p>
+<div class="sourceCode" id="cb18"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\scripts\build-all-installers<span class="op">.</span><span class="fu">ps1</span> <span class="op">-</span>Version <span class="dv">1.5</span><span class="op">.</span><span class="dv">0</span></span></code></pre></div>
+<p>Каждый запуск не в режиме предварительного просмотра сначала собирает
+всё решение, а затем выполняет полный набор тестов. Если один из этих
+шагов завершается ошибкой, процесс останавливается до планирования Git,
+публикации и компиляции установщика.</p>
+<p>Предварительный просмотр без изменения файлов:</p>
+<div class="sourceCode" id="cb19"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\scripts\build-all-installers<span class="op">.</span><span class="fu">ps1</span> <span class="op">-</span>Version <span class="dv">1.5</span><span class="op">.</span><span class="dv">0</span> <span class="op">-</span>WhatIf</span></code></pre></div>
+<p>Собрать для выбранной архитектуры:</p>
+<div class="sourceCode" id="cb20"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\scripts\build-all-installers<span class="op">.</span><span class="fu">ps1</span> <span class="op">-</span>Variant x64 <span class="op">-</span>Version <span class="dv">1.5</span><span class="op">.</span><span class="dv">0</span></span></code></pre></div>
+<h3 id="commit-push-and-release">Фиксация, отправка и выпуск</h3>
+<div class="sourceCode" id="cb21"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\scripts\build-all-installers<span class="op">.</span><span class="fu">ps1</span> <span class="op">-</span>Version <span class="dv">1.5</span><span class="op">.</span><span class="dv">0</span> <span class="op">-</span>Commit</span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\scripts\build-all-installers<span class="op">.</span><span class="fu">ps1</span> <span class="op">-</span>Push</span></code></pre></div>
+<p><code>-Commit</code> и <code>-Push</code> пытаются создавать
+отдельные фиксации по функциональным областям. Скрипт сохраняет уже
+проиндексированные изменения как первую фиксацию, а затем группирует
+оставшиеся изменения по целым файлам. Он никогда не создаёт
+автоматически фрагменты частей файлов. Возможные переименования и другие
+неоднозначные раскрытия путей объединяются в одну остаточную фиксацию
+выпуска.</p>
+<p>С <code>-Push</code> при отсутствии <code>-Version</code>
+увеличивается номер исправления последнего стабильного локального тега,
+тега в origin или выпуска на GitHub, включая черновики (например,
+<code>v1.5.0</code> становится <code>v1.5.1</code>). Передайте
+<code>-Version</code>, чтобы задать версию явно. Затем скрипт
+спрашивает, каким должен быть выпуск на GitHub:</p>
+<ul>
+<li><strong>Draft</strong> (черновик): загрузить для проверки без
+официальной публикации.</li>
+<li><strong>Published</strong> (опубликован): опубликовать официально и
+пометить как последний.</li>
+</ul>
+<p>Для автоматической работы:</p>
+<div class="sourceCode" id="cb22"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\scripts\build-all-installers<span class="op">.</span><span class="fu">ps1</span> <span class="op">-</span>Push <span class="op">-</span>ReleaseMode Draft</span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\scripts\build-all-installers<span class="op">.</span><span class="fu">ps1</span> <span class="op">-</span>Push <span class="op">-</span>ReleaseMode Published</span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\scripts\build-all-installers<span class="op">.</span><span class="fu">ps1</span> <span class="op">-</span>Push <span class="op">-</span>SkipRelease</span></code></pre></div>
+<p>Низкоуровневый сборщик по-прежнему доступен в
+<code>installer\build-installer.ps1</code> для прямой упаковки
+x64/x86.</p>
+<h3 id="publish-the-authenticated-download-site">Публикация сайта
+загрузки с проверкой подлинности</h3>
+<p>Процесс публикации в Azure отделён от выпусков GitHub:</p>
+<div class="sourceCode" id="cb23"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\scripts\publish-to-azure<span class="op">.</span><span class="fu">ps1</span> <span class="op">-</span>Version <span class="dv">1.5</span><span class="op">.</span><span class="dv">0</span></span></code></pre></div>
+<p>Он собирает установщики x64/x86, создаёт переносимый ZIP-архив x64,
+загружает артефакты и точечно обновляет только карточку Disk Activity
+Monitor на существующем статическом сайте.</p>
+</body>
+</html>

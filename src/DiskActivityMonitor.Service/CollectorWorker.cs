@@ -4,6 +4,7 @@ using DiskActivityMonitor.Core.Alerts;
 using DiskActivityMonitor.Core.Collection;
 using DiskActivityMonitor.Core.Configuration;
 using DiskActivityMonitor.Core.Data;
+using DiskActivityMonitor.Core.Localization;
 using DiskActivityMonitor.Core.Models;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
@@ -321,7 +322,7 @@ public sealed class CollectorWorker : BackgroundService
             string restartedAt = FormatEventTime(restartedUtc);
             _log.LogWarning("Restarted per-process I/O attribution at {Restarted}: {Mode}.", restartedAt, _procReader.Description);
             PublishProcessAttribution(restartedUtc,
-                $"ETW stopped at {stoppedAt} ({reason}) and was restarted at {restartedAt}; process I/O in between was not recorded", cfg);
+                InAlertLanguage(cfg, () => CoreText.F("Service_InterruptionRestarted", stoppedAt, reason, restartedAt)), cfg);
             return;
         }
 
@@ -335,10 +336,22 @@ public sealed class CollectorWorker : BackgroundService
             _procReader.Description, switchedAt, why);
         _pendingFallbackAlert = (switchedUtc, failure.StoppedUtc, reason);
         PublishProcessAttribution(switchedUtc,
-            $"ETW stopped at {stoppedAt} ({reason}) and {why}; switched to Win32 counters at {switchedAt}; process I/O in between was not recorded", cfg);
+            InAlertLanguage(cfg, () => mayRestart
+                ? CoreText.F("Service_InterruptionRestartFailed", stoppedAt, reason, switchedAt)
+                : CoreText.F("Service_InterruptionStoppedAgain", stoppedAt, reason, switchedAt)), cfg);
     }
 
     private static string FormatEventTime(DateTime utc) => LocalTimeDisplay.FormatUtcWithZone(utc, "MMM d, h:mm:ss tt");
+
+    /// <summary>
+    /// Builds text that is stored for the tray and CLI in the language the tray user chose
+    /// (<see cref="AppConfig.AlertLanguage"/>), like the alerts, restoring the thread's language after.
+    /// </summary>
+    private static string InAlertLanguage(AppConfig cfg, Func<string> build)
+    {
+        using var language = UiCultureScope.Enter(AppLanguages.Find(cfg.AlertLanguage));
+        return build();
+    }
 
     /// <summary>
     /// Turns on the replacement reader's file tracking and takes its first sample (the Win32 reader's
@@ -373,7 +386,8 @@ public sealed class CollectorWorker : BackgroundService
         {
             if (_pendingAttribution is { } status)
             {
-                _repo.SetProcessAttribution(_procReader.Description, status.SinceUtc, status.Interruption);
+                string mode = _procReader.Description;
+                _repo.SetProcessAttribution(mode, status.SinceUtc, status.Interruption);
                 _pendingAttribution = null;
             }
             if (_pendingFallbackAlert is { } alert)

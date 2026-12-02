@@ -17,7 +17,7 @@ public sealed class ProcessIoReader : IProcessIoReader
 {
     private readonly ServiceHostNameResolver _serviceNames = new();
 
-    public string Description => "Win32 process I/O counters (upper bound: file + pipe + device I/O)";
+    public string Description => ProcessIoReaderModes.Stored(ProcessIoReaderModes.Win32CountersKey);
 
     /// <summary>Stops the background Windows-service name map refresh.</summary>
     public void Dispose() => _serviceNames.Dispose();

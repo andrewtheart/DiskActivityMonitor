@@ -332,9 +332,18 @@
     #TOC a:hover, #TOC a.active { background: rgba(100,167,255,.16); color: #fff; }
     #TOC > ul > li > a { font-weight: 650; }
 
+    /* Right-to-left help (pandoc sets dir="rtl" on <html> for Arabic): mirror the fixed contents rail. */
+    [dir="rtl"] body { padding: 24px calc(var(--toc-width) + 34px) 80px 42px; }
+    [dir="rtl"] #TOC { border-left: 1px solid var(--border); border-right: 0; left: auto; right: 0; }
+    [dir="rtl"] #TOC ul ul { border-left: 0; border-right: 1px solid rgba(255,255,255,.1); margin-left: 0; margin-right: 9px; padding-left: 0; padding-right: 12px; }
+    [dir="rtl"] blockquote { border-left: 0; border-right: 4px solid var(--accent); }
+    [dir="rtl"] th, [dir="rtl"] td { text-align: right; }
+    [dir="rtl"] pre, [dir="rtl"] code { direction: ltr; unicode-bidi: isolate; }
+
     @media (max-width: 800px) {
       :root { --toc-width: 220px; }
       body { padding-left: calc(var(--toc-width) + 22px); padding-right: 22px; }
+      [dir="rtl"] body { padding-left: 22px; padding-right: calc(var(--toc-width) + 22px); }
     }
   </style>
   <script>
@@ -345,7 +354,21 @@
 
         var brand = document.createElement("div");
         brand.id = "toc-brand";
-        brand.innerHTML = '<span class="toc-brand-title">Disk Activity Monitor</span><span class="toc-brand-sub">Help &amp; troubleshooting</span>';
+        var subtitles = {
+          "en": "Help &amp; troubleshooting",
+          "zh-Hans": "帮助与故障排除",
+          "hi": "सहायता और समस्या निवारण",
+          "es": "Ayuda y solución de problemas",
+          "ar": "المساعدة واستكشاف الأخطاء وإصلاحها",
+          "fr": "Aide et dépannage",
+          "bn": "সহায়তা ও সমস্যা সমাধান",
+          "pt": "Ajuda e solução de problemas",
+          "ru": "Справка и устранение неполадок",
+          "id": "Bantuan &amp; pemecahan masalah"
+        };
+        var lang = document.documentElement.getAttribute("lang") || "en";
+        var subtitle = subtitles[lang] || subtitles[lang.split("-")[0]] || subtitles.en;
+        brand.innerHTML = '<span class="toc-brand-title">Disk Activity Monitor</span><span class="toc-brand-sub">' + subtitle + '</span>';
         toc.insertBefore(brand, toc.firstChild);
 
         var links = {};
@@ -503,6 +526,7 @@ id="toc-suspend-from-an-alert">Suspend from an alert</a></li>
 process</a></li>
 <li><a href="#safety-notes" id="toc-safety-notes">Safety notes</a></li>
 </ul></li>
+<li><a href="#language" id="toc-language">Language</a></li>
 <li><a href="#settings-reference" id="toc-settings-reference">Settings
 reference</a></li>
 <li><a href="#command-line-guide"
@@ -617,6 +641,7 @@ snoozing</a></li>
 <li><a href="#top-application-write-requests">Top application write
 requests</a></li>
 <li><a href="#auto-suspend-rules">Auto-suspend rules</a></li>
+<li><a href="#language">Language</a></li>
 <li><a href="#settings-reference">Settings reference</a></li>
 <li><a href="#command-line-guide">Command-line guide</a></li>
 <li><a href="#files-privacy-and-backup">Files, privacy, and
@@ -1673,6 +1698,47 @@ instance.</li>
 <li>Prefer Confirm mode until a rule has been validated.</li>
 </ul>
 <hr />
+<h2 id="language">Language</h2>
+<p>Disk Activity Monitor is available in English, Chinese (Simplified),
+Hindi, Spanish, Arabic, French, Bengali, Portuguese, Russian, and
+Indonesian - the ten most spoken languages by total speakers. The
+dashboard, tray menu, notifications, alerts, the <code>dam</code>
+command line, the installer, and this guide are all translated. The
+translations were produced with machine assistance; report wording
+problems as GitHub issues.</p>
+<ul>
+<li><strong>Default:</strong> the app follows your Windows display
+language. If Windows uses a language that is not in the list, the app
+uses English. Regional variants map to their language, so French
+(Canada) uses French and Portuguese (Portugal) uses Portuguese.</li>
+<li><strong>Choose a language:</strong> open <strong>Settings -&gt;
+Language</strong> and pick one. The change applies immediately to the
+open dashboard, the tray menu, and later notifications, and it is saved
+for your Windows account. Pick <strong>Windows display language</strong>
+to follow Windows again.</li>
+<li><strong>Right-to-left:</strong> in Arabic the dashboard layout is
+mirrored. Charts keep a left-to-right time axis, and file paths stay
+left-to-right.</li>
+<li><strong>Alerts:</strong> the collector service writes each alert’s
+text when it raises the alert. Alerts raised after you change the
+language use the new language; alerts already recorded keep the language
+they were written in. With several Windows users, the service uses the
+language of whichever user’s dashboard most recently started or switched
+language.</li>
+<li><strong>Command line:</strong> <code>dam</code> uses your saved
+choice, or Windows’ language when you have not chosen one. Set the
+<code>DAM_LANGUAGE</code> environment variable to a language code
+(<code>en</code>, <code>zh-Hans</code>, <code>hi</code>,
+<code>es</code>, <code>ar</code>, <code>fr</code>, <code>bn</code>,
+<code>pt</code>, <code>ru</code>, <code>id</code>) to override it for
+one shell, for example <code>$env:DAM_LANGUAGE = 'en'</code>. Command
+names, options, and JSON output are never translated.</li>
+<li><strong>Installer:</strong> setup picks the Windows display language
+automatically and asks only when it cannot match it.</li>
+<li><strong>Numbers and dates</strong> follow your Windows region
+settings in every language.</li>
+</ul>
+<hr />
 <h2 id="settings-reference">Settings reference</h2>
 <p>Machine-wide collector settings are stored in
 <code>%ProgramData%\DiskActivityMonitor\config.json</code>. The service
@@ -1859,6 +1925,13 @@ decimal GB. <code>0</code> disables.</td>
 <td>Minimum gap between repeat database-size warnings.</td>
 </tr>
 <tr>
+<td><code>alertLanguage</code></td>
+<td style="text-align: right;">Windows</td>
+<td>Language code the collector writes new alert text in. The dashboard
+sets it to the language its user chose; empty means the service
+account’s Windows display language.</td>
+</tr>
+<tr>
 <td><code>binaryExtensions</code></td>
 <td style="text-align: right;">see below</td>
 <td>Extensions never opened as text by the live tail.</td>
@@ -1976,6 +2049,14 @@ that holds Windows.</td>
 <td>Serial, unique id, size and model of that drive when it was chosen;
 the choice is ignored if the drive now recorded under
 <code>trayDiskId</code> contradicts it.</td>
+</tr>
+<tr>
+<td><code>language</code></td>
+<td style="text-align: right;">Windows</td>
+<td>This user’s dashboard and CLI language code (<code>en</code>,
+<code>zh-Hans</code>, <code>hi</code>, <code>es</code>, <code>ar</code>,
+<code>fr</code>, <code>bn</code>, <code>pt</code>, <code>ru</code>,
+<code>id</code>); empty follows the Windows display language.</td>
 </tr>
 </tbody>
 </table>
