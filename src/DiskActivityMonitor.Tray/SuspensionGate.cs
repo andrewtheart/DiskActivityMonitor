@@ -38,7 +38,7 @@ internal static class SuspensionGate
         if (!acquired)
         {
             mutex.Dispose();
-            throw new TimeoutException("Timed out waiting for another suspend or resume to finish.");
+            throw new TimeoutException(Loc.T("Suspend_GateTimeout"));
         }
 
         return new Release(mutex);

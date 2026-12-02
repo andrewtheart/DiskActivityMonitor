@@ -9,17 +9,17 @@ internal static class SnoozeOptions
     public const string DefaultId = "1h";
 
     /// <summary>
-    /// (choiceId, label) pairs for the toast selection box. Windows toast combo boxes are
-    /// limited to 5 items.
+    /// (choiceId, label) pairs for the toast selection box, labelled in the current language each
+    /// time they are read. Windows toast combo boxes are limited to 5 items.
     /// </summary>
-    public static readonly (string Id, string Label)[] Choices =
-    {
-        ("5m",  "5 minutes"),
-        ("30m", "30 minutes"),
-        ("1h",  "1 hour"),
-        ("1d",  "1 day"),
-        ("1w",  "1 week"),
-    };
+    public static (string Id, string Label)[] Choices =>
+    [
+        ("5m", Loc.T("Suspend_Duration5Minutes")),
+        ("30m", Loc.T("Suspend_Duration30Minutes")),
+        ("1h", Loc.T("Suspend_Duration1Hour")),
+        ("1d", Loc.T("Suspend_Duration1Day")),
+        ("1w", Loc.T("Suspend_Duration1Week")),
+    ];
 
     public static TimeSpan ToTimeSpan(string id) => id switch
     {

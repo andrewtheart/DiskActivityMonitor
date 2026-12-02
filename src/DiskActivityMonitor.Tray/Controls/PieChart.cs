@@ -45,6 +45,13 @@ public sealed class PieChart : FrameworkElement
     public Brush StrongTextBrush { get; set; } = new SolidColorBrush(Color.FromRgb(0xE6, 0xEA, 0xEF));
     public Brush BackgroundBrush { get; set; } = new SolidColorBrush(Color.FromRgb(0x1E, 0x21, 0x25));
 
+    public PieChart()
+    {
+        // The chart draws its own text and lays its legend out left to right in every language, so
+        // a right-to-left window must not mirror it.
+        FlowDirection = System.Windows.FlowDirection.LeftToRight;
+    }
+
     /// <summary>Supplies the wedges, a value formatter and an optional caption for the centre.</summary>
     public void SetData(IReadOnlyList<PieSlice> slices, Func<double, string> valueFormatter, string centerCaption = "")
     {
@@ -70,7 +77,7 @@ public sealed class PieChart : FrameworkElement
         double total = visible.Sum(s => s.Value);
         if (visible.Count == 0 || total <= 0)
         {
-            var empty = MakeText("No write activity in this window.", typeface, 12, TextBrush, dpi);
+            var empty = MakeText(Loc.T("Chart_NoWriteActivity"), typeface, 12, TextBrush, dpi);
             dc.DrawText(empty, new Point((w - empty.Width) / 2, (h - empty.Height) / 2));
             return;
         }

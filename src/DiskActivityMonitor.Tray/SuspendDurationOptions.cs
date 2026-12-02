@@ -12,14 +12,15 @@ internal static class SuspendDurationOptions
 
     public const string DefaultId = "30m";
 
-    public static readonly (string Id, string Label)[] Choices =
-    {
-        ("5m", "5 minutes"),
-        ("15m", "15 minutes"),
-        ("30m", "30 minutes"),
-        ("1h", "1 hour"),
-        (ManualId, "Until I resume it"),
-    };
+    /// <summary>(choiceId, label) pairs, labelled in the current language each time they are read.</summary>
+    public static (string Id, string Label)[] Choices =>
+    [
+        ("5m", Loc.T("Suspend_Duration5Minutes")),
+        ("15m", Loc.T("Suspend_Duration15Minutes")),
+        ("30m", Loc.T("Suspend_Duration30Minutes")),
+        ("1h", Loc.T("Suspend_Duration1Hour")),
+        (ManualId, Loc.T("Suspend_UntilIResumeIt")),
+    ];
 
     /// <summary>Returns the chosen span, or null when the suspension should not expire on its own.</summary>
     public static TimeSpan? ToTimeSpan(string? id) => id switch

@@ -19,11 +19,18 @@ namespace DiskActivityMonitor.Tray;
 /// </summary>
 internal sealed class TrayController : IDisposable
 {
+    private const string ProductName = "Disk Activity Monitor";
+
     private readonly MonitorRepository _repo;
     private readonly ConfigStore _config;
     private readonly UserSettingsStore _userSettings;
     private readonly NotifyIcon _notifyIcon = new();
     private DarkTrayContextMenu? _trayMenu;
+    private ToolStripMenuItem? _openDashboardItem;
+    private ToolStripMenuItem? _openDataFolderItem;
+    private ToolStripMenuItem? _exitItem;
+    private (string Label, long TodayWrite)? _tooltipDisk;
+    private bool _disposed;
     private readonly DispatcherTimer _timer;
     private readonly AutoSuspendManager _autoSuspend;
 
@@ -86,15 +93,17 @@ internal sealed class TrayController : IDisposable
     {
         SetIcon(TrayIconFactory.Ok, AlertSeverity.Info);
         _notifyIcon.Visible = true;
-        _notifyIcon.Text = "Disk Activity Monitor";
+        _notifyIcon.Text = ProductName;
         _notifyIcon.DoubleClick += OnOpenDashboard;
 
         _trayMenu = new DarkTrayContextMenu();
-        _trayMenu.AddCommand("Open dashboard", OnOpenDashboard);
-        _trayMenu.AddCommand("Open data folder", OnOpenDataFolder);
+        _openDashboardItem = _trayMenu.AddCommand("", OnOpenDashboard);
+        _openDataFolderItem = _trayMenu.AddCommand("", OnOpenDataFolder);
         _trayMenu.AddDivider();
-        _trayMenu.AddCommand("Exit", OnExitRequested);
+        _exitItem = _trayMenu.AddCommand("", OnExitRequested);
+        LocalizeTrayMenu();
         _notifyIcon.ContextMenuStrip = _trayMenu;
+        Loc.Instance.LanguageChanged += OnLanguageChanged;
 
         // Suppress balloons for alerts that already existed when the app launched.
         _lastBalloonAlertId = _repo.GetRecentAlerts(1).FirstOrDefault()?.Id ?? 0;
@@ -103,6 +112,37 @@ internal sealed class TrayController : IDisposable
         _timer.Start();
 
         StartupPromptsRunner();
+    }
+
+    /// <summary>Writes the tray menu's command names and reading direction in the current language.</summary>
+    private void LocalizeTrayMenu()
+    {
+        if (_trayMenu is null)
+            return;
+        _trayMenu.RightToLeft = Loc.Instance.Language.IsRightToLeft
+            ? System.Windows.Forms.RightToLeft.Yes
+            : System.Windows.Forms.RightToLeft.No;
+        if (_openDashboardItem is not null)
+            _openDashboardItem.Text = Loc.T("Tray_OpenDashboard");
+        if (_openDataFolderItem is not null)
+            _openDataFolderItem.Text = Loc.T("Tray_OpenDataFolder");
+        if (_exitItem is not null)
+            _exitItem.Text = Loc.T("Tray_Exit");
+    }
+
+    /// <summary>Rewrites the tray menu and tooltip when the user picks another language.</summary>
+    private void OnLanguageChanged(object? sender, EventArgs e)
+    {
+        Dispatcher dispatcher = _timer.Dispatcher;
+        if (!dispatcher.CheckAccess())
+        {
+            dispatcher.BeginInvoke(() => OnLanguageChanged(sender, e));
+            return;
+        }
+        if (_disposed)
+            return;
+        LocalizeTrayMenu();
+        RefreshTooltip();
     }
 
     internal void OnOpenDashboard(object? sender, EventArgs e)
@@ -202,7 +242,8 @@ internal sealed class TrayController : IDisposable
             var midnightUtc = DateTime.Now.Date.ToUniversalTime();
             var todayWrite = _repo.GetDiskTotals(primary.DiskId, midnightUtc, DateTime.UtcNow).Write;
             var label = string.IsNullOrWhiteSpace(primary.Volumes) ? primary.DiskLabel : primary.Volumes.Trim();
-            SetTooltip($"Disk Activity Monitor\n{label} today: {ByteFormat.Humanize(todayWrite)} written");
+            _tooltipDisk = (label, todayWrite);
+            RefreshTooltip();
         }
 
         // Raise a desktop toast only for the FIRST alert of each episode. The collector re-raises
@@ -313,7 +354,7 @@ internal sealed class TrayController : IDisposable
                 .SetToastDuration(ToastDuration.Long);
 
             // Labelled duration picker shared by the snooze buttons below.
-            builder.AddComboBox("snoozeDuration", "Snooze for", SnoozeOptions.DefaultId, SnoozeOptions.Choices);
+            builder.AddComboBox("snoozeDuration", Loc.T("Toast_SnoozeFor"), SnoozeOptions.DefaultId, SnoozeOptions.Choices);
 
             const string procPrefix = "proc-1h:";
             if (a.RuleKey.StartsWith(procPrefix, StringComparison.Ordinal))
@@ -324,18 +365,18 @@ internal sealed class TrayController : IDisposable
                 // picker; the app resumes the process automatically when that interval elapses.
                 builder.AddComboBox(
                     "suspendDuration",
-                    "Suspend for",
+                    Loc.T("Toast_SuspendFor"),
                     SuspendDurationOptions.DefaultIdFor(_userSettings.Current.DefaultSuspendMinutes),
                     SuspendDurationOptions.Choices);
 
                 builder.AddButton(new ToastButton()
-                    .SetContent($"Suspend {process}")
+                    .SetContent(Loc.F("Toast_SuspendProcess", process))
                     .AddArgument("action", "suspend")
                     .AddArgument("process", process));
 
                 // Name the process so it's clear exactly what gets snoozed.
                 builder.AddButton(new ToastButton()
-                    .SetContent($"Snooze {process}")
+                    .SetContent(Loc.F("Toast_SnoozeProcess", process))
                     .AddArgument("action", "snooze")
                     .AddArgument("process", process));
             }
@@ -343,16 +384,16 @@ internal sealed class TrayController : IDisposable
                     if (a.RuleKey.StartsWith("endurance-health:", StringComparison.Ordinal))
                     {
                     builder.AddButton(new ToastButton()
-                        .SetContent("Snooze this disk")
+                        .SetContent(Loc.T("Toast_SnoozeThisDisk"))
                         .AddArgument("action", "snooze-rule")
                         .AddArgument("rule", a.RuleKey));
                     }
 
             builder.AddButton(new ToastButton()
-                    .SetContent("Snooze all alerts")
+                    .SetContent(Loc.T("Toast_SnoozeAllAlerts"))
                     .AddArgument("action", "snooze-all"))
                    .AddButton(new ToastButton()
-                    .SetContent("Dismiss")
+                    .SetContent(Loc.T("Toast_Dismiss"))
                     .AddArgument("action", "dismiss")
                     .AddArgument("alertId", a.Id.ToString()));
 
@@ -421,57 +462,59 @@ internal sealed class TrayController : IDisposable
         if (alert.RuleKey.StartsWith("proc-1h:", StringComparison.Ordinal))
         {
             string process = alert.RuleKey["proc-1h:".Length..];
-            return ($"High logical writes: {process}",
-                $"{FormatWriteWindows(windows)}. 1h limit: {ByteFormat.Humanize(alert.Threshold)}.");
+            return (Loc.F("Toast_HighWritesTitle", process), FormatHourLimitBody(windows, alert.Threshold));
         }
 
         if (alert.RuleKey == "procs-all-1h")
-            return ("High combined logical writes",
-                $"{FormatWriteWindows(windows)}. 1h limit: {ByteFormat.Humanize(alert.Threshold)}.");
+            return (Loc.T("Toast_HighCombinedWritesTitle"), FormatHourLimitBody(windows, alert.Threshold));
 
         if (alert.RuleKey.StartsWith("ssd-wear:", StringComparison.Ordinal))
-            return (alert.Title,
-                $"SMART endurance used: {alert.Value:0.#}% (warning {alert.Threshold:0.#}%). Back up data and plan replacement.");
+            return (alert.Title, Loc.F("Toast_SsdWearBody", alert.Value, alert.Threshold));
 
         if (alert.RuleKey.StartsWith("ssd-1h:", StringComparison.Ordinal))
-            return (alert.Title,
-                $"{FormatWriteWindows(windows)}. 1h limit: {ByteFormat.Humanize(alert.Threshold)}.");
+            return (alert.Title, FormatHourLimitBody(windows, alert.Threshold));
 
         if (alert.RuleKey.StartsWith("ssd-24h:", StringComparison.Ordinal))
         {
-            string limit = alert.Severity == AlertSeverity.Critical ? "critical limit" : "limit";
-            return (alert.Title,
-                $"{FormatWriteWindows(windows)}. 24h {limit}: {ByteFormat.Humanize(alert.Threshold)}.");
+            string written = FormatWriteWindows(windows);
+            string limit = ByteFormat.Humanize(alert.Threshold);
+            return (alert.Title, alert.Severity == AlertSeverity.Critical
+                ? Loc.F("Toast_DayCriticalLimitBody", written, limit)
+                : Loc.F("Toast_DayLimitBody", written, limit));
         }
 
         if (alert.RuleKey.StartsWith("tbw-life:", StringComparison.Ordinal))
-            return (alert.Title,
-                $"Projected life: ~{FormatToastYears(alert.Value)} at the recent write rate.");
+            return (alert.Title, double.IsFinite(alert.Value) && alert.Value > 0
+                ? Loc.F("Toast_ProjectedLifeBody", FormatToastYears(alert.Value))
+                : Loc.T("Toast_ProjectedLifeUnknownBody"));
 
         if (alert.RuleKey.StartsWith("disk-controller:", StringComparison.Ordinal))
-        {
-            string countWord = alert.Value == 1 ? "error" : "errors";
-            return (alert.Title,
-                $"Windows logged {alert.Value:0} Disk event 11 {countWord}. Back up data; check cable, port, power, enclosure, or controller.");
-        }
+            return (alert.Title, alert.Value == 1
+                ? Loc.F("Toast_ControllerErrorBody", alert.Value)
+                : Loc.F("Toast_ControllerErrorsBody", alert.Value));
 
         return (alert.Title, alert.Message);
     }
 
+    private static string FormatHourLimitBody(WriteWindowStats windows, double threshold)
+        => Loc.F("Toast_HourLimitBody", FormatWriteWindows(windows), ByteFormat.Humanize(threshold));
+
     private static string FormatWriteWindows(WriteWindowStats windows)
-        => $"5m: {ByteFormat.Humanize(windows.FiveMinutes)}, "
-            + $"15m: {ByteFormat.Humanize(windows.FifteenMinutes)}, "
-            + $"30m: {ByteFormat.Humanize(windows.ThirtyMinutes)}, "
-            + $"24h: {ByteFormat.Humanize(windows.TwentyFourHours)}";
+        => Loc.F(
+            "Toast_WriteWindows",
+            ByteFormat.Humanize(windows.FiveMinutes),
+            ByteFormat.Humanize(windows.FifteenMinutes),
+            ByteFormat.Humanize(windows.ThirtyMinutes),
+            ByteFormat.Humanize(windows.TwentyFourHours));
 
     internal static string FormatToastYears(double years)
     {
         if (!double.IsFinite(years) || years <= 0)
-            return "an unknown time";
+            return Loc.T("Toast_UnknownTime");
         if (years >= 1)
-            return $"{years:0.0} years";
+            return Loc.F("Toast_Years", years);
         int months = Math.Max(1, (int)Math.Round(years * 12));
-        return months == 1 ? "1 month" : $"{months} months";
+        return months == 1 ? Loc.T("Toast_OneMonth") : Loc.F("Toast_Months", months);
     }
 
     /// <summary>Asks the user (via a toast with a Suspend button) to confirm suspending a heavy writer.</summary>
@@ -481,7 +524,7 @@ internal sealed class TrayController : IDisposable
         try
         {
             var suspendButton = new ToastButton()
-                .SetContent("Suspend now")
+                .SetContent(Loc.T("Toast_SuspendNow"))
                 .AddArgument("action", "suspend")
                 .AddArgument("process", rule.ProcessName)
                 .AddArgument("source", SuspendOriginArguments.Rule);
@@ -494,12 +537,12 @@ internal sealed class TrayController : IDisposable
                 .SetToastDuration(ToastDuration.Long)
                 .AddComboBox(
                     "suspendDuration",
-                    "Suspend for",
+                    Loc.T("Toast_SuspendFor"),
                     SuspendDurationOptions.DefaultIdFor(_userSettings.Current.DefaultSuspendMinutes),
                     SuspendDurationOptions.Choices)
                 .AddButton(suspendButton)
                 .AddButton(new ToastButton()
-                    .SetContent("Ignore")
+                    .SetContent(Loc.T("Toast_Ignore"))
                     .AddArgument("action", "suspend-ignore")
                     .AddArgument("process", rule.ProcessName));
             ToastPresenter(builder);
@@ -515,8 +558,8 @@ internal sealed class TrayController : IDisposable
     internal static (string Title, string Body) FormatSuspendConfirmationText(
         AutoSuspendRule rule,
         WriteWindowStats windows)
-        => ($"High logical writes: {rule.ProcessName}",
-            $"{FormatWriteWindows(windows)}. 1h limit: {rule.ThresholdGbPerHour:0.#} GB. Suspend?");
+        => (Loc.F("Toast_HighWritesTitle", rule.ProcessName),
+            Loc.F("Toast_SuspendConfirmBody", FormatWriteWindows(windows), rule.ThresholdGbPerHour));
 
     /// <summary>Notifies the user that an auto-suspend rule fired, offering a Resume button on success.</summary>
     internal void ShowAutoSuspendedToast(AutoSuspendRule rule, long written, ProcessControl.Result result)
@@ -536,7 +579,7 @@ internal sealed class TrayController : IDisposable
             if (result.Affected > 0)
             {
                 var resumeButton = new ToastButton()
-                    .SetContent("Resume")
+                    .SetContent(Loc.T("Toast_Resume"))
                     .AddArgument("action", "resume")
                     .AddArgument("process", rule.ProcessName);
                 if (!string.IsNullOrWhiteSpace(rule.ExecutablePath))
@@ -561,14 +604,16 @@ internal sealed class TrayController : IDisposable
     {
         if (result.Affected > 0)
         {
-            string resume = minutes > 0 ? $"Resumes in {minutes} min." : "Resume manually.";
-            return ($"{rule.ProcessName} suspended",
-                $"{FormatWriteWindows(windows)}. 1h limit: {rule.ThresholdGbPerHour:0.#} GB. {resume}");
+            string written = FormatWriteWindows(windows);
+            return (Loc.F("Toast_SuspendedTitle", rule.ProcessName),
+                minutes > 0
+                    ? Loc.F("Toast_AutoSuspendedTimedBody", written, rule.ThresholdGbPerHour, minutes)
+                    : Loc.F("Toast_AutoSuspendedManualBody", written, rule.ThresholdGbPerHour));
         }
 
         return result.AccessDenied
-            ? ($"Could not suspend {rule.ProcessName}", "Write limit exceeded; access denied. Elevation may be required.")
-            : ($"{rule.ProcessName} not suspended", "Write limit exceeded, but the process had exited.");
+            ? (Loc.F("Toast_CouldNotSuspendTitle", rule.ProcessName), Loc.T("Toast_AccessDeniedBody"))
+            : (Loc.F("Toast_NotSuspendedTitle", rule.ProcessName), Loc.T("Toast_ProcessExitedBody"));
     }
 
     /// <summary>Tells the user a suspension interval elapsed and the process is running again.</summary>
@@ -594,14 +639,15 @@ internal sealed class TrayController : IDisposable
     {
         if (result.Unresolved.Count > 0)
         {
-            string resumed = result.Affected > 0 ? $"{result.Affected} instance(s) resumed; " : "";
-            return ($"{processName} still suspended",
-                $"Suspension expired. {resumed}{result.Unresolved.Count} could not be resumed and stay listed; DAM retries every 5 minutes.");
+            return (Loc.F("Toast_StillSuspendedTitle", processName),
+                result.Affected > 0
+                    ? Loc.F("Toast_ResumePartialBody", result.Affected, result.Unresolved.Count)
+                    : Loc.F("Toast_ResumeFailedBody", result.Unresolved.Count));
         }
 
         return result.Affected > 0
-            ? ($"{processName} resumed", "Suspension expired; process resumed automatically.")
-            : ($"{processName} no longer suspended", "Suspension expired; process exited or was already resumed.");
+            ? (Loc.F("Toast_ResumedTitle", processName), Loc.T("Toast_ResumedBody"))
+            : (Loc.F("Toast_NoLongerSuspendedTitle", processName), Loc.T("Toast_NoLongerSuspendedBody"));
     }
 
     /// <summary>Tells the user a suspension could not be recorded, and what became of the processes.</summary>
@@ -628,15 +674,12 @@ internal sealed class TrayController : IDisposable
         string name = notRecorded.ProcessName;
         var stillSuspended = notRecorded.StillSuspended;
         if (stillSuspended.Count == 0)
-            return ($"{name} not suspended",
-                "DAM could not save the suspension to its database, so it resumed the process again.");
+            return (Loc.F("Toast_NotSuspendedTitle", name), Loc.T("Toast_NotRecordedReleasedBody"));
 
         string pids = string.Join(", ", stillSuspended.Select(identity => identity.ProcessId));
         return notRecorded.Recorded
-            ? ($"{name} is still suspended",
-                $"DAM could not save the suspension at first or undo it. PID {pids} is now listed as suspended; resume it from the dashboard.")
-            : ($"{name} is suspended without a record",
-                $"DAM could not save the suspension or undo it, so it cannot resume PID {pids}. Resume it in Resource Monitor (right-click > Resume Process) or restart it.");
+            ? (Loc.F("Toast_StillSuspendedRecordedTitle", name), Loc.F("Toast_NotRecordedListedBody", pids))
+            : (Loc.F("Toast_SuspendedWithoutRecordTitle", name), Loc.F("Toast_NotRecordedStrandedBody", pids));
     }
 
     private static void LogToastError(string context, Exception ex)
@@ -661,6 +704,14 @@ internal sealed class TrayController : IDisposable
         // Keep the taskbar/window icon identical to the tray icon when the dashboard is open.
         if (_window is not null)
             _window.Icon = TrayIconFactory.CreateImageSource(color);
+    }
+
+    /// <summary>Shows today's writes on the tray drive, in the current language.</summary>
+    private void RefreshTooltip()
+    {
+        if (_tooltipDisk is not { } disk)
+            return;
+        SetTooltip($"{ProductName}\n{Loc.F("Tray_TooltipWrittenToday", disk.Label, ByteFormat.Humanize(disk.TodayWrite))}");
     }
 
     private void SetTooltip(string text)
@@ -692,6 +743,8 @@ internal sealed class TrayController : IDisposable
 
     public void Dispose()
     {
+        _disposed = true;
+        Loc.Instance.LanguageChanged -= OnLanguageChanged;
         _timer.Stop();
         _toastTimer.Stop();
         _notifyIcon.Visible = false;

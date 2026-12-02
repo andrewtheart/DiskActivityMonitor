@@ -25,6 +25,13 @@ public sealed class BarChart : FrameworkElement
     public Brush AxisBrush { get; set; } = new SolidColorBrush(Color.FromRgb(0x55, 0x5A, 0x60));
     public Brush TextBrush { get; set; } = new SolidColorBrush(Color.FromRgb(0xB8, 0xBE, 0xC6));
 
+    public BarChart()
+    {
+        // The chart draws its own text and keeps a left-to-right time axis in every language, so a
+        // right-to-left window must not mirror it.
+        FlowDirection = System.Windows.FlowDirection.LeftToRight;
+    }
+
     public void SetData(IReadOnlyList<ChartBar> bars, Func<double, string> valueFormatter)
     {
         _bars = bars ?? Array.Empty<ChartBar>();
@@ -47,7 +54,7 @@ public sealed class BarChart : FrameworkElement
 
         if (_bars.Count == 0)
         {
-            DrawCenteredText(dc, "No data yet - the collector needs a few minutes of history.", typeface, dpi, w, h);
+            DrawCenteredText(dc, Loc.T("Chart_NoDataYet"), typeface, dpi, w, h);
             return;
         }
 
