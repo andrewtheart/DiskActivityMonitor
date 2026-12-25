@@ -1264,7 +1264,9 @@ supere el umbral.</li>
 <li><strong>Posponer la advertencia de resistencia</strong> silencia
 solo la regla de resistencia de ese disco hasta la hora elegida.</li>
 <li><strong>Posponer todas</strong> detiene la evaluación de todas las
-alertas nuevas hasta la hora elegida.</li>
+alertas nuevas hasta la hora elegida. Cuando una notificación permite
+posponer su propio proceso o disco, <strong>Posponer todas</strong> está
+en su menú <strong>…</strong> (o con el botón derecho).</li>
 </ul>
 <p>Descarta una alerta cuando ya hayas revisado la notificación. Pospón
 las alertas cuando esperes una carga de trabajo conocida y no quieras
@@ -1780,14 +1782,14 @@ funcionan con confirmación.</li>
 </ol>
 <h3 id="suspend-from-an-alert">Suspender desde una alerta</h3>
 <p>Una alerta sobre un único proceso que escribe mucho ofrece un botón
-<strong>Suspender <code>&lt;process&gt;</code></strong> y un selector
-<strong>Suspender durante</strong>: 5 minutos, 15 minutos, 30 minutos, 1
-hora o hasta que lo reanudes. El valor preseleccionado procede de
-<strong>Suspender durante (minutos)</strong> en Configuración y, de
-forma predeterminada, es de 30 minutos; establécelo en <code>0</code>
-para que las suspensiones duren hasta que las reanudes. La notificación
-de confirmación que genera una regla de suspensión automática ofrece el
-mismo selector.</p>
+<strong>Suspender</strong> y un selector <strong>Suspender
+<code>&lt;process&gt;</code> durante</strong>: 5 minutos, 15 minutos, 30
+minutos, 1 hora o hasta que lo reanudes. El valor preseleccionado
+procede de <strong>Suspender durante (minutos)</strong> en Configuración
+y, de forma predeterminada, es de 30 minutos; establécelo en
+<code>0</code> para que las suspensiones duren hasta que las reanudes.
+La notificación de confirmación que genera una regla de suspensión
+automática ofrece el mismo selector.</p>
 <p>Cuando transcurre el intervalo elegido, la aplicación reanuda el
 proceso automáticamente y publica una notificación. Las suspensiones
 elegidas como “Hasta que lo reanude” nunca se liberan automáticamente.
