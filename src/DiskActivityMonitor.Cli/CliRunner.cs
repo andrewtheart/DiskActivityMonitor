@@ -15,6 +15,7 @@ internal static class CliRunner
 {
     internal static Func<MonitorRepository> RepositoryFactory { get; set; } = () => new MonitorRepository();
     internal static Func<AppConfig> ConfigFactory { get; set; } = () => new ConfigStore().Current;
+    internal static Func<ConfigStore> ConfigStoreFactory { get; set; } = () => new ConfigStore();
     internal static Func<(bool Exists, long Length, DateTime LastWriteTimeUtc)> DatabaseStatusProvider { get; set; }
         = ReadDatabaseStatus;
     internal static Func<bool> WatchIterationRequested { get; set; } = () => true;
@@ -35,7 +36,7 @@ internal static class CliRunner
                 "help" or "h" or "?" => Help(a),
                 "version" => Version(),
                 "status" => Status(),
-                "disks" => Disks(),
+                "disks" => Disks(a),
                 "summary" or "today" => Summary(a),
                 "top" => Top(a),
                 "files" or "file" => FilesCmd(a),
@@ -86,7 +87,7 @@ internal static class CliRunner
         if (id is not null)
             return disks.FirstOrDefault(x => string.Equals(x.DiskId, id, StringComparison.OrdinalIgnoreCase))
                 ?? throw new InvalidOperationException(CliText.F("Cli_NoDiskWithId", id));
-        return DiskInfo.PickPrimary(disks);
+        return DiskInfo.PickPrimary(ConfigFactory().DisksToShow(disks));
     }
 
     private static string MediaTag(DiskInfo d) => d.MediaType switch
@@ -94,6 +95,7 @@ internal static class CliRunner
         DiskMediaType.Ssd => "SSD",
         DiskMediaType.Scm => "Optane",
         DiskMediaType.Hdd => "HDD",
+        DiskMediaType.Virtual => CliText.T("Cli_Media_Virtual"),
         _ => CliText.T("Cli_Media_Unknown"),
     };
 
@@ -198,21 +200,27 @@ internal static class CliRunner
         return (true, file.Length, file.LastWriteTimeUtc);
     }
 
-    private static int Disks()
+    private static int Disks(CliArgs a)
     {
+        if (a.Positional(0) is string action)
+            return SetDisksMonitored(a, action.ToLowerInvariant());
+
         var repo = OpenRepo();
         var disks = repo.GetDisks();
         if (disks.Count == 0) { Out.Dim(CliText.T("Cli_Disks_NoneYet")); return 0; }
 
+        var cfg = ConfigFactory();
         var rows = disks.Select(d =>
         {
             string name = string.IsNullOrWhiteSpace(d.Volumes)
                 ? (string.IsNullOrWhiteSpace(d.FriendlyName) ? d.DiskLabel : d.FriendlyName)
                 : d.Volumes.Trim();
+            if (!d.IsAttached) name = CliText.F("Cli_Disks_NotConnected", name);
+            if (!cfg.IsDiskMonitored(d)) name = CliText.F("Cli_Disks_NotMonitored", name);
             return (IReadOnlyList<string>)new[]
             {
                 d.DiskId,
-                d.IsAttached ? name : CliText.F("Cli_Disks_NotConnected", name),
+                name,
                 MediaTag(d),
                 d.SizeBytes > 0 ? ByteFormat.Humanize(d.SizeBytes) : "-",
                 d.WearPercent is int w ? $"{w}%" : "-",
@@ -226,10 +234,39 @@ internal static class CliRunner
         return 0;
     }
 
+    /// <summary>"dam disks exclude|include &lt;id&gt;...": stops monitoring the given drives, or monitors them.</summary>
+    private static int SetDisksMonitored(CliArgs a, string action)
+    {
+        bool include = action == "include";
+        var ids = a.Positionals.Skip(1).ToList();
+        if ((!include && action != "exclude") || ids.Count == 0)
+        {
+            Out.Error(CliText.F("Cli_Usage", "dam disks [exclude|include <id> [<id>...]]"));
+            return 2;
+        }
+
+        // Every id is checked before any is changed.
+        var recorded = OpenRepo().GetDisks();
+        var disks = ids.Select(id => recorded.FirstOrDefault(disk => string.Equals(disk.DiskId, id, StringComparison.OrdinalIgnoreCase))
+            ?? throw new InvalidOperationException(CliText.F("Cli_NoDiskWithId", id))).ToList();
+
+        using var store = ConfigStoreFactory();
+        store.Update(cfg =>
+        {
+            foreach (var disk in disks)
+                cfg.SetDiskMonitored(disk, include);
+        });
+        foreach (var disk in disks)
+            Console.WriteLine(include
+                ? CliText.F("Cli_Disks_Included", disk.DisplayName)
+                : CliText.F("Cli_Disks_Excluded", disk.DisplayName));
+        return 0;
+    }
+
     private static int Summary(CliArgs a)
     {
         var repo = OpenRepo();
-        var disks = a.Flag("all") ? repo.GetDisks() : (ResolveDisk(repo, a) is { } d ? new List<DiskInfo> { d } : new());
+        var disks = a.Flag("all") ? ConfigFactory().DisksToShow(repo.GetDisks()) : (ResolveDisk(repo, a) is { } d ? new List<DiskInfo> { d } : new());
         if (disks.Count == 0) { Out.Dim(CliText.T("Cli_NoDisksYet")); return 0; }
 
         var nowUtc = DateTime.UtcNow;
@@ -373,7 +410,7 @@ internal static class CliRunner
     {
         var repo = OpenRepo();
         var cfg = ConfigFactory();
-        var disks = a.Flag("all") ? repo.GetDisks().Where(d => d.IsSsd).ToList()
+        var disks = a.Flag("all") ? cfg.DisksToShow(repo.GetDisks()).Where(d => d.IsSsd).ToList()
                                   : (ResolveDisk(repo, a) is { } d ? new List<DiskInfo> { d } : new());
         if (disks.Count == 0) { Out.Dim(CliText.T("Cli_Endurance_NoSsdYet")); return 0; }
 
@@ -642,7 +679,7 @@ internal static class CliRunner
     private static int Watch(CliArgs a)
     {
         var repo = OpenRepo();
-        var cfg = new ConfigStore().Current;
+        var cfg = ConfigFactory();
         int interval = a.IntOpt(new[] { "interval", "i" }, Math.Max(2, cfg.DashboardRefreshSeconds));
         bool stop = false;
         Console.CancelKeyPress += (_, e) => { e.Cancel = true; stop = true; };
@@ -656,7 +693,7 @@ internal static class CliRunner
                 Out.Header(CliText.F("Cli_Watch_Header", LocalTimeDisplay.FormatUtcWithZone(nowUtc, "h:mm:ss tt"), interval));
                 Console.WriteLine();
 
-                var disk = DiskInfo.PickPrimary(repo.GetDisks());
+                var disk = DiskInfo.PickPrimary(cfg.DisksToShow(repo.GetDisks()));
                 if (disk is not null)
                 {
                     var today = repo.GetDiskTotals(disk.DiskId, DateTime.Today.ToUniversalTime(), nowUtc).Write;
@@ -701,6 +738,8 @@ internal static class CliRunner
         Console.WriteLine(CliText.T("Cli_Help_SectionStatus"));
         HelpLine("status", CliText.T("Cli_Help_Status"));
         HelpLine("disks", CliText.T("Cli_Help_Disks"));
+        HelpLine("disks exclude <id>", CliText.T("Cli_Help_DisksExclude"));
+        HelpLine("disks include <id>", CliText.T("Cli_Help_DisksInclude"));
         HelpLine("summary [--disk ID] [--all]", CliText.T("Cli_Help_Summary"));
         HelpLine("top [--minutes N] [--count N]", CliText.T("Cli_Help_Top"));
         HelpLine("process <name>", CliText.T("Cli_Help_Process"));

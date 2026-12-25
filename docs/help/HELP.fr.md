@@ -188,6 +188,25 @@ La fermeture du tableau de bord le masque simplement ; la collecte continue. Ut
 
 Quitter l'application de la zone de notification n'arrête pas le service Windows.
 
+### Disques surveillés {#monitored-drives}
+
+**Paramètres -> Disques surveillés** répertorie tous les disques enregistrés. Seuls les disques cochés sont surveillés. Tant que vous n'avez pas fait de choix, c'est le type du disque qui décide :
+
+- Les SSD, disques Optane compris, sont surveillés.
+- Les disques durs, les disques virtuels et les disques dont le support est inconnu ne sont pas surveillés. Un disque virtuel est fourni par un logiciel : c'est un disque RAM ou un VHD monté. Le support de beaucoup de disques USB est inconnu ; si l'un d'eux est un SSD, cochez-le vous-même.
+- Le disque depuis lequel Windows s'exécute est surveillé, quel que soit son type.
+
+Déterminer le type ne lit ni n'écrit aucune donnée sur le disque. Les lecteurs de disquettes et les lecteurs optiques ne sont pas répertoriés, car Windows ne tient pas de compteurs de disque physique pour eux.
+
+Enregistrez pour appliquer une modification. Tant qu'un disque n'est pas surveillé :
+
+- Le collecteur n'enregistre ni ses lectures ni ses écritures et ne lit pas ses données SMART, et ce disque ne déclenche aucune alerte, erreurs de contrôleur comprises. Pour les données SMART, une modification prend effet à la prochaine analyse des disques, dans les cinq minutes.
+- Les fichiers situés sur ses lettres de lecteur ne comptent ni dans les totaux par processus ni dans l'historique par fichier. Cela nécessite ETW : les compteurs Win32 de secours ne savent pas sur quel disque écrit un processus.
+- **Tous les disques** et l'info-bulle de la zone de notification ne couvrent que les disques surveillés. Sélectionnez le disque lui-même pour voir l'historique déjà enregistré ; rien n'est supprimé.
+- Le temps passé hors surveillance compte comme non surveillé, et non comme inactif : son débit d'écriture reste donc exact lorsque vous le surveillez de nouveau.
+
+Windows est toujours interrogé sur les disques présents ; le disque reste donc dans les listes. **Lancer une analyse SMART en direct** depuis l'une de ses alertes antérieures le lit malgré tout.
+
 ---
 
 ## Endurance du SSD et durée de vie consommée {#ssd-endurance-and-drive-life-used}
@@ -381,7 +400,7 @@ L'icône de la zone de notification reflète l'alerte non masquée la plus grave
 
 Le survol de l'icône indique la quantité écrite aujourd'hui sur un disque. Choisissez ce disque dans **Paramètres -> Alertes d'activité d'écriture -> Disque affiché dans l'info-bulle de l'icône de la zone de notification**. **Automatique** choisit le SSD qui contient Windows ; à défaut, le premier SSD connecté ; en l'absence de SSD, le disque qui contient Windows. Si le disque choisi n'est pas connecté, Automatique est utilisé jusqu'à son retour. Un disque qui n'indique ni numéro de série ni identifiant unique ne peut pas être reconnu après avoir été débranché : choisissez-le de nouveau après l'avoir reconnecté. Si la base de données de surveillance est réinitialisée et que le disque enregistré pour votre choix s'avère être un autre disque, l'info-bulle revient à Automatique.
 
-L'étiquette SSD/HDD provient du type de support indiqué par Windows. Les disques plus anciens n'indiquent souvent aucun type de support ; le moniteur utilise alors la vitesse de rotation du disque, puis demande au disque s'il subit une pénalité de recherche (seuls les disques rotatifs en ont une). Faute de réponse, un disque que Windows décrit comme rotatif à une vitesse inconnue est considéré comme un HDD, et un disque NVMe comme un SSD. Dans les autres cas, le disque est affiché comme **support inconnu** au lieu d'être supposé être un SSD. Comme les disques durs, les disques dont le support est inconnu ne reçoivent aucune alerte de volume d'écriture SSD ni d'endurance, même si un paramètre d'alerte est enregistré pour eux.
+L'étiquette SSD/HDD provient du type de support indiqué par Windows. Les disques plus anciens n'indiquent souvent aucun type de support ; le moniteur utilise alors la vitesse de rotation du disque, puis demande au disque s'il subit une pénalité de recherche (seuls les disques rotatifs en ont une). Faute de réponse, un disque que Windows décrit comme rotatif à une vitesse inconnue est considéré comme un HDD, et un disque NVMe comme un SSD. Dans les autres cas, le disque est affiché comme **support inconnu** au lieu d'être supposé être un SSD. Un disque fourni par un logiciel, comme un disque RAM ou un VHD monté, est affiché comme **disque virtuel**. Comme les disques durs, les disques virtuels et les disques dont le support est inconnu ne reçoivent aucune alerte de volume d'écriture SSD ni d'endurance, même si un paramètre d'alerte est enregistré pour eux.
 
 ---
 
@@ -620,6 +639,7 @@ Les paramètres du collecteur à l'échelle de la machine sont stockés dans `%P
 | `diskTbwRatingsUpper` | vide | Valeurs TBW supérieures, par disque. |
 | `defaultEnduranceAlert` | 1 an / 20 % / 80 % | Profil global : temps estimé avant la limite d'endurance, endurance restante indiquée par SMART et écritures cumulées en proportion du TBW nominal (`enableTbwConsumed`, `tbwConsumedPercent`). |
 | `diskEnduranceAlertOverrides` | vide | Profils complets par disque qui remplacent les conditions d'endurance globales. |
+| `diskMonitoring` | vide | Disques à surveiller ou non : `true` ou `false` par ID de disque. Pour les autres, c'est leur type qui décide. Voir [Disques surveillés](#monitored-drives). |
 | `diskIdentities` | vide | Écrit lors de l'enregistrement d'un paramètre propre à un disque ou du disque de l'info-bulle de la zone de notification : indique à quel disque physique appartient chaque ID de disque, afin qu'une nouvelle base de données de surveillance attribue le même ID à ce disque. Les champs absents d'un enregistrement ultérieur sont repris de l'enregistrement précédent. |
 | `highCoveragePercent` | `90` | Couverture de surveillance minimale requise pour les moyennes calendaires et les projections d'endurance. |
 | `enduranceCoverageWindowDays` | `7` | Fenêtre d'historique glissante utilisée pour valider les projections d'endurance (1-365 jours). |
@@ -681,9 +701,13 @@ Les versions installées ou publiées peuvent appeler `dam.exe` directement.
 .\dam.ps1 disks
 .\dam.ps1 summary --all
 .\dam.ps1 summary --disk 0
+.\dam.ps1 disks exclude 1
+.\dam.ps1 disks include 1
 ```
 
 `--disk` attend la valeur de la colonne **ID** de `dam disks`. Cet ID reste attaché au disque physique : après l'ajout, le retrait ou la renumérotation de disques, il peut donc différer du numéro de disque Windows actuel. Les disques qui ne sont plus connectés sont listés comme **non connecté**.
+
+`dam disks include` [surveille](#monitored-drives) les disques dont vous donnez les ID, par exemple un disque dur, et `dam disks exclude` cesse de les surveiller. Un disque exclu est listé comme **non surveillé**.
 
 `dam status` affiche également la ligne **Suivi processus**, qui indique si le collecteur attribue les E/S aux processus avec ETW ou avec les compteurs Win32 de secours, et depuis quand. Après un arrêt spontané de la session ETW, la ligne **Dernière coupure** en indique la raison et précise si ETW a été redémarré ou si le collecteur est passé aux compteurs de secours.
 

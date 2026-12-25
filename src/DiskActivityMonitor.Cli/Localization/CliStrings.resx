@@ -44,9 +44,13 @@
     <value>Use: {0}</value>
     <comment>CLI hint after an unknown 'dam snooze' subcommand. {0} = the valid subcommands, never translated: "list | process &lt;name&gt; &lt;dur&gt; | all &lt;dur&gt; | clear &lt;name&gt;|--global|--all".</comment>
   </data>
+  <data name="Cli_Media_Virtual" xml:space="preserve">
+    <value>virtual</value>
+    <comment>'dam disks' table, Media column: software provides the drive, such as a RAM disk or a mounted VHD. Keep short.</comment>
+  </data>
   <data name="Cli_Media_Unknown" xml:space="preserve">
     <value>unknown</value>
-    <comment>'dam disks' table, Media column: the drive type could not be determined (the other values are SSD, HDD and Optane, which are not translated). Keep short.</comment>
+    <comment>'dam disks' table, Media column: the drive type could not be determined (SSD, HDD and Optane are not translated). Keep short.</comment>
   </data>
   <data name="Cli_Severity_Critical" xml:space="preserve">
     <value>CRIT</value>
@@ -175,6 +179,18 @@
   <data name="Cli_Disks_NotConnected" xml:space="preserve">
     <value>{0} (not connected)</value>
     <comment>'dam disks' table, Disk column, for a drive seen before but not attached now. {0} = drive letters or drive name, for example "D:" or "Samsung SSD 980".</comment>
+  </data>
+  <data name="Cli_Disks_NotMonitored" xml:space="preserve">
+    <value>{0} (not monitored)</value>
+    <comment>'dam disks' table, Disk column, for a drive that is not monitored. {0} = drive letters or drive name, for example "E:" or "WD Elements".</comment>
+  </data>
+  <data name="Cli_Disks_Excluded" xml:space="preserve">
+    <value>No longer monitored: {0}</value>
+    <comment>'dam disks exclude' result, one line per drive. {0} = drive name, for example "E:  (WD Elements)".</comment>
+  </data>
+  <data name="Cli_Disks_Included" xml:space="preserve">
+    <value>Now monitored: {0}</value>
+    <comment>'dam disks include' result, one line per drive. {0} = drive name, for example "E:  (WD Elements)".</comment>
   </data>
   <data name="Cli_Column_Id" xml:space="preserve">
     <value>ID</value>
@@ -549,8 +565,16 @@
     <comment>'dam help' description of the status command. DB = database.</comment>
   </data>
   <data name="Cli_Help_Disks" xml:space="preserve">
-    <value>List monitored disks (media, size, SMART wear)</value>
+    <value>List disks (media, size, SMART wear)</value>
     <comment>'dam help' description of the disks command. SMART stays untranslated.</comment>
+  </data>
+  <data name="Cli_Help_DisksExclude" xml:space="preserve">
+    <value>Stop monitoring a disk</value>
+    <comment>'dam help' description of 'dam disks exclude &lt;id&gt;'.</comment>
+  </data>
+  <data name="Cli_Help_DisksInclude" xml:space="preserve">
+    <value>Monitor a disk, for example a hard disk</value>
+    <comment>'dam help' description of 'dam disks include &lt;id&gt;', which undoes 'dam disks exclude &lt;id&gt;'.</comment>
   </data>
   <data name="Cli_Help_Summary" xml:space="preserve">
     <value>Writes today / last 24h / last 7d</value>

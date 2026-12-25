@@ -441,6 +441,8 @@ collapsible panels</a></li>
 id="toc-processes-and-alert-center">Processes and Alert center</a></li>
 <li><a href="#tray-behavior" id="toc-tray-behavior">Tray
 behavior</a></li>
+<li><a href="#monitored-drives" id="toc-monitored-drives">Monitored
+drives</a></li>
 </ul></li>
 <li><a href="#ssd-endurance-and-drive-life-used"
 id="toc-ssd-endurance-and-drive-life-used">SSD endurance and Drive Life
@@ -875,6 +877,38 @@ icon to reopen it. The tray menu includes:</p>
 <li>Exit.</li>
 </ul>
 <p>Exiting the tray does not stop the Windows service.</p>
+<h3 id="monitored-drives">Monitored drives</h3>
+<p><strong>Settings -&gt; Monitored drives</strong> lists every recorded
+drive. Only the checked ones are monitored. Until you choose, the type
+of a drive decides:</p>
+<ul>
+<li>SSDs, Optane drives included, are monitored.</li>
+<li>Hard disks, virtual disks and drives of unknown media are not. A
+virtual disk is one that software provides: a RAM disk or a mounted VHD.
+Many USB drives are of unknown media, so check one yourself if it is an
+SSD.</li>
+<li>The drive Windows runs from is monitored, whatever its type.</li>
+</ul>
+<p>Finding the type does not read or write data on the drive. Floppy and
+optical drives are not listed, because Windows keeps no physical disk
+counters for them.</p>
+<p>Save to apply a change. While a drive is not monitored:</p>
+<ul>
+<li>The collector does not record its reads and writes or read its SMART
+data, and it raises no drive or controller-error alerts. For SMART data,
+a change takes effect at the next drive scan, within five minutes.</li>
+<li>Files on its drive letters are left out of process totals and
+per-file history. This needs ETW: the Win32 fallback counters cannot
+tell which drive a process writes to.</li>
+<li><strong>All disks</strong> and the tray tooltip cover the monitored
+drives only. Select the drive itself to see the history recorded before;
+nothing is deleted.</li>
+<li>The time it is left out counts as not monitored, not as idle, so its
+write rate stays correct when you monitor it again.</li>
+</ul>
+<p>Windows is still asked which drives are present, so the drive stays
+in the lists. <strong>Run live SMART scan</strong> from one of its
+earlier alerts still reads it.</p>
 <hr />
 <h2 id="ssd-endurance-and-drive-life-used">SSD endurance and Drive Life
 Used</h2>
@@ -1204,9 +1238,10 @@ rotation rate, then asks the drive whether it has a seek penalty (only
 rotating disks do). Without an answer, a drive Windows calls rotating at
 an unknown speed is an HDD and an NVMe drive is an SSD. Otherwise the
 drive is shown as <strong>unknown media</strong> rather than guessed to
-be an SSD. Like hard disks, drives of unknown media get no SSD
-write-volume or endurance alerts, even when an alert setting is saved
-for them.</p>
+be an SSD. A disk that software provides, such as a RAM disk or a
+mounted VHD, is shown as <strong>virtual disk</strong>. Like hard disks,
+virtual disks and drives of unknown media get no SSD write-volume or
+endurance alerts, even when an alert setting is saved for them.</p>
 <hr />
 <h2 id="live-smart-scan">Live SMART scan</h2>
 <p>Controller-error alerts have a context action named <strong>Run live
@@ -1864,6 +1899,13 @@ the TBW rating (<code>enableTbwConsumed</code>,
 conditions.</td>
 </tr>
 <tr>
+<td><code>diskMonitoring</code></td>
+<td style="text-align: right;">empty</td>
+<td>Which drives are monitored: <code>true</code> or <code>false</code>
+by drive ID. For any other drive, its type decides. See <a
+href="#monitored-drives">Monitored drives</a>.</td>
+</tr>
+<tr>
 <td><code>diskIdentities</code></td>
 <td style="text-align: right;">empty</td>
 <td>Written when a per-drive setting or the tray tooltip drive is saved:
@@ -2076,12 +2118,19 @@ directly.</p>
 class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> status</span>
 <span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> disks</span>
 <span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> summary <span class="op">--</span>all</span>
-<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> summary <span class="op">--</span>disk <span class="dv">0</span></span></code></pre></div>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> summary <span class="op">--</span>disk <span class="dv">0</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> disks exclude <span class="dv">1</span></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> disks include <span class="dv">1</span></span></code></pre></div>
 <p><code>--disk</code> takes the <strong>ID</strong> column from
 <code>dam disks</code>. That ID stays with the physical drive, so after
 drives are added, removed, or renumbered it can differ from the drive’s
 current Windows disk number. Drives that are no longer attached are
 listed as <strong>not connected</strong>.</p>
+<p><code>dam disks include</code> <a
+href="#monitored-drives">monitors</a> the drives with the given IDs, for
+example a hard disk, and <code>dam disks exclude</code> stops monitoring
+them. A drive that is left out is listed as <strong>not
+monitored</strong>.</p>
 <p><code>dam status</code> also shows <strong>Process tracking</strong>:
 whether the collector attributes I/O to processes with ETW or with the
 Win32 fallback counters, and since when. After the ETW session stopped

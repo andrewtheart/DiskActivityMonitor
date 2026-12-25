@@ -129,6 +129,7 @@ public sealed class MainWindowCoverageTests : IDisposable
             ], now.AddMinutes(-15));
 
             using var config = new ConfigStore(_cfg);
+            config.Update(value => value.DiskMonitoring["1"] = true);
             var window = new MainWindow(repo, config, new UserSettingsStore(_userSettings));
             try
             {
@@ -1709,6 +1710,84 @@ public sealed class MainWindowCoverageTests : IDisposable
     }
 
     [Fact]
+    public void MonitoredDrives_AHardDiskIsShownInTheDashboardAndTheTooltipOnlyWhileItIsChecked()
+    {
+        RunStaAsync(() =>
+        {
+            EnsureApplication();
+            var repo = new MonitorRepository(_db); repo.EnsureSchema();
+            repo.UpsertDisks([
+                new DiskInfo { DiskId = "0", DeviceNumber = 0, InstanceName = "0 C:", FriendlyName = "SSD", Volumes = "C:", MediaType = DiskMediaType.Ssd },
+                new DiskInfo { DiskId = "1", DeviceNumber = 1, InstanceName = "1 E:", FriendlyName = "Big HDD", Volumes = "E:", MediaType = DiskMediaType.Hdd, SerialNumber = "SERIAL-H" },
+            ]);
+            repo.AddLiveDiskSamples(
+                new[] { "0", "1" }.Select(id => new LiveDiskSample { TimestampUtc = DateTime.UtcNow.AddSeconds(-5), DiskId = id, ElapsedMilliseconds = 5000, WriteBytes = 5_000_000 }).ToList(),
+                DateTime.UtcNow.AddHours(-1));
+            using var config = new ConfigStore(_cfg);
+            var userSettings = new UserSettingsStore(_userSettings);
+            UpdateUserSettings(userSettings, settings => { settings.EnableTbwWebLookup = false; settings.TrayDiskId = "1"; });
+            var window = new MainWindow(repo, config, userSettings);
+            using var controller = new TrayController(repo, config, userSettings);
+            List<object> Items(ItemsControl list) => ((IEnumerable)list.ItemsSource).Cast<object>().ToList();
+            object Row(string label) => Items(window.MonitoredDiskList).Single(row => Property<string>(row, "Label") == label);
+            void Monitor(string label, bool monitored) => Row(label).GetType().GetProperty("IsMonitored")!.SetValue(Row(label), monitored);
+            void SelectDisk(int index) { window.DiskSelector.SelectedIndex = index; Invoke(window, "RefreshLiveDiskActivity"); }
+            string Tooltip()
+            {
+                Invoke(controller, "Update");
+                return ((System.Windows.Forms.NotifyIcon)typeof(TrayController)
+                    .GetField("_notifyIcon", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(controller)!).Text;
+            }
+            try
+            {
+                Assert.Equal(["C:  (SSD)  -  SSD", "E:  (Big HDD)  -  HDD"], Items(window.MonitoredDiskList).Select(row => Property<string>(row, "Label")));
+                Assert.Equal([true, false], Items(window.MonitoredDiskList).Select(row => Property<bool>(row, "IsMonitored")));
+                Assert.Contains("C: today:", Tooltip());
+
+                Monitor("E:  (Big HDD)  -  HDD", true);
+                window.Save_Click(window, new RoutedEventArgs());
+                Assert.Equal(new Dictionary<string, bool> { ["1"] = true }, config.Current.DiskMonitoring);
+                Assert.Contains("E: today:", Tooltip());
+                SelectDisk(0);
+                Assert.Contains("E:", window.LiveDiskCurrent.Text);
+
+                // An unsaved change survives a drive arriving, and nothing is left out until Save.
+                Monitor("E:  (Big HDD)  -  HDD", false);
+                repo.UpsertDisks([new DiskInfo { DiskId = "2", DeviceNumber = 2, InstanceName = "2 F:", FriendlyName = "USB", Volumes = "F:", MediaType = DiskMediaType.Ssd }]);
+                Invoke(window, "ReloadDisksIfChanged");
+                Assert.False(Property<bool>(Row("E:  (Big HDD)  -  HDD"), "IsMonitored"));
+                Assert.True(config.Current.DiskMonitoring["1"]);
+
+                // Another drive left out meanwhile, by the CLI say, stays out.
+                config.Update(cfg => cfg.DiskMonitoring["2"] = false);
+                window.Save_Click(window, new RoutedEventArgs());
+
+                Assert.Equal(new Dictionary<string, bool> { ["1"] = false, ["2"] = false }, config.Current.DiskMonitoring);
+                Assert.Equal("SERIAL-H", config.Current.DiskIdentities["1"].Serial);
+                Assert.Equal(["All disks", "C:  (SSD)  -  SSD", "F:  (USB)  -  SSD  -  not monitored", "E:  (Big HDD)  -  HDD  -  not monitored"],
+                    Items(window.DiskSelector).Select(choice => Property<string>(choice, "Display")));
+                Assert.Equal([true, false, false], Items(window.MonitoredDiskList).Select(row => Property<bool>(row, "IsMonitored")));
+
+                // All disks covers the monitored ones; a drive that is not monitored shows no current rate on its own.
+                SelectDisk(0);
+                Assert.DoesNotContain("E:", window.LiveDiskCurrent.Text);
+                Assert.Contains("Write", window.LiveDiskCurrent.Text);
+                SelectDisk(3);
+                Assert.Equal("Not monitored - choose the monitored drives in Settings.", window.LiveDiskCurrent.Text);
+                // The drive chosen for the tooltip is no longer measured, so the tooltip is back to automatic.
+                Assert.Contains("C: today:", Tooltip());
+
+                Monitor("E:  (Big HDD)  -  HDD", true);
+                window.Save_Click(window, new RoutedEventArgs());
+                Assert.Equal(new Dictionary<string, bool> { ["1"] = true, ["2"] = false }, config.Current.DiskMonitoring);
+                Assert.Contains("E: today:", Tooltip());
+            }
+            finally { window.ForceClose(); }
+            return Task.CompletedTask;
+        });
+    }
+
+    [Fact]
     public void DashboardKeepsDraftsReadsCurrentRecordsAndOffersUnclaimedLetters()
     {
         RunStaAsync(() =>
@@ -2312,7 +2391,11 @@ public sealed class MainWindowCoverageTests : IDisposable
                 },
             ], DateTime.UtcNow.AddMinutes(-30));
             using var config = new ConfigStore(_cfg);
-            config.Update(value => value.LiveGraphRetentionMinutes = 30);
+            config.Update(value =>
+            {
+                value.LiveGraphRetentionMinutes = 30;
+                value.DiskMonitoring[disk.DiskId] = true;
+            });
             var window = new MainWindow(repo, config, new UserSettingsStore(_userSettings));
             try
             {

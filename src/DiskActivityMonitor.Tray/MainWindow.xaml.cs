@@ -67,6 +67,22 @@ public partial class MainWindow : Window
     }
     /// <summary>An entry in the tray-tooltip drive picker; a null id means "pick automatically".</summary>
     private sealed record TrayDiskChoice(string? DiskId, string Display);
+    /// <summary>A check box in the Settings list of monitored drives.</summary>
+    private sealed class MonitoredDiskRow(DiskInfo disk, bool isMonitored) : INotifyPropertyChanged
+    {
+        public DiskInfo Disk { get; } = disk;
+        public string Label => ConnectedDiskText(TrayDiskName(Disk), Disk);
+        public bool IsMonitored { get; set; } = isMonitored;
+        /// <summary>The setting when the list was loaded.</summary>
+        public bool WasMonitored { get; } = isMonitored;
+        /// <summary>True when the user changed the check box since the list was loaded.</summary>
+        public bool IsChanged => IsMonitored != WasMonitored;
+
+        /// <summary>Re-reads the text built from resources, after the UI language changed.</summary>
+        public void RefreshText() => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Label)));
+
+        public event PropertyChangedEventHandler? PropertyChanged;
+    }
     private sealed record ChartLegendItem(string Label, Brush Brush);
     private sealed record CollapsibleCard(
         FrameworkElement Body,
@@ -568,6 +584,8 @@ public partial class MainWindow : Window
             LoadTrayDiskChoices(disks,
                 TrayDiskSelector.SelectedItem is TrayDiskChoice draft ? draft.DiskId : _userSettings.Current.VerifiedTrayDiskId(disks),
                 _userSettings.Current.VerifiedTrayDiskId(disks));
+        if (MonitoredDiskList.ItemsSource is not null)
+            LoadMonitoredDisks(disks, keepUnsaved: true);
         // Drives the collector currently sees come first; a replaced or unplugged drive keeps its history below them.
         var choices = disks
             .OrderByDescending(d => d.IsAttached)
@@ -599,13 +617,14 @@ public partial class MainWindow : Window
                 ? null
                 : choices.FirstOrDefault(c => c.Disk?.DiskId == previous);
         // With nothing chosen yet, open on the same drive the tray tooltip shows by default.
-        var primary = DiskInfo.PickPrimary(disks);
+        var primary = DiskInfo.PickPrimary(_config.Current.DisksToShow(disks));
         DiskSelector.SelectedItem = keep ?? choices.FirstOrDefault(c => c.Disk is not null && c.Disk.DiskId == primary?.DiskId) ?? choices[1];
     }
 
     /// <summary>
     /// Reloads the disk selector when the collector has recorded a drive arriving, leaving or being
-    /// renamed since it was loaded, keeping the selection by persistent id.
+    /// renamed since it was loaded, or whether a drive is monitored has changed, keeping the selection by
+    /// persistent id.
     /// </summary>
     private void ReloadDisksIfChanged()
     {
@@ -613,20 +632,29 @@ public partial class MainWindow : Window
             LoadDisks();
     }
 
-    private static string DisksSignature(IEnumerable<DiskInfo> disks)
-        => string.Join("\n", disks.Select(disk =>
-            $"{disk.DiskId}|{disk.DeviceNumber}|{disk.Volumes}|{disk.FriendlyName}|{(int)disk.MediaType}"));
+    private string DisksSignature(IEnumerable<DiskInfo> disks)
+    {
+        var cfg = _config.Current;
+        return string.Join("\n", disks.Select(disk =>
+            $"{disk.DiskId}|{disk.DeviceNumber}|{disk.Volumes}|{disk.FriendlyName}|{(int)disk.MediaType}|{cfg.IsDiskMonitored(disk)}"));
+    }
 
     private static string MediaTag(DiskInfo d) => d.MediaType switch
     {
         DiskMediaType.Ssd => "SSD",
         DiskMediaType.Scm => "Optane/SCM",
         DiskMediaType.Hdd => "HDD",
+        DiskMediaType.Virtual => Loc.T("Main_MediaVirtual"),
         _ => Loc.T("Main_MediaUnknown"),
     };
 
-    /// <summary>A drive's entry in a drive picker: its name, media type and whether it is connected.</summary>
-    private static string DiskChoiceText(string name, DiskInfo disk)
+    /// <summary>A drive's entry in a drive picker: its name, media type and whether it is connected and monitored.</summary>
+    private string DiskChoiceText(string name, DiskInfo disk)
+        => disk.IsAttached && !_config.Current.IsDiskMonitored(disk)
+            ? Loc.F("Main_DiskChoiceNotMonitored", name, MediaTag(disk))
+            : ConnectedDiskText(name, disk);
+
+    private static string ConnectedDiskText(string name, DiskInfo disk)
         => disk.IsAttached
             ? Loc.F("Main_DiskChoice", name, MediaTag(disk))
             : Loc.F("Main_DiskChoiceNotConnected", name, MediaTag(disk));
@@ -662,6 +690,8 @@ public partial class MainWindow : Window
                 TrayDiskSelector.SelectedItem is TrayDiskChoice draft ? draft.DiskId : saved,
                 saved);
         }
+        foreach (MonitoredDiskRow row in MonitoredDiskRows)
+            row.RefreshText();
     }
 
     private void RelocalizeProcessRanges()
@@ -686,7 +716,8 @@ public partial class MainWindow : Window
         {
             if (DiskSelector.SelectedItem is not DiskChoice choice)
                 return [];
-            return choice.Disk is DiskInfo selected ? [CurrentRecord(selected)] : _repo.GetDisks();
+            // All disks means all monitored ones: any other drive has no measured minutes to combine with theirs.
+            return choice.Disk is DiskInfo selected ? [CurrentRecord(selected)] : _config.Current.DisksToShow(_repo.GetDisks());
         }
     }
 
@@ -975,7 +1006,8 @@ public partial class MainWindow : Window
 
     private void UpdateLiveDiskActivity(IReadOnlyList<DiskInfo> disks)
     {
-        int retentionMinutes = Math.Clamp(_config.Current.LiveGraphRetentionMinutes, 1, 120);
+        var cfg = _config.Current;
+        int retentionMinutes = Math.Clamp(cfg.LiveGraphRetentionMinutes, 1, 120);
         _liveGraphWindowMinutes = Math.Clamp(_liveGraphWindowMinutes, 1, retentionMinutes);
         DateTime fromUtc = DateTime.UtcNow.AddMinutes(-_liveGraphWindowMinutes);
         var series = new List<ChartSeries>();
@@ -1003,8 +1035,8 @@ public partial class MainWindow : Window
                 Loc.F("Main_SeriesWrite", label),
                 writeBrush,
                 points.Select(point => new TimeValuePoint(point.TimestampUtc, point.WriteMbps)).ToList()));
-            // Only an attached drive has a current rate; a departed drive keeps its plotted history.
-            if (points.Count > 0 && disk.IsAttached)
+            // Only an attached, monitored drive has a current rate; any other keeps its plotted history.
+            if (points.Count > 0 && disk.IsAttached && cfg.IsDiskMonitored(disk))
             {
                 LiveDiskPoint current = points[^1];
                 if (disks.Count == 1)
@@ -1021,7 +1053,9 @@ public partial class MainWindow : Window
         {
             LiveDiskCurrent.Text = disks.Count > 0 && disks.All(disk => !disk.IsAttached)
                 ? Loc.T("Main_LiveDiskNotConnected")
-                : Loc.T("Main_LiveDiskWaiting");
+                : disks.Count > 0 && cfg.MonitoredDisks(disks).Count == 0
+                    ? Loc.T("Main_LiveDiskNotMonitored")
+                    : Loc.T("Main_LiveDiskWaiting");
             return;
         }
 
@@ -2467,6 +2501,33 @@ public partial class MainWindow : Window
             string.Equals(choice.DiskId, selectedDiskId, StringComparison.OrdinalIgnoreCase)) ?? choices[0];
     }
 
+    private IEnumerable<MonitoredDiskRow> MonitoredDiskRows
+        => MonitoredDiskList.ItemsSource as IEnumerable<MonitoredDiskRow> ?? [];
+
+    /// <summary>
+    /// Fills the monitored-drives list from the settings. <paramref name="keepUnsaved"/> keeps the check
+    /// boxes the user has changed but not saved yet.
+    /// </summary>
+    private void LoadMonitoredDisks(IReadOnlyList<DiskInfo> disks, bool keepUnsaved)
+    {
+        var cfg = _config.Current;
+        var unsaved = MonitoredDiskRows
+            .Where(row => keepUnsaved && row.IsChanged)
+            .ToDictionary(row => row.Disk.DiskId, row => row.IsMonitored, StringComparer.OrdinalIgnoreCase);
+        MonitoredDiskList.ItemsSource = disks
+            .OrderByDescending(disk => disk.IsAttached)
+            .ThenByDescending(disk => disk.IsSsd)
+            .ThenBy(disk => disk.DiskId)
+            .Select(disk =>
+            {
+                var row = new MonitoredDiskRow(disk, cfg.IsDiskMonitored(disk));
+                if (unsaved.TryGetValue(disk.DiskId, out bool isMonitored))
+                    row.IsMonitored = isMonitored;
+                return row;
+            })
+            .ToList();
+    }
+
     /// <summary>The tooltip calls a drive without letters "Disk N", so the picker names it the same way.</summary>
     private static string TrayDiskName(DiskInfo disk)
         => !string.IsNullOrWhiteSpace(disk.Volumes) || string.IsNullOrWhiteSpace(disk.FriendlyName)
@@ -2496,6 +2557,7 @@ public partial class MainWindow : Window
         var recordedDisks = _repo.GetDisks();
         string? savedTrayDiskId = userSettings.VerifiedTrayDiskId(recordedDisks);
         LoadTrayDiskChoices(recordedDisks, savedTrayDiskId, savedTrayDiskId);
+        LoadMonitoredDisks(recordedDisks, keepUnsaved: false);
         TxtDatabaseSizeWarnGb.Text = cfg.DatabaseSizeWarnGb.ToString(CultureInfo.InvariantCulture);
         TxtDatabaseSizeCooldown.Text = cfg.DatabaseSizeAlertCooldownHours.ToString(CultureInfo.InvariantCulture);
         TxtBinaryExtensions.Text = cfg.BinaryExtensions;
@@ -2873,8 +2935,12 @@ public partial class MainWindow : Window
         });
         _tbwLookup = null; // recreate with the new backend/keys on the next lookup
 
+        var changedDisks = MonitoredDiskRows.Where(row => row.IsChanged).ToList();
         _config.Update(cfg =>
         {
+            foreach (MonitoredDiskRow row in changedDisks)
+                cfg.SetDiskMonitored(row.Disk, row.IsMonitored);
+
             cfg.SsdWarnGbPerHour = ParseOr(TxtWarnHour.Text, cfg.SsdWarnGbPerHour);
             cfg.SsdWarnGbPerDay = ParseOr(TxtWarnDay.Text, cfg.SsdWarnGbPerDay);
             cfg.SsdCriticalGbPerDay = ParseOr(TxtCritDay.Text, cfg.SsdCriticalGbPerDay);
@@ -2960,6 +3026,7 @@ public partial class MainWindow : Window
         ApplyRefreshInterval();
         ApplyLiveDiskRefreshInterval();
         LoadSettingsFields();
+        ReloadDisksIfChanged();
         RefreshAll();
     }
 

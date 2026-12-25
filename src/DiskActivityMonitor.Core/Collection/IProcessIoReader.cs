@@ -46,6 +46,12 @@ public interface IProcessIoReader : IDisposable
     void ConfigureFileTargets(bool enabled, int trackingLimit) { }
 
     /// <summary>
+    /// Leaves I/O on these volumes (drive letters such as "E:") out of the process and file totals.
+    /// Readers that cannot see file names ignore this, so their totals still include it.
+    /// </summary>
+    void IgnoreVolumes(IReadOnlyCollection<string> volumes) { }
+
+    /// <summary>
     /// Returns per-file byte deltas since the previous call, or an empty collection when the
     /// reader cannot attribute I/O to individual files (or the feature is disabled).
     /// </summary>

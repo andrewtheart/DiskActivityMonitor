@@ -35,8 +35,9 @@ public sealed class EtwProcessIoReader : IProcessIoReader
 
     private readonly object _fileGate = new();
     private Dictionary<(string Process, string Path), (long Read, long Write)> _fileAccum = new(FileTargetKeyComparer.Instance);
-    private Dictionary<string, string> _volumeMap = FileTargetNormalizer.BuildVolumeMap();
-    private DateTime _volumeMapRefreshedUtc = DateTime.UtcNow;
+    private Dictionary<string, string> _volumeMap = [];
+    private DateTime _volumeMapReadUtc = DateTime.MinValue;
+    private volatile string[] _ignoredVolumes = [];
     private volatile bool _trackFileTargets;
     private volatile int _fileTrackingLimit = 20000;
 
@@ -107,18 +108,7 @@ public sealed class EtwProcessIoReader : IProcessIoReader
             string? fileName = data.FileName;
             if (!IsRealFileTarget(fileName)) return;
 
-            name = _serviceNames.Resolve(name, data.ProcessID);
-
-            lock (_gate)
-            {
-                _accum.TryGetValue(name, out var cur);
-                _accum[name] = isWrite
-                    ? (cur.Read, cur.Write + size)
-                    : (cur.Read + size, cur.Write);
-            }
-
-            if (_trackFileTargets)
-                RecordFileTarget(name, fileName!, size, isWrite);
+            Record(name, data.ProcessID, fileName!, size, isWrite);
         }
         catch
         {
@@ -126,20 +116,55 @@ public sealed class EtwProcessIoReader : IProcessIoReader
         }
     }
 
-    private void RecordFileTarget(string processName, string fileName, long size, bool isWrite)
+    /// <summary>Counts one file read or write. Only the pump thread calls this.</summary>
+    internal void Record(string processName, int processId, string fileName, long size, bool isWrite)
     {
+        string[] ignoredVolumes = _ignoredVolumes;
+        string path = _trackFileTargets || ignoredVolumes.Length > 0 ? NormalizePath(fileName) : "";
+        foreach (string volume in ignoredVolumes)
+            if (path.StartsWith(volume, StringComparison.OrdinalIgnoreCase))
+                return;
+
+        string name = _serviceNames.Resolve(processName, processId);
+        lock (_gate)
+        {
+            _accum.TryGetValue(name, out var cur);
+            _accum[name] = isWrite
+                ? (cur.Read, cur.Write + size)
+                : (cur.Read + size, cur.Write);
+        }
+
+        if (_trackFileTargets)
+            RecordFileTarget(name, path, size, isWrite);
+    }
+
+    /// <summary>Reads the drive letter of each volume (tests replace it, and the clock).</summary>
+    internal Func<Dictionary<string, string>> ReadVolumeMap { get; set; } = FileTargetNormalizer.BuildVolumeMap;
+
+    internal Func<DateTime> UtcNow { get; set; } = () => DateTime.UtcNow;
+
+    private string NormalizePath(string fileName)
+    {
+        // Volumes can be mounted at any time, so read the letters again now and then, and soon after a
+        // volume that has none turns up. Some volumes never have one, hence not for every event.
+        DateTime now = UtcNow();
+        TimeSpan age = now - _volumeMapReadUtc;
+        string path = FileTargetNormalizer.Normalize(fileName, _volumeMap);
+        if (age <= TimeSpan.FromSeconds(5)
+            || (age <= TimeSpan.FromMinutes(5) && !path.StartsWith(@"\Device\", StringComparison.OrdinalIgnoreCase)))
+            return path;
+
+        _volumeMap = ReadVolumeMap();
+        _volumeMapReadUtc = now;
+        return FileTargetNormalizer.Normalize(fileName, _volumeMap);
+    }
+
+    private void RecordFileTarget(string processName, string path, long size, bool isWrite)
+    {
+        if (path.Length == 0) return;
+
         lock (_fileGate)
         {
-            // Volumes can be mounted at any time; refresh occasionally so their paths resolve.
-            if (DateTime.UtcNow - _volumeMapRefreshedUtc > TimeSpan.FromMinutes(5))
-            {
-                _volumeMap = FileTargetNormalizer.BuildVolumeMap();
-                _volumeMapRefreshedUtc = DateTime.UtcNow;
-            }
-
-            string path = FileTargetNormalizer.Normalize(fileName, _volumeMap);
-            if (path.Length == 0) return;
-
             var key = (processName, path);
             if (!_fileAccum.TryGetValue(key, out var cur) && _fileAccum.Count >= _fileTrackingLimit)
                 return; // Bounded: keep accumulating known files rather than growing without limit.
@@ -159,6 +184,8 @@ public sealed class EtwProcessIoReader : IProcessIoReader
         if (!enabled)
             lock (_fileGate) _fileAccum.Clear();
     }
+
+    public void IgnoreVolumes(IReadOnlyCollection<string> volumes) => _ignoredVolumes = volumes.ToArray();
 
     public IReadOnlyCollection<FileTargetDelta> SampleFileTargetDeltas()
     {

@@ -33,7 +33,7 @@ public sealed class ControllerErrorAlertTests : IDisposable
         DeviceNumber = int.Parse(id),
         FriendlyName = "Test USB Disk",
         Volumes = volumes,
-        MediaType = DiskMediaType.Hdd,
+        MediaType = DiskMediaType.Ssd,
     };
 
     private static DiskControllerErrorSummary MakeErrors(DateTime nowUtc, int count, string diskId = "2") => new()
@@ -148,11 +148,11 @@ public sealed class ControllerErrorAlertTests : IDisposable
         var now = DateTime.UtcNow;
         var departed = new DiskInfo
         {
-            DiskId = "2", InstanceName = "2 E:", FriendlyName = "Departed USB Disk", Volumes = "E:", MediaType = DiskMediaType.Hdd,
+            DiskId = "2", InstanceName = "2 E:", FriendlyName = "Departed USB Disk", Volumes = "E:", MediaType = DiskMediaType.Ssd,
         };
         var current = new DiskInfo
         {
-            DiskId = "5", InstanceName = "2 F:", DeviceNumber = 2, FriendlyName = "Current USB Disk", Volumes = "F:", MediaType = DiskMediaType.Hdd,
+            DiskId = "5", InstanceName = "2 F:", DeviceNumber = 2, FriendlyName = "Current USB Disk", Volumes = "F:", MediaType = DiskMediaType.Ssd,
         };
 
         var alert = Assert.Single(_engine.EvaluateControllerErrors(

@@ -10,7 +10,7 @@ namespace DiskActivityMonitor.Core.Collection;
 /// </summary>
 public static class DiskDetector
 {
-    private sealed record DiskMeta(string FriendlyName, ushort RawMediaType, uint? SpindleSpeed, long Size, string Serial, int? Wear, ushort BusType, string UniqueId);
+    private sealed record DiskMeta(string FriendlyName, ushort RawMediaType, uint? SpindleSpeed, long Size, string Serial, ushort BusType, string UniqueId, ManagementObject Storage);
 
     /// <summary>
     /// Builds <see cref="DiskInfo"/> records from PhysicalDisk perf-counter instance names
@@ -18,10 +18,15 @@ public static class DiskDetector
     /// The "_Total" instance is ignored by callers. Each record's <see cref="DiskInfo.DiskId"/> is
     /// its Windows disk number until the repository binds it to the drive's persistent id
     /// (<see cref="DiskActivityMonitor.Core.Data.MonitorRepository.RegisterDetectedDisks"/>).
+    /// <paramref name="findUnmonitored"/> gets the identified drives before any of them is asked for
+    /// SMART data, and returns the disk numbers of those not to ask.
     /// </summary>
-    public static List<DiskInfo> BuildDiskMap(IEnumerable<string> instanceNames)
+    public static List<DiskInfo> BuildDiskMap(
+        IEnumerable<string> instanceNames,
+        Func<IReadOnlyList<DiskInfo>, IReadOnlySet<int>>? findUnmonitored = null)
     {
         var instances = new List<(int Number, string Instance, string Volumes)>();
+        var volumeDisks = VolumeDisks.Read();
         foreach (var instance in instanceNames)
         {
             if (string.Equals(instance, "_Total", StringComparison.OrdinalIgnoreCase))
@@ -29,12 +34,35 @@ public static class DiskDetector
             var (diskId, volumes) = ParseInstance(instance);
             if (diskId is null || !int.TryParse(diskId, out var driveNumber)) continue;
             if (instances.Any(item => item.Number == driveNumber)) continue;
-            instances.Add((driveNumber, instance, volumes));
+            instances.Add((driveNumber, instance, VolumeDisks.LettersOn(driveNumber, volumeDisks, volumes)));
         }
 
         var meta = QueryWmiMeta(instances.Select(item => item.Number).ToList());
-        var result = new List<DiskInfo>();
+        try
+        {
+            var result = IdentifyDisks(instances, meta);
+            var unmonitored = findUnmonitored?.Invoke(result);
+            foreach (var info in result)
+            {
+                if (unmonitored?.Contains(info.DeviceNumber!.Value) == true)
+                    info.SmartNotRead = true;
+                else
+                    ReadSmartData(info, meta.GetValueOrDefault(info.DeviceNumber!.Value));
+            }
+            return result;
+        }
+        finally
+        {
+            foreach (var disk in meta.Values)
+                disk.Storage.Dispose();
+        }
+    }
 
+    private static List<DiskInfo> IdentifyDisks(
+        IEnumerable<(int Number, string Instance, string Volumes)> instances,
+        IReadOnlyDictionary<int, DiskMeta> meta)
+    {
+        var result = new List<DiskInfo>();
         foreach (var (driveNumber, instance, volumes) in instances)
         {
             var info = new DiskInfo
@@ -49,34 +77,40 @@ public static class DiskDetector
             if (m is not null)
             {
                 info.FriendlyName = m.FriendlyName;
-                info.MediaType = ClassifyMedia(m.RawMediaType, m.SpindleSpeed, m.BusType,
-                    () => StorageProperties.QueryIncursSeekPenalty(driveNumber));
+                info.MediaType = IsVirtual(m.BusType, () => DiskDeviceTree.IsSoftwareDisk(driveNumber))
+                    ? DiskMediaType.Virtual
+                    : ClassifyMedia(m.RawMediaType, m.SpindleSpeed, m.BusType,
+                        () => StorageProperties.QueryIncursSeekPenalty(driveNumber));
                 info.SizeBytes = m.Size;
                 info.SerialNumber = m.Serial;
-                info.WearPercent = m.Wear;
                 info.UniqueId = m.UniqueId;
                 info.HasStorageMetadata = true;
-            }
-
-            // Read the drive's own lifetime write/read totals (NVMe Data Units / ATA 241-242).
-            // This is the authoritative endurance figure; the NVMe wear % refines the WMI value.
-            // The ATA pass-through needs a raw read/write disk handle that Windows Controlled Folder
-            // Access blocks (with a user notification) on USB / virtual disks, so it is only allowed
-            // for internal ATA/SATA drives. NVMe is read via a harmless zero-access query regardless.
-            bool allowAta = m is not null && SupportsAtaSmart(m.BusType);
-            var life = SmartLifetimeReader.Read(driveNumber, allowAta);
-            if (life is { } l)
-            {
-                info.LifetimeBytesWritten = l.BytesWritten > 0 ? l.BytesWritten : null;
-                info.LifetimeBytesRead = l.BytesRead > 0 ? l.BytesRead : null;
-                info.LifetimeFromAtaAttributes = l.FromAtaAttributes;
-                info.WearPercent = l.PercentUsed ?? info.WearPercent;
             }
 
             result.Add(info);
         }
 
         return result;
+    }
+
+    private static void ReadSmartData(DiskInfo info, DiskMeta? meta)
+    {
+        info.WearPercent = meta is null ? null : TryReadWear(meta.Storage);
+
+        // Read the drive's own lifetime write/read totals (NVMe Data Units / ATA 241-242).
+        // This is the authoritative endurance figure; the NVMe wear % refines the WMI value.
+        // The ATA pass-through needs a raw read/write disk handle that Windows Controlled Folder
+        // Access blocks (with a user notification) on USB / virtual disks, so it is only allowed
+        // for internal ATA/SATA drives. NVMe is read via a harmless zero-access query regardless.
+        bool allowAta = meta is not null && SupportsAtaSmart(meta.BusType);
+        var life = SmartLifetimeReader.Read(info.DeviceNumber!.Value, allowAta);
+        if (life is { } l)
+        {
+            info.LifetimeBytesWritten = l.BytesWritten > 0 ? l.BytesWritten : null;
+            info.LifetimeBytesRead = l.BytesRead > 0 ? l.BytesRead : null;
+            info.LifetimeFromAtaAttributes = l.FromAtaAttributes;
+            info.WearPercent = l.PercentUsed ?? info.WearPercent;
+        }
     }
 
     private static (string? DiskId, string Volumes) ParseInstance(string instance)
@@ -122,21 +156,21 @@ public static class DiskDetector
             using var disks = searcher.Get();
             foreach (ManagementObject mo in disks)
             {
-                using (mo)
+                if (!numbersByPath.TryGetValue(mo.Path.RelativePath, out int number))
                 {
-                    if (!numbersByPath.TryGetValue(mo.Path.RelativePath, out int number))
-                        continue;
-
-                    map[number] = new DiskMeta(
-                        FriendlyName: mo["FriendlyName"]?.ToString()?.Trim() ?? "",
-                        RawMediaType: ToUInt16(mo["MediaType"]),
-                        SpindleSpeed: mo["SpindleSpeed"] is { } spindle ? Convert.ToUInt32(spindle) : null,
-                        Size: (long)ToUInt64(mo["Size"]),
-                        Serial: mo["SerialNumber"]?.ToString()?.Trim() ?? "",
-                        Wear: TryReadWear(mo),
-                        BusType: ToUInt16(mo["BusType"]),
-                        UniqueId: mo["UniqueId"]?.ToString()?.Trim() ?? "");
+                    mo.Dispose();
+                    continue;
                 }
+
+                map[number] = new DiskMeta(
+                    FriendlyName: mo["FriendlyName"]?.ToString()?.Trim() ?? "",
+                    RawMediaType: ToUInt16(mo["MediaType"]),
+                    SpindleSpeed: mo["SpindleSpeed"] is { } spindle ? Convert.ToUInt32(spindle) : null,
+                    Size: (long)ToUInt64(mo["Size"]),
+                    Serial: mo["SerialNumber"]?.ToString()?.Trim() ?? "",
+                    BusType: ToUInt16(mo["BusType"]),
+                    UniqueId: mo["UniqueId"]?.ToString()?.Trim() ?? "",
+                    Storage: mo);
             }
         }
         catch
@@ -194,6 +228,19 @@ public static class DiskDetector
             return DiskMediaType.Hdd;
         return busType == BusTypeNvme ? DiskMediaType.Ssd : DiskMediaType.Unknown;
     }
+
+    /// <summary>
+    /// Whether software presents the disk. The two virtual buses, which mounted VHDs use, say so. RAM
+    /// disk drivers name no bus or claim SCSI, so there the device tree decides. Any other bus is taken
+    /// at its word: iSCSI, Storage Spaces and multipath disks have a software controller too, but stand
+    /// for drives that Windows shows nowhere else.
+    /// </summary>
+    internal static bool IsVirtual(ushort busType, Func<bool?> isSoftwareDisk) => busType switch
+    {
+        14 or 15 => true, // Virtual, File Backed Virtual
+        0 or 1 => isSoftwareDisk() == true, // Unknown, SCSI
+        _ => false,
+    };
 
     /// <summary>
     /// True only for buses where the ATA SMART pass-through is meaningful: ATAPI (2), ATA (3) and

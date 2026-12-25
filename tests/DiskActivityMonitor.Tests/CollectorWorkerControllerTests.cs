@@ -925,6 +925,85 @@ public sealed class CollectorWorkerControllerTests : IDisposable
         Assert.DoesNotContain(harness.Logger.Entries, entry => entry.Level >= LogLevel.Information && entry.Message.Contains("disk 1", StringComparison.OrdinalIgnoreCase));
     }
 
+    [Fact]
+    public void DriveThatIsNotMonitored_IsNotRecorded_AndItsMinutesAreUnmeasuredRatherThanIdle()
+    {
+        using var harness = Create(new FakeReader([]));
+        var start = new DateTime(2026, 12, 1, 12, 0, 0, DateTimeKind.Utc);
+        var monitored = new AppConfig { DiskMonitoring = { ["1"] = true } };
+        var byDefault = new AppConfig();
+        DiskInfo hdd = Detected(1, "eui.BBBB", "SERIAL-B");
+        hdd.MediaType = DiskMediaType.Hdd;
+        harness.Worker.ApplyDetectedDisks([Detected(0, "eui.AAAA", "SERIAL-A"), hdd], start);
+
+        // Disk 1, a hard disk, writes 4 MB in each of nine minutes and is monitored except in the middle three.
+        for (int minute = 0; minute < 9; minute++)
+            RunMinute(harness.Worker, start.AddMinutes(minute), minute is >= 3 and < 6 ? byDefault : monitored, disk1Read: true);
+        DateTime pause = start.AddMinutes(3), resume = start.AddMinutes(6), end = start.AddMinutes(9);
+
+        Assert.Equal(0, harness.Repo.GetDiskTotals("1", pause, resume).Write);
+        Assert.DoesNotContain(harness.Repo.GetLiveDiskSamples("1", start), sample => sample.TimestampUtc >= pause && sample.TimestampUtc < resume);
+        Assert.Equal(0, harness.Repo.GetMonitoringCoverage(pause, resume, ["1"]).MonitoredMinutes);
+        Assert.Equal(9, harness.Repo.GetMonitoringCoverage(start, end, ["0"]).MonitoredMinutes);
+        // The write rate is the one measured on either side, not diluted by the minutes left out.
+        MonitoringRateStats rate = harness.Repo.GetRecentDiskWriteRate("1", end, 90);
+        Assert.Equal((6, 9), (rate.MonitoredMinutes, rate.RequestedMinutes));
+        Assert.Equal(4_000_000 * 60.0, rate.MonitoredBytesPerHour);
+        // Leaving a drive out on purpose is not an outage, and monitoring it again is not a recovery.
+        Assert.DoesNotContain(harness.Logger.Entries, entry => entry.Level >= LogLevel.Warning);
+    }
+
+    [Fact]
+    public void ProcessReader_IgnoresOnlyLettersNoMonitoredDriveHolds()
+    {
+        var reader = new FakeProcessReader("ETW");
+        using var harness = Create(new FakeReader([]));
+        SetField(harness.Worker, "_procReader", reader);
+        // D: spans both drives, and disk 7 has not been scanned yet. The counters name no letters at all.
+        harness.Worker.ReadVolumeDisks = () => new Dictionary<string, int[]> { ["C:"] = [0], ["D:"] = [0, 1], ["E:"] = [1], ["F:"] = [7] };
+        harness.Worker.ApplyDetectedDisks([Detected(0, "eui.AAAA", "SERIAL-A"), Detected(1, "eui.BBBB", "SERIAL-B")], DateTime.UtcNow);
+
+        harness.Worker.SampleOnce(1, new AppConfig { DiskMonitoring = { ["1"] = false }, EnableControllerErrorAlerts = false });
+        Assert.Equal(["E:"], reader.IgnoredVolumes);
+
+        harness.Worker.SampleOnce(1, new AppConfig { EnableControllerErrorAlerts = false });
+        Assert.Empty(reader.IgnoredVolumes!);
+    }
+
+    [Fact]
+    public void FindUnmonitoredDiskNumbers_LeavesHardDisksAndVirtualDisksAloneFromTheFirstScan()
+    {
+        using var harness = Create(new FakeReader([]));
+        DiskInfo ssd = Detected(0, "eui.AAAA", "SERIAL-A"), hdd = Detected(1, "eui.BBBB", "SERIAL-B"), ramDisk = Detected(2, "eui.CCCC", "");
+        (ssd.MediaType, hdd.MediaType, ramDisk.MediaType) = (DiskMediaType.Ssd, DiskMediaType.Hdd, DiskMediaType.Virtual);
+
+        Assert.Equal([1, 2], harness.Worker.FindUnmonitoredDiskNumbers([ssd, hdd, ramDisk]).Order());
+
+        harness.Worker.ApplyDetectedDisks([ssd, hdd, ramDisk], DateTime.UtcNow);
+        GetField<ConfigStore>(harness.Worker, "_configStore").Update(cfg => cfg.DiskMonitoring["1"] = true);
+        Assert.Equal([2], harness.Worker.FindUnmonitoredDiskNumbers([ssd, hdd, ramDisk]));
+    }
+
+    [Fact]
+    public void FindUnmonitoredDiskNumbers_FollowsTheDriveAndCoversDrivesThatCannotBeIdentified()
+    {
+        using var harness = Create(new FakeReader([]));
+        harness.Worker.ApplyDetectedDisks([Detected(0, "eui.AAAA", "SERIAL-A"), Detected(1, "eui.BBBB", "SERIAL-B")], DateTime.UtcNow);
+        // Windows renumbered both drives, and describes neither disk 5 nor disk 6, which it runs from.
+        List<DiskInfo> scan =
+        [
+            Detected(0, "eui.BBBB", "SERIAL-B"),
+            Detected(1, "eui.AAAA", "SERIAL-A"),
+            new() { DiskId = "5", InstanceName = "5 F:", DeviceNumber = 5, Volumes = "F:" },
+            new() { DiskId = "6", InstanceName = "6 C:", DeviceNumber = 6, Volumes = Environment.GetEnvironmentVariable("SystemDrive")! },
+        ];
+
+        Assert.Equal([5], harness.Worker.FindUnmonitoredDiskNumbers(scan));
+
+        GetField<ConfigStore>(harness.Worker, "_configStore").Update(cfg => cfg.DiskMonitoring["1"] = false);
+        Assert.Equal([0, 5, 6], harness.Worker.FindUnmonitoredDiskNumbers(scan).Order());
+    }
+
     /// <summary>Four 15-second samples (disk 0 idle; disk 1 writing 1 MB each when read) and the minute's flush.</summary>
     private static void RunMinute(CollectorWorker worker, DateTime minuteUtc, AppConfig cfg, bool disk1Read)
     {
@@ -946,6 +1025,7 @@ public sealed class CollectorWorkerControllerTests : IDisposable
         UniqueId = uniqueId,
         SerialNumber = serial,
         SizeBytes = 1_000_000,
+        MediaType = DiskMediaType.Ssd,
         HasStorageMetadata = true,
     };
 
@@ -1012,10 +1092,13 @@ public sealed class CollectorWorkerControllerTests : IDisposable
         public List<DiskActivityMonitor.Core.Collection.FileTargetDelta> PendingFiles { get; } = [];
         public bool Disposed { get; private set; }
         public (bool Enabled, int Limit)? FileTargets { get; private set; }
+        public IReadOnlyCollection<string>? IgnoredVolumes { get; private set; }
         public int Samples { get; private set; }
         public Action? OnFirstSample { get; set; }
 
         public void ConfigureFileTargets(bool enabled, int trackingLimit) => FileTargets = (enabled, trackingLimit);
+
+        public void IgnoreVolumes(IReadOnlyCollection<string> volumes) => IgnoredVolumes = volumes;
 
         public Dictionary<string, (long Read, long Write)> SampleDeltas()
         {

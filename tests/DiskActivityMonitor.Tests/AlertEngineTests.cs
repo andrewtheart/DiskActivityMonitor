@@ -72,7 +72,7 @@ public class AlertEngineTests : IDisposable
     [Fact]
     public void Evaluate_HddDisk_SkipsSsdRules()
     {
-        var cfg = new AppConfig { SsdWarnGbPerHour = 0.001 }; // very low threshold
+        var cfg = new AppConfig { SsdWarnGbPerHour = 0.001, DiskMonitoring = { ["1"] = true } }; // very low threshold
         var now = new DateTime(2025, 6, 1, 12, 0, 0, DateTimeKind.Utc);
 
         _repo.AddDiskSamples([
@@ -876,7 +876,7 @@ public class AlertEngineTests : IDisposable
     [Fact]
     public void Evaluate_ProcessAlert_ListsPhysicalWritesByDriveInDescendingOrder()
     {
-        var cfg = new AppConfig { ProcessWarnGbPerHour = 5 };
+        var cfg = new AppConfig { ProcessWarnGbPerHour = 5, DiskMonitoring = { ["1"] = true } };
         var now = new DateTime(2025, 6, 1, 12, 0, 0, DateTimeKind.Utc);
 
         _repo.AddProcessSamples([

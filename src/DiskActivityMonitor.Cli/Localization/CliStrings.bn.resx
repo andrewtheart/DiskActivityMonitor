@@ -44,9 +44,13 @@
     <value>ব্যবহার করুন: {0}</value>
     <comment>CLI hint after an unknown 'dam snooze' subcommand. {0} = the valid subcommands, never translated: "list | process &lt;name&gt; &lt;dur&gt; | all &lt;dur&gt; | clear &lt;name&gt;|--global|--all".</comment>
   </data>
+  <data name="Cli_Media_Virtual" xml:space="preserve">
+    <value>ভার্চুয়াল</value>
+    <comment>'dam disks' table, Media column: software provides the drive, such as a RAM disk or a mounted VHD. Keep short.</comment>
+  </data>
   <data name="Cli_Media_Unknown" xml:space="preserve">
     <value>অজানা</value>
-    <comment>'dam disks' table, Media column: the drive type could not be determined (the other values are SSD, HDD and Optane, which are not translated). Keep short.</comment>
+    <comment>'dam disks' table, Media column: the drive type could not be determined (SSD, HDD and Optane are not translated). Keep short.</comment>
   </data>
   <data name="Cli_Severity_Critical" xml:space="preserve">
     <value>গুরুতর</value>
@@ -175,6 +179,18 @@
   <data name="Cli_Disks_NotConnected" xml:space="preserve">
     <value>{0} (সংযুক্ত নেই)</value>
     <comment>'dam disks' table, Disk column, for a drive seen before but not attached now. {0} = drive letters or drive name, for example "D:" or "Samsung SSD 980".</comment>
+  </data>
+  <data name="Cli_Disks_NotMonitored" xml:space="preserve">
+    <value>{0} (পর্যবেক্ষিত নয়)</value>
+    <comment>'dam disks' table, Disk column, for a drive that is not monitored. {0} = drive letters or drive name, for example "E:" or "WD Elements".</comment>
+  </data>
+  <data name="Cli_Disks_Excluded" xml:space="preserve">
+    <value>আর পর্যবেক্ষণ করা হচ্ছে না: {0}</value>
+    <comment>'dam disks exclude' result, one line per drive. {0} = drive name, for example "E:  (WD Elements)".</comment>
+  </data>
+  <data name="Cli_Disks_Included" xml:space="preserve">
+    <value>এখন পর্যবেক্ষণ করা হচ্ছে: {0}</value>
+    <comment>'dam disks include' result, one line per drive. {0} = drive name, for example "E:  (WD Elements)".</comment>
   </data>
   <data name="Cli_Column_Id" xml:space="preserve">
     <value>ID</value>
@@ -549,8 +565,16 @@
     <comment>'dam help' description of the status command. DB = database.</comment>
   </data>
   <data name="Cli_Help_Disks" xml:space="preserve">
-    <value>পর্যবেক্ষিত ডিস্কের তালিকা (মিডিয়া, আকার, SMART ক্ষয়)</value>
+    <value>ডিস্কের তালিকা (মিডিয়া, আকার, SMART ক্ষয়)</value>
     <comment>'dam help' description of the disks command. SMART stays untranslated.</comment>
+  </data>
+  <data name="Cli_Help_DisksExclude" xml:space="preserve">
+    <value>কোনো ডিস্কের পর্যবেক্ষণ বন্ধ করুন</value>
+    <comment>'dam help' description of 'dam disks exclude &lt;id&gt;'.</comment>
+  </data>
+  <data name="Cli_Help_DisksInclude" xml:space="preserve">
+    <value>কোনো ডিস্ক পর্যবেক্ষণ করুন, যেমন হার্ড ডিস্ক</value>
+    <comment>'dam help' description of 'dam disks include &lt;id&gt;', which undoes 'dam disks exclude &lt;id&gt;'.</comment>
   </data>
   <data name="Cli_Help_Summary" xml:space="preserve">
     <value>লেখা: আজ / গত 24 ঘণ্টা / গত 7 দিন</value>

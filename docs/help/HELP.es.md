@@ -233,6 +233,35 @@ Cerrar el panel lo oculta; la recopilación continúa. Usa el icono de la bandej
 
 Salir de la bandeja no detiene el servicio de Windows.
 
+### Unidades supervisadas {#monitored-drives}
+
+**Configuración -> Unidades supervisadas** muestra todas las unidades registradas. Solo se supervisan las
+marcadas. Mientras no elijas, decide el tipo de la unidad:
+
+- Las unidades SSD, incluidas las Optane, se supervisan.
+- Los discos duros, los discos virtuales y las unidades de medio desconocido no se supervisan. Un disco
+  virtual es el que proporciona un programa: un disco RAM o un VHD montado. Muchas unidades USB son de medio
+  desconocido, así que marca tú mismo la que sea una SSD.
+- La unidad desde la que se ejecuta Windows se supervisa, sea del tipo que sea.
+
+Para averiguar el tipo no se leen ni se escriben datos en la unidad. Las disqueteras y las unidades ópticas no
+aparecen, porque Windows no mantiene contadores de disco físico para ellas.
+
+Guarda los cambios para aplicarlos. Mientras una unidad no se supervisa:
+
+- El recopilador no registra sus lecturas ni sus escrituras ni lee sus datos SMART, y no se generan alertas de
+  la unidad ni de errores de controladora. En el caso de los datos SMART, el cambio se aplica en el siguiente
+  análisis de unidades, en un plazo de cinco minutos.
+- Los archivos de sus letras de unidad no cuentan en los totales por proceso ni en el historial por archivo.
+  Esto requiere ETW: los contadores de Win32 de reserva no saben en qué unidad escribe un proceso.
+- **Todos los discos** y la información sobre herramientas de la bandeja incluyen solo las unidades
+  supervisadas. Selecciona la propia unidad para ver el historial ya registrado; no se elimina nada.
+- El tiempo que pasa fuera de la supervisión cuenta como no supervisado, no como inactivo, así que su ritmo
+  de escritura sigue siendo correcto cuando vuelves a supervisarla.
+
+Se sigue preguntando a Windows qué unidades están presentes, así que la unidad permanece en las listas.
+**Ejecutar análisis SMART en vivo** desde una de sus alertas anteriores sí la lee.
+
 ---
 
 ## Resistencia del SSD y vida útil consumida {#ssd-endurance-and-drive-life-used}
@@ -500,8 +529,10 @@ La etiqueta SSD/HDD procede del tipo de medio que notifica Windows. Las unidades
 de medio; en ese caso, el monitor usa la velocidad de rotación de la unidad y, después, le pregunta si tiene penalización
 de búsqueda (solo la tienen los discos giratorios). Si no hay respuesta, una unidad que Windows considera giratoria a una velocidad
 desconocida es un HDD y una unidad NVMe es un SSD. En los demás casos, la unidad se muestra como **medio desconocido**
-en lugar de suponer que es un SSD. Igual que los discos duros, las unidades de medio desconocido no reciben alertas de volumen de escritura
-ni de resistencia de SSD, aunque tengan guardada una opción de alerta.
+en lugar de suponer que es un SSD. Un disco que proporciona un programa, como un disco RAM o un VHD montado,
+se muestra como **disco virtual**. Igual que los discos duros, los discos virtuales y las unidades de medio
+desconocido no reciben alertas de volumen de escritura ni de resistencia de SSD, aunque tengan guardada una
+opción de alerta.
 
 ---
 
@@ -836,6 +867,7 @@ La configuración del recopilador para todo el equipo se guarda en `%ProgramData
 | `diskTbwRatingsUpper` | vacío | Valores TBW superiores por disco. |
 | `defaultEnduranceAlert` | 1 año / 20 % / 80 % | Perfil global: tiempo estimado hasta el límite de resistencia, resistencia restante notificada por SMART y escrituras totales como proporción del TBW nominal (`enableTbwConsumed`, `tbwConsumedPercent`). |
 | `diskEnduranceAlertOverrides` | vacío | Perfiles completos por disco que reemplazan las condiciones de resistencia globales. |
+| `diskMonitoring` | vacío | Qué unidades se supervisan: `true` o `false` por id. de unidad. En las demás decide su tipo. Consulta [Unidades supervisadas](#monitored-drives). |
 | `diskIdentities` | vacío | Se escribe cuando se guarda una opción por unidad o la unidad de la información sobre herramientas de la bandeja: a qué unidad física pertenece cada id. de disco, para que una base de datos de supervisión nueva dé a esa unidad el mismo id. Los campos que falten en un guardado posterior se conservan del registro anterior. |
 | `highCoveragePercent` | `90` | Cobertura de supervisión mínima necesaria para las afirmaciones de ritmo por calendario y de estimación de resistencia. |
 | `enduranceCoverageWindowDays` | `7` | Ventana móvil del historial que se usa para validar las estimaciones de resistencia (1-365 días). |
@@ -900,11 +932,16 @@ Las compilaciones instaladas o publicadas pueden llamar directamente a `dam.exe`
 .\dam.ps1 disks
 .\dam.ps1 summary --all
 .\dam.ps1 summary --disk 0
+.\dam.ps1 disks exclude 1
+.\dam.ps1 disks include 1
 ```
 
 `--disk` toma la columna **Id.** de `dam disks`. Ese id. se mantiene con la unidad física, así que después de
 agregar, quitar o renumerar unidades puede ser distinto del número de disco actual de la unidad en
 Windows. Las unidades que ya no están conectadas aparecen como **no conectado**.
+
+`dam disks include` [supervisa](#monitored-drives) las unidades con los id. indicados, por ejemplo un disco
+duro, y `dam disks exclude` deja de supervisarlas. Una unidad que queda fuera aparece como **no supervisado**.
 
 `dam status` también muestra **Seguim. procesos**: si el recopilador atribuye la E/S a los procesos con
 ETW o con los contadores de Win32 de reserva, y desde cuándo. Si la sesión de ETW se detuvo por sí sola,

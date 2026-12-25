@@ -445,6 +445,8 @@ id="toc-processes-and-alert-center">Processus et Centre
 d’alertes</a></li>
 <li><a href="#tray-behavior" id="toc-tray-behavior">Comportement de la
 zone de notification</a></li>
+<li><a href="#monitored-drives" id="toc-monitored-drives">Disques
+surveillés</a></li>
 </ul></li>
 <li><a href="#ssd-endurance-and-drive-life-used"
 id="toc-ssd-endurance-and-drive-life-used">Endurance du SSD et durée de
@@ -944,6 +946,48 @@ Le menu de la zone de notification comprend :</p>
 </ul>
 <p>Quitter l’application de la zone de notification n’arrête pas le
 service Windows.</p>
+<h3 id="monitored-drives">Disques surveillés</h3>
+<p><strong>Paramètres -&gt; Disques surveillés</strong> répertorie tous
+les disques enregistrés. Seuls les disques cochés sont surveillés. Tant
+que vous n’avez pas fait de choix, c’est le type du disque qui décide
+:</p>
+<ul>
+<li>Les SSD, disques Optane compris, sont surveillés.</li>
+<li>Les disques durs, les disques virtuels et les disques dont le
+support est inconnu ne sont pas surveillés. Un disque virtuel est fourni
+par un logiciel : c’est un disque RAM ou un VHD monté. Le support de
+beaucoup de disques USB est inconnu ; si l’un d’eux est un SSD,
+cochez-le vous-même.</li>
+<li>Le disque depuis lequel Windows s’exécute est surveillé, quel que
+soit son type.</li>
+</ul>
+<p>Déterminer le type ne lit ni n’écrit aucune donnée sur le disque. Les
+lecteurs de disquettes et les lecteurs optiques ne sont pas répertoriés,
+car Windows ne tient pas de compteurs de disque physique pour eux.</p>
+<p>Enregistrez pour appliquer une modification. Tant qu’un disque n’est
+pas surveillé :</p>
+<ul>
+<li>Le collecteur n’enregistre ni ses lectures ni ses écritures et ne
+lit pas ses données SMART, et ce disque ne déclenche aucune alerte,
+erreurs de contrôleur comprises. Pour les données SMART, une
+modification prend effet à la prochaine analyse des disques, dans les
+cinq minutes.</li>
+<li>Les fichiers situés sur ses lettres de lecteur ne comptent ni dans
+les totaux par processus ni dans l’historique par fichier. Cela
+nécessite ETW : les compteurs Win32 de secours ne savent pas sur quel
+disque écrit un processus.</li>
+<li><strong>Tous les disques</strong> et l’info-bulle de la zone de
+notification ne couvrent que les disques surveillés. Sélectionnez le
+disque lui-même pour voir l’historique déjà enregistré ; rien n’est
+supprimé.</li>
+<li>Le temps passé hors surveillance compte comme non surveillé, et non
+comme inactif : son débit d’écriture reste donc exact lorsque vous le
+surveillez de nouveau.</li>
+</ul>
+<p>Windows est toujours interrogé sur les disques présents ; le disque
+reste donc dans les listes. <strong>Lancer une analyse SMART en
+direct</strong> depuis l’une de ses alertes antérieures le lit malgré
+tout.</p>
 <hr />
 <h2 id="ssd-endurance-and-drive-life-used">Endurance du SSD et durée de
 vie consommée</h2>
@@ -1325,8 +1369,10 @@ disque s’il subit une pénalité de recherche (seuls les disques rotatifs
 en ont une). Faute de réponse, un disque que Windows décrit comme
 rotatif à une vitesse inconnue est considéré comme un HDD, et un disque
 NVMe comme un SSD. Dans les autres cas, le disque est affiché comme
-<strong>support inconnu</strong> au lieu d’être supposé être un SSD.
-Comme les disques durs, les disques dont le support est inconnu ne
+<strong>support inconnu</strong> au lieu d’être supposé être un SSD. Un
+disque fourni par un logiciel, comme un disque RAM ou un VHD monté, est
+affiché comme <strong>disque virtuel</strong>. Comme les disques durs,
+les disques virtuels et les disques dont le support est inconnu ne
 reçoivent aucune alerte de volume d’écriture SSD ni d’endurance, même si
 un paramètre d’alerte est enregistré pour eux.</p>
 <hr />
@@ -2065,6 +2111,14 @@ nominal (<code>enableTbwConsumed</code>,
 d’endurance globales.</td>
 </tr>
 <tr>
+<td><code>diskMonitoring</code></td>
+<td style="text-align: right;">vide</td>
+<td>Disques à surveiller ou non : <code>true</code> ou
+<code>false</code> par ID de disque. Pour les autres, c’est leur type
+qui décide. Voir <a href="#monitored-drives">Disques
+surveillés</a>.</td>
+</tr>
+<tr>
 <td><code>diskIdentities</code></td>
 <td style="text-align: right;">vide</td>
 <td>Écrit lors de l’enregistrement d’un paramètre propre à un disque ou
@@ -2299,13 +2353,20 @@ class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb6-
 class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> status</span>
 <span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> disks</span>
 <span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> summary <span class="op">--</span>all</span>
-<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> summary <span class="op">--</span>disk <span class="dv">0</span></span></code></pre></div>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> summary <span class="op">--</span>disk <span class="dv">0</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> disks exclude <span class="dv">1</span></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> disks include <span class="dv">1</span></span></code></pre></div>
 <p><code>--disk</code> attend la valeur de la colonne
 <strong>ID</strong> de <code>dam disks</code>. Cet ID reste attaché au
 disque physique : après l’ajout, le retrait ou la renumérotation de
 disques, il peut donc différer du numéro de disque Windows actuel. Les
 disques qui ne sont plus connectés sont listés comme <strong>non
 connecté</strong>.</p>
+<p><code>dam disks include</code> <a
+href="#monitored-drives">surveille</a> les disques dont vous donnez les
+ID, par exemple un disque dur, et <code>dam disks exclude</code> cesse
+de les surveiller. Un disque exclu est listé comme <strong>non
+surveillé</strong>.</p>
 <p><code>dam status</code> affiche également la ligne <strong>Suivi
 processus</strong>, qui indique si le collecteur attribue les E/S aux
 processus avec ETW ou avec les compteurs Win32 de secours, et depuis

@@ -440,6 +440,8 @@ id="toc-chart-appearance-and-collapsible-panels">चार्ट का स्�
 id="toc-processes-and-alert-center">प्रोसेस और अलर्ट केंद्र</a></li>
 <li><a href="#tray-behavior" id="toc-tray-behavior">ट्रे का
 व्यवहार</a></li>
+<li><a href="#monitored-drives" id="toc-monitored-drives">निगरानी वाली
+ड्राइव</a></li>
 </ul></li>
 <li><a href="#ssd-endurance-and-drive-life-used"
 id="toc-ssd-endurance-and-drive-life-used">SSD सहनशक्ति और उपयोग किया गया
@@ -863,6 +865,39 @@ class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb4-
 <li>बाहर निकलें।</li>
 </ul>
 <p>ट्रे ऐप से बाहर निकलने पर Windows सेवा बंद नहीं होती।</p>
+<h3 id="monitored-drives">निगरानी वाली ड्राइव</h3>
+<p><strong>सेटिंग्स -&gt; निगरानी वाली ड्राइव</strong> में रिकॉर्ड की गई हर
+ड्राइव दिखती है। केवल चुनी गई ड्राइव की निगरानी की जाती है। जब तक आप ख़ुद नहीं
+चुनते, ड्राइव का प्रकार तय करता है:</p>
+<ul>
+<li>SSD की निगरानी की जाती है, जिनमें Optane ड्राइव भी शामिल हैं।</li>
+<li>हार्ड डिस्क, वर्चुअल डिस्क और अज्ञात मीडिया वाली ड्राइव की निगरानी नहीं की
+जाती। वर्चुअल डिस्क वह है जिसे सॉफ़्टवेयर उपलब्ध कराता है: RAM डिस्क या माउंट की गई
+VHD। कई USB ड्राइव का मीडिया अज्ञात होता है, इसलिए अगर उनमें से कोई SSD है, तो
+उसे ख़ुद चुनें।</li>
+<li>जिस ड्राइव से Windows चलता है, उसकी निगरानी की जाती है, चाहे उसका प्रकार
+कुछ भी हो।</li>
+</ul>
+<p>प्रकार पता करने के लिए ड्राइव पर कोई डेटा पढ़ा या लिखा नहीं जाता। फ़्लॉपी और
+ऑप्टिकल ड्राइव नहीं दिखाई जातीं, क्योंकि Windows उनके लिए भौतिक डिस्क के काउंटर
+नहीं रखता।</p>
+<p>बदलाव लागू करने के लिए सहेजें। जब तक किसी ड्राइव की निगरानी नहीं की जाती:</p>
+<ul>
+<li>कलेक्टर उसके पठन और लेखन को रिकॉर्ड नहीं करता और उसका SMART डेटा नहीं पढ़ता,
+और उसके लिए ड्राइव या कंट्रोलर त्रुटि का कोई अलर्ट नहीं आता। SMART डेटा के लिए
+बदलाव ड्राइव के अगले स्कैन से, पाँच मिनट के भीतर, लागू होता है।</li>
+<li>उसके ड्राइव अक्षरों पर मौजूद फ़ाइलें प्रोसेस के कुल योग और प्रति-फ़ाइल इतिहास में
+नहीं गिनी जातीं। इसके लिए ETW आवश्यक है: Win32 फ़ॉलबैक काउंटर यह नहीं बता सकते कि
+कोई प्रोसेस किस ड्राइव पर लिख रहा है।</li>
+<li><strong>सभी डिस्क</strong> और ट्रे टूलटिप में केवल निगरानी वाली ड्राइव शामिल
+होती हैं। पहले रिकॉर्ड किया गया इतिहास देखने के लिए उसी ड्राइव को चुनें; कुछ भी
+हटाया नहीं जाता।</li>
+<li>बाहर रखे जाने का समय निष्क्रिय नहीं, बल्कि बिना निगरानी का माना जाता है,
+इसलिए फिर से निगरानी शुरू करने पर उसकी लेखन दर सही रहती है।</li>
+</ul>
+<p>कौन-सी ड्राइव मौजूद हैं, यह Windows से अब भी पूछा जाता है, इसलिए ड्राइव सूचियों
+में बनी रहती है। उसके किसी पुराने अलर्ट से <strong>लाइव SMART स्कैन चलाएँ</strong>
+चुनने पर उसे फिर भी पढ़ा जाता है।</p>
 <hr />
 <h2 id="ssd-endurance-and-drive-life-used">SSD सहनशक्ति और उपयोग किया गया
 ड्राइव जीवनकाल</h2>
@@ -1181,8 +1216,10 @@ Search केवल मौजूदा/पुराने ग्राहको�
 वाली डिस्क में होती है)। उत्तर न मिलने पर, जिस ड्राइव को Windows अज्ञात गति से
 घूमने वाली बताता है, उसे HDD माना जाता है और NVMe ड्राइव को SSD। अन्यथा ड्राइव
 को SSD मान लेने के बजाय <strong>अज्ञात मीडिया</strong> के रूप में दिखाया जाता है।
-हार्ड डिस्क की तरह, अज्ञात मीडिया वाली ड्राइव को भी SSD लेखन-मात्रा या सहनशक्ति
-अलर्ट नहीं मिलते, भले ही उनके लिए कोई अलर्ट सेटिंग सहेजी गई हो।</p>
+सॉफ़्टवेयर द्वारा उपलब्ध कराई गई डिस्क, जैसे RAM डिस्क या माउंट की गई VHD,
+<strong>वर्चुअल डिस्क</strong> के रूप में दिखाई जाती है। हार्ड डिस्क की तरह, वर्चुअल
+डिस्क और अज्ञात मीडिया वाली ड्राइव को भी SSD लेखन-मात्रा या सहनशक्ति अलर्ट नहीं
+मिलते, भले ही उनके लिए कोई अलर्ट सेटिंग सहेजी गई हो।</p>
 <hr />
 <h2 id="live-smart-scan">लाइव SMART स्कैन</h2>
 <p>कंट्रोलर त्रुटि अलर्ट के संदर्भ मेनू में <strong>लाइव SMART स्कैन चलाएँ</strong> नाम
@@ -1821,6 +1858,13 @@ Activity Monitor व्यवस्थापक अधिकारों के 
 <td>पूर्ण प्रति-डिस्क प्रोफ़ाइल, जो वैश्विक सहनशक्ति शर्तों की जगह लेती हैं।</td>
 </tr>
 <tr>
+<td><code>diskMonitoring</code></td>
+<td style="text-align: right;">ख़ाली</td>
+<td>किन ड्राइव की निगरानी की जाती है: ड्राइव ID के अनुसार <code>true</code>
+या <code>false</code>। बाकी ड्राइव के लिए उनका प्रकार तय करता है। <a
+href="#monitored-drives">निगरानी वाली ड्राइव</a> देखें।</td>
+</tr>
+<tr>
 <td><code>diskIdentities</code></td>
 <td style="text-align: right;">ख़ाली</td>
 <td>कोई प्रति-ड्राइव सेटिंग या ट्रे टूलटिप की ड्राइव सहेजे जाने पर लिखा जाता है:
@@ -2034,12 +2078,18 @@ class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb6-
 class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> status</span>
 <span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> disks</span>
 <span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> summary <span class="op">--</span>all</span>
-<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> summary <span class="op">--</span>disk <span class="dv">0</span></span></code></pre></div>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> summary <span class="op">--</span>disk <span class="dv">0</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> disks exclude <span class="dv">1</span></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> disks include <span class="dv">1</span></span></code></pre></div>
 <p><code>--disk</code> के लिए <code>dam disks</code> के
 <strong>ID</strong> कॉलम का मान दें। यह ID भौतिक ड्राइव के साथ बनी रहती है,
 इसलिए ड्राइव जोड़े जाने, निकाले जाने या फिर से क्रमांकित होने के बाद यह ड्राइव के
 वर्तमान Windows डिस्क नंबर से अलग हो सकती है। जो ड्राइव अब कनेक्ट नहीं हैं, वे
 <strong>कनेक्ट नहीं है</strong> के रूप में सूचीबद्ध होती हैं।</p>
+<p><code>dam disks include</code> दी गई ID वाली ड्राइव की <a
+href="#monitored-drives">निगरानी</a> करता है, जैसे किसी हार्ड डिस्क की, और
+<code>dam disks exclude</code> उनकी निगरानी बंद करता है। बाहर रखी गई ड्राइव
+<strong>निगरानी में नहीं</strong> के रूप में सूचीबद्ध होती है।</p>
 <p><code>dam status</code> <strong>प्रोसेस ट्रैकिंग</strong> भी दिखाता है,
 यानी कलेक्टर I/O को प्रोसेस के नाम ETW से दर्ज कर रहा है या Win32 फ़ॉलबैक काउंटर से,
 और कब से। यदि ETW सत्र अपने-आप रुक गया हो, तो <strong>पिछली रुकावट</strong>
