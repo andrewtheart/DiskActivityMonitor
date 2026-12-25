@@ -233,6 +233,35 @@ Menutup dasbor hanya menyembunyikannya; pengumpulan tetap berjalan. Gunakan ikon
 
 Keluar dari aplikasi baki tidak menghentikan layanan Windows.
 
+### Drive yang dipantau {#monitored-drives}
+
+**Pengaturan -> Drive yang dipantau** menampilkan setiap drive yang tercatat. Hanya yang dicentang yang
+dipantau. Selama Anda belum memilih, jenis drive yang menentukan:
+
+- SSD, termasuk drive Optane, dipantau.
+- Hard disk, disk virtual, dan drive dengan media yang tidak diketahui tidak dipantau. Disk virtual adalah
+  disk yang disediakan perangkat lunak: disk RAM atau VHD yang dipasang. Media banyak drive USB tidak
+  diketahui, jadi centang sendiri jika drive itu adalah SSD.
+- Drive tempat Windows berjalan dipantau, apa pun jenisnya.
+
+Mengetahui jenisnya tidak membaca atau menulis data di drive. Drive disket dan drive optik tidak ditampilkan,
+karena Windows tidak menyediakan penghitung disk fisik untuk keduanya.
+
+Simpan untuk menerapkan perubahan. Selama suatu drive tidak dipantau:
+
+- Pengumpul tidak mencatat pembacaan dan penulisannya, tidak membaca data SMART-nya, dan tidak ada peringatan
+  drive maupun kesalahan pengontrol untuk drive itu. Untuk data SMART, perubahan berlaku mulai pemindaian
+  drive berikutnya, dalam lima menit.
+- File pada huruf drive-nya tidak dihitung dalam total proses maupun riwayat per file. Ini memerlukan ETW:
+  penghitung cadangan Win32 tidak dapat mengetahui drive mana yang ditulisi suatu proses.
+- **Semua disk** dan tooltip baki hanya mencakup drive yang dipantau. Pilih drive itu sendiri untuk melihat
+  riwayat yang sudah tercatat; tidak ada yang dihapus.
+- Waktu saat drive dikecualikan dihitung sebagai tidak dipantau, bukan tidak aktif, sehingga laju
+  penulisannya tetap benar ketika Anda memantaunya lagi.
+
+Windows tetap ditanya drive mana yang ada, sehingga drive itu tetap muncul dalam daftar. **Jalankan
+pemindaian SMART langsung** dari salah satu peringatan lamanya tetap membacanya.
+
 ---
 
 ## Ketahanan SSD dan masa pakai drive terpakai {#ssd-endurance-and-drive-life-used}
@@ -500,8 +529,10 @@ Label SSD/HDD berasal dari jenis media yang dilaporkan Windows. Drive lama serin
 jenis media; pemantau kemudian menggunakan kecepatan putar drive, lalu menanyakan kepada drive apakah drive tersebut memiliki penalti
 pencarian (seek penalty; hanya disk berputar yang memilikinya). Tanpa jawaban, drive yang disebut Windows sebagai disk berputar dengan
 kecepatan yang tidak diketahui dianggap HDD dan drive NVMe dianggap SSD. Jika tidak, drive ditampilkan sebagai **media tidak diketahui**,
-bukan ditebak sebagai SSD. Seperti hard disk, drive dengan media yang tidak diketahui tidak mendapatkan peringatan volume tulis SSD
-atau ketahanan, meskipun pengaturan peringatan disimpan untuknya.
+bukan ditebak sebagai SSD. Disk yang disediakan perangkat lunak, seperti disk RAM atau VHD yang dipasang,
+ditampilkan sebagai **disk virtual**. Seperti hard disk, disk virtual dan drive dengan media yang tidak
+diketahui tidak mendapatkan peringatan volume tulis SSD atau ketahanan, meskipun pengaturan peringatan
+disimpan untuknya.
 
 ---
 
@@ -835,6 +866,7 @@ Pengaturan pengumpul untuk seluruh mesin disimpan di `%ProgramData%\DiskActivity
 | `diskTbwRatingsUpper` | kosong | Nilai TBW atas per disk. |
 | `defaultEnduranceAlert` | 1 tahun / 20% / 80% | Profil global: perkiraan waktu hingga batas ketahanan, sisa ketahanan yang dilaporkan SMART, dan penulisan seumur pakai sebagai porsi dari nilai TBW (`enableTbwConsumed`, `tbwConsumedPercent`). |
 | `diskEnduranceAlertOverrides` | kosong | Profil lengkap per disk yang menggantikan kondisi ketahanan global. |
+| `diskMonitoring` | kosong | Drive mana yang dipantau: `true` atau `false` menurut ID drive. Untuk drive lain, jenisnya yang menentukan. Lihat [Drive yang dipantau](#monitored-drives). |
 | `diskIdentities` | kosong | Ditulis saat pengaturan per drive atau drive tooltip baki disimpan: drive fisik milik setiap ID disk, sehingga database pemantauan baru memberikan ID yang sama kepada drive tersebut. Bidang yang tidak ada pada penyimpanan berikutnya dipertahankan dari catatan sebelumnya. |
 | `highCoveragePercent` | `90` | Cakupan pemantauan minimum yang diperlukan untuk klaim laju kalender dan proyeksi ketahanan. |
 | `enduranceCoverageWindowDays` | `7` | Rentang riwayat bergulir yang digunakan untuk memvalidasi proyeksi ketahanan (1-365 hari). |
@@ -899,11 +931,16 @@ Build yang terinstal atau dipublikasikan dapat memanggil `dam.exe` secara langsu
 .\dam.ps1 disks
 .\dam.ps1 summary --all
 .\dam.ps1 summary --disk 0
+.\dam.ps1 disks exclude 1
+.\dam.ps1 disks include 1
 ```
 
 `--disk` menggunakan kolom **ID** dari `dam disks`. ID tersebut tetap melekat pada drive fisik, sehingga setelah
 drive ditambahkan, dilepas, atau dinomori ulang, ID tersebut dapat berbeda dari nomor disk Windows drive saat
 ini. Drive yang tidak lagi tersambung dicantumkan sebagai **tidak tersambung**.
+
+`dam disks include` [memantau](#monitored-drives) drive dengan ID yang diberikan, misalnya hard disk, dan
+`dam disks exclude` berhenti memantaunya. Drive yang dikecualikan dicantumkan sebagai **tidak dipantau**.
 
 `dam status` juga menampilkan **Pelacakan proses**: apakah pengumpul mengaitkan I/O dengan proses melalui
 ETW atau melalui penghitung cadangan Win32, dan sejak kapan. Setelah sesi ETW berhenti dengan sendirinya,

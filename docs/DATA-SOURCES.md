@@ -90,8 +90,16 @@ associations of this computer's storage node. A number gets metadata only when, 
 association, it names exactly one disk and that disk holds no other number. It reads the friendly
 name, volume letters, media type, size, serial number, bus type, and `UniqueId`.
 
-The media type (`DiskDetector.ClassifyMedia`) is taken from `MSFT_PhysicalDisk.MediaType` when it
-is HDD (3), SSD (4) or SCM (5). Windows reports 0 (unspecified) for many older drives, and the
+A disk that software provides is Virtual, whatever media type it reports (`DiskDetector.IsVirtual`).
+A mounted VHD says so in its `BusType` (15, file backed virtual; 14 is virtual). RAM disk drivers
+report 0 (unknown) or 1 (SCSI), as some hardware does, so for those `DiskDeviceTree` looks the disk up
+in the Plug and Play tree: every bus of a real or virtual machine hangs below an ACPI device, so a disk
+without one above it has no hardware behind it. The tree and the disk's number in it
+(`IOCTL_STORAGE_GET_DEVICE_NUMBER`) are data Windows holds in memory; nothing is sent to the drive.
+Disks on any other bus, including iSCSI and Storage Spaces, are not Virtual.
+
+The media type of the others (`DiskDetector.ClassifyMedia`) is taken from `MSFT_PhysicalDisk.MediaType`
+when it is HDD (3), SSD (4) or SCM (5). Windows reports 0 (unspecified) for many older drives, and the
 `SpindleSpeed` that comes with it is not reliable (the issue #6 hard disk reported 0, which the
 specification reserves for solid state), so:
 
@@ -102,8 +110,8 @@ specification reserves for solid state), so:
 3. Without an answer, `SpindleSpeed` 0xFFFFFFFF ("rotating, speed unknown") means HDD and an NVMe
    bus (`BusType` 17) means SSD.
 4. Otherwise the type is Unknown. Earlier versions treated unspecified with spindle speed 0 as SSD,
-   which labelled old hard disks as SSDs (issue #6). Like hard disks, drives of unknown media get
-   no SSD write-volume or endurance alerts.
+   which labelled old hard disks as SSDs (issue #6). Like hard disks, virtual disks and drives of
+   unknown media get no SSD write-volume or endurance alerts.
 
 The dashboard's initial drive and the tray tooltip use `DiskInfo.PickPrimary`: a drive the user
 chose (`trayDiskId`, tray only) while it is attached; else, among attached drives, the SSD that
@@ -186,10 +194,32 @@ other unsupported paths degrade to unavailable data instead of being treated as 
 repository preserves the last known lifetime byte totals of the same drive when a later scan
 cannot read them.
 
+`AppConfig.IsDiskMonitored` decides which drives are monitored: the user's choice (`diskMonitoring`,
+by persistent id) or, without one, the type (`DiskInfo.MonitoredByDefault`). SSDs, storage-class memory
+included, and the drive that holds `%SystemDrive%` are monitored; every other drive is left out. A drive
+the latest scan could not identify keeps the type recorded for it earlier. Floppy and optical
+drives never get that far, because the partition manager, the source of the `PhysicalDisk` counters,
+does not attach to them. Nor does a letter made with `subst`, which is no disk: what is written through
+it counts for the drive that really holds the folder. The drives left out are still identified, because
+only that tells which attached drive an id means, but they are not asked for SMART data:
+
+- `DiskDetector.BuildDiskMap` describes every drive first. The collector then looks up their ids
+  without recording anything (`MonitorRepository.FindDiskIds`), and only the monitored drives are asked
+  for `MSFT_StorageReliabilityCounter`, the NVMe log, or the ATA attributes. A drive the scan cannot
+  identify goes by its type, and is not asked while the user has left any drive out, since it may be
+  that one. A drive that is not asked keeps its stored wear and lifetime totals.
+- Its `PhysicalDisk` readings are dropped, so its minutes get `disk_gap_minute` rows: they are
+  unmeasured, not idle. This is not logged as an outage.
+- ETW events for files on its drive letters are dropped before they reach the process and file
+  totals, except for a letter that a monitored drive also holds (a spanned volume). Which disks hold
+  each letter is asked of the volume driver (`VolumeDisks`) for every sample, and for the letters shown
+  for a drive, because the counter names can miss a letter that was assigned after the drive arrived.
+  The Win32 fallback does not see file names, so its process totals still include them.
+
 ## Dashboard source map
 
 The disk selector determines the scope of physical-disk cards. A single selection queries one
-`disk_id`; **All disks** sums the selected interval across every recorded drive, including drives
+`disk_id`; **All disks** sums the selected interval across every monitored drive, including drives
 that are no longer attached. The live graph is the exception: All disks keeps separate read and
 write series per disk, and leaves out a drive that is not attached and has no samples in the
 window. Per-drive SMART wear, rated TBW, and time to TBW are never combined into a synthetic

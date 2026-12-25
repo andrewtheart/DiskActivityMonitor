@@ -445,6 +445,8 @@ id="toc-processes-and-alert-center">Processos e Central de
 alertas</a></li>
 <li><a href="#tray-behavior" id="toc-tray-behavior">Comportamento da
 bandeja</a></li>
+<li><a href="#monitored-drives" id="toc-monitored-drives">Unidades
+monitoradas</a></li>
 </ul></li>
 <li><a href="#ssd-endurance-and-drive-life-used"
 id="toc-ssd-endurance-and-drive-life-used">Durabilidade do SSD e Vida
@@ -917,6 +919,43 @@ para reabri-lo. O menu da bandeja inclui:</p>
 <li>Sair.</li>
 </ul>
 <p>Sair da bandeja não para o serviço do Windows.</p>
+<h3 id="monitored-drives">Unidades monitoradas</h3>
+<p><strong>Configurações -&gt; Unidades monitoradas</strong> lista todas
+as unidades registradas. Somente as marcadas são monitoradas. Enquanto
+você não escolher, o tipo da unidade decide:</p>
+<ul>
+<li>SSDs, incluindo unidades Optane, são monitorados.</li>
+<li>Discos rígidos, discos virtuais e unidades de mídia desconhecida não
+são monitorados. Um disco virtual é fornecido por software: um disco RAM
+ou um VHD montado. Muitas unidades USB são de mídia desconhecida; se uma
+delas for um SSD, marque-a você mesmo.</li>
+<li>A unidade de onde o Windows é executado é monitorada, seja qual for
+o tipo dela.</li>
+</ul>
+<p>Descobrir o tipo não lê nem grava dados na unidade. Unidades de
+disquete e unidades ópticas não são listadas, porque o Windows não
+mantém contadores de disco físico para elas.</p>
+<p>Salve para aplicar uma alteração. Enquanto uma unidade não é
+monitorada:</p>
+<ul>
+<li>O coletor não registra as leituras nem as gravações dela e não lê os
+dados SMART dela, e não são gerados alertas da unidade nem de erro de
+controladora. Para os dados SMART, a alteração passa a valer na próxima
+varredura de unidades, em até cinco minutos.</li>
+<li>Os arquivos nas letras de unidade dela não contam nos totais por
+processo nem no histórico por arquivo. Isso requer ETW: os contadores
+Win32 alternativos não sabem em qual unidade um processo grava.</li>
+<li><strong>Todos os discos</strong> e a dica de ferramenta da bandeja
+abrangem apenas as unidades monitoradas. Selecione a própria unidade
+para ver o histórico já registrado; nada é excluído.</li>
+<li>O tempo fora do monitoramento conta como não monitorado, e não como
+ocioso, então a taxa de gravação dela continua correta quando você volta
+a monitorá-la.</li>
+</ul>
+<p>O Windows ainda é consultado sobre quais unidades estão presentes,
+então a unidade permanece nas listas. <strong>Executar verificação SMART
+ao vivo</strong> a partir de um dos alertas anteriores dela ainda a
+lê.</p>
 <hr />
 <h2 id="ssd-endurance-and-drive-life-used">Durabilidade do SSD e Vida
 útil usada</h2>
@@ -1276,7 +1315,9 @@ unidade se ela tem penalidade de busca (só discos rotativos têm). Sem
 resposta, uma unidade que o Windows considera rotativa com velocidade
 desconhecida é um HDD, e uma unidade NVMe é um SSD. Caso contrário, a
 unidade é mostrada como <strong>mídia desconhecida</strong>, em vez de
-ser presumida como SSD. Assim como os discos rígidos, unidades de mídia
+ser presumida como SSD. Um disco fornecido por software, como um disco
+RAM ou um VHD montado, é mostrado como <strong>disco virtual</strong>.
+Assim como os discos rígidos, discos virtuais e unidades de mídia
 desconhecida não recebem alertas de volume de gravação ou de
 durabilidade de SSD, mesmo quando há uma configuração de alerta salva
 para elas.</p>
@@ -1983,6 +2024,13 @@ do TBW nominal (<code>enableTbwConsumed</code>,
 durabilidade.</td>
 </tr>
 <tr>
+<td><code>diskMonitoring</code></td>
+<td style="text-align: right;">vazio</td>
+<td>Quais unidades são monitoradas: <code>true</code> ou
+<code>false</code> por ID da unidade. Para as demais, o tipo decide.
+Consulte <a href="#monitored-drives">Unidades monitoradas</a>.</td>
+</tr>
+<tr>
 <td><code>diskIdentities</code></td>
 <td style="text-align: right;">vazio</td>
 <td>Gravado quando uma configuração por unidade ou a unidade da dica de
@@ -2211,13 +2259,20 @@ class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb6-
 class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> status</span>
 <span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> disks</span>
 <span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> summary <span class="op">--</span>all</span>
-<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> summary <span class="op">--</span>disk <span class="dv">0</span></span></code></pre></div>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> summary <span class="op">--</span>disk <span class="dv">0</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> disks exclude <span class="dv">1</span></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> disks include <span class="dv">1</span></span></code></pre></div>
 <p><code>--disk</code> recebe a coluna <strong>ID</strong> de
 <code>dam disks</code>. Esse ID acompanha a unidade física, então,
 depois que unidades são adicionadas, removidas ou renumeradas, ele pode
 ser diferente do número de disco atual da unidade no Windows. As
 unidades que não estão mais conectadas são listadas como <strong>não
 conectado</strong>.</p>
+<p><code>dam disks include</code> <a
+href="#monitored-drives">monitora</a> as unidades com os IDs informados,
+por exemplo um disco rígido, e <code>dam disks exclude</code> deixa de
+monitorá-las. Uma unidade excluída é listada como <strong>não
+monitorado</strong>.</p>
 <p>O <code>dam status</code> também mostra <strong>Rastreio de
 proc.</strong> (rastreamento de processos): se o coletor atribui a E/S
 aos processos com ETW ou com os contadores Win32 alternativos, e desde

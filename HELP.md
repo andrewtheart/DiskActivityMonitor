@@ -228,6 +228,35 @@ Closing the dashboard hides it; collection continues. Use the tray icon to reope
 
 Exiting the tray does not stop the Windows service.
 
+### Monitored drives
+
+**Settings -> Monitored drives** lists every recorded drive. Only the checked ones are monitored.
+Until you choose, the type of a drive decides:
+
+- SSDs, Optane drives included, are monitored.
+- Hard disks, virtual disks and drives of unknown media are not. A virtual disk is one that software
+  provides: a RAM disk or a mounted VHD. Many USB drives are of unknown media, so check one yourself
+  if it is an SSD.
+- The drive Windows runs from is monitored, whatever its type.
+
+Finding the type does not read or write data on the drive. Floppy and optical drives are not listed,
+because Windows keeps no physical disk counters for them.
+
+Save to apply a change. While a drive is not monitored:
+
+- The collector does not record its reads and writes or read its SMART data, and it raises no drive
+  or controller-error alerts. For SMART data, a change takes effect at the next drive scan, within
+  five minutes.
+- Files on its drive letters are left out of process totals and per-file history. This needs ETW:
+  the Win32 fallback counters cannot tell which drive a process writes to.
+- **All disks** and the tray tooltip cover the monitored drives only. Select the drive itself to see
+  the history recorded before; nothing is deleted.
+- The time it is left out counts as not monitored, not as idle, so its write rate stays correct when
+  you monitor it again.
+
+Windows is still asked which drives are present, so the drive stays in the lists. **Run live SMART
+scan** from one of its earlier alerts still reads it.
+
 ---
 
 ## SSD endurance and Drive Life Used
@@ -495,8 +524,9 @@ The SSD/HDD label comes from the media type Windows reports. Older drives often 
 type; the monitor then uses the drive's rotation rate, then asks the drive whether it has a seek
 penalty (only rotating disks do). Without an answer, a drive Windows calls rotating at an unknown
 speed is an HDD and an NVMe drive is an SSD. Otherwise the drive is shown as **unknown media**
-rather than guessed to be an SSD. Like hard disks, drives of unknown media get no SSD write-volume
-or endurance alerts, even when an alert setting is saved for them.
+rather than guessed to be an SSD. A disk that software provides, such as a RAM disk or a mounted
+VHD, is shown as **virtual disk**. Like hard disks, virtual disks and drives of unknown media get no
+SSD write-volume or endurance alerts, even when an alert setting is saved for them.
 
 ---
 
@@ -833,6 +863,7 @@ Machine-wide collector settings are stored in `%ProgramData%\DiskActivityMonitor
 | `diskTbwRatingsUpper` | empty | Per-disk upper TBW values. |
 | `defaultEnduranceAlert` | 1 year / 20% / 80% | Global profile: projected time to the endurance limit, SMART-reported endurance remaining, and lifetime writes as a share of the TBW rating (`enableTbwConsumed`, `tbwConsumedPercent`). |
 | `diskEnduranceAlertOverrides` | empty | Full per-disk profiles that replace the global endurance conditions. |
+| `diskMonitoring` | empty | Which drives are monitored: `true` or `false` by drive ID. For any other drive, its type decides. See [Monitored drives](#monitored-drives). |
 | `diskIdentities` | empty | Written when a per-drive setting or the tray tooltip drive is saved: which physical drive each disk ID belongs to, so a new monitoring database gives that drive the same ID. Fields a later save lacks are kept from the earlier record. |
 | `highCoveragePercent` | `90` | Minimum monitoring coverage required for calendar-rate and endurance projection claims. |
 | `enduranceCoverageWindowDays` | `7` | Rolling history window used to validate endurance projections (1-365 days). |
@@ -897,11 +928,17 @@ Installed or published builds can call `dam.exe` directly.
 .\dam.ps1 disks
 .\dam.ps1 summary --all
 .\dam.ps1 summary --disk 0
+.\dam.ps1 disks exclude 1
+.\dam.ps1 disks include 1
 ```
 
 `--disk` takes the **ID** column from `dam disks`. That ID stays with the physical drive, so after
 drives are added, removed, or renumbered it can differ from the drive's current Windows disk
 number. Drives that are no longer attached are listed as **not connected**.
+
+`dam disks include` [monitors](#monitored-drives) the drives with the given IDs, for example a hard
+disk, and `dam disks exclude` stops monitoring them. A drive that is left out is listed as **not
+monitored**.
 
 `dam status` also shows **Process tracking**: whether the collector attributes I/O to processes with
 ETW or with the Win32 fallback counters, and since when. After the ETW session stopped on its own,

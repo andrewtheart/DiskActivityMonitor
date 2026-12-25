@@ -496,6 +496,14 @@
     <value>Износ по SMART — это собственное измерение диска; он используется всегда, когда диск его сообщает. Проверка общего объёма записи использует настроенный для этого диска заявленный TBW, а предполагаемый диапазон по умолчанию — только если диск не сообщает износ по SMART. Пределом ресурса для прогнозов служит настроенный заявленный TBW; если его нет — 100% износа по SMART, когда его можно экстраполировать (износ выше 0% при наличии счётчика общего объёма записи или износ уже 100%); в остальных случаях — предполагаемый диапазон по умолчанию.</value>
     <comment>TextBlock.Text</comment>
   </data>
+  <data name="Ui_MonitoredDrives" xml:space="preserve">
+    <value>Отслеживаемые диски</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_OnlyTheCheckedDrivesAreMonitored" xml:space="preserve">
+    <value>Отслеживаются только диски с установленным флажком. Изначально флажок установлен только у SSD и у диска, с которого работает Windows. Если флажок снят, сборщик не читает данные SMART диска и не записывает его активность, оповещений по этому диску нет, а файлы на нём не учитываются в итогах по процессам. Уже записанная история сохраняется.</value>
+    <comment>TextBlock.Text</comment>
+  </data>
   <data name="Ui_CollectionAndControllerHealth" xml:space="preserve">
     <value>Сбор данных и состояние контроллера</value>
     <comment>TextBlock.Text</comment>
@@ -2092,6 +2100,10 @@
     <value>неизвестный тип носителя</value>
     <comment>Media type shown in a drive picker entry when Windows does not report whether the drive is an SSD or HDD (in place of "SSD", "HDD" or "Optane/SCM").</comment>
   </data>
+  <data name="Main_MediaVirtual" xml:space="preserve">
+    <value>виртуальный диск</value>
+    <comment>Media type shown in a drive picker entry when software provides the drive, such as a RAM disk or a mounted VHD (in place of "SSD", "HDD" or "Optane/SCM").</comment>
+  </data>
   <data name="Main_DiskChoice" xml:space="preserve">
     <value>{0}  -  {1}</value>
     <comment>Entry in the dashboard "Disk" drop-down and the tray-tooltip drive picker in Settings. {0} = drive name, e.g. "C:  (Samsung SSD 980)"; {1} = media type, e.g. "SSD".</comment>
@@ -2099,6 +2111,10 @@
   <data name="Main_DiskChoiceNotConnected" xml:space="preserve">
     <value>{0}  -  {1}  -  не подключён</value>
     <comment>Entry in the dashboard "Disk" drop-down and the tray-tooltip drive picker for a drive that is recorded but not attached now. {0} = drive name, e.g. "E:  (WD Elements)"; {1} = media type, e.g. "HDD".</comment>
+  </data>
+  <data name="Main_DiskChoiceNotMonitored" xml:space="preserve">
+    <value>{0}  -  {1}  -  не отслеживается</value>
+    <comment>Entry in the dashboard "Disk" drop-down and the tray-tooltip drive picker for a drive that is not monitored. {0} = drive name, e.g. "E:  (WD Elements)"; {1} = media type, e.g. "HDD".</comment>
   </data>
   <data name="Main_ChartAverage" xml:space="preserve">
     <value>Среднее</value>
@@ -2159,6 +2175,10 @@
   <data name="Main_LiveDiskNotConnected" xml:space="preserve">
     <value>Не подключён — текущей скорости нет.</value>
     <comment>Line under the live disk activity chart when the selected drive is not attached.</comment>
+  </data>
+  <data name="Main_LiveDiskNotMonitored" xml:space="preserve">
+    <value>Не отслеживается — выберите отслеживаемые диски в разделе «Параметры».</value>
+    <comment>Line under the live disk activity chart when the selected drive is excluded from monitoring. "Settings" is the settings page of this app.</comment>
   </data>
   <data name="Main_LiveDiskWaiting" xml:space="preserve">
     <value>Ожидание следующего подробного замера сборщика.</value>

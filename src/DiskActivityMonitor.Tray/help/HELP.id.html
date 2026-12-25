@@ -442,6 +442,8 @@ panel yang dapat diciutkan</a></li>
 id="toc-processes-and-alert-center">Proses dan Pusat peringatan</a></li>
 <li><a href="#tray-behavior" id="toc-tray-behavior">Perilaku
 baki</a></li>
+<li><a href="#monitored-drives" id="toc-monitored-drives">Drive yang
+dipantau</a></li>
 </ul></li>
 <li><a href="#ssd-endurance-and-drive-life-used"
 id="toc-ssd-endurance-and-drive-life-used">Ketahanan SSD dan masa pakai
@@ -899,6 +901,41 @@ Gunakan ikon baki untuk membukanya kembali. Menu baki berisi:</p>
 <li>Keluar.</li>
 </ul>
 <p>Keluar dari aplikasi baki tidak menghentikan layanan Windows.</p>
+<h3 id="monitored-drives">Drive yang dipantau</h3>
+<p><strong>Pengaturan -&gt; Drive yang dipantau</strong> menampilkan
+setiap drive yang tercatat. Hanya yang dicentang yang dipantau. Selama
+Anda belum memilih, jenis drive yang menentukan:</p>
+<ul>
+<li>SSD, termasuk drive Optane, dipantau.</li>
+<li>Hard disk, disk virtual, dan drive dengan media yang tidak diketahui
+tidak dipantau. Disk virtual adalah disk yang disediakan perangkat
+lunak: disk RAM atau VHD yang dipasang. Media banyak drive USB tidak
+diketahui, jadi centang sendiri jika drive itu adalah SSD.</li>
+<li>Drive tempat Windows berjalan dipantau, apa pun jenisnya.</li>
+</ul>
+<p>Mengetahui jenisnya tidak membaca atau menulis data di drive. Drive
+disket dan drive optik tidak ditampilkan, karena Windows tidak
+menyediakan penghitung disk fisik untuk keduanya.</p>
+<p>Simpan untuk menerapkan perubahan. Selama suatu drive tidak
+dipantau:</p>
+<ul>
+<li>Pengumpul tidak mencatat pembacaan dan penulisannya, tidak membaca
+data SMART-nya, dan tidak ada peringatan drive maupun kesalahan
+pengontrol untuk drive itu. Untuk data SMART, perubahan berlaku mulai
+pemindaian drive berikutnya, dalam lima menit.</li>
+<li>File pada huruf drive-nya tidak dihitung dalam total proses maupun
+riwayat per file. Ini memerlukan ETW: penghitung cadangan Win32 tidak
+dapat mengetahui drive mana yang ditulisi suatu proses.</li>
+<li><strong>Semua disk</strong> dan tooltip baki hanya mencakup drive
+yang dipantau. Pilih drive itu sendiri untuk melihat riwayat yang sudah
+tercatat; tidak ada yang dihapus.</li>
+<li>Waktu saat drive dikecualikan dihitung sebagai tidak dipantau, bukan
+tidak aktif, sehingga laju penulisannya tetap benar ketika Anda
+memantaunya lagi.</li>
+</ul>
+<p>Windows tetap ditanya drive mana yang ada, sehingga drive itu tetap
+muncul dalam daftar. <strong>Jalankan pemindaian SMART langsung</strong>
+dari salah satu peringatan lamanya tetap membacanya.</p>
 <hr />
 <h2 id="ssd-endurance-and-drive-life-used">Ketahanan SSD dan masa pakai
 drive terpakai</h2>
@@ -1259,9 +1296,11 @@ drive tersebut memiliki penalti pencarian (seek penalty; hanya disk
 berputar yang memilikinya). Tanpa jawaban, drive yang disebut Windows
 sebagai disk berputar dengan kecepatan yang tidak diketahui dianggap HDD
 dan drive NVMe dianggap SSD. Jika tidak, drive ditampilkan sebagai
-<strong>media tidak diketahui</strong>, bukan ditebak sebagai SSD.
-Seperti hard disk, drive dengan media yang tidak diketahui tidak
-mendapatkan peringatan volume tulis SSD atau ketahanan, meskipun
+<strong>media tidak diketahui</strong>, bukan ditebak sebagai SSD. Disk
+yang disediakan perangkat lunak, seperti disk RAM atau VHD yang
+dipasang, ditampilkan sebagai <strong>disk virtual</strong>. Seperti
+hard disk, disk virtual dan drive dengan media yang tidak diketahui
+tidak mendapatkan peringatan volume tulis SSD atau ketahanan, meskipun
 pengaturan peringatan disimpan untuknya.</p>
 <hr />
 <h2 id="live-smart-scan">Pemindaian SMART langsung</h2>
@@ -1957,6 +1996,13 @@ porsi dari nilai TBW (<code>enableTbwConsumed</code>,
 global.</td>
 </tr>
 <tr>
+<td><code>diskMonitoring</code></td>
+<td style="text-align: right;">kosong</td>
+<td>Drive mana yang dipantau: <code>true</code> atau <code>false</code>
+menurut ID drive. Untuk drive lain, jenisnya yang menentukan. Lihat <a
+href="#monitored-drives">Drive yang dipantau</a>.</td>
+</tr>
+<tr>
 <td><code>diskIdentities</code></td>
 <td style="text-align: right;">kosong</td>
 <td>Ditulis saat pengaturan per drive atau drive tooltip baki disimpan:
@@ -2179,13 +2225,20 @@ class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb6-
 class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> status</span>
 <span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> disks</span>
 <span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> summary <span class="op">--</span>all</span>
-<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> summary <span class="op">--</span>disk <span class="dv">0</span></span></code></pre></div>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> summary <span class="op">--</span>disk <span class="dv">0</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> disks exclude <span class="dv">1</span></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> disks include <span class="dv">1</span></span></code></pre></div>
 <p><code>--disk</code> menggunakan kolom <strong>ID</strong> dari
 <code>dam disks</code>. ID tersebut tetap melekat pada drive fisik,
 sehingga setelah drive ditambahkan, dilepas, atau dinomori ulang, ID
 tersebut dapat berbeda dari nomor disk Windows drive saat ini. Drive
 yang tidak lagi tersambung dicantumkan sebagai <strong>tidak
 tersambung</strong>.</p>
+<p><code>dam disks include</code> <a
+href="#monitored-drives">memantau</a> drive dengan ID yang diberikan,
+misalnya hard disk, dan <code>dam disks exclude</code> berhenti
+memantaunya. Drive yang dikecualikan dicantumkan sebagai <strong>tidak
+dipantau</strong>.</p>
 <p><code>dam status</code> juga menampilkan <strong>Pelacakan
 proses</strong>: apakah pengumpul mengaitkan I/O dengan proses melalui
 ETW atau melalui penghitung cadangan Win32, dan sejak kapan. Setelah

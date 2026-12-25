@@ -26,30 +26,34 @@ public static class FileTargetNormalizer
 
     /// <summary>
     /// Maps NT device prefixes (<c>\Device\HarddiskVolume3</c>) to their drive letter (<c>C:</c>).
-    /// Rebuilt by callers occasionally so newly mounted volumes are picked up.
+    /// Rebuilt by callers occasionally so newly mounted volumes are picked up. Letters made with subst are
+    /// left out: they stand for a folder or another letter (<c>\??\C:\Projects</c>), not for a device.
     /// </summary>
-    public static Dictionary<string, string> BuildVolumeMap()
+    public static Dictionary<string, string> BuildVolumeMap() => BuildVolumeMap(QueryDosDevice);
+
+    internal static Dictionary<string, string> BuildVolumeMap(Func<string, string?> queryDosDevice)
     {
         var map = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-        var buffer = new StringBuilder(1024);
         for (char letter = 'A'; letter <= 'Z'; letter++)
         {
             string dosName = $"{letter}:";
-            try
-            {
-                if (QueryDosDeviceW(dosName, buffer, buffer.Capacity) == 0)
-                    continue;
-            }
-            catch (DllNotFoundException)
-            {
-                return map;
-            }
-
-            string device = buffer.ToString();
-            if (device.StartsWith(@"\Device\", StringComparison.OrdinalIgnoreCase))
+            if (queryDosDevice(dosName) is { } device && device.StartsWith(@"\Device\", StringComparison.OrdinalIgnoreCase))
                 map[device] = dosName;
         }
         return map;
+    }
+
+    private static string? QueryDosDevice(string dosName)
+    {
+        var target = new StringBuilder(1024);
+        try
+        {
+            return QueryDosDeviceW(dosName, target, target.Capacity) == 0 ? null : target.ToString();
+        }
+        catch (DllNotFoundException)
+        {
+            return null;
+        }
     }
 
     /// <summary>

@@ -324,33 +324,7 @@ public sealed class MonitorRepository
         long now = ToUnix(nowUtc ?? DateTime.UtcNow);
         using var conn = Open();
         using var tx = conn.BeginTransaction(deferred: false);
-        var known = new List<KnownDisk>();
-        using (var read = conn.CreateCommand())
-        {
-            read.Transaction = tx;
-            read.CommandText = "SELECT disk_id, unique_id, device_number, serial, size_bytes, last_seen_utc, friendly_name, instance_name FROM disks;";
-            using var r = read.ExecuteReader();
-            while (r.Read())
-            {
-                known.Add(new KnownDisk(
-                    r.GetString(0),
-                    r.IsDBNull(1) ? null : r.GetString(1),
-                    r.IsDBNull(2) ? null : r.GetInt32(2),
-                    r.IsDBNull(3) ? "" : r.GetString(3),
-                    r.IsDBNull(4) ? 0 : r.GetInt64(4),
-                    r.IsDBNull(5) ? 0 : r.GetInt64(5),
-                    r.IsDBNull(6) ? "" : r.GetString(6),
-                    r.IsDBNull(7) ? "" : r.GetString(7)));
-            }
-        }
-        var recordedIds = known.Select(row => row.DiskId).ToHashSet(StringComparer.OrdinalIgnoreCase);
-        foreach (var (diskId, identity) in reservedIdentities ?? new Dictionary<string, DiskIdentity>())
-        {
-            if (!string.IsNullOrWhiteSpace(diskId) && identity is not null && !recordedIds.Contains(diskId))
-                known.Add(new KnownDisk(diskId.Trim(), identity.UniqueId, null, identity.Serial ?? "", identity.SizeBytes, 0, identity.Model ?? ""));
-        }
-
-        var resolution = DiskIdentityResolver.Resolve(known, detected);
+        var resolution = DiskIdentityResolver.Resolve(ReadKnownDisks(conn, tx, reservedIdentities), detected);
 
         // A drive this scan did not find is no longer attached, and two attached drives never share a number.
         using (var detach = conn.CreateCommand())
@@ -386,11 +360,62 @@ public sealed class MonitorRepository
     }
 
     /// <summary>
+    /// The persistent id <see cref="RegisterDetectedDisks"/> would record each detected drive under, by
+    /// Windows disk number, without recording anything. Drives the scan could not resolve are left out.
+    /// </summary>
+    public Dictionary<int, string> FindDiskIds(
+        IReadOnlyList<DiskInfo> detected,
+        IReadOnlyDictionary<string, DiskIdentity>? reservedIdentities = null)
+    {
+        ArgumentNullException.ThrowIfNull(detected);
+        using var conn = Open();
+        return DiskIdentityResolver.Resolve(ReadKnownDisks(conn, null, reservedIdentities), detected)
+            .Assignments
+            .Where(assignment => assignment.DiskId is not null)
+            .ToDictionary(assignment => assignment.Detected.DeviceNumber!.Value, assignment => assignment.DiskId!);
+    }
+
+    /// <summary>The recorded drives, and the ids <paramref name="reservedIdentities"/> hold for drives the database does not.</summary>
+    private static List<KnownDisk> ReadKnownDisks(
+        SqliteConnection conn,
+        SqliteTransaction? tx,
+        IReadOnlyDictionary<string, DiskIdentity>? reservedIdentities)
+    {
+        var known = new List<KnownDisk>();
+        using (var read = conn.CreateCommand())
+        {
+            read.Transaction = tx;
+            read.CommandText = "SELECT disk_id, unique_id, device_number, serial, size_bytes, last_seen_utc, friendly_name, instance_name FROM disks;";
+            using var r = read.ExecuteReader();
+            while (r.Read())
+            {
+                known.Add(new KnownDisk(
+                    r.GetString(0),
+                    r.IsDBNull(1) ? null : r.GetString(1),
+                    r.IsDBNull(2) ? null : r.GetInt32(2),
+                    r.IsDBNull(3) ? "" : r.GetString(3),
+                    r.IsDBNull(4) ? 0 : r.GetInt64(4),
+                    r.IsDBNull(5) ? 0 : r.GetInt64(5),
+                    r.IsDBNull(6) ? "" : r.GetString(6),
+                    r.IsDBNull(7) ? "" : r.GetString(7)));
+            }
+        }
+        var recordedIds = known.Select(row => row.DiskId).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        foreach (var (diskId, identity) in reservedIdentities ?? new Dictionary<string, DiskIdentity>())
+        {
+            if (!string.IsNullOrWhiteSpace(diskId) && identity is not null && !recordedIds.Contains(diskId))
+                known.Add(new KnownDisk(diskId.Trim(), identity.UniqueId, null, identity.Serial ?? "", identity.SizeBytes, 0, identity.Model ?? ""));
+        }
+        return known;
+    }
+
+    /// <summary>
     /// Upserts one disk row. <paramref name="metadataKnown"/> is false when the scan read nothing
     /// about the drive from Windows storage: the row may be another drive's, so its stored name,
     /// media type, size, serial and the device-reported wear and lifetime totals are all kept. A
     /// field Windows left blank (no serial, zero size, no name) never erases a stored value either,
-    /// because those values are what tells a replacement apart.
+    /// because those values are what tells a replacement apart. A drive that was not asked for SMART
+    /// data (<see cref="DiskInfo.SmartNotRead"/>) keeps its stored wear.
     /// </summary>
     private static void WriteDisk(
         SqliteConnection conn,
@@ -432,7 +457,7 @@ public sealed class MonitorRepository
                 media_type    = CASE WHEN $meta = 1 THEN excluded.media_type ELSE disks.media_type END,
                 size_bytes    = CASE WHEN $meta = 1 AND excluded.size_bytes > 0 THEN excluded.size_bytes ELSE disks.size_bytes END,
                 serial        = CASE WHEN $meta = 1 AND ($serialUsable = 1 OR COALESCE(disks.serial, '') = '') THEN excluded.serial ELSE disks.serial END,
-                wear_percent  = CASE WHEN $meta = 1 THEN excluded.wear_percent ELSE disks.wear_percent END,
+                wear_percent  = CASE WHEN $meta = 1 AND $smart = 1 THEN excluded.wear_percent ELSE disks.wear_percent END,
                 life_write_bytes = CASE WHEN $meta = 1 AND $clearw = 1 THEN NULL
                                         WHEN $meta = 1 THEN COALESCE(excluded.life_write_bytes, disks.life_write_bytes)
                                         ELSE disks.life_write_bytes END,
@@ -459,6 +484,7 @@ public sealed class MonitorRepository
         cmd.Parameters.AddWithValue("$uid", string.IsNullOrWhiteSpace(uniqueId) ? DBNull.Value : uniqueId);
         cmd.Parameters.AddWithValue("$dev", (object?)deviceNumber ?? DBNull.Value);
         cmd.Parameters.AddWithValue("$meta", metadataKnown ? 1 : 0);
+        cmd.Parameters.AddWithValue("$smart", d.SmartNotRead ? 0 : 1);
         cmd.Parameters.AddWithValue("$now", now);
         cmd.ExecuteNonQuery();
     }

@@ -38,7 +38,7 @@ public sealed class AlertEngine
     {
         using var language = EnterAlertLanguage(cfg);
         var raised = new List<AlertRecord>();
-        var diskList = disks.ToList();
+        var diskList = cfg.MonitoredDisks(disks);
 
         // A global "snooze all alerts" suppresses every rule until it expires.
         if (_repo.IsGlobalSnoozeActive(nowUtc))
@@ -137,7 +137,8 @@ public sealed class AlertEngine
     /// <summary>
     /// Evaluates aggregated Windows System log Disk event 11 records. Device numbers are mapped
     /// to the currently detected disk/volumes when possible, while retaining the reported device
-    /// path because removable-disk numbers can be reassigned after reconnecting hardware.
+    /// path because removable-disk numbers can be reassigned after reconnecting hardware. Errors on a
+    /// drive that is not monitored raise nothing.
     /// </summary>
     public List<AlertRecord> EvaluateControllerErrors(
         IEnumerable<DiskInfo> disks,
@@ -165,6 +166,8 @@ public sealed class AlertEngine
         foreach (var error in errors.Where(e => e.Count >= warnCount))
         {
             disksByNumber.TryGetValue(error.DiskId, out var disk);
+            if (disk is not null && !cfg.IsDiskMonitored(disk))
+                continue;
             bool critical = error.Count >= criticalCount;
             var severity = critical ? AlertSeverity.Critical : AlertSeverity.Warning;
             int threshold = critical ? criticalCount : warnCount;

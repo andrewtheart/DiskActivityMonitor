@@ -442,6 +442,8 @@ id="toc-chart-appearance-and-collapsible-panels">مظهر المخططات وا�
 id="toc-processes-and-alert-center">العمليات ومركز التنبيهات</a></li>
 <li><a href="#tray-behavior" id="toc-tray-behavior">سلوك علبة
 النظام</a></li>
+<li><a href="#monitored-drives" id="toc-monitored-drives">محركات الأقراص
+المراقبة</a></li>
 </ul></li>
 <li><a href="#ssd-endurance-and-drive-life-used"
 id="toc-ssd-endurance-and-drive-life-used">قدرة تحمل SSD والعمر المستهلك
@@ -870,6 +872,39 @@ SMART/NVMe، ترتكز النهاية الحالية للخط على قيمة �
 <li>خروج.</li>
 </ul>
 <p>لا يؤدي الخروج من تطبيق علبة النظام إلى إيقاف خدمة Windows.</p>
+<h3 id="monitored-drives">محركات الأقراص المراقبة</h3>
+<p>يعرض <strong>الإعدادات -&gt; محركات الأقراص المراقبة</strong> كل
+محركات الأقراص المسجلة. ولا تُراقَب إلا المحددة منها. وإلى أن تختار بنفسك،
+يكون القرار لنوع محرك الأقراص:</p>
+<ul>
+<li>تُراقَب محركات SSD، ومنها محركات Optane.</li>
+<li>لا تُراقَب الأقراص الثابتة ولا الأقراص الافتراضية ولا محركات الأقراص
+ذات الوسائط غير المعروفة. والقرص الافتراضي هو قرص يوفره برنامج: قرص RAM
+أو ملف VHD محمّل. وكثير من محركات USB ذات وسائط غير معروفة، فحدد المحرك
+بنفسك إذا كان من نوع SSD.</li>
+<li>يُراقَب محرك الأقراص الذي يعمل منه Windows أيًا كان نوعه.</li>
+</ul>
+<p>لا تتطلب معرفة النوع قراءة بيانات من محرك الأقراص أو كتابتها عليه.
+ولا تُعرض محركات الأقراص المرنة والضوئية، لأن Windows لا يوفر لها عدادات
+الأقراص الفعلية.</p>
+<p>احفظ لتطبيق التغيير. ما دام محرك الأقراص غير مراقب:</p>
+<ul>
+<li>لا يسجل المُجمِّع عمليات القراءة والكتابة الخاصة به ولا يقرأ بيانات
+SMART الخاصة به، ولا تصدر عنه تنبيهات محرك الأقراص ولا تنبيهات أخطاء
+وحدة التحكم. وبالنسبة إلى بيانات SMART، يسري التغيير عند الفحص التالي
+لمحركات الأقراص، خلال خمس دقائق.</li>
+<li>لا تُحتسب الملفات الموجودة على أحرف محرك الأقراص هذا ضمن إجماليات
+العمليات ولا ضمن سجل كل ملف. ويتطلب ذلك ETW: لا تستطيع عدادات Win32
+البديلة معرفة محرك الأقراص الذي تكتب إليه العملية.</li>
+<li>يشمل <strong>كل الأقراص</strong> وتلميح علبة النظام محركات الأقراص
+المراقبة فقط. حدد محرك الأقراص نفسه لعرض السجل المسجَّل سابقًا؛ ولا يُحذف أي
+شيء.</li>
+<li>يُحتسب وقت استبعاده على أنه غير مراقب، لا على أنه خامل، لذا يبقى معدل
+الكتابة الخاص به صحيحًا عند مراقبته من جديد.</li>
+</ul>
+<p>يظل Windows يُسأل عن محركات الأقراص الموجودة، لذا يبقى محرك الأقراص في
+القوائم. أما <strong>تشغيل فحص SMART المباشر</strong> من أحد تنبيهاته
+السابقة فلا يزال يقرؤه.</p>
 <hr />
 <h2 id="ssd-endurance-and-drive-life-used">قدرة تحمل SSD والعمر المستهلك
 من محرك الأقراص</h2>
@@ -1187,10 +1222,11 @@ Windows. وإذا لم يكن محرك الأقراص المختار متصلا�
 بحث (seek penalty) (وهي موجودة في الأقراص الدوّارة فقط). ودون إجابة،
 يُعتبر محرك الأقراص الذي يصفه Windows بأنه دوّار بسرعة غير معروفة HDD،
 ويُعتبر محرك NVMe من نوع SSD. وإلا يُعرض محرك الأقراص على أنه
-<strong>وسائط غير معروفة</strong> بدلاً من تخمين أنه SSD. وكما هي الحال
-مع الأقراص الثابتة، لا تحصل محركات الأقراص ذات الوسائط غير المعروفة على
-تنبيهات حجم الكتابة أو قدرة التحمل الخاصة بـ SSD، حتى عند حفظ إعداد
-تنبيه لها.</p>
+<strong>وسائط غير معروفة</strong> بدلاً من تخمين أنه SSD. ويُعرض القرص
+الذي يوفره برنامج، مثل قرص RAM أو ملف VHD محمّل، على أنه <strong>قرص
+افتراضي</strong>. وكما هي الحال مع الأقراص الثابتة، لا تحصل الأقراص
+الافتراضية ومحركات الأقراص ذات الوسائط غير المعروفة على تنبيهات حجم
+الكتابة أو قدرة التحمل الخاصة بـ SSD، حتى عند حفظ إعداد تنبيه لها.</p>
 <hr />
 <h2 id="live-smart-scan">فحص SMART المباشر</h2>
 <p>تحتوي تنبيهات أخطاء وحدة التحكم على إجراء في القائمة السياقية باسم
@@ -1826,6 +1862,13 @@ TBW (<code>enableTbwConsumed</code>،
 <td>ملفات تعريف كاملة لكل قرص تحل محل شروط قدرة التحمل العامة.</td>
 </tr>
 <tr>
+<td><code>diskMonitoring</code></td>
+<td style="text-align: right;">فارغ</td>
+<td>محركات الأقراص التي تُراقَب: <code>true</code> أو <code>false</code>
+حسب معرّف محرك الأقراص. ولأي محرك أقراص آخر، يكون القرار لنوعه. راجع <a
+href="#monitored-drives">محركات الأقراص المراقبة</a>.</td>
+</tr>
+<tr>
 <td><code>diskIdentities</code></td>
 <td style="text-align: right;">فارغ</td>
 <td>يُكتب عند حفظ إعداد لكل محرك أقراص أو محرك أقراص تلميح علبة النظام:
@@ -2041,12 +2084,18 @@ class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb6-
 class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> status</span>
 <span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> disks</span>
 <span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> summary <span class="op">--</span>all</span>
-<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> summary <span class="op">--</span>disk <span class="dv">0</span></span></code></pre></div>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> summary <span class="op">--</span>disk <span class="dv">0</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> disks exclude <span class="dv">1</span></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> disks include <span class="dv">1</span></span></code></pre></div>
 <p>يأخذ <code>--disk</code> قيمة العمود <strong>المعرف</strong> (ID) من
 <code>dam disks</code>. ويبقى هذا المعرّف مرتبطًا بمحرك الأقراص الفعلي،
 لذا بعد إضافة محركات أقراص أو إزالتها أو إعادة ترقيمها قد يختلف عن رقم
 القرص الحالي لمحرك الأقراص في Windows. وتُدرج محركات الأقراص التي لم تعد
 متصلة على أنها <strong>غير متصل</strong>.</p>
+<p>يراقب <code>dam disks include</code> <a
+href="#monitored-drives">محركات الأقراص</a> ذات المعرّفات المحددة، مثل
+قرص ثابت، ويوقف <code>dam disks exclude</code> مراقبتها. ويُدرج محرك
+الأقراص المستبعد على أنه <strong>غير مراقب</strong>.</p>
 <p>يعرض <code>dam status</code> أيضًا <strong>تتبع العمليات</strong>: ما
 إذا كان المُجمِّع يُسند الإدخال/الإخراج إلى العمليات باستخدام ETW أو
 باستخدام عدادات Win32 البديلة، ومنذ متى. وبعد أن تتوقف جلسة ETW من تلقاء

@@ -1039,6 +1039,24 @@
 
                         <Border Style="{StaticResource SettingsSection}">
                             <StackPanel>
+                                <TextBlock Style="{StaticResource H2}" Text="{l:Loc Ui_MonitoredDrives}" />
+                                <TextBlock Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,3,0,10"
+                                           Text="{l:Loc Ui_OnlyTheCheckedDrivesAreMonitored}" />
+                                <ItemsControl x:Name="MonitoredDiskList">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <!-- The label is a TextBlock because a check box drops an underscore from text content. -->
+                                            <CheckBox IsChecked="{Binding IsMonitored, Mode=TwoWay}" Margin="0,0,0,6">
+                                                <TextBlock Text="{Binding Label}" Foreground="{StaticResource TextPrimary}" TextWrapping="Wrap" />
+                                            </CheckBox>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource SettingsSection}">
+                            <StackPanel>
                                 <TextBlock Style="{StaticResource H2}" Text="{l:Loc Ui_CollectionAndControllerHealth}" />
                                 <UniformGrid Columns="3" Margin="0,12,0,0">
                                     <StackPanel Style="{StaticResource SettingsField}">

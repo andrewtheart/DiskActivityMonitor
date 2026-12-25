@@ -59,7 +59,7 @@ public static class StorageProperties
         }
     }
 
-    private static bool SendIoctl(string devicePath, uint ioControlCode, byte[] input, byte[] output, out uint returned)
+    internal static bool SendIoctl(string devicePath, uint ioControlCode, byte[] input, byte[] output, out uint returned)
     {
         returned = 0;
         IntPtr handle = CreateFileW(devicePath, 0, FILE_SHARE_READ | FILE_SHARE_WRITE, IntPtr.Zero, OPEN_EXISTING, 0, IntPtr.Zero);

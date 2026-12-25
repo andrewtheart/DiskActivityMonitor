@@ -180,6 +180,7 @@ public sealed class ConfigStore : IDisposable
                 pair => pair.Key,
                 pair => AppConfig.CloneEnduranceAlert(pair.Value),
                 StringComparer.OrdinalIgnoreCase),
+        DiskMonitoring = source.DiskMonitoring is null ? new() : new(source.DiskMonitoring),
         DiskIdentities = source.DiskIdentities is null
             ? new()
             : source.DiskIdentities

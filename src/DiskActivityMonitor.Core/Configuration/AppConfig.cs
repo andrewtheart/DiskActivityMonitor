@@ -279,6 +279,42 @@ public sealed class AppConfig
     public Dictionary<string, DiskIdentity> DiskIdentities { get; set; } = new();
 
     /// <summary>
+    /// The drives the user chose to monitor (true) or to leave out (false), by disk id. Any other drive
+    /// follows <see cref="DiskInfo.MonitoredByDefault"/>. The collector does not ask a drive that is not
+    /// monitored for SMART data, record its activity, count files on it in the per-process totals, or
+    /// raise drive alerts for it. <see cref="DiskIdentities"/> keeps each id on its physical drive.
+    /// </summary>
+    public Dictionary<string, bool> DiskMonitoring { get; set; } = new();
+
+    /// <summary>True when the drive is monitored, by the user's choice or else by default for its type.</summary>
+    public bool IsDiskMonitored(DiskInfo disk) => IsDiskMonitored(disk.DiskId, disk);
+
+    /// <summary>As above, for a scanned drive whose record does not carry its persistent id yet.</summary>
+    public bool IsDiskMonitored(string diskId, DiskInfo disk)
+        => DiskMonitoring.TryGetValue(diskId, out bool monitored) ? monitored : disk.MonitoredByDefault;
+
+    /// <summary>The drives in <paramref name="disks"/> that are monitored.</summary>
+    public List<DiskInfo> MonitoredDisks(IEnumerable<DiskInfo> disks) => disks.Where(IsDiskMonitored).ToList();
+
+    /// <summary>
+    /// The drives a view covers when the user has not picked one: the monitored ones, or all of them when
+    /// none is monitored, so their history can still be shown.
+    /// </summary>
+    public IReadOnlyList<DiskInfo> DisksToShow(IReadOnlyList<DiskInfo> disks)
+    {
+        var monitored = MonitoredDisks(disks);
+        return monitored.Count > 0 ? monitored : disks;
+    }
+
+    /// <summary>Records the user's choice to monitor a drive or leave it out, and which physical drive its id means.</summary>
+    public void SetDiskMonitored(DiskInfo disk, bool monitored)
+    {
+        ArgumentNullException.ThrowIfNull(disk);
+        DiskMonitoring[disk.DiskId] = monitored;
+        RememberDiskIdentity(disk);
+    }
+
+    /// <summary>
     /// Records which physical drive <paramref name="disk"/>'s per-drive settings belong to. Fields the
     /// record lacks now (a scan without the serial, say) are kept from an earlier record of the same
     /// drive, so a weaker record never replaces a stronger one.

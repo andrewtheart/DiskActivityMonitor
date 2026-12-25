@@ -9,11 +9,13 @@ namespace DiskActivityMonitor.Tests;
 public sealed class CliCoverageTests : IDisposable
 {
     private readonly string _db = Path.Combine(Path.GetTempPath(), $"dam_cli_coverage_{Guid.NewGuid():N}.db");
+    private readonly string _cfg = Path.Combine(Path.GetTempPath(), $"dam_cli_coverage_{Guid.NewGuid():N}.json");
 
     public void Dispose()
     {
         CliRunner.RepositoryFactory = () => new MonitorRepository();
         CliRunner.ConfigFactory = () => new ConfigStore().Current;
+        CliRunner.ConfigStoreFactory = () => new ConfigStore();
         CliRunner.DatabaseStatusProvider = () => default;
         CliRunner.WatchIterationRequested = () => true;
         CliRunner.WatchDelay = Thread.Sleep;
@@ -21,6 +23,81 @@ public sealed class CliCoverageTests : IDisposable
         Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
         foreach (string file in Directory.GetFiles(Path.GetTempPath(), Path.GetFileName(_db) + "*"))
             try { File.Delete(file); } catch { }
+        try { File.Delete(_cfg); } catch { }
+    }
+
+    [Fact]
+    public void DisksExcludeAndInclude_ChangeWhichDrivesAreMonitoredAndShownByDefault()
+    {
+        var repo = new MonitorRepository(_db);
+        repo.EnsureSchema();
+        repo.UpsertDisks([
+            new DiskInfo { DiskId = "0", DeviceNumber = 0, InstanceName = "0 C:", FriendlyName = "CLI SSD", Volumes = "C:", MediaType = DiskMediaType.Ssd },
+            new DiskInfo { DiskId = "1", DeviceNumber = 1, InstanceName = "1 E:", FriendlyName = "CLI HDD", Volumes = "E:", MediaType = DiskMediaType.Hdd, SerialNumber = "SERIAL-H" },
+            new DiskInfo { DiskId = "2", DeviceNumber = 2, InstanceName = "2 R:", FriendlyName = "CLI RAMDISK", Volumes = "R:", MediaType = DiskMediaType.Virtual },
+        ]);
+        AppConfig Config()
+        {
+            using var store = new ConfigStore(_cfg);
+            return store.Current;
+        }
+        CliRunner.RepositoryFactory = () => new MonitorRepository(_db);
+        CliRunner.ConfigFactory = Config;
+        CliRunner.ConfigStoreFactory = () => new ConfigStore(_cfg);
+        CliRunner.WatchDelay = _ => { };
+        CliRunner.WatchClear = () => { };
+
+        string Run(int exitCode, params string[] args)
+        {
+            int watchChecks = 0;
+            CliRunner.WatchIterationRequested = () => watchChecks++ == 0;
+            var output = new StringWriter();
+            (TextWriter originalOut, TextWriter originalError) = (Console.Out, Console.Error);
+            try
+            {
+                Console.SetOut(output);
+                Console.SetError(output);
+                Assert.Equal(exitCode, CliRunner.Run(args));
+            }
+            finally
+            {
+                Console.SetOut(originalOut);
+                Console.SetError(originalError);
+            }
+            return output.ToString();
+        }
+
+        // A hard disk is not monitored until the user asks for it.
+        string listed = Run(0, "disks");
+        Assert.Contains("E: (not monitored)", listed);
+        Assert.Contains("virtual", listed);
+        Assert.DoesNotContain("CLI HDD", Run(0, "summary", "--all"));
+        Assert.Contains("Now monitored: E:  (CLI HDD)", Run(0, "disks", "include", "1"));
+        Assert.Equal(new Dictionary<string, bool> { ["1"] = true }, Config().DiskMonitoring);
+        Assert.Equal("SERIAL-H", Config().DiskIdentities["1"].Serial);
+        Assert.DoesNotContain("E: (not monitored)", Run(0, "disks"));
+        Assert.Contains("E:  (CLI HDD)", Run(0, "summary", "--all"));
+
+        Assert.Contains("No longer monitored: E:  (CLI HDD)", Run(0, "disks", "exclude", "1"));
+        Assert.DoesNotContain("CLI HDD", Run(0, "summary", "--all"));
+        // Its recorded history is still there to ask for.
+        Assert.Contains("E:  (CLI HDD)", Run(0, "summary", "--disk", "1"));
+
+        // One unknown id changes nothing.
+        Assert.Contains("No disk with id '9'", Run(1, "disks", "exclude", "0", "9"));
+        Assert.Equal(new Dictionary<string, bool> { ["1"] = false }, Config().DiskMonitoring);
+        Assert.Contains("Usage: dam disks", Run(2, "disks", "exclude"));
+        Assert.Contains("Usage: dam disks", Run(2, "disks", "pause", "1"));
+
+        // The default drive is a monitored one.
+        Run(0, "disks", "exclude", "0");
+        Run(0, "disks", "include", "1");
+        Assert.Contains("CLI HDD", Run(0, "summary"));
+        Assert.DoesNotContain("CLI SSD", Run(0, "watch", "--interval", "2"));
+
+        // With no drive monitored, the recorded ones are still shown.
+        Run(0, "disks", "exclude", "1");
+        Assert.Contains("CLI SSD", Run(0, "summary"));
     }
 
     [Theory]

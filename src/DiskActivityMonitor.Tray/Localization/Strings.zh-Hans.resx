@@ -496,6 +496,14 @@
     <value>SMART 磨损度是驱动器自身的测量值，只要驱动器报告该值就会使用它。累计写入量检查使用此驱动器配置的 TBW 额定值，仅当驱动器未报告 SMART 磨损度时才使用假定的默认范围。用于预测的耐久度上限为配置的额定值；如果没有，则在可以外推时使用 100% SMART 磨损度（磨损度高于 0% 且有累计写入计数器，或磨损度已达到 100%）；否则使用假定的默认范围。</value>
     <comment>TextBlock.Text</comment>
   </data>
+  <data name="Ui_MonitoredDrives" xml:space="preserve">
+    <value>监视的驱动器</value>
+    <comment>TextBlock.Text</comment>
+  </data>
+  <data name="Ui_OnlyTheCheckedDrivesAreMonitored" xml:space="preserve">
+    <value>只监视已勾选的驱动器。默认只勾选 SSD 和 Windows 所在的驱动器。对于未勾选的驱动器，收集器不读取 SMART 数据，也不记录活动，不会针对它发出警报，其中的文件也不计入进程总量。已记录的历史会保留。</value>
+    <comment>TextBlock.Text</comment>
+  </data>
   <data name="Ui_CollectionAndControllerHealth" xml:space="preserve">
     <value>数据收集和控制器运行状况</value>
     <comment>TextBlock.Text</comment>
@@ -2092,6 +2100,10 @@
     <value>未知介质</value>
     <comment>Media type shown in a drive picker entry when Windows does not report whether the drive is an SSD or HDD (in place of "SSD", "HDD" or "Optane/SCM").</comment>
   </data>
+  <data name="Main_MediaVirtual" xml:space="preserve">
+    <value>虚拟磁盘</value>
+    <comment>Media type shown in a drive picker entry when software provides the drive, such as a RAM disk or a mounted VHD (in place of "SSD", "HDD" or "Optane/SCM").</comment>
+  </data>
   <data name="Main_DiskChoice" xml:space="preserve">
     <value>{0}  -  {1}</value>
     <comment>Entry in the dashboard "Disk" drop-down and the tray-tooltip drive picker in Settings. {0} = drive name, e.g. "C:  (Samsung SSD 980)"; {1} = media type, e.g. "SSD".</comment>
@@ -2099,6 +2111,10 @@
   <data name="Main_DiskChoiceNotConnected" xml:space="preserve">
     <value>{0}  -  {1}  -  未连接</value>
     <comment>Entry in the dashboard "Disk" drop-down and the tray-tooltip drive picker for a drive that is recorded but not attached now. {0} = drive name, e.g. "E:  (WD Elements)"; {1} = media type, e.g. "HDD".</comment>
+  </data>
+  <data name="Main_DiskChoiceNotMonitored" xml:space="preserve">
+    <value>{0}  -  {1}  -  未监视</value>
+    <comment>Entry in the dashboard "Disk" drop-down and the tray-tooltip drive picker for a drive that is not monitored. {0} = drive name, e.g. "E:  (WD Elements)"; {1} = media type, e.g. "HDD".</comment>
   </data>
   <data name="Main_ChartAverage" xml:space="preserve">
     <value>平均值</value>
@@ -2159,6 +2175,10 @@
   <data name="Main_LiveDiskNotConnected" xml:space="preserve">
     <value>未连接——当前无吞吐量。</value>
     <comment>Line under the live disk activity chart when the selected drive is not attached.</comment>
+  </data>
+  <data name="Main_LiveDiskNotMonitored" xml:space="preserve">
+    <value>未监视——可在“设置”中选择要监视的驱动器。</value>
+    <comment>Line under the live disk activity chart when the selected drive is excluded from monitoring. "Settings" is the settings page of this app.</comment>
   </data>
   <data name="Main_LiveDiskWaiting" xml:space="preserve">
     <value>正在等待收集器的下一个精细样本。</value>

@@ -442,6 +442,8 @@ id="toc-chart-appearance-and-collapsible-panels">Внешний вид граф�
 id="toc-processes-and-alert-center">Процессы и центр оповещений</a></li>
 <li><a href="#tray-behavior" id="toc-tray-behavior">Поведение в области
 уведомлений</a></li>
+<li><a href="#monitored-drives" id="toc-monitored-drives">Отслеживаемые
+диски</a></li>
 </ul></li>
 <li><a href="#ssd-endurance-and-drive-life-used"
 id="toc-ssd-endurance-and-drive-life-used">Ресурс SSD и износ диска</a>
@@ -908,6 +910,43 @@ Windows. Эти настройки хранятся для текущего по
 </ul>
 <p>Выход из приложения в области уведомлений не останавливает службу
 Windows.</p>
+<h3 id="monitored-drives">Отслеживаемые диски</h3>
+<p>В разделе <strong>Параметры -&gt; Отслеживаемые диски</strong>
+перечислены все записанные диски. Отслеживаются только диски с
+установленным флажком. Пока вы не сделали выбор, решает тип диска:</p>
+<ul>
+<li>SSD, включая диски Optane, отслеживаются.</li>
+<li>Жёсткие диски, виртуальные диски и диски с неизвестным типом
+носителя не отслеживаются. Виртуальный диск создаёт программа: это
+RAM-диск или подключённый VHD. У многих USB-накопителей тип носителя
+неизвестен; если такой накопитель — SSD, установите флажок сами.</li>
+<li>Диск, с которого работает Windows, отслеживается независимо от
+типа.</li>
+</ul>
+<p>При определении типа данные на диске не читаются и не записываются.
+Дисководы гибких дисков и оптические приводы не показываются, потому что
+Windows не ведёт для них счётчики физических дисков.</p>
+<p>Чтобы применить изменение, сохраните параметры. Пока диск не
+отслеживается:</p>
+<ul>
+<li>Сборщик не записывает чтение и запись этого диска и не считывает его
+данные SMART, и по нему не создаются оповещения, в том числе об ошибках
+контроллера. Для данных SMART изменение вступает в силу при следующем
+сканировании дисков, в течение пяти минут.</li>
+<li>Файлы на его буквах диска не учитываются ни в итогах по процессам,
+ни в пофайловой истории. Для этого нужен ETW: резервные счётчики Win32
+не могут определить, на какой диск пишет процесс.</li>
+<li>Вариант <strong>Все диски</strong> и подсказка значка охватывают
+только отслеживаемые диски. Чтобы посмотреть записанную ранее историю,
+выберите сам диск; ничего не удаляется.</li>
+<li>Время вне мониторинга считается неотслеженным, а не простоем,
+поэтому скорость записи диска остаётся верной, когда вы снова начнёте
+его отслеживать.</li>
+</ul>
+<p>Windows по-прежнему опрашивается о том, какие диски подключены,
+поэтому диск остаётся в списках. Команда <strong>Запустить оперативную
+проверку SMART</strong> из его прежнего оповещения всё равно читает этот
+диск.</p>
 <hr />
 <h2 id="ssd-endurance-and-drive-life-used">Ресурс SSD и износ диска</h2>
 <h3 id="rated-tbw">Заявленный TBW</h3>
@@ -1264,9 +1303,11 @@ Windows; если такого нет — первый подключённый 
 ответа нет, диск, который Windows считает вращающимся с неизвестной
 скоростью, считается HDD, а диск NVMe — SSD. В остальных случаях диск
 отображается как <strong>неизвестный тип носителя</strong>, а не
-принимается за SSD. Как и жёсткие диски, диски с неизвестным типом
-носителя не получают оповещений об объёме записи на SSD и о ресурсе,
-даже если для них сохранён параметр оповещений.</p>
+принимается за SSD. Диск, который создаёт программа, например RAM-диск
+или подключённый VHD, отображается как <strong>виртуальный
+диск</strong>. Как и жёсткие диски, виртуальные диски и диски с
+неизвестным типом носителя не получают оповещений об объёме записи на
+SSD и о ресурсе, даже если для них сохранён параметр оповещений.</p>
 <hr />
 <h2 id="live-smart-scan">Оперативная проверка SMART</h2>
 <p>У оповещений об ошибках контроллера есть контекстная команда
@@ -1967,6 +2008,13 @@ Windows</strong>, чтобы снова следовать языку Windows.</
 оповещений о ресурсе.</td>
 </tr>
 <tr>
+<td><code>diskMonitoring</code></td>
+<td style="text-align: right;">пусто</td>
+<td>Какие диски отслеживаются: <code>true</code> или <code>false</code>
+по ID диска. Для остальных решает их тип. См. <a
+href="#monitored-drives">Отслеживаемые диски</a>.</td>
+</tr>
+<tr>
 <td><code>diskIdentities</code></td>
 <td style="text-align: right;">пусто</td>
 <td>Записывается при сохранении параметра отдельного диска или диска для
@@ -2197,12 +2245,19 @@ class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb6-
 class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> status</span>
 <span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> disks</span>
 <span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> summary <span class="op">--</span>all</span>
-<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> summary <span class="op">--</span>disk <span class="dv">0</span></span></code></pre></div>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> summary <span class="op">--</span>disk <span class="dv">0</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> disks exclude <span class="dv">1</span></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> disks include <span class="dv">1</span></span></code></pre></div>
 <p><code>--disk</code> принимает значение из столбца <strong>ID</strong>
 вывода <code>dam disks</code>. Этот ID закреплён за физическим диском,
 поэтому после добавления, удаления или перенумерации дисков он может
 отличаться от текущего номера диска в Windows. Диски, которые больше не
 подключены, отмечаются как <strong>не подключён</strong>.</p>
+<p><code>dam disks include</code> <a
+href="#monitored-drives">отслеживает</a> диски с указанными ID, например
+жёсткий диск, а <code>dam disks exclude</code> прекращает их
+отслеживание. Исключённый диск отмечается как <strong>не
+отслеживается</strong>.</p>
 <p><code>dam status</code> также показывает строку <strong>Учёт
 процессов</strong>: относит ли сборщик ввод-вывод к процессам через ETW
 или через резервные счётчики Win32 и с какого момента. Если сеанс ETW

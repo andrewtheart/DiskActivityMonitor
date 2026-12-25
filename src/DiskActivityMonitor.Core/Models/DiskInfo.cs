@@ -7,6 +7,12 @@ public enum DiskMediaType
     Hdd = 3,
     Ssd = 4,
     Scm = 5, // Storage-class memory (e.g. Intel Optane)
+
+    /// <summary>
+    /// Presented by software rather than by a device: a RAM disk, or a mounted disk image such as a
+    /// VHD. Windows has no media type for these, so the value is this app's own.
+    /// </summary>
+    Virtual = 100,
 }
 
 /// <summary>
@@ -41,6 +47,13 @@ public sealed class DiskInfo
     /// fields are blank because they are unknown, not because the drive has none.
     /// </summary>
     public bool HasStorageMetadata { get; set; }
+
+    /// <summary>
+    /// True when the scan did not ask the drive for SMART data because it is not monitored. Its wear
+    /// and lifetime totals are then blank because they were not read, not because the drive has none,
+    /// and the repository keeps the stored ones. Not persisted.
+    /// </summary>
+    public bool SmartNotRead { get; set; }
 
     /// <summary>Friendly model name from WMI, e.g. "Samsung SSD 990 PRO 2TB".</summary>
     public string FriendlyName { get; set; } = "";
@@ -79,6 +92,24 @@ public sealed class DiskInfo
     /// <summary>True when the collector's latest scan found this drive attached.</summary>
     public bool IsAttached => DeviceNumber is not null;
 
+    /// <summary>
+    /// Whether the drive is monitored while the user has not chosen: only a drive known to be an SSD is,
+    /// because writes are what wears one out. The drive Windows runs from is monitored whatever it is, as
+    /// a RAID controller or a virtual machine can hide that it is an SSD.
+    /// </summary>
+    public bool MonitoredByDefault
+        => MediaType is DiskMediaType.Ssd or DiskMediaType.Scm || HoldsVolume(WindowsVolume);
+
+    private static string WindowsVolume => Environment.GetEnvironmentVariable("SystemDrive") ?? "";
+
+    private bool HoldsVolume(string volume)
+    {
+        string letter = volume.Trim().TrimEnd('\\');
+        return letter.Length > 0
+            && Volumes.Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+                .Contains(letter, StringComparer.OrdinalIgnoreCase);
+    }
+
     /// <summary>"Disk N" with the current Windows disk number, or with the stored id when the drive is not attached.</summary>
     public string DiskLabel => DeviceNumber is int number ? CoreText.F("Disk_Label", number) : CoreText.F("Disk_Label", DiskId);
 
@@ -100,10 +131,7 @@ public sealed class DiskInfo
             && disks.FirstOrDefault(disk => disk.IsAttached && string.Equals(disk.DiskId, preferredDiskId.Trim(), StringComparison.OrdinalIgnoreCase)) is DiskInfo preferred)
             return preferred;
 
-        string system = (systemDrive ?? Environment.GetEnvironmentVariable("SystemDrive") ?? "").Trim().TrimEnd('\\');
-        bool HoldsSystem(DiskInfo disk) => system.Length > 0
-            && disk.Volumes.Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
-                .Contains(system, StringComparer.OrdinalIgnoreCase);
+        bool HoldsSystem(DiskInfo disk) => disk.HoldsVolume(systemDrive ?? WindowsVolume);
 
         var attached = disks.Where(disk => disk.IsAttached).ToList();
         var candidates = attached.Count > 0 ? attached : disks;

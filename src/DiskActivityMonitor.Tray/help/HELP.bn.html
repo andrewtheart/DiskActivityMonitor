@@ -440,6 +440,8 @@ id="toc-chart-appearance-and-collapsible-panels">চার্টের চেহ
 <li><a href="#processes-and-alert-center"
 id="toc-processes-and-alert-center">প্রসেস ও অ্যালার্ট সেন্টার</a></li>
 <li><a href="#tray-behavior" id="toc-tray-behavior">ট্রে-এর আচরণ</a></li>
+<li><a href="#monitored-drives" id="toc-monitored-drives">পর্যবেক্ষিত
+ড্রাইভ</a></li>
 </ul></li>
 <li><a href="#ssd-endurance-and-drive-life-used"
 id="toc-ssd-endurance-and-drive-life-used">SSD সহনক্ষমতা ও ব্যবহৃত ড্রাইভ
@@ -867,6 +869,38 @@ Windows ব্যবহারকারীর জন্য অবস্থাট�
 <li>প্রস্থান।</li>
 </ul>
 <p>ট্রে থেকে প্রস্থান করলে Windows সার্ভিস বন্ধ হয় না।</p>
+<h3 id="monitored-drives">পর্যবেক্ষিত ড্রাইভ</h3>
+<p><strong>সেটিংস -&gt; পর্যবেক্ষিত ড্রাইভ</strong>-এ রেকর্ড করা প্রতিটি
+ড্রাইভ দেখা যায়। শুধু টিক দেওয়া ড্রাইভগুলো পর্যবেক্ষণ করা হয়। আপনি নিজে বেছে না
+নেওয়া পর্যন্ত ড্রাইভের ধরন অনুযায়ী ঠিক হয়:</p>
+<ul>
+<li>SSD পর্যবেক্ষণ করা হয়, Optane ড্রাইভও এর মধ্যে পড়ে।</li>
+<li>হার্ড ডিস্ক, ভার্চুয়াল ডিস্ক এবং অজানা মিডিয়ার ড্রাইভ পর্যবেক্ষণ করা হয় না।
+ভার্চুয়াল ডিস্ক হলো সফটওয়্যারের দেওয়া ডিস্ক: RAM ডিস্ক বা মাউন্ট করা VHD। অনেক
+USB ড্রাইভের মিডিয়া অজানা থাকে, তাই সেটি SSD হলে নিজে টিক দিন।</li>
+<li>যে ড্রাইভ থেকে Windows চলে, তার ধরন যা-ই হোক, সেটি পর্যবেক্ষণ করা
+হয়।</li>
+</ul>
+<p>ধরন জানতে ড্রাইভের কোনো ডেটা পড়া বা লেখা হয় না। ফ্লপি ও অপটিক্যাল ড্রাইভ
+তালিকায় দেখানো হয় না, কারণ Windows সেগুলোর জন্য ফিজিক্যাল ডিস্কের কাউন্টার
+রাখে না।</p>
+<p>পরিবর্তন কার্যকর করতে সংরক্ষণ করুন। কোনো ড্রাইভ পর্যবেক্ষণ করা না হলে:</p>
+<ul>
+<li>কালেক্টর ওই ড্রাইভে পড়া ও লেখা রেকর্ড করে না, তার SMART ডেটা পড়ে না,
+এবং সেটির জন্য ড্রাইভ বা কন্ট্রোলার-ত্রুটির কোনো অ্যালার্ট আসে না। SMART ডেটার
+ক্ষেত্রে পরিবর্তনটি ড্রাইভের পরবর্তী স্ক্যান থেকে, পাঁচ মিনিটের মধ্যে, কার্যকর
+হয়।</li>
+<li>ওই ড্রাইভের অক্ষরগুলোতে থাকা ফাইল প্রসেসের মোট হিসাব ও প্রতি-ফাইল ইতিহাসে
+ধরা হয় না। এর জন্য ETW প্রয়োজন: কোনো প্রসেস কোন ড্রাইভে লিখছে, Win32 বিকল্প
+কাউন্টার তা বলতে পারে না।</li>
+<li><strong>সব ডিস্ক</strong> ও ট্রে টুলটিপে শুধু পর্যবেক্ষিত ড্রাইভ থাকে। আগে
+রেকর্ড করা ইতিহাস দেখতে ড্রাইভটিই বেছে নিন; কিছুই মুছে ফেলা হয় না।</li>
+<li>বাইরে রাখার সময়টুকু নিষ্ক্রিয় নয়, পর্যবেক্ষণ করা হয়নি বলে ধরা হয়, তাই আবার
+পর্যবেক্ষণ শুরু করলে ড্রাইভটির লেখার হার সঠিক থাকে।</li>
+</ul>
+<p>কোন কোন ড্রাইভ আছে তা Windows-কে তখনও জিজ্ঞাসা করা হয়, তাই ড্রাইভটি
+তালিকায় থেকে যায়। তার আগের কোনো অ্যালার্ট থেকে <strong>লাইভ SMART স্ক্যান
+চালান</strong> ব্যবহার করলে ড্রাইভটি তবুও পড়া হয়।</p>
 <hr />
 <h2 id="ssd-endurance-and-drive-life-used">SSD সহনক্ষমতা ও ব্যবহৃত ড্রাইভ
 আয়ু</h2>
@@ -1187,9 +1221,11 @@ Custom Search শুধু বিদ্যমান/পুরোনো শর্
 তারপর ড্রাইভকে জিজ্ঞাসা করে তার সিক পেনাল্টি আছে কি না (শুধু ঘূর্ণায়মান ডিস্কেরই
 থাকে)। কোনো উত্তর না পেলে, Windows যে ড্রাইভকে অজানা গতিতে ঘূর্ণায়মান বলে
 জানায় সেটিকে HDD এবং NVMe ড্রাইভকে SSD ধরা হয়। অন্যথায় ড্রাইভটিকে SSD বলে
-অনুমান না করে <strong>অজানা মিডিয়া</strong> হিসেবে দেখানো হয়। হার্ড ডিস্কের
-মতোই, অজানা মিডিয়ার ড্রাইভগুলোর জন্য SSD-তে লেখার পরিমাণ বা সহনক্ষমতার কোনো
-অ্যালার্ট তৈরি হয় না, এমনকি সেগুলোর জন্য অ্যালার্ট সেটিং সংরক্ষিত থাকলেও।</p>
+অনুমান না করে <strong>অজানা মিডিয়া</strong> হিসেবে দেখানো হয়। সফটওয়্যারের
+দেওয়া ডিস্ক, যেমন RAM ডিস্ক বা মাউন্ট করা VHD, <strong>ভার্চুয়াল
+ডিস্ক</strong> হিসেবে দেখানো হয়। হার্ড ডিস্কের মতোই, ভার্চুয়াল ডিস্ক ও অজানা
+মিডিয়ার ড্রাইভগুলোর জন্য SSD-তে লেখার পরিমাণ বা সহনক্ষমতার কোনো অ্যালার্ট তৈরি
+হয় না, এমনকি সেগুলোর জন্য অ্যালার্ট সেটিং সংরক্ষিত থাকলেও।</p>
 <hr />
 <h2 id="live-smart-scan">লাইভ SMART স্ক্যান</h2>
 <p>কন্ট্রোলার-ত্রুটির অ্যালার্টে <strong>লাইভ SMART স্ক্যান চালান</strong> নামে
@@ -1838,6 +1874,13 @@ JSON আউটপুট কখনও অনুবাদ করা হয় ন�
 নেয়।</td>
 </tr>
 <tr>
+<td><code>diskMonitoring</code></td>
+<td style="text-align: right;">খালি</td>
+<td>কোন কোন ড্রাইভ পর্যবেক্ষণ করা হয়: ড্রাইভের ID অনুযায়ী <code>true</code>
+বা <code>false</code>। অন্য ড্রাইভের ক্ষেত্রে তার ধরন অনুযায়ী ঠিক হয়। <a
+href="#monitored-drives">পর্যবেক্ষিত ড্রাইভ</a> দেখুন।</td>
+</tr>
+<tr>
 <td><code>diskIdentities</code></td>
 <td style="text-align: right;">খালি</td>
 <td>কোনো ড্রাইভভিত্তিক সেটিং বা ট্রে টুলটিপের ড্রাইভ সংরক্ষণ করার সময় লেখা হয়:
@@ -2054,12 +2097,18 @@ class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb6-
 class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> status</span>
 <span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> disks</span>
 <span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> summary <span class="op">--</span>all</span>
-<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> summary <span class="op">--</span>disk <span class="dv">0</span></span></code></pre></div>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> summary <span class="op">--</span>disk <span class="dv">0</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> disks exclude <span class="dv">1</span></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> disks include <span class="dv">1</span></span></code></pre></div>
 <p><code>--disk</code> অপশনে <code>dam disks</code>-এর
 <strong>ID</strong> কলামের মান দিন। ওই ID ফিজিক্যাল ড্রাইভের সঙ্গেই থাকে,
 তাই ড্রাইভ যোগ, অপসারণ বা পুনঃক্রমাঙ্কিত হওয়ার পর এটি ড্রাইভের বর্তমান Windows
 ডিস্ক নম্বর থেকে আলাদা হতে পারে। যেসব ড্রাইভ আর সংযুক্ত নেই সেগুলো
 <strong>সংযুক্ত নেই</strong> হিসেবে তালিকাভুক্ত হয়।</p>
+<p><code>dam disks include</code> দেওয়া ID-র ড্রাইভগুলো <a
+href="#monitored-drives">পর্যবেক্ষণ</a> করে, যেমন কোনো হার্ড ডিস্ক, এবং
+<code>dam disks exclude</code> সেগুলোর পর্যবেক্ষণ বন্ধ করে। বাদ দেওয়া ড্রাইভ
+<strong>পর্যবেক্ষিত নয়</strong> হিসেবে তালিকাভুক্ত হয়।</p>
 <p><code>dam status</code> <strong>প্রসেস ট্র্যাকিং</strong>-ও দেখায়:
 কালেক্টর কোন প্রসেস কত I/O করছে তা ETW দিয়ে নির্ধারণ করছে নাকি Win32 বিকল্প
 কাউন্টার দিয়ে, এবং কখন থেকে। ETW সেশন নিজে থেকে বন্ধ হয়ে গেলে

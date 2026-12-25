@@ -110,7 +110,7 @@ public sealed class CollectorWorker : BackgroundService
             ExpectDisksFromLastRun();
             RescanDisks();
             _log.LogInformation("Disk Activity Monitor collector started. Tracking {Count} disk(s); data at {Db}.",
-                _disks.Count, Paths.DatabasePath);
+                _configStore.Current.MonitoredDisks(_disks).Count, Paths.DatabasePath);
         }
         catch (Exception ex)
         {
@@ -123,6 +123,7 @@ public sealed class CollectorWorker : BackgroundService
         var etw = _etwFactory(_log);
         if (etw is not null)
             _procReader = etw;
+        _procReader.IgnoreVolumes(UnmonitoredVolumes(_configStore.Current));
         _log.LogInformation("Per-process I/O attribution: {Mode}.", _procReader.Description);
         PublishProcessAttribution(DateTime.UtcNow, interruption: null);
 
@@ -219,8 +220,32 @@ public sealed class CollectorWorker : BackgroundService
         // I/O taken during recovery belongs to this sample's minute, like the rest of the sample.
         AddRecoveredProcessIo();
 
-        _procReader.ConfigureFileTargets(cfg.TrackFileTargets, cfg.FileTargetTrackingLimit);
+        ConfigureProcessReader(cfg);
         AccumulateProcessDeltas(_procReader, _procAccum, _fileAccum);
+    }
+
+    private void ConfigureProcessReader(AppConfig cfg)
+    {
+        _procReader.ConfigureFileTargets(cfg.TrackFileTargets, cfg.FileTargetTrackingLimit);
+        _procReader.IgnoreVolumes(UnmonitoredVolumes(cfg));
+    }
+
+    /// <summary>Reads which disks hold each drive letter (tests replace it).</summary>
+    internal Func<IReadOnlyDictionary<string, int[]>> ReadVolumeDisks { get; set; } = VolumeDisks.Read;
+
+    /// <summary>
+    /// The drive letters found only on drives that are not monitored. A volume that also spans a
+    /// monitored drive is still counted.
+    /// </summary>
+    internal IReadOnlyCollection<string> UnmonitoredVolumes(AppConfig cfg)
+    {
+        var unmonitored = _disks.Where(disk => !cfg.IsDiskMonitored(disk)).Select(disk => disk.DeviceNumber).ToHashSet();
+        return unmonitored.Count == 0
+            ? []
+            : ReadVolumeDisks()
+                .Where(volume => volume.Value.All(number => unmonitored.Contains(number)))
+                .Select(volume => volume.Key)
+                .ToList();
     }
 
     /// <summary>Writes the final partial minute, including I/O a failed last sample left staged.</summary>
@@ -361,7 +386,7 @@ public sealed class CollectorWorker : BackgroundService
     {
         try
         {
-            _procReader.ConfigureFileTargets(cfg.TrackFileTargets, cfg.FileTargetTrackingLimit);
+            ConfigureProcessReader(cfg);
             AccumulateProcessDeltas(_procReader, _recoveredProcDeltas, _recoveredFileDeltas);
         }
         catch (Exception ex)
@@ -412,11 +437,21 @@ public sealed class CollectorWorker : BackgroundService
         IReadOnlyDictionary<string, (long Read, long Write)> diskDeltas,
         AppConfig cfg)
     {
-        foreach (var (diskId, bytes) in diskDeltas)
+        // The reading of a drive that is not monitored is not used, which makes its minute unmeasured rather than idle.
+        var monitored = diskDeltas
+            .Where(delta => IsMonitored(delta.Key, cfg))
+            .ToDictionary(delta => delta.Key, delta => delta.Value);
+        foreach (var (diskId, bytes) in monitored)
             Accumulate(_diskAccum, diskId, bytes.Read, bytes.Write);
-        NoteUnmeasuredDisks(elapsedSeconds, diskDeltas);
-        RecordLiveDiskSamples(timestampUtc, elapsedSeconds, diskDeltas, cfg);
+        NoteUnmeasuredDisks(elapsedSeconds, monitored);
+        RecordLiveDiskSamples(timestampUtc, elapsedSeconds, monitored, cfg);
     }
+
+    /// <summary>As <see cref="AppConfig.IsDiskMonitored(DiskInfo)"/>, for a drive at hand by its id only.</summary>
+    private bool IsMonitored(string diskId, AppConfig cfg)
+        => _expectedDisks.TryGetValue(diskId, out DiskInfo? disk)
+            ? cfg.IsDiskMonitored(disk)
+            : cfg.DiskMonitoring.GetValueOrDefault(diskId, true);
 
     /// <summary>
     /// An expected disk without a reading for this interval was not measured: its counters failed or
@@ -532,7 +567,7 @@ public sealed class CollectorWorker : BackgroundService
 
         // Only once the whole minute is stored: a flush that failed is retried for the same minute,
         // and must not count its gaps twice or take their absence on the retry for a recovery.
-        ReportDiskGaps();
+        ReportDiskGaps(cfg);
     }
     /// aggregate row, so the per-file table stays bounded without losing bytes.
     /// </summary>
@@ -591,12 +626,18 @@ public sealed class CollectorWorker : BackgroundService
 
     /// <summary>
     /// Logs a disk whose readings have been missing for <see cref="SustainedDiskGapMinutes"/> flushed
-    /// minutes in a row, and again when its readings resume, then starts the next minute's gaps.
+    /// minutes in a row, and again when its readings resume, then starts the next minute's gaps. A
+    /// drive that is not monitored is unmeasured on purpose, so it is not reported.
     /// </summary>
-    private void ReportDiskGaps()
+    private void ReportDiskGaps(AppConfig cfg)
     {
         foreach (var (diskId, reason) in _diskGaps)
         {
+            if (!IsMonitored(diskId, cfg))
+            {
+                _diskGapStreaks.Remove(diskId);
+                continue;
+            }
             int minutes = _diskGapStreaks.GetValueOrDefault(diskId) + 1;
             _diskGapStreaks[diskId] = minutes;
             if (minutes == SustainedDiskGapMinutes)
@@ -728,8 +769,24 @@ public sealed class CollectorWorker : BackgroundService
         => RescanDisks(() =>
         {
             _diskSampler.Initialize();
-            return DiskDetector.BuildDiskMap(_diskSampler.InstanceNames);
+            return DiskDetector.BuildDiskMap(_diskSampler.InstanceNames, FindUnmonitoredDiskNumbers);
         });
+
+    /// <summary>
+    /// The Windows disk numbers a scan must not ask for SMART data: the drives that are not monitored.
+    /// While the user has left any drive out, a drive the scan could not identify may be that one.
+    /// </summary>
+    internal IReadOnlySet<int> FindUnmonitoredDiskNumbers(IReadOnlyList<DiskInfo> identified)
+    {
+        var cfg = _configStore.Current;
+        var diskIds = _repo.FindDiskIds(identified, cfg.DiskIdentities);
+        return identified
+            .Where(disk => diskIds.TryGetValue(disk.DeviceNumber!.Value, out string? diskId)
+                ? !cfg.IsDiskMonitored(diskId, disk)
+                : !disk.MonitoredByDefault || cfg.DiskMonitoring.ContainsValue(false))
+            .Select(disk => disk.DeviceNumber!.Value)
+            .ToHashSet();
+    }
 
     internal void RescanDisks(Func<IReadOnlyList<DiskInfo>> scan)
     {

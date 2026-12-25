@@ -444,6 +444,8 @@ id="toc-processes-and-alert-center">Procesos y Centro de
 alertas</a></li>
 <li><a href="#tray-behavior" id="toc-tray-behavior">Comportamiento de la
 bandeja</a></li>
+<li><a href="#monitored-drives" id="toc-monitored-drives">Unidades
+supervisadas</a></li>
 </ul></li>
 <li><a href="#ssd-endurance-and-drive-life-used"
 id="toc-ssd-endurance-and-drive-life-used">Resistencia del SSD y vida
@@ -929,6 +931,44 @@ la bandeja para volver a abrirlo. El menú de la bandeja incluye:</p>
 <li>Salir.</li>
 </ul>
 <p>Salir de la bandeja no detiene el servicio de Windows.</p>
+<h3 id="monitored-drives">Unidades supervisadas</h3>
+<p><strong>Configuración -&gt; Unidades supervisadas</strong> muestra
+todas las unidades registradas. Solo se supervisan las marcadas.
+Mientras no elijas, decide el tipo de la unidad:</p>
+<ul>
+<li>Las unidades SSD, incluidas las Optane, se supervisan.</li>
+<li>Los discos duros, los discos virtuales y las unidades de medio
+desconocido no se supervisan. Un disco virtual es el que proporciona un
+programa: un disco RAM o un VHD montado. Muchas unidades USB son de
+medio desconocido, así que marca tú mismo la que sea una SSD.</li>
+<li>La unidad desde la que se ejecuta Windows se supervisa, sea del tipo
+que sea.</li>
+</ul>
+<p>Para averiguar el tipo no se leen ni se escriben datos en la unidad.
+Las disqueteras y las unidades ópticas no aparecen, porque Windows no
+mantiene contadores de disco físico para ellas.</p>
+<p>Guarda los cambios para aplicarlos. Mientras una unidad no se
+supervisa:</p>
+<ul>
+<li>El recopilador no registra sus lecturas ni sus escrituras ni lee sus
+datos SMART, y no se generan alertas de la unidad ni de errores de
+controladora. En el caso de los datos SMART, el cambio se aplica en el
+siguiente análisis de unidades, en un plazo de cinco minutos.</li>
+<li>Los archivos de sus letras de unidad no cuentan en los totales por
+proceso ni en el historial por archivo. Esto requiere ETW: los
+contadores de Win32 de reserva no saben en qué unidad escribe un
+proceso.</li>
+<li><strong>Todos los discos</strong> y la información sobre
+herramientas de la bandeja incluyen solo las unidades supervisadas.
+Selecciona la propia unidad para ver el historial ya registrado; no se
+elimina nada.</li>
+<li>El tiempo que pasa fuera de la supervisión cuenta como no
+supervisado, no como inactivo, así que su ritmo de escritura sigue
+siendo correcto cuando vuelves a supervisarla.</li>
+</ul>
+<p>Se sigue preguntando a Windows qué unidades están presentes, así que
+la unidad permanece en las listas. <strong>Ejecutar análisis SMART en
+vivo</strong> desde una de sus alertas anteriores sí la lee.</p>
 <hr />
 <h2 id="ssd-endurance-and-drive-life-used">Resistencia del SSD y vida
 útil consumida</h2>
@@ -1297,9 +1337,11 @@ le pregunta si tiene penalización de búsqueda (solo la tienen los discos
 giratorios). Si no hay respuesta, una unidad que Windows considera
 giratoria a una velocidad desconocida es un HDD y una unidad NVMe es un
 SSD. En los demás casos, la unidad se muestra como <strong>medio
-desconocido</strong> en lugar de suponer que es un SSD. Igual que los
-discos duros, las unidades de medio desconocido no reciben alertas de
-volumen de escritura ni de resistencia de SSD, aunque tengan guardada
+desconocido</strong> en lugar de suponer que es un SSD. Un disco que
+proporciona un programa, como un disco RAM o un VHD montado, se muestra
+como <strong>disco virtual</strong>. Igual que los discos duros, los
+discos virtuales y las unidades de medio desconocido no reciben alertas
+de volumen de escritura ni de resistencia de SSD, aunque tengan guardada
 una opción de alerta.</p>
 <hr />
 <h2 id="live-smart-scan">Análisis SMART en vivo</h2>
@@ -2020,6 +2062,13 @@ proporción del TBW nominal (<code>enableTbwConsumed</code>,
 resistencia globales.</td>
 </tr>
 <tr>
+<td><code>diskMonitoring</code></td>
+<td style="text-align: right;">vacío</td>
+<td>Qué unidades se supervisan: <code>true</code> o <code>false</code>
+por id. de unidad. En las demás decide su tipo. Consulta <a
+href="#monitored-drives">Unidades supervisadas</a>.</td>
+</tr>
+<tr>
 <td><code>diskIdentities</code></td>
 <td style="text-align: right;">vacío</td>
 <td>Se escribe cuando se guarda una opción por unidad o la unidad de la
@@ -2252,12 +2301,19 @@ a <code>dam.exe</code>.</p>
 class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> status</span>
 <span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> disks</span>
 <span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> summary <span class="op">--</span>all</span>
-<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> summary <span class="op">--</span>disk <span class="dv">0</span></span></code></pre></div>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> summary <span class="op">--</span>disk <span class="dv">0</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> disks exclude <span class="dv">1</span></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\dam<span class="op">.</span><span class="fu">ps1</span> disks include <span class="dv">1</span></span></code></pre></div>
 <p><code>--disk</code> toma la columna <strong>Id.</strong> de
 <code>dam disks</code>. Ese id. se mantiene con la unidad física, así
 que después de agregar, quitar o renumerar unidades puede ser distinto
 del número de disco actual de la unidad en Windows. Las unidades que ya
 no están conectadas aparecen como <strong>no conectado</strong>.</p>
+<p><code>dam disks include</code> <a
+href="#monitored-drives">supervisa</a> las unidades con los id.
+indicados, por ejemplo un disco duro, y <code>dam disks exclude</code>
+deja de supervisarlas. Una unidad que queda fuera aparece como
+<strong>no supervisado</strong>.</p>
 <p><code>dam status</code> también muestra <strong>Seguim.
 procesos</strong>: si el recopilador atribuye la E/S a los procesos con
 ETW o con los contadores de Win32 de reserva, y desde cuándo. Si la

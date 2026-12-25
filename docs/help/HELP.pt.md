@@ -233,6 +233,35 @@ Fechar o painel o oculta; a coleta continua. Use o ícone da bandeja para reabri
 
 Sair da bandeja não para o serviço do Windows.
 
+### Unidades monitoradas {#monitored-drives}
+
+**Configurações -> Unidades monitoradas** lista todas as unidades registradas. Somente as marcadas são
+monitoradas. Enquanto você não escolher, o tipo da unidade decide:
+
+- SSDs, incluindo unidades Optane, são monitorados.
+- Discos rígidos, discos virtuais e unidades de mídia desconhecida não são monitorados. Um disco virtual é
+  fornecido por software: um disco RAM ou um VHD montado. Muitas unidades USB são de mídia desconhecida;
+  se uma delas for um SSD, marque-a você mesmo.
+- A unidade de onde o Windows é executado é monitorada, seja qual for o tipo dela.
+
+Descobrir o tipo não lê nem grava dados na unidade. Unidades de disquete e unidades ópticas não são listadas,
+porque o Windows não mantém contadores de disco físico para elas.
+
+Salve para aplicar uma alteração. Enquanto uma unidade não é monitorada:
+
+- O coletor não registra as leituras nem as gravações dela e não lê os dados SMART dela, e não são gerados
+  alertas da unidade nem de erro de controladora. Para os dados SMART, a alteração passa a valer na próxima
+  varredura de unidades, em até cinco minutos.
+- Os arquivos nas letras de unidade dela não contam nos totais por processo nem no histórico por arquivo.
+  Isso requer ETW: os contadores Win32 alternativos não sabem em qual unidade um processo grava.
+- **Todos os discos** e a dica de ferramenta da bandeja abrangem apenas as unidades monitoradas. Selecione a
+  própria unidade para ver o histórico já registrado; nada é excluído.
+- O tempo fora do monitoramento conta como não monitorado, e não como ocioso, então a taxa de gravação dela
+  continua correta quando você volta a monitorá-la.
+
+O Windows ainda é consultado sobre quais unidades estão presentes, então a unidade permanece nas listas.
+**Executar verificação SMART ao vivo** a partir de um dos alertas anteriores dela ainda a lê.
+
 ---
 
 ## Durabilidade do SSD e Vida útil usada {#ssd-endurance-and-drive-life-used}
@@ -500,8 +529,10 @@ O rótulo SSD/HDD vem do tipo de mídia que o Windows informa. Unidades mais ant
 de mídia; nesse caso, o monitor usa a velocidade de rotação da unidade e depois pergunta à unidade se ela tem penalidade
 de busca (só discos rotativos têm). Sem resposta, uma unidade que o Windows considera rotativa com velocidade
 desconhecida é um HDD, e uma unidade NVMe é um SSD. Caso contrário, a unidade é mostrada como **mídia desconhecida**,
-em vez de ser presumida como SSD. Assim como os discos rígidos, unidades de mídia desconhecida não recebem alertas de volume de gravação
-ou de durabilidade de SSD, mesmo quando há uma configuração de alerta salva para elas.
+em vez de ser presumida como SSD. Um disco fornecido por software, como um disco RAM ou um VHD montado, é
+mostrado como **disco virtual**. Assim como os discos rígidos, discos virtuais e unidades de mídia
+desconhecida não recebem alertas de volume de gravação ou de durabilidade de SSD, mesmo quando há uma
+configuração de alerta salva para elas.
 
 ---
 
@@ -836,6 +867,7 @@ As configurações do coletor para toda a máquina ficam armazenadas em `%Progra
 | `diskTbwRatingsUpper` | vazio | Valores de TBW superiores por disco. |
 | `defaultEnduranceAlert` | 1 ano / 20% / 80% | Perfil global: tempo projetado até o limite de durabilidade, durabilidade restante informada pelo SMART e gravações totais como parte do TBW nominal (`enableTbwConsumed`, `tbwConsumedPercent`). |
 | `diskEnduranceAlertOverrides` | vazio | Perfis completos por disco que substituem as condições globais de durabilidade. |
+| `diskMonitoring` | vazio | Quais unidades são monitoradas: `true` ou `false` por ID da unidade. Para as demais, o tipo decide. Consulte [Unidades monitoradas](#monitored-drives). |
 | `diskIdentities` | vazio | Gravado quando uma configuração por unidade ou a unidade da dica de ferramenta da bandeja é salva: a qual unidade física pertence cada ID de disco, para que um novo banco de dados de monitoramento dê o mesmo ID a essa unidade. Os campos que faltarem em um salvamento posterior são mantidos do registro anterior. |
 | `highCoveragePercent` | `90` | Cobertura mínima de monitoramento exigida para as projeções de taxa por calendário e de durabilidade. |
 | `enduranceCoverageWindowDays` | `7` | Janela móvel de histórico usada para validar as projeções de durabilidade (1-365 dias). |
@@ -900,11 +932,16 @@ Os builds instalados ou publicados podem chamar o `dam.exe` diretamente.
 .\dam.ps1 disks
 .\dam.ps1 summary --all
 .\dam.ps1 summary --disk 0
+.\dam.ps1 disks exclude 1
+.\dam.ps1 disks include 1
 ```
 
 `--disk` recebe a coluna **ID** de `dam disks`. Esse ID acompanha a unidade física, então, depois que
 unidades são adicionadas, removidas ou renumeradas, ele pode ser diferente do número de disco atual da unidade no
 Windows. As unidades que não estão mais conectadas são listadas como **não conectado**.
+
+`dam disks include` [monitora](#monitored-drives) as unidades com os IDs informados, por exemplo um disco
+rígido, e `dam disks exclude` deixa de monitorá-las. Uma unidade excluída é listada como **não monitorado**.
 
 O `dam status` também mostra **Rastreio de proc.** (rastreamento de processos): se o coletor atribui a E/S aos processos com
 ETW ou com os contadores Win32 alternativos, e desde quando. Depois que a sessão ETW parou sozinha,

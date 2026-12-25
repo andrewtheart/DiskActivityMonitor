@@ -195,8 +195,8 @@ keys remain under `%LOCALAPPDATA%\DiskActivityMonitor\`.
 ## Using the dashboard
 
 - **Disk selector** (top right): choose one tagged physical disk or **All disks**. Aggregate mode
-  sums physical totals, cumulative writes, and throughput across every disk. The live chart keeps
-  separate read/write lines and legend colors for each disk. SMART wear, TBW percentage, and
+  sums physical totals, cumulative writes, and throughput across every monitored disk. The live chart
+  keeps separate read/write lines and legend colors for each disk. SMART wear, TBW percentage, and
   time to TBW remain explicitly per-drive because combining them would be misleading. History and
   per-drive settings follow the physical drive, not its Windows disk number; a replaced or
   unplugged drive keeps its history and is listed as **not connected**.
@@ -278,6 +278,7 @@ drive capacities and TBW ratings (1 GB = 1,000,000,000 bytes); only the live-tai
 | `diskTbwRatingsUpper` | Optional per-disk upper TBW; when set, endurance %/projection are shown as a range | none |
 | `defaultEnduranceAlert` | All-disks profile: time-to-endurance-limit value/unit, SMART-reported remaining %, and lifetime writes as % of TBW | 1 year / 20% remaining / 80% of TBW |
 | `diskEnduranceAlertOverrides` | Optional full endurance-alert profile keyed by disk ID (the **ID** column of `dam disks`, which follows the physical drive) | none |
+| `diskMonitoring` | Which drives are monitored, `true` or `false` by disk ID (Settings -> Monitored drives, or `dam disks include <id>` and `dam disks exclude <id>`). For any other drive its type decides: only SSDs and the drive Windows runs from are monitored | none |
 | `diskIdentities` | Written by the dashboard when a per-drive setting or the tray tooltip drive is saved: the unique id, serial, size, and model of the drive each disk ID belongs to, so a new database gives that drive the same ID | none |
 | `tailMaxReadKb` | Maximum decoded data per live-tail poll; total file size is unrestricted | 512 |
 | `tailMaxBufferKb` | Maximum decoded text retained by the live-tail viewer | 1024 |
