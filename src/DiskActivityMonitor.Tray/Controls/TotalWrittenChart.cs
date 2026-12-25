@@ -48,7 +48,7 @@ public sealed class TotalWrittenChart : FrameworkElement
             new Rect(0, 0, width, height));
 
         double dpi = VisualTreeHelper.GetDpi(this).PixelsPerDip;
-        var typeface = new Typeface("Segoe UI");
+        Typeface typeface = Loc.Instance.Typeface;
         if (_points.Count < 2)
         {
             FormattedText empty = MakeText(

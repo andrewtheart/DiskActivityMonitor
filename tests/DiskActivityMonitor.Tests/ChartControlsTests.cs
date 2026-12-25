@@ -258,6 +258,47 @@ public sealed class ChartControlsTests
         return chart;
     }
 
+    [Theory]
+    [InlineData(400, 150, 200, 0, 30)] // Both fit: one row, controls at the far end.
+    [InlineData(356, 150, 200, 0, 30)] // Exactly enough room.
+    [InlineData(355, 150, 200, 26, 56)] // Too narrow: the controls get a row of their own.
+    public void CardHeader_MovesTheControlsBelowATitleTheyWouldCover(
+        double width, double titleWidth, double controlsWidth, double controlsTop, double height)
+    {
+        RunSta(() =>
+        {
+            var title = new System.Windows.Controls.Border { Width = titleWidth, Height = 20, HorizontalAlignment = HorizontalAlignment.Left };
+            var controls = new System.Windows.Controls.Border { Width = controlsWidth, Height = 30 };
+            var header = new CardHeader { Children = { title, controls } };
+
+            header.Measure(new Size(width, double.PositiveInfinity));
+            header.Arrange(new Rect(0, 0, width, header.DesiredSize.Height));
+
+            Assert.Equal(height, header.ActualHeight);
+            Assert.Equal(new Point(width - controlsWidth, controlsTop), controls.TranslatePoint(new Point(), header));
+            Assert.Equal(0, title.TranslatePoint(new Point(), header).X);
+            Assert.Null(System.Windows.Controls.Primitives.LayoutInformation.GetLayoutClip(title));
+        });
+    }
+
+    [Fact]
+    public void CardHeader_WrapsATitleWiderThanTheCard()
+    {
+        RunSta(() =>
+        {
+            var title = new System.Windows.Controls.TextBlock { Text = "A title that is far too long for its card", TextWrapping = TextWrapping.Wrap };
+            var header = new CardHeader { Children = { title, new System.Windows.Controls.Border { Width = 60, Height = 30 } } };
+            title.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+            double oneLine = title.DesiredSize.Height;
+
+            header.Measure(new Size(100, double.PositiveInfinity));
+            header.Arrange(new Rect(0, 0, 100, header.DesiredSize.Height));
+
+            Assert.True(title.ActualHeight >= 2 * oneLine);
+            Assert.True(title.ActualWidth <= 100);
+        });
+    }
+
     private static void Render(FrameworkElement element)
     {
         var bitmap = new RenderTargetBitmap(

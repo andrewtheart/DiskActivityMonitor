@@ -40,7 +40,7 @@ internal sealed class ChartHoverTooltip
         {
             Text = lines[0].Trim(),
             Foreground = new SolidColorBrush(Color.FromRgb(0xC7, 0xCD, 0xD4)),
-            FontFamily = new FontFamily("Segoe UI"),
+            FontFamily = Loc.Instance.FontFamily,
             FontSize = 11.5,
             FontWeight = FontWeights.SemiBold,
             TextWrapping = TextWrapping.Wrap,
@@ -52,7 +52,7 @@ internal sealed class ChartHoverTooltip
             {
                 Text = lines[1].Trim(),
                 Foreground = new SolidColorBrush(Color.FromRgb(0xF5, 0xF7, 0xFA)),
-                FontFamily = new FontFamily("Segoe UI"),
+                FontFamily = Loc.Instance.FontFamily,
                 FontSize = 13,
                 FontWeight = FontWeights.SemiBold,
                 Margin = new Thickness(0, 3, 0, 0),

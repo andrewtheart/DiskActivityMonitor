@@ -62,7 +62,7 @@ public sealed class LiveDiskChart : FrameworkElement
             new Rect(0, 0, width, height));
 
         double dpi = VisualTreeHelper.GetDpi(this).PixelsPerDip;
-        var typeface = new Typeface("Segoe UI");
+        Typeface typeface = Loc.Instance.Typeface;
         IReadOnlyList<ChartSeries> populated = _series.Where(series => series.Points.Count > 0).ToList();
         if (populated.Count == 0)
         {

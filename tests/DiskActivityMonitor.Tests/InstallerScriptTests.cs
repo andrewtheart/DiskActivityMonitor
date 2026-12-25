@@ -652,6 +652,14 @@ public sealed class InstallerScriptTests
         }
     }
 
+    [Fact]
+    public void ChineseWizard_NamesAFontWithChineseCharacters()
+    {
+        string options = ReadSection(ReadScript("installer", "Languages", "ChineseSimplified.isl"), "LangOptions");
+        Assert.Matches(@"(?m)^DialogFontName=Microsoft YaHei UI\r?$", options);
+        Assert.Matches(@"(?m)^WelcomeFontName=Microsoft YaHei UI\r?$", options);
+    }
+
     private static void AssertParsesWithWindowsPowerShell(string scriptPath)
     {
         string escapedPath = scriptPath.Replace("'", "''");

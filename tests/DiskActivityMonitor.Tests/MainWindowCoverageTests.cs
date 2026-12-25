@@ -1424,6 +1424,39 @@ public sealed class MainWindowCoverageTests : IDisposable
     }
 
     [Fact]
+    public void Dialogs_FitTheSmallestWindow()
+    {
+        RunStaAsync(() =>
+        {
+            EnsureApplication();
+            var repo = new MonitorRepository(_db); repo.EnsureSchema();
+            using var config = new ConfigStore(_cfg);
+            var window = new MainWindow(repo, config, new UserSettingsStore(_userSettings));
+            try
+            {
+                var root = (Grid)window.Content;
+                var overlays = root.Children.OfType<Grid>().Where(grid => grid.Name.EndsWith("Overlay", StringComparison.Ordinal)).ToList();
+                Assert.True(overlays.Count > 10);
+                foreach (Grid overlay in overlays)
+                {
+                    overlay.Visibility = Visibility.Visible;
+                    root.Measure(new Size(window.MinWidth, window.MinHeight));
+                    root.Arrange(new Rect(0, 0, window.MinWidth, window.MinHeight));
+                    root.UpdateLayout();
+
+                    FrameworkElement dialog = overlay.Children.OfType<FrameworkElement>().First();
+                    Rect bounds = dialog.TransformToAncestor(overlay).TransformBounds(new Rect(dialog.RenderSize));
+                    Assert.True(new Rect(overlay.RenderSize).Contains(bounds), $"{overlay.Name}: {bounds} does not fit into {overlay.RenderSize}.");
+                    overlay.Visibility = Visibility.Collapsed;
+                }
+            }
+            finally { window.ForceClose(); }
+
+            return Task.CompletedTask;
+        });
+    }
+
+    [Fact]
     public void Settings_UnchangedUnknownTbw_RemainsEstimatedAndModesAreExplicit()
     {
         RunStaAsync(() =>

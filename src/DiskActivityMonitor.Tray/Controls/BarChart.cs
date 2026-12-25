@@ -50,7 +50,7 @@ public sealed class BarChart : FrameworkElement
         dc.DrawRectangle(new SolidColorBrush(Color.FromRgb(0x1E, 0x21, 0x25)), null, new Rect(0, 0, w, h));
 
         double dpi = VisualTreeHelper.GetDpi(this).PixelsPerDip;
-        var typeface = new Typeface("Segoe UI");
+        Typeface typeface = Loc.Instance.Typeface;
 
         if (_bars.Count == 0)
         {

@@ -1,6 +1,7 @@
 <Application x:Class="DiskActivityMonitor.Tray.App"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="clr-namespace:DiskActivityMonitor.Tray.Localization"
              ShutdownMode="OnExplicitShutdown">
     <Application.Resources>
         <!-- Palette -->
@@ -48,7 +49,7 @@
 
         <Style TargetType="TextBlock">
             <Setter Property="Foreground" Value="{StaticResource TextPrimary}" />
-            <Setter Property="FontFamily" Value="Segoe UI" />
+            <Setter Property="FontFamily" Value="{Binding FontFamily, Source={x:Static l:Loc.Instance}}" />
         </Style>
 
         <Style x:Key="ToolButton" TargetType="Button">

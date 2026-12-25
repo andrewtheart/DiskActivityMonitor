@@ -18,8 +18,6 @@ namespace DiskActivityMonitor.Tray.Controls;
 /// </remarks>
 public sealed class MarkdownViewer : ContentControl
 {
-    private static readonly FontFamily MonoFont = new("Cascadia Mono, Consolas, Courier New");
-
     public static readonly DependencyProperty MarkdownProperty = DependencyProperty.Register(
         nameof(Markdown), typeof(string), typeof(MarkdownViewer),
         new PropertyMetadata(null, (d, _) => ((MarkdownViewer)d).Rebuild()));
@@ -130,7 +128,7 @@ public sealed class MarkdownViewer : ContentControl
                 BorderThickness = new Thickness(0),
                 Background = Brushes.Transparent,
                 Foreground = CodeBrush,
-                FontFamily = MonoFont,
+                FontFamily = Loc.Instance.MonospaceFontFamily,
                 FontSize = 11.5,
                 TextWrapping = TextWrapping.NoWrap,
                 HorizontalScrollBarVisibility = ScrollBarVisibility.Auto,
@@ -155,7 +153,7 @@ public sealed class MarkdownViewer : ContentControl
                 case MarkdownRun run when run.Code:
                     block.Inlines.Add(new Run(run.Text)
                     {
-                        FontFamily = MonoFont,
+                        FontFamily = Loc.Instance.MonospaceFontFamily,
                         Foreground = CodeBrush,
                         Background = CodeBackground,
                     });

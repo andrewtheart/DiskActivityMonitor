@@ -346,6 +346,66 @@ public sealed class LanguageSwitchingTests
     }
 
     [Fact]
+    public void Fonts_NameAChineseOneOnlyForSimplifiedChinese()
+    {
+        try
+        {
+            foreach (AppLanguage language in AppLanguages.Supported)
+            {
+                Loc.Instance.Apply(language);
+                string chinese = language.Code == "zh-Hans" ? ", Microsoft YaHei UI" : "";
+                Assert.Equal("Segoe UI" + chinese, Loc.Instance.FontFamily.Source);
+                Assert.Equal("Cascadia Mono, Consolas, Courier New" + chinese, Loc.Instance.MonospaceFontFamily.Source);
+                Assert.Same(Loc.Instance.FontFamily, Loc.Instance.Typeface.FontFamily);
+            }
+        }
+        finally { Loc.Instance.Apply(AppLanguages.Default); }
+    }
+
+    [Fact]
+    public void Fonts_FollowALiveLanguageSwitch()
+        => WithWindow(window =>
+        {
+            var plainText = new System.Windows.Controls.TextBlock();
+            ((System.Windows.Controls.Panel)window.DashboardPanel).Children.Add(plainText);
+            System.Windows.Media.FontFamily[] Fonts() => [window.FontFamily, plainText.FontFamily, window.FileDeletePath.FontFamily];
+            Assert.All(Fonts(), font => Assert.DoesNotContain("YaHei", font.Source));
+
+            Loc.Instance.Apply(AppLanguages.Find("zh-Hans")!);
+            Assert.All(Fonts(), font => Assert.EndsWith(", Microsoft YaHei UI", font.Source));
+
+            Loc.Instance.Apply(AppLanguages.Find("ru")!);
+            Assert.All(Fonts(), font => Assert.DoesNotContain("YaHei", font.Source));
+        });
+
+    [Fact]
+    public void LanguagePicker_AlwaysListsChineseInAChineseFont()
+        => WithWindow(window =>
+        {
+            var name = Assert.IsType<System.Windows.Controls.TextBlock>(window.LanguageSelector.ItemTemplate.LoadContent());
+            name.DataContext = window.LanguageSelector.Items.Cast<object>().Single(item => item.ToString()!.Contains("zh-Hans"));
+            name.Dispatcher.Invoke(() => { }, System.Windows.Threading.DispatcherPriority.Loaded); // Let the bindings run.
+            Assert.Equal(MainWindow.LanguageDisplay(AppLanguages.Find("zh-Hans")!), name.Text);
+            Assert.EndsWith(", Microsoft YaHei UI", name.FontFamily.Source);
+        });
+
+    [Fact]
+    public void TrayMenu_UsesAChineseFontOnlyForSimplifiedChinese()
+    {
+        using var menu = new DarkTrayContextMenu();
+        using System.Drawing.Font shell = System.Drawing.SystemFonts.MenuFont!;
+        Assert.Equal(shell.Name, menu.Font.Name);
+
+        menu.UseFontFor(AppLanguages.Find("zh-Hans")!);
+        // A menu font other than Segoe UI was chosen by a Chinese Windows or by the user, and stays.
+        Assert.Equal(shell.Name == "Segoe UI" ? "Microsoft YaHei UI" : shell.Name, menu.Font.Name);
+        Assert.Equal(shell.SizeInPoints, menu.Font.SizeInPoints);
+
+        menu.UseFontFor(AppLanguages.Find("ru")!);
+        Assert.Equal(shell.Name, menu.Font.Name);
+    }
+
+    [Fact]
     public void TextSetFromCode_FollowsALiveLanguageSwitch()
         => WithWindow(window =>
         {

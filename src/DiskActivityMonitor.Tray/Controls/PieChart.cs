@@ -71,7 +71,7 @@ public sealed class PieChart : FrameworkElement
         dc.DrawRectangle(BackgroundBrush, null, new Rect(0, 0, w, h));
 
         double dpi = VisualTreeHelper.GetDpi(this).PixelsPerDip;
-        var typeface = new Typeface("Segoe UI");
+        Typeface typeface = Loc.Instance.Typeface;
 
         var visible = _slices.Where(s => s.Value > 0).ToList();
         double total = visible.Sum(s => s.Value);

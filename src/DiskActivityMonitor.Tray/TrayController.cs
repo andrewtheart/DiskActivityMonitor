@@ -114,7 +114,7 @@ internal sealed class TrayController : IDisposable
         StartupPromptsRunner();
     }
 
-    /// <summary>Writes the tray menu's command names and reading direction in the current language.</summary>
+    /// <summary>Writes the tray menu's command names, reading direction and font in the current language.</summary>
     private void LocalizeTrayMenu()
     {
         if (_trayMenu is null)
@@ -122,6 +122,7 @@ internal sealed class TrayController : IDisposable
         _trayMenu.RightToLeft = Loc.Instance.Language.IsRightToLeft
             ? System.Windows.Forms.RightToLeft.Yes
             : System.Windows.Forms.RightToLeft.No;
+        _trayMenu.UseFontFor(Loc.Instance.Language);
         if (_openDashboardItem is not null)
             _openDashboardItem.Text = Loc.T("Tray_OpenDashboard");
         if (_openDataFolderItem is not null)
