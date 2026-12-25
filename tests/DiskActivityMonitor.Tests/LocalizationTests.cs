@@ -166,6 +166,21 @@ public sealed class LocalizationTests
     }
 
     [Fact]
+    public void HelpGuides_ShowNoPandocSyntaxAsPlainText()
+    {
+        foreach (AppLanguage language in AppLanguages.Supported)
+        {
+            string guide = File.ReadAllText(MainWindow.HelpDocumentPaths(AppContext.BaseDirectory, language).Markdown);
+            foreach (string lineEnding in new[] { "\n", "\r\n" })
+            {
+                string text = MainWindow.MarkdownToPlainText(guide.ReplaceLineEndings(lineEnding));
+                Assert.DoesNotContain("pagetitle", text);
+                Assert.DoesNotContain("{#", text);
+            }
+        }
+    }
+
+    [Fact]
     public void HelpDocumentPaths_UsesTranslatedHelpOnlyWhenItExists()
     {
         string folder = Path.Combine(Path.GetTempPath(), $"dam_help_{Guid.NewGuid():N}");

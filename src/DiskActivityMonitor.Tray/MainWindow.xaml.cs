@@ -875,7 +875,10 @@ public partial class MainWindow : Window
 
     internal static string MarkdownToPlainText(string markdown)
     {
-        string text = Regex.Replace(markdown ?? string.Empty, @"```[a-zA-Z0-9_-]*\r?\n([\s\S]*?)```", "$1");
+        // The translated guides begin with settings for Pandoc, and name their headings: "{#contents}".
+        string text = Regex.Replace(markdown ?? string.Empty, @"\A---\r?\n[\s\S]*?\n---\r?\n", string.Empty);
+        text = Regex.Replace(text, @"[ \t]*\{#[\w-]+\}", string.Empty);
+        text = Regex.Replace(text, @"```[a-zA-Z0-9_-]*\r?\n([\s\S]*?)```", "$1");
         text = Regex.Replace(text, @"!\[([^\]]*)\]\([^)]*\)", "$1");
         text = Regex.Replace(text, @"\[([^\]]+)\]\([^)]*\)", "$1");
         text = Regex.Replace(text, @"^\s{0,3}#{1,6}\s*", string.Empty, RegexOptions.Multiline);
