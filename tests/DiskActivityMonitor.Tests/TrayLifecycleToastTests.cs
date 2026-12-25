@@ -1,14 +1,18 @@
 using DiskActivityMonitor.Core.Collection;
 using DiskActivityMonitor.Core.Configuration;
 using DiskActivityMonitor.Core.Data;
+using DiskActivityMonitor.Core.Localization;
 using DiskActivityMonitor.Core.Models;
 using DiskActivityMonitor.Core.Updates;
 using DiskActivityMonitor.Tray;
+using DiskActivityMonitor.Tray.Localization;
 using Microsoft.Toolkit.Uwp.Notifications;
+using System.Globalization;
 using System.Reflection;
 using System.Windows;
 using System.Windows.Forms;
 using System.Windows.Media;
+using System.Xml.Linq;
 using Windows.Foundation.Collections;
 
 namespace DiskActivityMonitor.Tests;
@@ -129,6 +133,85 @@ public sealed class TrayLifecycleToastTests : IDisposable
         Assert.Equal("Alert", fallback.Title);
         Assert.Equal(ToolTipIcon.Error, fallback.Icon);
     }
+
+    [Fact]
+    public void AlertToast_MovesSnoozeAllToTheMenuWhenTheAlertHasItsOwnSnooze()
+    {
+        using var harness = CreateController();
+        List<XElement> actions = [];
+        string xml = "";
+        harness.Controller.ToastPresenter = builder =>
+        {
+            actions = ToastActions(builder);
+            xml = builder.GetToastContent().GetContent();
+        };
+        string[] Show(string ruleKey, bool inMenu)
+        {
+            harness.Controller.ShowAlertToast(Alert(ruleKey));
+            return [.. actions.Where(action => IsInMenu(action) == inMenu).Select(action => $"{(string?)action.Attribute("content")}: {(string?)action.Attribute("arguments")}")];
+        }
+
+        Assert.Equal(
+            ["Suspend: action=suspend;process=writer", "Snooze: action=snooze;process=writer", "Dismiss: action=dismiss;alertId=1"],
+            Show("proc-1h:writer", inMenu: false));
+        Assert.Equal(["Snooze all alerts: action=snooze-all"], Show("proc-1h:writer", inMenu: true));
+        Assert.Contains("Suspend writer for", xml); // The buttons do not name what gets suspended, so the picker does.
+
+        Assert.Equal(
+            ["Snooze this disk: action=snooze-rule;rule=endurance-health:0", "Dismiss: action=dismiss;alertId=1"],
+            Show("endurance-health:0", inMenu: false));
+        Assert.Equal(["Snooze all alerts: action=snooze-all"], Show("endurance-health:0", inMenu: true));
+
+        Assert.Equal(
+            ["Snooze all alerts: action=snooze-all", "Dismiss: action=dismiss;alertId=1"],
+            Show("misc", inMenu: false));
+        Assert.Empty(Show("misc", inMenu: true));
+    }
+
+    [Fact]
+    public void ToastButtons_FitInEveryLanguage()
+    {
+        using var harness = CreateController();
+        var cutOff = new List<string>();
+        harness.Controller.ToastPresenter = builder =>
+        {
+            var buttons = ToastActions(builder).Where(action => !IsInMenu(action)).Select(action => (string)action.Attribute("content")!).ToList();
+            // Measured on Windows 11: the buttons share one row of 326 pixels, 13 apart, with 10 pixels
+            // inside both edges of each. A text gets two lines; what is left over is cut off.
+            double width = (326.0 - 13 * (buttons.Count - 1)) / buttons.Count - 20;
+            foreach (string text in buttons)
+            {
+                FormattedText Layout(double maxWidth) => new(
+                    text, CultureInfo.InvariantCulture, System.Windows.FlowDirection.LeftToRight, Loc.Instance.Typeface, 14, System.Windows.Media.Brushes.Black, 1)
+                { MaxTextWidth = maxWidth };
+                var oneLine = Layout(0);
+                if (oneLine.MinWidth > width || Layout(width).Height > 2.5 * oneLine.Height)
+                    cutOff.Add($"{Loc.Instance.Language.Code}: \"{text}\" next to {buttons.Count - 1} more");
+            }
+        };
+        var rule = new AutoSuspendRule { ProcessName = "writer", ThresholdGbPerHour = 1, ExecutablePath = @"C:\Apps\writer.exe" };
+
+        try
+        {
+            foreach (AppLanguage language in AppLanguages.Supported)
+            {
+                Loc.Instance.Apply(language);
+                harness.Controller.ShowAlertToast(Alert("proc-1h:writer"));
+                harness.Controller.ShowAlertToast(Alert("endurance-health:0"));
+                harness.Controller.ShowAlertToast(Alert("misc"));
+                harness.Controller.ShowSuspendConfirmToast(rule, 1);
+                harness.Controller.ShowAutoSuspendedToast(rule, 1, new ProcessControl.Result(1, 1, false));
+            }
+        }
+        finally { Loc.Instance.Apply(AppLanguages.Default); }
+
+        Assert.True(cutOff.Count == 0, string.Join("\n", cutOff));
+    }
+
+    private static List<XElement> ToastActions(ToastContentBuilder builder)
+        => [.. XDocument.Parse(builder.GetToastContent().GetContent()).Descendants("action")];
+
+    private static bool IsInMenu(XElement action) => (string?)action.Attribute("placement") == "contextMenu";
 
     [Fact]
     public void SuspensionToasts_BuildSuccessVariants_AndUseExpectedFallbacks()

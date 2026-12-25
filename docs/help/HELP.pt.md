@@ -475,7 +475,8 @@ Os registros descartados permanecem armazenados até que a limpeza normal de ret
   verificam os três processos que mais gravaram na última hora e que não estão adiados, então um processo adiado nunca
   oculta outro processo que esteja acima do limite.
 - **Adiar aviso de durabilidade** suprime apenas a regra de durabilidade daquele disco até o momento escolhido.
-- **Adiar todos os alertas** suprime toda nova avaliação de alertas até o momento escolhido.
+- **Adiar todos os alertas** suprime toda nova avaliação de alertas até o momento escolhido. Quando uma notificação
+  permite adiar o próprio processo ou disco, **Adiar todos os alertas** fica no menu **…** (ou com o botão direito).
 
 Use o descarte depois de revisar uma notificação. Use o adiamento quando você espera uma carga de trabalho conhecida e temporariamente não quer novos alertas.
 
@@ -749,8 +750,8 @@ A suspensão automática congela todos os threads dos processos correspondentes 
 
 ### Suspender a partir de um alerta {#suspend-from-an-alert}
 
-Um alerta sobre um único processo que grava muito oferece um botão **Suspender `<process>`** e um
-seletor **Suspender por**: 5 minutos, 15 minutos, 30 minutos, 1 hora ou até você retomá-lo.
+Um alerta sobre um único processo que grava muito oferece um botão **Suspender** e um
+seletor **Suspender `<process>` por**: 5 minutos, 15 minutos, 30 minutos, 1 hora ou até você retomá-lo.
 O valor pré-selecionado vem de **Suspender por (minutos)** nas Configurações e o padrão é 30
 minutos; defina-o como `0` para que as suspensões durem até você retomá-las. A notificação de confirmação
 gerada por uma regra de suspensão automática oferece o mesmo seletor.

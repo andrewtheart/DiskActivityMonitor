@@ -475,7 +475,8 @@ Catatan yang diabaikan tetap tersimpan hingga pemangkasan retensi normal menghap
   memeriksa tiga penulis terberat dalam satu jam terakhir yang tidak ditunda, sehingga proses yang ditunda tidak pernah
   menyembunyikan proses lain yang melampaui ambang batas.
 - **Tunda peringatan ketahanan** hanya meredam aturan ketahanan disk tersebut hingga waktu yang dipilih.
-- **Tunda semua peringatan** meredam semua evaluasi peringatan baru hingga waktu yang dipilih.
+- **Tunda semua peringatan** meredam semua evaluasi peringatan baru hingga waktu yang dipilih. Jika pemberitahuan
+  dapat menunda proses atau disknya sendiri, **Tunda semua peringatan** ada di menu **…** (atau klik kanan).
 
 Gunakan pengabaian setelah Anda meninjau pemberitahuan. Gunakan penundaan saat Anda memperkirakan beban kerja yang sudah diketahui dan untuk sementara tidak menginginkan peringatan baru.
 
@@ -748,8 +749,8 @@ Penangguhan otomatis membekukan semua thread dalam proses yang cocok setelah per
 
 ### Menangguhkan dari peringatan {#suspend-from-an-alert}
 
-Peringatan tentang satu proses yang menulis dalam jumlah besar menawarkan tombol **Tangguhkan `<process>`** dan
-pemilih **Tangguhkan selama**: 5 menit, 15 menit, 30 menit, 1 jam, atau sampai Anda melanjutkannya.
+Peringatan tentang satu proses yang menulis dalam jumlah besar menawarkan tombol **Tangguhkan** dan
+pemilih **Tangguhkan `<process>` selama**: 5 menit, 15 menit, 30 menit, 1 jam, atau sampai Anda melanjutkannya.
 Nilai yang dipilih sebelumnya berasal dari **Tangguhkan selama (menit)** di Pengaturan dan defaultnya 30
 menit; atur ke `0` agar penangguhan berlangsung sampai Anda melanjutkannya. Pemberitahuan toast konfirmasi
 yang dimunculkan oleh aturan penangguhan otomatis menawarkan pemilih yang sama.

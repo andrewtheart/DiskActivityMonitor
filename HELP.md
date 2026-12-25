@@ -470,7 +470,8 @@ Dismissed records remain stored until normal retention pruning removes them.
   check the three heaviest writers of the last hour that are not snoozed, so a snoozed process never
   hides another process that is over the threshold.
 - **Snooze endurance warning** suppresses only that disk's endurance rule until the chosen time.
-- **Snooze all** suppresses all new alert evaluation until a chosen time.
+- **Snooze all** suppresses all new alert evaluation until a chosen time. When a notification can
+  snooze its own process or disk, **Snooze all alerts** is in its **…** (or right-click) menu.
 
 Use dismissal when you have reviewed a notification. Use snooze when you expect a known workload and temporarily do not want new alerts.
 
@@ -744,8 +745,8 @@ Auto-suspend freezes all threads in matching processes after their rolling-hour 
 
 ### Suspend from an alert
 
-An alert about a single heavy-writing process offers a **Suspend `<process>`** button and a
-**Suspend for** picker: 5 minutes, 15 minutes, 30 minutes, 1 hour, or until you resume it.
+An alert about a single heavy-writing process offers a **Suspend** button and a
+**Suspend `<process>` for** picker: 5 minutes, 15 minutes, 30 minutes, 1 hour, or until you resume it.
 The pre-selected value comes from **Suspend for (minutes)** in Settings and defaults to 30
 minutes; set it to `0` to make suspensions last until you resume them. The confirmation toast
 raised by an auto-suspend rule offers the same picker.

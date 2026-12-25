@@ -475,7 +475,8 @@ Los registros descartados siguen guardados hasta que la limpieza normal por rete
   comprueban los tres procesos que más escribieron en la última hora y que no están pospuestos, así que un proceso pospuesto nunca
   oculta a otro proceso que supere el umbral.
 - **Posponer la advertencia de resistencia** silencia solo la regla de resistencia de ese disco hasta la hora elegida.
-- **Posponer todas** detiene la evaluación de todas las alertas nuevas hasta la hora elegida.
+- **Posponer todas** detiene la evaluación de todas las alertas nuevas hasta la hora elegida. Cuando una notificación
+  permite posponer su propio proceso o disco, **Posponer todas** está en su menú **…** (o con el botón derecho).
 
 Descarta una alerta cuando ya hayas revisado la notificación. Pospón las alertas cuando esperes una carga de trabajo conocida y no quieras alertas nuevas durante un tiempo.
 
@@ -749,8 +750,8 @@ La suspensión automática congela todos los subprocesos de los procesos coincid
 
 ### Suspender desde una alerta {#suspend-from-an-alert}
 
-Una alerta sobre un único proceso que escribe mucho ofrece un botón **Suspender `<process>`** y un
-selector **Suspender durante**: 5 minutos, 15 minutos, 30 minutos, 1 hora o hasta que lo reanudes.
+Una alerta sobre un único proceso que escribe mucho ofrece un botón **Suspender** y un
+selector **Suspender `<process>` durante**: 5 minutos, 15 minutos, 30 minutos, 1 hora o hasta que lo reanudes.
 El valor preseleccionado procede de **Suspender durante (minutos)** en Configuración y, de forma predeterminada, es de 30
 minutos; establécelo en `0` para que las suspensiones duren hasta que las reanudes. La notificación de confirmación
 que genera una regla de suspensión automática ofrece el mismo selector.
