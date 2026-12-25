@@ -367,7 +367,7 @@ Les enregistrements masqués restent stockés jusqu'à ce que la purge normale l
 - **Masquer** cache les occurrences d'alertes enregistrées.
 - **Mettre un processus en sourdine** bloque les nouvelles alertes concernant un processus jusqu'à l'heure choisie. Les alertes par processus examinent les trois processus qui ont le plus écrit au cours de la dernière heure parmi ceux qui ne sont pas en sourdine : un processus en sourdine ne masque donc jamais un autre processus qui dépasse le seuil.
 - **Mettre en sourdine l'avertissement d'endurance** bloque uniquement la règle d'endurance de ce disque jusqu'à l'heure choisie.
-- **Tout mettre en sourdine** interrompt toute évaluation de nouvelles alertes jusqu'à l'heure choisie.
+- **Tout mettre en sourdine** interrompt toute évaluation de nouvelles alertes jusqu'à l'heure choisie. Lorsqu'une notification permet de mettre en sourdine son propre processus ou disque, **Tout mettre en sourdine** se trouve dans son menu **…** (ou clic droit).
 
 Masquez une alerte lorsque vous avez pris connaissance d'une notification. Utilisez la mise en sourdine lorsque vous prévoyez une charge de travail connue et que vous ne souhaitez temporairement plus recevoir de nouvelles alertes.
 
@@ -558,7 +558,7 @@ La suspension automatique gèle tous les threads des processus correspondants d�
 
 ### Suspendre depuis une alerte {#suspend-from-an-alert}
 
-Une alerte concernant un seul processus qui écrit beaucoup propose un bouton **Suspendre `<process>`** et un sélecteur **Suspendre pendant** : 5 minutes, 15 minutes, 30 minutes, 1 heure ou jusqu'à ce que vous le repreniez. La valeur présélectionnée provient du paramètre **Suspendre pendant (minutes)** des Paramètres et vaut 30 minutes par défaut ; définissez-la sur `0` pour que les suspensions durent jusqu'à ce que vous les repreniez. La notification de confirmation déclenchée par une règle de suspension automatique propose le même sélecteur.
+Une alerte concernant un seul processus qui écrit beaucoup propose un bouton **Suspendre** et un sélecteur **Suspendre `<process>` pendant** : 5 minutes, 15 minutes, 30 minutes, 1 heure ou jusqu'à ce que vous le repreniez. La valeur présélectionnée provient du paramètre **Suspendre pendant (minutes)** des Paramètres et vaut 30 minutes par défaut ; définissez-la sur `0` pour que les suspensions durent jusqu'à ce que vous les repreniez. La notification de confirmation déclenchée par une règle de suspension automatique propose le même sélecteur.
 
 Lorsque l'intervalle choisi est écoulé, l'application reprend automatiquement le processus et publie une notification. Les suspensions choisies avec « Jusqu'à reprise manuelle » ne sont jamais levées automatiquement. Si une instance ne peut pas être reprise (par exemple parce que l'accès est refusé), elle reste dans la liste, la notification l'indique et l'application réessaie toutes les 5 minutes ; les instances reprises ou terminées quittent la liste.
 

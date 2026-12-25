@@ -51,8 +51,10 @@ wizard texts, then this app's own texts.
 
 \* Inno Setup does not ship these languages. Each file is our own translation of Inno Setup 6.5's
 `Default.isl` (every `[Messages]` and `[CustomMessages]` entry) with its own `[LangOptions]`
-(`LanguageName`, `LanguageID`, `LanguageCodePage`). When upgrading Inno Setup, compare them with the
-new `Default.isl` and translate any messages it added.
+(`LanguageName`, `LanguageID`, `LanguageCodePage`). `ChineseSimplified.isl` also names its fonts:
+Segoe UI has no Chinese characters, and on a Windows that is not Chinese they would come from its
+Japanese and Traditional Chinese fonts. When upgrading Inno Setup, compare the files with the new
+`Default.isl` and translate any messages it added.
 
 **App messages.** Every user-visible text of the script (tasks, shortcut names, status lines,
 prompts, buttons, errors and the service description) is a key in the `[CustomMessages]` section

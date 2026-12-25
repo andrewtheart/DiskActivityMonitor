@@ -1,6 +1,7 @@
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Windows.Forms;
+using DiskActivityMonitor.Core.Localization;
 
 namespace DiskActivityMonitor.Tray;
 
@@ -18,21 +19,40 @@ internal sealed class DarkTrayContextMenu : ContextMenuStrip
     internal const int TextInsetLeft = 18;
     internal const int TextInsetRight = 22;
 
-    private readonly Font _menuFont;
+    private Font _menuFont;
 
     public DarkTrayContextMenu()
     {
         AutoSize = true;
         BackColor = MenuBackground;
         ForeColor = MenuForeground;
-        // The shell menu font is already scaled for the current display, unlike a fixed point size.
-        _menuFont = SystemFonts.MenuFont ?? new Font("Segoe UI", 9f, FontStyle.Regular, GraphicsUnit.Point);
+        _menuFont = CreateMenuFont(AppLanguages.Default);
         Font = _menuFont;
         MinimumSize = new Size(190, 0);
         Padding = new Padding(6);
         ShowCheckMargin = false;
         ShowImageMargin = false;
         Renderer = new DarkTrayMenuRenderer();
+    }
+
+    /// <summary>Switches to a font that has <paramref name="language"/>'s characters.</summary>
+    internal void UseFontFor(AppLanguage language)
+    {
+        Font previous = _menuFont;
+        _menuFont = CreateMenuFont(language);
+        Font = _menuFont;
+        previous.Dispose();
+    }
+
+    private static Font CreateMenuFont(AppLanguage language)
+    {
+        // The shell menu font is already scaled for the current display, unlike a fixed point size.
+        Font shell = SystemFonts.MenuFont ?? new Font("Segoe UI", 9f, FontStyle.Regular, GraphicsUnit.Point);
+        // A Chinese Windows, or the user, may already have picked a menu font with Chinese characters.
+        if (!Loc.NeedsChineseFont(language) || shell.Name != "Segoe UI")
+            return shell;
+        using (shell)
+            return new Font(Loc.ChineseFont, shell.Size, shell.Style, shell.Unit);
     }
 
     /// <summary>Where item text is drawn, in item-relative coordinates. Right-to-left menus mirror

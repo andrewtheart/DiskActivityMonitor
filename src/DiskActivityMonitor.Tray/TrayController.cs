@@ -7,6 +7,7 @@ using DiskActivityMonitor.Core.Ai;
 using DiskActivityMonitor.Core.Collection;
 using DiskActivityMonitor.Core.Configuration;
 using DiskActivityMonitor.Core.Data;
+using DiskActivityMonitor.Core.Localization;
 using DiskActivityMonitor.Core.Models;
 using DiskActivityMonitor.Core.Updates;
 using Microsoft.Toolkit.Uwp.Notifications;
@@ -114,7 +115,7 @@ internal sealed class TrayController : IDisposable
         StartupPromptsRunner();
     }
 
-    /// <summary>Writes the tray menu's command names and reading direction in the current language.</summary>
+    /// <summary>Writes the tray menu's command names, reading direction and font in the current language.</summary>
     private void LocalizeTrayMenu()
     {
         if (_trayMenu is null)
@@ -122,6 +123,7 @@ internal sealed class TrayController : IDisposable
         _trayMenu.RightToLeft = Loc.Instance.Language.IsRightToLeft
             ? System.Windows.Forms.RightToLeft.Yes
             : System.Windows.Forms.RightToLeft.No;
+        _trayMenu.UseFontFor(Loc.Instance.Language);
         if (_openDashboardItem is not null)
             _openDashboardItem.Text = Loc.T("Tray_OpenDashboard");
         if (_openDataFolderItem is not null)
@@ -353,49 +355,65 @@ internal sealed class TrayController : IDisposable
                 .AddText(text.Body)
                 .SetToastDuration(ToastDuration.Long);
 
-            // Labelled duration picker shared by the snooze buttons below.
+            // Labelled duration picker shared by the snooze actions below.
             builder.AddComboBox("snoozeDuration", Loc.T("Toast_SnoozeFor"), SnoozeOptions.DefaultId, SnoozeOptions.Choices);
 
+            // Windows puts all buttons in one row and cuts off long texts; it has room for three short ones.
+            // So the title and the suspend picker name the process instead of the buttons, and an alert
+            // with a snooze of its own offers "Snooze all alerts" in the notification's menu.
+            bool hasOwnSnooze = false;
             const string procPrefix = "proc-1h:";
             if (a.RuleKey.StartsWith(procPrefix, StringComparison.Ordinal))
             {
                 var process = a.RuleKey[procPrefix.Length..];
+                hasOwnSnooze = true;
 
                 // Suspending is the strongest action offered here, so it gets its own interval
                 // picker; the app resumes the process automatically when that interval elapses.
                 builder.AddComboBox(
                     "suspendDuration",
-                    Loc.T("Toast_SuspendFor"),
+                    Loc.F("Toast_SuspendFor", process),
                     SuspendDurationOptions.DefaultIdFor(_userSettings.Current.DefaultSuspendMinutes),
                     SuspendDurationOptions.Choices);
 
                 builder.AddButton(new ToastButton()
-                    .SetContent(Loc.F("Toast_SuspendProcess", process))
+                    .SetContent(Loc.T("Toast_Suspend"))
                     .AddArgument("action", "suspend")
                     .AddArgument("process", process));
 
-                // Name the process so it's clear exactly what gets snoozed.
                 builder.AddButton(new ToastButton()
-                    .SetContent(Loc.F("Toast_SnoozeProcess", process))
+                    .SetContent(Loc.T("Ui_Snooze"))
                     .AddArgument("action", "snooze")
                     .AddArgument("process", process));
             }
 
                     if (a.RuleKey.StartsWith("endurance-health:", StringComparison.Ordinal))
                     {
+                    hasOwnSnooze = true;
                     builder.AddButton(new ToastButton()
                         .SetContent(Loc.T("Toast_SnoozeThisDisk"))
                         .AddArgument("action", "snooze-rule")
                         .AddArgument("rule", a.RuleKey));
                     }
 
-            builder.AddButton(new ToastButton()
+            if (hasOwnSnooze)
+            {
+                // A menu item receives the duration chosen in the notification, just as a button does.
+                ((ToastActionsCustom)builder.Content.Actions).ContextMenuItems.Add(new ToastContextMenuItem(
+                    Loc.T("Toast_SnoozeAllAlerts"),
+                    new ToastArguments { { "action", "snooze-all" } }.ToString()));
+            }
+            else
+            {
+                builder.AddButton(new ToastButton()
                     .SetContent(Loc.T("Toast_SnoozeAllAlerts"))
-                    .AddArgument("action", "snooze-all"))
-                   .AddButton(new ToastButton()
-                    .SetContent(Loc.T("Toast_Dismiss"))
-                    .AddArgument("action", "dismiss")
-                    .AddArgument("alertId", a.Id.ToString()));
+                    .AddArgument("action", "snooze-all"));
+            }
+
+            builder.AddButton(new ToastButton()
+                .SetContent(Loc.T("Toast_Dismiss"))
+                .AddArgument("action", "dismiss")
+                .AddArgument("alertId", a.Id.ToString()));
 
             ToastPresenter(builder);
         }
@@ -537,7 +555,7 @@ internal sealed class TrayController : IDisposable
                 .SetToastDuration(ToastDuration.Long)
                 .AddComboBox(
                     "suspendDuration",
-                    Loc.T("Toast_SuspendFor"),
+                    Loc.F("Toast_SuspendFor", rule.ProcessName),
                     SuspendDurationOptions.DefaultIdFor(_userSettings.Current.DefaultSuspendMinutes),
                     SuspendDurationOptions.Choices)
                 .AddButton(suspendButton)
@@ -711,7 +729,15 @@ internal sealed class TrayController : IDisposable
     {
         if (_tooltipDisk is not { } disk)
             return;
-        SetTooltip($"{ProductName}\n{Loc.F("Tray_TooltipWrittenToday", disk.Label, ByteFormat.Humanize(disk.TodayWrite))}");
+        SetTooltip(TooltipText(disk.Label, disk.TodayWrite));
+    }
+
+    internal static string TooltipText(string diskLabel, long todayWrite)
+    {
+        string written = Loc.F("Tray_TooltipWrittenToday", diskLabel, ByteFormat.Humanize(todayWrite));
+        if (Loc.Instance.Language.IsRightToLeft)
+            written = DirectionMarks.Embed(written);
+        return $"{ProductName}\n{written}";
     }
 
     private void SetTooltip(string text)

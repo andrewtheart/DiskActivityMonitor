@@ -48,14 +48,10 @@ public sealed class TotalWrittenChart : FrameworkElement
             new Rect(0, 0, width, height));
 
         double dpi = VisualTreeHelper.GetDpi(this).PixelsPerDip;
-        var typeface = new Typeface("Segoe UI");
+        Typeface typeface = Loc.Instance.Typeface;
         if (_points.Count < 2)
         {
-            FormattedText empty = MakeText(
-                Loc.T("Chart_NoWriteHistory"), typeface, 12, TextBrush, dpi);
-            drawingContext.DrawText(
-                empty,
-                new Point((width - empty.Width) / 2, (height - empty.Height) / 2));
+            ChartMessage.Draw(drawingContext, Loc.T("Chart_NoWriteHistory"), 12, TextBrush, dpi, width, height);
             return;
         }
 
@@ -113,7 +109,7 @@ public sealed class TotalWrittenChart : FrameworkElement
             Point rendered = PlotPoint(point);
             _hits.Add(new PointChartHit(
                 rendered,
-                $"{LocalTimeDisplay.FormatUtcWithZone(point.TimestampUtc, "MMM d, yyyy h:mm:ss tt")}\n{Loc.F("Chart_ValueWritten", _valueFormatter(point.TotalBytes))}"));
+                $"{Loc.V(LocalTimeDisplay.FormatUtcWithZone(point.TimestampUtc, "MMM d, yyyy h:mm:ss tt"))}\n{Loc.F("Chart_ValueWritten", _valueFormatter(point.TotalBytes))}"));
             drawingContext.DrawEllipse(LineBrush, null, rendered, 2.4, 2.4);
         }
 

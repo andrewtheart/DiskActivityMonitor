@@ -1661,16 +1661,12 @@
     <comment>Title of the duration selection box in an alert notification. Keep short.</comment>
   </data>
   <data name="Toast_SuspendFor" xml:space="preserve">
-    <value>Suspendre pendant</value>
-    <comment>Title of the duration selection box in a notification that offers to suspend a process. Keep short.</comment>
+    <value>Suspendre {0} pendant</value>
+    <comment>Title of the duration selection box in a notification that offers to suspend a process. {0} = process name, e.g. 'HandBrake'.</comment>
   </data>
-  <data name="Toast_SuspendProcess" xml:space="preserve">
-    <value>Suspendre {0}</value>
-    <comment>Notification button that suspends the process. {0} = process name, e.g. 'HandBrake'. Keep short.</comment>
-  </data>
-  <data name="Toast_SnoozeProcess" xml:space="preserve">
-    <value>Sourdine pour {0}</value>
-    <comment>Notification button that silences alerts for one process. {0} = process name, e.g. 'HandBrake'. Keep short.</comment>
+  <data name="Toast_Suspend" xml:space="preserve">
+    <value>Suspendre</value>
+    <comment>Notification button that suspends the process named in the title. Keep short: the button has room for about 11 letters per line.</comment>
   </data>
   <data name="Toast_SnoozeThisDisk" xml:space="preserve">
     <value>Sourdine pour ce disque</value>
@@ -1678,7 +1674,7 @@
   </data>
   <data name="Toast_SnoozeAllAlerts" xml:space="preserve">
     <value>Tout mettre en sourdine</value>
-    <comment>Notification button that silences every alert for the chosen time. Keep short.</comment>
+    <comment>Notification button, or entry in the notification's menu, that silences every alert for the chosen time. Keep short.</comment>
   </data>
   <data name="Toast_Dismiss" xml:space="preserve">
     <value>Masquer</value>

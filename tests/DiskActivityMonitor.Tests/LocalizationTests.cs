@@ -4,6 +4,7 @@ using System.Xml.Linq;
 using DiskActivityMonitor.Core.Configuration;
 using DiskActivityMonitor.Core.Localization;
 using DiskActivityMonitor.Tray;
+using DiskActivityMonitor.Tray.Controls;
 using DiskActivityMonitor.Tray.Localization;
 
 namespace DiskActivityMonitor.Tests;
@@ -161,6 +162,21 @@ public sealed class LocalizationTests
         {
             foreach (string path in new[] { settingsPath, settingsPath + ".tmp", configPath, configPath + ".tmp" })
                 try { File.Delete(path); } catch { }
+        }
+    }
+
+    [Fact]
+    public void HelpGuides_ShowNoPandocSyntaxAsPlainText()
+    {
+        foreach (AppLanguage language in AppLanguages.Supported)
+        {
+            string guide = File.ReadAllText(MainWindow.HelpDocumentPaths(AppContext.BaseDirectory, language).Markdown);
+            foreach (string lineEnding in new[] { "\n", "\r\n" })
+            {
+                string text = MainWindow.MarkdownToPlainText(guide.ReplaceLineEndings(lineEnding));
+                Assert.DoesNotContain("pagetitle", text);
+                Assert.DoesNotContain("{#", text);
+            }
         }
     }
 
@@ -343,6 +359,162 @@ public sealed class LanguageSwitchingTests
             Loc.Instance.PropertyChanged -= handler;
             Loc.Instance.Apply(AppLanguages.Default);
         }
+    }
+
+    [Fact]
+    public void Fonts_NameAChineseOneOnlyForSimplifiedChinese()
+    {
+        try
+        {
+            foreach (AppLanguage language in AppLanguages.Supported)
+            {
+                Loc.Instance.Apply(language);
+                string chinese = language.Code == "zh-Hans" ? ", Microsoft YaHei UI" : "";
+                Assert.Equal("Segoe UI" + chinese, Loc.Instance.FontFamily.Source);
+                Assert.Equal("Cascadia Mono, Consolas, Courier New" + chinese, Loc.Instance.MonospaceFontFamily.Source);
+                Assert.Same(Loc.Instance.FontFamily, Loc.Instance.Typeface.FontFamily);
+            }
+        }
+        finally { Loc.Instance.Apply(AppLanguages.Default); }
+    }
+
+    [Fact]
+    public void Fonts_FollowALiveLanguageSwitch()
+        => WithWindow(window =>
+        {
+            var plainText = new System.Windows.Controls.TextBlock();
+            ((System.Windows.Controls.Panel)window.DashboardPanel).Children.Add(plainText);
+            System.Windows.Media.FontFamily[] Fonts() => [window.FontFamily, plainText.FontFamily, window.FileDeletePath.FontFamily];
+            Assert.All(Fonts(), font => Assert.DoesNotContain("YaHei", font.Source));
+
+            Loc.Instance.Apply(AppLanguages.Find("zh-Hans")!);
+            Assert.All(Fonts(), font => Assert.EndsWith(", Microsoft YaHei UI", font.Source));
+
+            Loc.Instance.Apply(AppLanguages.Find("ru")!);
+            Assert.All(Fonts(), font => Assert.DoesNotContain("YaHei", font.Source));
+        });
+
+    [Fact]
+    public void LanguagePicker_AlwaysListsChineseInAChineseFont()
+        => WithWindow(window =>
+        {
+            var name = Assert.IsType<System.Windows.Controls.TextBlock>(window.LanguageSelector.ItemTemplate.LoadContent());
+            name.DataContext = window.LanguageSelector.Items.Cast<object>().Single(item => item.ToString()!.Contains("zh-Hans"));
+            name.Dispatcher.Invoke(() => { }, System.Windows.Threading.DispatcherPriority.Loaded); // Let the bindings run.
+            Assert.Equal(MainWindow.LanguageDisplay(AppLanguages.Find("zh-Hans")!), name.Text);
+            Assert.EndsWith(", Microsoft YaHei UI", name.FontFamily.Source);
+        });
+
+    [Fact]
+    public void TrayMenu_UsesAChineseFontOnlyForSimplifiedChinese()
+    {
+        using var menu = new DarkTrayContextMenu();
+        using System.Drawing.Font shell = System.Drawing.SystemFonts.MenuFont!;
+        Assert.Equal(shell.Name, menu.Font.Name);
+
+        menu.UseFontFor(AppLanguages.Find("zh-Hans")!);
+        // A menu font other than Segoe UI was chosen by a Chinese Windows or by the user, and stays.
+        Assert.Equal(shell.Name == "Segoe UI" ? "Microsoft YaHei UI" : shell.Name, menu.Font.Name);
+        Assert.Equal(shell.SizeInPoints, menu.Font.SizeInPoints);
+
+        menu.UseFontFor(AppLanguages.Find("ru")!);
+        Assert.Equal(shell.Name, menu.Font.Name);
+    }
+
+    [Fact]
+    public void TrayTooltip_IsEmbeddedRightToLeftOnlyInArabic()
+    {
+        try
+        {
+            foreach (AppLanguage language in AppLanguages.Supported)
+            {
+                Loc.Instance.Apply(language);
+                string text = TrayController.TooltipText("C: D: E:", 123_450_000_000);
+                string written = text.Split('\n')[1];
+                Assert.Equal(language.IsRightToLeft, written.StartsWith('\u202B') && written.EndsWith('\u202C'));
+                Assert.True(text.Length <= 63, $"{language.Code}: Windows cuts {text.Length} characters");
+            }
+        }
+        finally { Loc.Instance.Apply(AppLanguages.Default); }
+    }
+
+    [Fact]
+    public void ChartText_FollowsTheReadingDirection()
+        => WithWindow(_ =>
+        {
+            foreach (string language in new[] { "en", "ar" })
+            {
+                Loc.Instance.Apply(AppLanguages.Find(language)!);
+                int level = language == "ar" ? 1 : 0;
+                System.Windows.FrameworkElement[] emptyCharts = [new BarChart(), new PieChart(), new LiveDiskChart(), new TotalWrittenChart()];
+                foreach (var chart in emptyCharts)
+                    Assert.All(GlyphRuns(chart), run => Assert.Equal(level, run.BidiLevel)); // The full stop too.
+
+                var tooltip = ChartHoverTooltip.BuildContent("7-Zip\n4.4 GB");
+                var lines = ((System.Windows.Controls.StackPanel)tooltip.Child).Children.Cast<System.Windows.Controls.TextBlock>().ToList();
+                Assert.Equal(System.Windows.FlowDirection.LeftToRight, lines[0].FlowDirection);
+                Assert.Equal(Loc.Instance.FlowDirection, lines[1].FlowDirection);
+            }
+
+            // A chart and its legend stay left to right: the share comes after the Arabic label, not inside it.
+            var pie = new PieChart();
+            pie.SetData([new PieSlice(Loc.T("Files_OtherProcesses"), 3), new PieSlice("7-Zip", 1)], value => $"{value} GB");
+            var legend = GlyphRuns(pie).Where(run => run.Characters.Any(char.IsDigit)).ToList();
+            Assert.NotEmpty(legend);
+            Assert.All(legend, run => Assert.Equal(0, run.BidiLevel));
+        });
+
+    /// <summary>WPF draws the mark in such a percent sign as a box, and leaves out a digit of the size after it.</summary>
+    [Theory]
+    [InlineData("en")]
+    [InlineData("ar")]
+    public void Percentages_HaveNoLetterMarkInArabicRegionalFormats(string language)
+        => WithWindow(_ =>
+        {
+            var egypt = (CultureInfo)CultureInfo.GetCultureInfo("ar-EG").Clone();
+            egypt.NumberFormat.PercentSymbol = "\u066A\u061C";
+            CultureInfo.CurrentCulture = egypt;
+            Loc.Instance.Apply(AppLanguages.Find(language)!);
+
+            string sentence = Loc.F("Files_ProcessShare", "System", 0.36);
+            Assert.Contains('\u066A', sentence);
+            Assert.DoesNotContain('\u061C', sentence);
+
+            var pie = new PieChart();
+            pie.SetData([new PieSlice("System", 14.26), new PieSlice("chrome", 25)], value => $"{value} GB");
+            Assert.All(GlyphRuns(pie), run => Assert.DoesNotContain('\u061C', run.Characters));
+            Assert.DoesNotContain('\u061C', pie.HitTextAt(new System.Windows.Point(113, 30))!);
+        });
+
+    [Fact]
+    public void EnglishContent_StaysLeftToRightInAnArabicWindow()
+        => WithWindow(window =>
+        {
+            Loc.Instance.Apply(AppLanguages.Find("ar")!);
+            Assert.Equal(System.Windows.FlowDirection.RightToLeft, window.HelpFallbackText.FlowDirection);
+            System.Windows.FrameworkElement[] english =
+            [
+                window.HandleTraceOutput, window.FileTailOutput, window.TbwRawSearchText, window.TbwRawModelText,
+                window.AppUpdateNotes, window.TxtBinaryExtensions, window.TxtGoogleKey, window.TxtGoogleCx,
+                window.TxtSerperKey, window.TbwSetupSerperKey, window.TbwSetupSerperKeyReveal,
+            ];
+            Assert.All(english, element => Assert.Equal(System.Windows.FlowDirection.LeftToRight, element.FlowDirection));
+        });
+
+    private static List<System.Windows.Media.GlyphRun> GlyphRuns(System.Windows.FrameworkElement chart)
+    {
+        chart.Measure(new System.Windows.Size(420, 170));
+        chart.Arrange(new System.Windows.Rect(0, 0, 420, 170));
+        chart.UpdateLayout();
+        static IEnumerable<System.Windows.Media.GlyphRun> Runs(System.Windows.Media.Drawing? drawing) => drawing switch
+        {
+            System.Windows.Media.GlyphRunDrawing text => [text.GlyphRun],
+            System.Windows.Media.DrawingGroup group => group.Children.SelectMany(Runs),
+            _ => [],
+        };
+        var runs = Runs(System.Windows.Media.VisualTreeHelper.GetDrawing(chart)).ToList();
+        Assert.NotEmpty(runs);
+        return runs;
     }
 
     [Fact]

@@ -11,7 +11,7 @@
         WindowStyle="None"
         ResizeMode="CanResize"
         Background="{StaticResource WindowBg}"
-        FontFamily="Segoe UI"
+        FontFamily="{Binding FontFamily, Source={x:Static l:Loc.Instance}}"
         TextOptions.TextFormattingMode="Display"
         UseLayoutRounding="True">
 
@@ -56,6 +56,7 @@
         </Style>
         <Style x:Key="FieldLabel" TargetType="TextBlock" BasedOn="{StaticResource Caption}">
             <Setter Property="Margin" Value="0,0,0,3" />
+            <Setter Property="TextWrapping" Value="Wrap" />
         </Style>
         <Style x:Key="SettingsSection" TargetType="Border">
             <Setter Property="BorderBrush" Value="#343A42" />
@@ -124,10 +125,11 @@
 
         <!-- Monospaced surface shared by the handle trace and live tail viewers. -->
         <Style x:Key="ConsoleText" TargetType="TextBox">
+            <Setter Property="FlowDirection" Value="LeftToRight" />
             <Setter Property="Background" Value="#101316" />
             <Setter Property="Foreground" Value="#D6DCE3" />
             <Setter Property="BorderThickness" Value="0" />
-            <Setter Property="FontFamily" Value="Cascadia Mono, Consolas, Courier New" />
+            <Setter Property="FontFamily" Value="{Binding MonospaceFontFamily, Source={x:Static l:Loc.Instance}}" />
             <Setter Property="FontSize" Value="11.5" />
             <Setter Property="IsReadOnly" Value="True" />
             <Setter Property="Padding" Value="10" />
@@ -252,7 +254,7 @@
                         <StackPanel>
                             <TextBlock Text="{l:Loc Ui_LAST7DAYS}" Style="{StaticResource Caption}" />
                             <TextBlock x:Name="Week7Metric" Style="{StaticResource Metric}" Text="-" Margin="0,4,0,0" />
-                            <TextBlock x:Name="Week7AvgSub" Style="{StaticResource Caption}" Text="{l:Loc Ui_AvgDay}" Margin="0,2,0,0" />
+                            <TextBlock x:Name="Week7AvgSub" Style="{StaticResource Caption}" Text="{l:Loc Ui_AvgDay}" Margin="0,2,0,0" TextWrapping="Wrap" />
                         </StackPanel>
                     </Border>
 
@@ -273,7 +275,8 @@
                         <Grid>
                             <StackPanel>
                                 <TextBlock Style="{StaticResource H2}" Text="{l:Loc Ui_SSDENDURANCE}" />
-                                <TextBlock x:Name="EnduranceDiskText" Style="{StaticResource Caption}" Margin="0,2,0,0" Text="" />
+                                <TextBlock x:Name="EnduranceDiskText" FlowDirection="LeftToRight" HorizontalAlignment="Left"
+                                           Style="{StaticResource Caption}" Margin="0,2,0,0" Text="" />
                             </StackPanel>
                             <Button x:Name="EnduranceRatedBadge" HorizontalAlignment="Right" VerticalAlignment="Top"
                                     Background="#2A2E34" BorderThickness="0" Padding="11,4" Cursor="Hand"
@@ -524,7 +527,7 @@
                             </Grid.ColumnDefinitions>
                             <StackPanel>
                                 <TextBlock Style="{StaticResource H2}" Text="{l:Loc Ui_DiskThroughputMBS}" />
-                                <TextBlock Style="{StaticResource Caption}" Margin="0,2,0,0"
+                                <TextBlock Style="{StaticResource Caption}" Margin="0,2,0,0" TextWrapping="Wrap"
                                            Text="{l:Loc Ui_AverageMedianAndBusiestMinuteIO}" />
                             </StackPanel>
                             <StackPanel Grid.Column="1" Orientation="Horizontal">
@@ -579,23 +582,20 @@
 
                     <Border Style="{StaticResource Card}" Grid.Column="0" Margin="0,0,7,0" Tag="processes">
                         <StackPanel>
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="Auto" />
-                                </Grid.ColumnDefinitions>
-                                <TextBlock Style="{StaticResource H2}" Text="{l:Loc Ui_TopApplicationWriteRequests}" VerticalAlignment="Center" />
-                                <StackPanel Grid.Column="1" Orientation="Horizontal">
+                            <ctl:CardHeader>
+                                <TextBlock Style="{StaticResource H2}" Text="{l:Loc Ui_TopApplicationWriteRequests}"
+                                           TextWrapping="Wrap" VerticalAlignment="Center" />
+                                <StackPanel Orientation="Horizontal">
                                     <Button x:Name="ShowAllFilesButton" Content="{l:Loc Ui_AllFiles}"
                                         Style="{StaticResource ToolButton}" Padding="8,3"
                                         ToolTip="{l:Loc Ui_BrowseFilesWrittenAcrossOneOrMore}"
                                         AutomationProperties.Name="{l:Loc Ui_BrowseFileActivityAcrossDisks}"
                                         Click="ShowAllFileTargets_Click" />
-                                    <ComboBox x:Name="ProcessRangeSelector" Width="150" Margin="8,0,0,0"
+                                    <ComboBox x:Name="ProcessRangeSelector" MinWidth="150" Margin="8,0,0,0"
                                           DisplayMemberPath="Label"
                                           SelectionChanged="ProcessRange_SelectionChanged" />
                                 </StackPanel>
-                            </Grid>
+                            </ctl:CardHeader>
                             <TextBlock Style="{StaticResource Caption}" TextWrapping="Wrap"
                                        Text="{l:Loc Ui_LogicalFileWriteBytesRequestedByEach}"
                                        Margin="0,2,0,10" />
@@ -609,7 +609,7 @@
                                                 <ColumnDefinition Width="Auto" />
                                                 <ColumnDefinition Width="Auto" />
                                             </Grid.ColumnDefinitions>
-                                            <TextBlock Text="{Binding Name}" ToolTip="{Binding Name}"
+                                            <TextBlock Text="{Binding Name}" ToolTip="{Binding Name}" FlowDirection="LeftToRight" HorizontalAlignment="Left"
                                                        TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
                                             <Border x:Name="ProcessWriteBar" Grid.Column="1" Height="14" CornerRadius="3"
                                                     HorizontalAlignment="Left" Width="{Binding BarWidth}"
@@ -644,13 +644,10 @@
 
                     <Border Style="{StaticResource Card}" Grid.Column="1" Margin="7,0,0,0" Tag="alerts">
                         <StackPanel>
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="Auto" />
-                                </Grid.ColumnDefinitions>
-                                <TextBlock Style="{StaticResource H2}" Text="{l:Loc Ui_AlertCenter}" VerticalAlignment="Center" />
-                                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                            <ctl:CardHeader>
+                                <TextBlock Style="{StaticResource H2}" Text="{l:Loc Ui_AlertCenter}"
+                                           TextWrapping="Wrap" VerticalAlignment="Center" />
+                                <WrapPanel VerticalAlignment="Center">
                                     <Border Width="124" Height="28" Margin="0,0,9,0" Background="#15181B"
                                             BorderBrush="{StaticResource CardBorder}" BorderThickness="1" CornerRadius="5">
                                         <Grid>
@@ -683,8 +680,8 @@
                                             Style="{StaticResource ToolButton}" Padding="7,2" Background="Transparent"
                                             BorderThickness="0" Foreground="{StaticResource Accent}"
                                             AutomationProperties.Name="{l:Loc Ui_AllAlertsIncludingDismissed}" />
-                                </StackPanel>
-                            </Grid>
+                                </WrapPanel>
+                            </ctl:CardHeader>
                             <ItemsControl x:Name="AlertList" Margin="0,10,0,0">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate>
@@ -784,7 +781,7 @@
                                             </Grid.ColumnDefinitions>
                                             <StackPanel>
                                                 <StackPanel Orientation="Horizontal">
-                                                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold"
+                                                    <TextBlock Text="{Binding Name}" FlowDirection="LeftToRight" FontWeight="SemiBold"
                                                                TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
                                                     <Border Background="#232A33" CornerRadius="4" Padding="6,1"
                                                             Margin="8,0,0,0" VerticalAlignment="Center">
@@ -824,7 +821,13 @@
                             <StackPanel Margin="0,0,16,8">
                                 <TextBlock Style="{StaticResource FieldLabel}" Text="{l:Loc Ui_AddASeenProcess}" />
                                 <StackPanel Orientation="Horizontal">
-                                    <ComboBox x:Name="ProcessPickList" Width="200" />
+                                    <ComboBox x:Name="ProcessPickList" Width="200">
+                                        <ComboBox.ItemTemplate>
+                                            <DataTemplate>
+                                                <TextBlock Text="{Binding}" FlowDirection="LeftToRight" HorizontalAlignment="Left" />
+                                            </DataTemplate>
+                                        </ComboBox.ItemTemplate>
+                                    </ComboBox>
                                     <Button Content="{l:Loc Ui_Add}" Style="{StaticResource ToolButton}" Margin="8,0,0,0" Click="AddSeenRule_Click" />
                                 </StackPanel>
                             </StackPanel>
@@ -853,7 +856,7 @@
                                                 <ColumnDefinition Width="Auto" />
                                                 <ColumnDefinition Width="Auto" />
                                             </Grid.ColumnDefinitions>
-                                            <TextBlock Grid.Column="0" Text="{Binding ProcessName}" VerticalAlignment="Center"
+                                            <TextBlock Grid.Column="0" Text="{Binding ProcessName}" FlowDirection="LeftToRight" HorizontalAlignment="Left" VerticalAlignment="Center"
                                                        TextTrimming="CharacterEllipsis" ToolTip="{Binding ExecutablePath}" />
                                             <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="8,0,0,0">
                                                 <TextBlock Text="{l:Loc Ui_Limit}" Foreground="{StaticResource TextSecondary}" VerticalAlignment="Center" Margin="0,0,6,0" />
@@ -913,9 +916,16 @@
                                 <TextBlock Style="{StaticResource Caption}" Margin="0,3,0,10" TextWrapping="Wrap"
                                            Text="{l:Loc Language_Description}" />
                                 <ComboBox x:Name="LanguageSelector" Width="380" HorizontalAlignment="Left"
-                                          DisplayMemberPath="Display"
+                                          TextSearch.TextPath="Display"
                                           AutomationProperties.Name="{l:Loc Language_Title}"
-                                          SelectionChanged="LanguageSelector_SelectionChanged" />
+                                          SelectionChanged="LanguageSelector_SelectionChanged">
+                                    <ComboBox.ItemTemplate>
+                                        <DataTemplate>
+                                            <!-- Lists Chinese by its own name in every UI language, so always with its font. -->
+                                            <TextBlock Text="{Binding Display}" FontFamily="Segoe UI, Microsoft YaHei UI" />
+                                        </DataTemplate>
+                                    </ComboBox.ItemTemplate>
+                                </ComboBox>
                             </StackPanel>
                         </Border>
                         <Border Style="{StaticResource SettingsSection}">
@@ -999,8 +1009,9 @@
                                 </Grid>
                                 <UniformGrid Columns="2" Margin="0,14,0,0">
                                     <StackPanel Style="{StaticResource SettingsField}">
-                                        <CheckBox x:Name="ChkEnduranceLife" Content="{l:Loc Ui_ProjectedTimeToTheEnduranceLimitFalls}"
-                                                  Foreground="{StaticResource TextPrimary}" />
+                                        <CheckBox x:Name="ChkEnduranceLife" Foreground="{StaticResource TextPrimary}">
+                                            <TextBlock Text="{l:Loc Ui_ProjectedTimeToTheEnduranceLimitFalls}" TextWrapping="Wrap" />
+                                        </CheckBox>
                                         <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
                                             <TextBox x:Name="TxtEnduranceLifeValue" Style="{StaticResource DarkTextBox}" />
                                             <ComboBox x:Name="EnduranceLifeUnitSelector" Width="120" Margin="8,0,0,0">
@@ -1011,8 +1022,9 @@
                                         </StackPanel>
                                     </StackPanel>
                                     <StackPanel Style="{StaticResource SettingsField}">
-                                        <CheckBox x:Name="ChkEndurancePercent" Content="{l:Loc Ui_SMARTReportedEnduranceRemainingFallsBelow}"
-                                                  Foreground="{StaticResource TextPrimary}" />
+                                        <CheckBox x:Name="ChkEndurancePercent" Foreground="{StaticResource TextPrimary}">
+                                            <TextBlock Text="{l:Loc Ui_SMARTReportedEnduranceRemainingFallsBelow}" TextWrapping="Wrap" />
+                                        </CheckBox>
                                         <DockPanel LastChildFill="False" Margin="0,8,0,0">
                                             <TextBox x:Name="TxtEnduranceRemainingPercent" Style="{StaticResource DarkTextBox}" />
                                             <TextBlock Text="{l:Loc Ui_Remaining}" Style="{StaticResource Caption}"
@@ -1169,7 +1181,7 @@
                                 <TextBlock Text="{l:Loc Ui_LiveFileTail}" FontWeight="SemiBold" />
                                 <TextBlock Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,5,0,0"
                                            Text="{l:Loc Ui_TheEyeIconInAPerFile}" />
-                                <TextBox x:Name="TxtBinaryExtensions" Style="{StaticResource DarkTextBox}"
+                                <TextBox x:Name="TxtBinaryExtensions" FlowDirection="LeftToRight" Style="{StaticResource DarkTextBox}"
                                          Margin="0,10,0,0" Width="Auto" HorizontalAlignment="Stretch"
                                          AcceptsReturn="True" TextWrapping="Wrap" MinHeight="64" MaxHeight="120"
                                          VerticalScrollBarVisibility="Auto"
@@ -1232,15 +1244,15 @@
                                     </StackPanel>
                                     <StackPanel Margin="0,0,24,10">
                                         <TextBlock Style="{StaticResource FieldLabel}" Text="{l:Loc Ui_GoogleAPIKey}" />
-                                        <TextBox x:Name="TxtGoogleKey" Width="230" Style="{StaticResource DarkTextBox}" />
+                                        <TextBox x:Name="TxtGoogleKey" FlowDirection="LeftToRight" Width="230" Style="{StaticResource DarkTextBox}" />
                                     </StackPanel>
                                     <StackPanel Margin="0,0,24,10">
                                         <TextBlock Style="{StaticResource FieldLabel}" Text="{l:Loc Ui_GoogleEngineIdCx}" />
-                                        <TextBox x:Name="TxtGoogleCx" Width="180" Style="{StaticResource DarkTextBox}" />
+                                        <TextBox x:Name="TxtGoogleCx" FlowDirection="LeftToRight" Width="180" Style="{StaticResource DarkTextBox}" />
                                     </StackPanel>
                                     <StackPanel Margin="0,0,24,10">
                                         <TextBlock Style="{StaticResource FieldLabel}" Text="{l:Loc Ui_SerperDevAPIKey}" />
-                                        <PasswordBox x:Name="TxtSerperKey" Width="230" Height="32"
+                                        <PasswordBox x:Name="TxtSerperKey" FlowDirection="LeftToRight" Width="230" Height="32"
                                                      Background="#15181B" Foreground="{StaticResource TextPrimary}"
                                                      BorderBrush="{StaticResource CardBorder}" BorderThickness="1"
                                                      Padding="6,4" PasswordChar="&#x25CF;" />
@@ -1260,7 +1272,7 @@
                                 <WrapPanel>
                                     <StackPanel Margin="0,0,24,10">
                                         <TextBlock Style="{StaticResource FieldLabel}" Text="{l:Loc Ui_CheckForUpdates}" />
-                                        <ComboBox x:Name="AppUpdateModeSelector" Width="210">
+                                        <ComboBox x:Name="AppUpdateModeSelector" MinWidth="210">
                                             <ComboBoxItem Content="{l:Loc Ui_AskMeOnStartup}" Tag="Prompt" />
                                             <ComboBoxItem Content="{l:Loc Ui_Automatic}" Tag="Automatic" />
                                             <ComboBoxItem Content="{l:Loc Ui_OnlyWhenIAsk}" Tag="Manual" />
@@ -1335,7 +1347,7 @@
                                         </Grid.ColumnDefinitions>
                                         <TextBlock Text="{Binding Label}" VerticalAlignment="Center"
                                                    TextTrimming="CharacterEllipsis" Margin="0,0,12,0" />
-                                        <TextBox Grid.Column="1" Text="{Binding Hex, UpdateSourceTrigger=PropertyChanged}"
+                                        <TextBox Grid.Column="1" Text="{Binding Hex, UpdateSourceTrigger=PropertyChanged}" FlowDirection="LeftToRight"
                                                  Style="{StaticResource DarkTextBox}" Width="90"
                                                  AutomationProperties.Name="{Binding Label}" />
                                         <Button Grid.Column="2" Width="30" Height="26" Margin="10,0,0,0"
@@ -1436,7 +1448,8 @@
                                 </StackPanel>
                                 <TextBox x:Name="HelpFallbackText" Grid.Row="1" IsReadOnly="True"
                                          AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"
-                                         HorizontalScrollBarVisibility="Disabled" FontFamily="Cascadia Mono"
+                                         HorizontalScrollBarVisibility="Disabled"
+                                         FontFamily="{Binding MonospaceFontFamily, Source={x:Static l:Loc.Instance}}"
                                          FontSize="12" Background="#111418" Foreground="{StaticResource TextPrimary}"
                                          BorderBrush="{StaticResource CardBorder}" Padding="12" />
                             </Grid>
@@ -1460,7 +1473,7 @@
         <!-- Complete alert history, including records dismissed from the main Alert center -->
         <Grid x:Name="AlertHistoryOverlay" Grid.RowSpan="2" Panel.ZIndex="1050"
               Background="#E815181B" Visibility="Collapsed">
-            <Border Width="760" MaxHeight="650" Margin="28" VerticalAlignment="Center"
+            <Border MaxWidth="760" MaxHeight="650" Margin="28" VerticalAlignment="Center"
                     Background="#1E2228" BorderBrush="#3A414A" BorderThickness="1"
                     CornerRadius="14" Padding="0">
                 <Border.Effect>
@@ -1641,7 +1654,7 @@
                         </Grid.ColumnDefinitions>
                         <StackPanel>
                             <TextBlock Text="{l:Loc Ui_ChangeRatedTBW}" FontSize="19" FontWeight="SemiBold" />
-                            <TextBlock x:Name="TbwEditTargetText" Style="{StaticResource Caption}"
+                            <TextBlock x:Name="TbwEditTargetText" FlowDirection="LeftToRight" HorizontalAlignment="Left" Style="{StaticResource Caption}"
                                        Margin="0,3,0,0" TextWrapping="Wrap" />
                         </StackPanel>
                         <Button Grid.Column="1" Style="{StaticResource DismissButton}" Width="30" Height="30"
@@ -1819,8 +1832,9 @@
                                                    Foreground="#64A7FF" FontWeight="Bold" />
                                     </Border>
                                     <StackPanel Grid.Column="1" Margin="8,0,12,0">
-                                        <TextBlock Text="{l:Loc Ui_CreateOrSignInToSerper}" FontWeight="SemiBold" />
-                                        <TextBlock Text="{l:Loc Ui_NoCreditCardIsRequiredForThe}"
+                                        <TextBlock Text="{l:Loc Ui_CreateOrSignInToSerper}" FontWeight="SemiBold"
+                                                   TextWrapping="Wrap" />
+                                        <TextBlock Text="{l:Loc Ui_NoCreditCardIsRequiredForThe}" TextWrapping="Wrap"
                                                    Style="{StaticResource Caption}" Margin="0,2,0,0" />
                                     </StackPanel>
                                     <Button Grid.Column="2" Content="{l:Loc Ui_OpenSerperSignup}" Style="{StaticResource ToolButton}"
@@ -1845,12 +1859,12 @@
                                                 <ColumnDefinition Width="*" />
                                                 <ColumnDefinition Width="Auto" />
                                             </Grid.ColumnDefinitions>
-                                            <PasswordBox x:Name="TbwSetupSerperKey" Grid.Column="0" Height="34"
+                                            <PasswordBox x:Name="TbwSetupSerperKey" FlowDirection="LeftToRight" Grid.Column="0" Height="34"
                                                          AutomationProperties.Name="{l:Loc Ui_SerperAPIKey}"
                                                          Background="#111418" Foreground="{StaticResource TextPrimary}"
                                                          BorderBrush="{StaticResource CardBorder}" BorderThickness="1"
                                                          Padding="9,6" PasswordChar="&#x25CF;" />
-                                            <TextBox x:Name="TbwSetupSerperKeyReveal" Grid.Column="0" Height="34"
+                                            <TextBox x:Name="TbwSetupSerperKeyReveal" FlowDirection="LeftToRight" Grid.Column="0" Height="34"
                                                      AutomationProperties.Name="{l:Loc Ui_VisibleSerperAPIKey}"
                                                      Background="#111418" Foreground="{StaticResource TextPrimary}"
                                                      BorderBrush="{StaticResource CardBorder}" BorderThickness="1"
@@ -1929,7 +1943,7 @@
                         </Border>
                         <StackPanel Grid.Column="1" Margin="13,0,0,0" VerticalAlignment="Center">
                             <TextBlock Text="{l:Loc Ui_RatedTBWLookup}" FontSize="19" FontWeight="SemiBold" />
-                            <TextBlock x:Name="TbwLookupTargetText" Style="{StaticResource Caption}"
+                            <TextBlock x:Name="TbwLookupTargetText" FlowDirection="LeftToRight" HorizontalAlignment="Left" Style="{StaticResource Caption}"
                                        TextTrimming="CharacterEllipsis" Margin="0,3,0,0" />
                         </StackPanel>
                         <Button Grid.Column="2" Style="{StaticResource DismissButton}" Width="30" Height="30"
@@ -2024,9 +2038,7 @@
         <!-- Exact search/model API response viewer opened from Rated TBW lookup -->
         <Grid x:Name="TbwRawResultsOverlay" Grid.RowSpan="2" Panel.ZIndex="1250"
               Background="#E815181B" Visibility="Collapsed">
-            <Border Width="900" MaxWidth="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=Grid}}"
-                    Height="680" MaxHeight="{Binding ActualHeight, RelativeSource={RelativeSource AncestorType=Grid}}"
-                    Margin="28" VerticalAlignment="Center"
+            <Border MaxWidth="900" MaxHeight="680" Margin="28"
                     Background="#1E2228" BorderBrush="#3A414A" BorderThickness="1"
                     CornerRadius="12" Padding="0">
                 <Border.Effect>
@@ -2093,9 +2105,10 @@
                                 </Grid.RowDefinitions>
                                 <TextBlock x:Name="TbwRawSearchMeta" Style="{StaticResource Caption}"
                                            Margin="12,10,12,8" TextWrapping="Wrap" />
-                                <TextBox x:Name="TbwRawSearchText" Grid.Row="1" Margin="8,0,8,8"
+                                <TextBox x:Name="TbwRawSearchText" FlowDirection="LeftToRight" Grid.Row="1" Margin="8,0,8,8"
                                          IsReadOnly="True" AcceptsReturn="True" AcceptsTab="True"
-                                         FontFamily="Cascadia Mono" FontSize="12" TextWrapping="NoWrap"
+                                         FontFamily="{Binding MonospaceFontFamily, Source={x:Static l:Loc.Instance}}"
+                                         FontSize="12" TextWrapping="NoWrap"
                                          HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto"
                                          Background="#111418" Foreground="{StaticResource TextPrimary}"
                                          BorderBrush="{StaticResource CardBorder}" BorderThickness="1"
@@ -2111,9 +2124,10 @@
                                 </Grid.RowDefinitions>
                                 <TextBlock x:Name="TbwRawModelMeta" Style="{StaticResource Caption}"
                                            Margin="12,10,12,8" TextWrapping="Wrap" />
-                                <TextBox x:Name="TbwRawModelText" Grid.Row="1" Margin="8,0,8,8"
+                                <TextBox x:Name="TbwRawModelText" FlowDirection="LeftToRight" Grid.Row="1" Margin="8,0,8,8"
                                          IsReadOnly="True" AcceptsReturn="True" AcceptsTab="True"
-                                         FontFamily="Cascadia Mono" FontSize="12" TextWrapping="NoWrap"
+                                         FontFamily="{Binding MonospaceFontFamily, Source={x:Static l:Loc.Instance}}"
+                                         FontSize="12" TextWrapping="NoWrap"
                                          HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto"
                                          Background="#111418" Foreground="{StaticResource TextPrimary}"
                                          BorderBrush="{StaticResource CardBorder}" BorderThickness="1"
@@ -2226,28 +2240,28 @@
                                 </Grid.ColumnDefinitions>
                                 <Border Grid.Column="0" Background="#171A1F" CornerRadius="8" Padding="11" Margin="0,0,5,0">
                                     <StackPanel>
-                                        <TextBlock Text="{l:Loc Ui_WINDOWSHEALTH}" Style="{StaticResource Caption}" />
+                                        <TextBlock Text="{l:Loc Ui_WINDOWSHEALTH}" Style="{StaticResource Caption}" TextWrapping="Wrap" />
                                         <TextBlock x:Name="SmartScanWindowsValue" FontSize="16" FontWeight="SemiBold" Margin="0,5,0,0" />
                                         <TextBlock x:Name="SmartScanWindowsSub" Style="{StaticResource Caption}" TextTrimming="CharacterEllipsis" />
                                     </StackPanel>
                                 </Border>
                                 <Border Grid.Column="1" Background="#171A1F" CornerRadius="8" Padding="11" Margin="5,0">
                                     <StackPanel>
-                                        <TextBlock Text="{l:Loc Ui_SMARTACCESS}" Style="{StaticResource Caption}" />
+                                        <TextBlock Text="{l:Loc Ui_SMARTACCESS}" Style="{StaticResource Caption}" TextWrapping="Wrap" />
                                         <TextBlock x:Name="SmartScanTelemetryValue" FontSize="16" FontWeight="SemiBold" Margin="0,5,0,0" />
                                         <TextBlock x:Name="SmartScanTelemetrySub" Style="{StaticResource Caption}" TextTrimming="CharacterEllipsis" />
                                     </StackPanel>
                                 </Border>
                                 <Border Grid.Column="2" Background="#171A1F" CornerRadius="8" Padding="11" Margin="5,0">
                                     <StackPanel>
-                                        <TextBlock Text="{l:Loc Ui_CONNECTION}" Style="{StaticResource Caption}" />
+                                        <TextBlock Text="{l:Loc Ui_CONNECTION}" Style="{StaticResource Caption}" TextWrapping="Wrap" />
                                         <TextBlock x:Name="SmartScanConnectionValue" FontSize="16" FontWeight="SemiBold" Margin="0,5,0,0" />
                                         <TextBlock x:Name="SmartScanConnectionSub" Style="{StaticResource Caption}" TextTrimming="CharacterEllipsis" />
                                     </StackPanel>
                                 </Border>
                                 <Border Grid.Column="3" Background="#171A1F" CornerRadius="8" Padding="11" Margin="5,0,0,0">
                                     <StackPanel>
-                                        <TextBlock Text="{l:Loc Ui_TEMPERATURE}" Style="{StaticResource Caption}" />
+                                        <TextBlock Text="{l:Loc Ui_TEMPERATURE}" Style="{StaticResource Caption}" TextWrapping="Wrap" />
                                         <TextBlock x:Name="SmartScanTempValue" FontSize="16" FontWeight="SemiBold" Margin="0,5,0,0" />
                                         <TextBlock x:Name="SmartScanTempSub" Style="{StaticResource Caption}" TextTrimming="CharacterEllipsis" />
                                     </StackPanel>
@@ -2258,9 +2272,9 @@
                             <Border Background="#171A1F" CornerRadius="8" Padding="13" Margin="0,12,0,0">
                                 <Grid>
                                     <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="110" />
+                                        <ColumnDefinition Width="Auto" MinWidth="110" />
                                         <ColumnDefinition Width="*" />
-                                        <ColumnDefinition Width="92" />
+                                        <ColumnDefinition Width="Auto" MinWidth="92" />
                                         <ColumnDefinition Width="*" />
                                     </Grid.ColumnDefinitions>
                                     <Grid.RowDefinitions>
@@ -2268,18 +2282,18 @@
                                         <RowDefinition Height="Auto" />
                                         <RowDefinition Height="Auto" />
                                     </Grid.RowDefinitions>
-                                    <TextBlock Grid.Row="0" Text="{l:Loc Ui_Model}" Style="{StaticResource Caption}" />
-                                    <TextBlock Grid.Row="0" Grid.Column="1" x:Name="SmartScanModelValue" TextTrimming="CharacterEllipsis" />
-                                    <TextBlock Grid.Row="0" Grid.Column="2" Text="{l:Loc Ui_Firmware}" Style="{StaticResource Caption}" />
-                                    <TextBlock Grid.Row="0" Grid.Column="3" x:Name="SmartScanFirmwareValue" TextTrimming="CharacterEllipsis" />
-                                    <TextBlock Grid.Row="1" Text="{l:Loc Ui_Serial}" Style="{StaticResource Caption}" Margin="0,7,0,0" />
-                                    <TextBlock Grid.Row="1" Grid.Column="1" x:Name="SmartScanSerialValue" Margin="0,7,0,0" TextTrimming="CharacterEllipsis" />
-                                    <TextBlock Grid.Row="1" Grid.Column="2" Text="{l:Loc Ui_DevicePath}" Style="{StaticResource Caption}" Margin="0,7,0,0" />
-                                    <TextBlock Grid.Row="1" Grid.Column="3" x:Name="SmartScanPathValue" Margin="0,7,0,0" TextTrimming="CharacterEllipsis" />
-                                    <TextBlock Grid.Row="2" Text="{l:Loc Ui_LifetimeIO}" Style="{StaticResource Caption}" Margin="0,7,0,0" />
+                                    <TextBlock Grid.Row="0" Text="{l:Loc Ui_Model}" Style="{StaticResource Caption}" Margin="0,0,10,0" />
+                                    <TextBlock Grid.Row="0" Grid.Column="1" x:Name="SmartScanModelValue" FlowDirection="LeftToRight" HorizontalAlignment="Left" TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Grid.Row="0" Grid.Column="2" Text="{l:Loc Ui_Firmware}" Style="{StaticResource Caption}" Margin="0,0,10,0" />
+                                    <TextBlock Grid.Row="0" Grid.Column="3" x:Name="SmartScanFirmwareValue" FlowDirection="LeftToRight" HorizontalAlignment="Left" TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Grid.Row="1" Text="{l:Loc Ui_Serial}" Style="{StaticResource Caption}" Margin="0,7,10,0" />
+                                    <TextBlock Grid.Row="1" Grid.Column="1" x:Name="SmartScanSerialValue" FlowDirection="LeftToRight" HorizontalAlignment="Left" Margin="0,7,0,0" TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Grid.Row="1" Grid.Column="2" Text="{l:Loc Ui_DevicePath}" Style="{StaticResource Caption}" Margin="0,7,10,0" />
+                                    <TextBlock Grid.Row="1" Grid.Column="3" x:Name="SmartScanPathValue" FlowDirection="LeftToRight" HorizontalAlignment="Left" Margin="0,7,0,0" TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Grid.Row="2" Text="{l:Loc Ui_LifetimeIO}" Style="{StaticResource Caption}" Margin="0,7,10,0" />
                                     <TextBlock Grid.Row="2" Grid.Column="1" x:Name="SmartScanLifetimeValue" Margin="0,7,0,0" TextTrimming="CharacterEllipsis" />
-                                    <TextBlock Grid.Row="2" Grid.Column="2" Text="{l:Loc Ui_Scanned}" Style="{StaticResource Caption}" Margin="0,7,0,0" />
-                                    <TextBlock Grid.Row="2" Grid.Column="3" x:Name="SmartScanTimeValue" Margin="0,7,0,0" />
+                                    <TextBlock Grid.Row="2" Grid.Column="2" Text="{l:Loc Ui_Scanned}" Style="{StaticResource Caption}" Margin="0,7,10,0" />
+                                    <TextBlock Grid.Row="2" Grid.Column="3" x:Name="SmartScanTimeValue" FlowDirection="LeftToRight" HorizontalAlignment="Left" Margin="0,7,0,0" />
                                 </Grid>
                             </Border>
 
@@ -2368,7 +2382,7 @@
         <Grid x:Name="AppUpdateOverlay" Grid.RowSpan="2" Panel.ZIndex="1280"
               Background="#E815181B" Visibility="Collapsed" Focusable="True"
               PreviewKeyDown="AppUpdateOverlay_PreviewKeyDown">
-            <Border Width="720" Margin="28" VerticalAlignment="Stretch"
+            <Border MaxWidth="720" Margin="28" VerticalAlignment="Stretch"
                     Background="#1E2228" BorderBrush="#3A414A" BorderThickness="1"
                     CornerRadius="14" Padding="0">
                 <Border.Effect>
@@ -2410,7 +2424,7 @@
                                     Padding="13" Margin="0,14,0,0" Visibility="Collapsed">
                                 <StackPanel>
                                     <TextBlock Style="{StaticResource FieldLabel}" Text="{l:Loc Ui_ReleaseNotes}" />
-                                    <ctl:MarkdownViewer x:Name="AppUpdateNotes" Margin="0,6,0,0" />
+                                    <ctl:MarkdownViewer x:Name="AppUpdateNotes" FlowDirection="LeftToRight" Margin="0,6,0,0" />
                                 </StackPanel>
                             </Border>
                             <ProgressBar x:Name="AppUpdateProgress" Height="8" Margin="0,16,0,0"
@@ -2528,10 +2542,12 @@
                                         </ItemsControl.ItemsPanel>
                                         <ItemsControl.ItemTemplate>
                                             <DataTemplate>
-                                                <CheckBox Content="{Binding Label}" IsChecked="{Binding IsSelected, Mode=TwoWay}"
+                                                <CheckBox IsChecked="{Binding IsSelected, Mode=TwoWay}"
                                                           Margin="0,0,18,6" VerticalAlignment="Center"
                                                           AutomationProperties.Name="{Binding AutomationName}"
-                                                          Click="FileTargetsDiskFilter_Click" />
+                                                          Click="FileTargetsDiskFilter_Click">
+                                                    <TextBlock Text="{Binding Label}" FlowDirection="LeftToRight" />
+                                                </CheckBox>
                                             </DataTemplate>
                                         </ItemsControl.ItemTemplate>
                                     </ItemsControl>
@@ -2628,7 +2644,7 @@
                                                         <ColumnDefinition Width="Auto" />
                                                     </Grid.ColumnDefinitions>
                                                     <WrapPanel>
-                                                        <TextBlock Text="{Binding FileName}" FontWeight="SemiBold"
+                                                        <TextBlock Text="{Binding FileName}" FlowDirection="LeftToRight" FontWeight="SemiBold"
                                                                    TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
                                                         <Border Background="#232A33" CornerRadius="4" Padding="6,1"
                                                                 Margin="8,0,0,0" VerticalAlignment="Center">
@@ -2638,7 +2654,7 @@
                                                         <Border Background="#203143" CornerRadius="4" Padding="6,1"
                                                                 Margin="6,0,0,0" VerticalAlignment="Center"
                                                                 Visibility="{Binding ContextVisibility}">
-                                                            <TextBlock Text="{Binding ContextLabel}" FontSize="10.5"
+                                                            <TextBlock Text="{Binding ContextLabel}" FlowDirection="LeftToRight" FontSize="10.5"
                                                                        Foreground="#8FC5FF" />
                                                         </Border>
                                                     </WrapPanel>
@@ -2679,7 +2695,7 @@
                                                         </Button>
                                                     </StackPanel>
                                                 </Grid>
-                                                <TextBlock Text="{Binding DisplayPath}" ToolTip="{Binding DisplayPath}" FlowDirection="LeftToRight"
+                                                <TextBlock Text="{Binding DisplayPath}" ToolTip="{Binding DisplayPath}" FlowDirection="LeftToRight" HorizontalAlignment="Left"
                                                            Style="{StaticResource Caption}" TextTrimming="CharacterEllipsis"
                                                            Margin="0,3,0,0" />
                                                 <Grid Margin="0,6,0,0">
@@ -2737,7 +2753,7 @@
         <Grid x:Name="HandleTraceOverlay" Grid.RowSpan="2" Panel.ZIndex="1320"
               Background="#E815181B" Visibility="Collapsed"
               PreviewKeyDown="HandleTraceOverlay_PreviewKeyDown" Focusable="True">
-            <Border Width="960" Margin="34" VerticalAlignment="Stretch"
+            <Border MaxWidth="960" Margin="34" VerticalAlignment="Stretch"
                     Background="#1E2228" BorderBrush="#3A414A" BorderThickness="1"
                     CornerRadius="14">
                 <Border.Effect>
@@ -2810,7 +2826,7 @@
                                             </Grid.ColumnDefinitions>
                                             <StackPanel>
                                                 <StackPanel Orientation="Horizontal">
-                                                    <TextBlock Text="{Binding ProcessName}" FontWeight="SemiBold"
+                                                    <TextBlock Text="{Binding ProcessName}" FlowDirection="LeftToRight" FontWeight="SemiBold"
                                                                VerticalAlignment="Center" />
                                                     <Border Background="#232A33" CornerRadius="4" Padding="6,1"
                                                             Margin="8,0,0,0" VerticalAlignment="Center">
@@ -2818,7 +2834,7 @@
                                                                    Foreground="{StaticResource TextSecondary}" />
                                                     </Border>
                                                 </StackPanel>
-                                                <TextBlock Text="{Binding Detail}" Style="{StaticResource Caption}"
+                                                <TextBlock Text="{Binding Detail}" FlowDirection="LeftToRight" HorizontalAlignment="Left" Style="{StaticResource Caption}"
                                                            TextTrimming="CharacterEllipsis" Margin="0,3,0,0"
                                                            ToolTip="{Binding Detail}" />
                                             </StackPanel>
@@ -2882,9 +2898,9 @@
                                        Foreground="#6FD8A8" HorizontalAlignment="Center" VerticalAlignment="Center" />
                         </Border>
                         <StackPanel Grid.Column="1" Margin="13,0,0,0" VerticalAlignment="Center">
-                            <TextBlock x:Name="FileTailTitle" FontSize="19" FontWeight="SemiBold"
+                            <TextBlock x:Name="FileTailTitle" FlowDirection="LeftToRight" HorizontalAlignment="Left" FontSize="19" FontWeight="SemiBold"
                                        TextTrimming="CharacterEllipsis" />
-                            <TextBlock x:Name="FileTailPath" FlowDirection="LeftToRight" Style="{StaticResource Caption}"
+                            <TextBlock x:Name="FileTailPath" FlowDirection="LeftToRight" HorizontalAlignment="Left" Style="{StaticResource Caption}"
                                        TextTrimming="CharacterEllipsis" Margin="0,3,0,0" />
                         </StackPanel>
                         <Button Grid.Column="2" Style="{StaticResource DismissButton}" Width="30" Height="30"
@@ -2953,7 +2969,7 @@
 
                     <Border Background="#15181B" CornerRadius="8" Padding="12">
                         <TextBlock x:Name="FileDeletePath" FlowDirection="LeftToRight" TextWrapping="Wrap" FontSize="11.5"
-                                   FontFamily="Cascadia Mono, Consolas, Courier New"
+                                   FontFamily="{Binding MonospaceFontFamily, Source={x:Static l:Loc.Instance}}"
                                    Foreground="{StaticResource TextSecondary}" />
                     </Border>
 
@@ -2966,14 +2982,14 @@
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate>
                                         <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
-                                            <TextBlock Text="{Binding ProcessName}" FontWeight="SemiBold"
+                                            <TextBlock Text="{Binding ProcessName}" FlowDirection="LeftToRight" FontWeight="SemiBold"
                                                        VerticalAlignment="Center" />
                                             <Border Background="#15181B" CornerRadius="4" Padding="6,1"
                                                     Margin="8,0,0,0" VerticalAlignment="Center">
                                                 <TextBlock Text="{Binding PidText}" FontSize="10.5"
                                                            Foreground="{StaticResource TextSecondary}" />
                                             </Border>
-                                            <TextBlock Text="{Binding Detail}" Style="{StaticResource Caption}"
+                                            <TextBlock Text="{Binding Detail}" FlowDirection="LeftToRight" Style="{StaticResource Caption}"
                                                        Margin="8,0,0,0" VerticalAlignment="Center"
                                                        TextTrimming="CharacterEllipsis" />
                                         </StackPanel>

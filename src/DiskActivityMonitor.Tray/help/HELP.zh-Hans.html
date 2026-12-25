@@ -1004,7 +1004,8 @@ Windows
 1
 小时内未被推迟的写入量最大的三个进程，因此被推迟的进程绝不会掩盖另一个超过阈值的进程。</li>
 <li><strong>推迟耐久度警告</strong>仅在所选时间之前抑制该磁盘的耐久度规则。</li>
-<li><strong>推迟所有警报</strong>会在所选时间之前暂停所有新警报的评估。</li>
+<li><strong>推迟所有警报</strong>会在所选时间之前暂停所有新警报的评估。如果通知可以单独推迟其进程或磁盘，<strong>推迟所有警报</strong>就在该通知的
+<strong>…</strong> 菜单（或右键菜单）中。</li>
 </ul>
 <p>查看过通知后，请使用消除。如果预计会有已知的工作负载，并且暂时不希望收到新警报，请使用推迟。</p>
 <h3 id="tray-icon">托盘图标</h3>
@@ -1358,8 +1359,8 @@ Windows
 <li>保存规则。</li>
 </ol>
 <h3 id="suspend-from-an-alert">从警报挂起进程</h3>
-<p>关于单个高写入进程的警报会提供<strong>挂起
-<code>&lt;process&gt;</code></strong>按钮和<strong>挂起时长</strong>选择器：5
+<p>关于单个高写入进程的警报会提供<strong>挂起</strong>按钮和
+<strong><code>&lt;process&gt;</code> 的挂起时长</strong>选择器：5
 分钟、15 分钟、30 分钟、1
 小时或直到你恢复它。预选值来自设置中的<strong>挂起时长（分钟）</strong>，默认为
 30 分钟；将其设置为 <code>0</code>

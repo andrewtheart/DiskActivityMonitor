@@ -37,14 +37,25 @@ public sealed class ResourceText
     public string Format(CultureInfo uiCulture, string key, params object?[] args)
     {
         string format = Get(key, uiCulture);
+        string text;
         try
         {
-            return string.Format(CultureInfo.CurrentCulture, format, args);
+            text = uiCulture.TextInfo.IsRightToLeft
+                ? DirectionMarks.Enclose(string.Format(DirectionMarks.ValueFormat.Instance, format, args))
+                : string.Format(CultureInfo.CurrentCulture, format, args);
         }
         catch (FormatException)
         {
-            return string.Format(CultureInfo.CurrentCulture, Get(key, CultureInfo.InvariantCulture), args);
+            text = string.Format(CultureInfo.CurrentCulture, Get(key, CultureInfo.InvariantCulture), args);
         }
+        return DirectionMarks.RemoveLetterMarks(text);
+    }
+
+    /// <summary>A value that is shown alone or joined to other text without a format string.</summary>
+    public static string Value(CultureInfo uiCulture, string value)
+    {
+        value = DirectionMarks.RemoveLetterMarks(value);
+        return uiCulture.TextInfo.IsRightToLeft ? DirectionMarks.Isolate(value) : value;
     }
 }
 
@@ -57,4 +68,7 @@ public static class CoreText
     public static string T(string key) => Resources.Get(key);
 
     public static string F(string key, params object?[] args) => Resources.Format(key, args);
+
+    /// <inheritdoc cref="ResourceText.Value"/>
+    public static string V(string value) => ResourceText.Value(CultureInfo.CurrentUICulture, value);
 }

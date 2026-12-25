@@ -613,7 +613,7 @@
     <comment>Finding (bullet) in the SMART scan report.</comment>
   </data>
   <data name="Smart_FindingTemperature" xml:space="preserve">
-    <value>درجة حرارة محرك الأقراص الحالية (NVMe SMART مباشر): {0}°C.</value>
+    <value>درجة حرارة محرك الأقراص الحالية (NVMe SMART مباشر): &#x200E;{0}°C.</value>
     <comment>Finding (bullet) in the SMART scan report. {0} = temperature in degrees Celsius, e.g. 41.</comment>
   </data>
   <data name="Smart_FindingEnduranceUsed" xml:space="preserve">
@@ -625,7 +625,7 @@
     <comment>Finding (bullet) in the SMART scan report. {0} = percent of spare capacity left, e.g. 100.</comment>
   </data>
   <data name="Smart_FindingCriticalWarning" xml:space="preserve">
-    <value>التحذير الحرج لـ NVMe بالقيمة 0x{0:X2} (SMART مباشر): {1}.</value>
+    <value>التحذير الحرج لـ NVMe بالقيمة 0x{0:X2}&#x200F; (SMART مباشر): {1}.</value>
     <comment>Finding (bullet) in the SMART scan report. {0} = warning byte shown as two hex digits after "0x", e.g. "04" (keep "0x{0:X2}" unchanged); {1} = semicolon-separated flags from Smart_NvmeWarning*, e.g. "none".</comment>
   </data>
   <data name="Smart_FindingMediaErrors" xml:space="preserve">
@@ -833,7 +833,7 @@
     <comment>Error shown in the TBW lookup panel when a search runs without a Serper.dev key. "Serper.dev" is a product name.</comment>
   </data>
   <data name="Foundry_WingetUnavailable" xml:space="preserve">
-    <value>Windows Package Manager (winget) غير متاح. ثبّت "مثبّت التطبيق" (App Installer) من Microsoft Store، ثم حاول مرة أخرى.</value>
+    <value>Windows Package Manager&#x200F; (winget) غير متاح. ثبّت "مثبّت التطبيق" (App Installer) من Microsoft Store، ثم حاول مرة أخرى.</value>
     <comment>Error shown in the dashboard when Foundry Local cannot be installed. "Windows Package Manager", "winget", "App Installer" and "Microsoft Store" are product names; use Microsoft's translations.</comment>
   </data>
   <data name="Foundry_ProgressInstalling" xml:space="preserve">

@@ -50,11 +50,11 @@ public sealed class BarChart : FrameworkElement
         dc.DrawRectangle(new SolidColorBrush(Color.FromRgb(0x1E, 0x21, 0x25)), null, new Rect(0, 0, w, h));
 
         double dpi = VisualTreeHelper.GetDpi(this).PixelsPerDip;
-        var typeface = new Typeface("Segoe UI");
+        Typeface typeface = Loc.Instance.Typeface;
 
         if (_bars.Count == 0)
         {
-            DrawCenteredText(dc, Loc.T("Chart_NoDataYet"), typeface, dpi, w, h);
+            ChartMessage.Draw(dc, Loc.T("Chart_NoDataYet"), 12, TextBrush, dpi, w, h);
             return;
         }
 
@@ -137,12 +137,6 @@ public sealed class BarChart : FrameworkElement
     }
 
     internal void ClearHover() => _hoverTooltip.Hide();
-
-    private void DrawCenteredText(DrawingContext dc, string text, Typeface tf, double dpi, double w, double h)
-    {
-        var ft = MakeText(text, tf, 12, TextBrush, dpi);
-        dc.DrawText(ft, new Point((w - ft.Width) / 2, (h - ft.Height) / 2));
-    }
 
     private void DrawText(DrawingContext dc, string text, Typeface tf, double size, Brush brush, double dpi, double x, double y)
         => dc.DrawText(MakeText(text, tf, size, brush, dpi), new Point(x, y));
