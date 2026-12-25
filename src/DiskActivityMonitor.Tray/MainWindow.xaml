@@ -125,6 +125,7 @@
 
         <!-- Monospaced surface shared by the handle trace and live tail viewers. -->
         <Style x:Key="ConsoleText" TargetType="TextBox">
+            <Setter Property="FlowDirection" Value="LeftToRight" />
             <Setter Property="Background" Value="#101316" />
             <Setter Property="Foreground" Value="#D6DCE3" />
             <Setter Property="BorderThickness" Value="0" />
@@ -274,7 +275,8 @@
                         <Grid>
                             <StackPanel>
                                 <TextBlock Style="{StaticResource H2}" Text="{l:Loc Ui_SSDENDURANCE}" />
-                                <TextBlock x:Name="EnduranceDiskText" Style="{StaticResource Caption}" Margin="0,2,0,0" Text="" />
+                                <TextBlock x:Name="EnduranceDiskText" FlowDirection="LeftToRight" HorizontalAlignment="Left"
+                                           Style="{StaticResource Caption}" Margin="0,2,0,0" Text="" />
                             </StackPanel>
                             <Button x:Name="EnduranceRatedBadge" HorizontalAlignment="Right" VerticalAlignment="Top"
                                     Background="#2A2E34" BorderThickness="0" Padding="11,4" Cursor="Hand"
@@ -607,7 +609,7 @@
                                                 <ColumnDefinition Width="Auto" />
                                                 <ColumnDefinition Width="Auto" />
                                             </Grid.ColumnDefinitions>
-                                            <TextBlock Text="{Binding Name}" ToolTip="{Binding Name}"
+                                            <TextBlock Text="{Binding Name}" ToolTip="{Binding Name}" FlowDirection="LeftToRight" HorizontalAlignment="Left"
                                                        TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
                                             <Border x:Name="ProcessWriteBar" Grid.Column="1" Height="14" CornerRadius="3"
                                                     HorizontalAlignment="Left" Width="{Binding BarWidth}"
@@ -779,7 +781,7 @@
                                             </Grid.ColumnDefinitions>
                                             <StackPanel>
                                                 <StackPanel Orientation="Horizontal">
-                                                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold"
+                                                    <TextBlock Text="{Binding Name}" FlowDirection="LeftToRight" FontWeight="SemiBold"
                                                                TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
                                                     <Border Background="#232A33" CornerRadius="4" Padding="6,1"
                                                             Margin="8,0,0,0" VerticalAlignment="Center">
@@ -819,7 +821,13 @@
                             <StackPanel Margin="0,0,16,8">
                                 <TextBlock Style="{StaticResource FieldLabel}" Text="{l:Loc Ui_AddASeenProcess}" />
                                 <StackPanel Orientation="Horizontal">
-                                    <ComboBox x:Name="ProcessPickList" Width="200" />
+                                    <ComboBox x:Name="ProcessPickList" Width="200">
+                                        <ComboBox.ItemTemplate>
+                                            <DataTemplate>
+                                                <TextBlock Text="{Binding}" FlowDirection="LeftToRight" HorizontalAlignment="Left" />
+                                            </DataTemplate>
+                                        </ComboBox.ItemTemplate>
+                                    </ComboBox>
                                     <Button Content="{l:Loc Ui_Add}" Style="{StaticResource ToolButton}" Margin="8,0,0,0" Click="AddSeenRule_Click" />
                                 </StackPanel>
                             </StackPanel>
@@ -848,7 +856,7 @@
                                                 <ColumnDefinition Width="Auto" />
                                                 <ColumnDefinition Width="Auto" />
                                             </Grid.ColumnDefinitions>
-                                            <TextBlock Grid.Column="0" Text="{Binding ProcessName}" VerticalAlignment="Center"
+                                            <TextBlock Grid.Column="0" Text="{Binding ProcessName}" FlowDirection="LeftToRight" HorizontalAlignment="Left" VerticalAlignment="Center"
                                                        TextTrimming="CharacterEllipsis" ToolTip="{Binding ExecutablePath}" />
                                             <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="8,0,0,0">
                                                 <TextBlock Text="{l:Loc Ui_Limit}" Foreground="{StaticResource TextSecondary}" VerticalAlignment="Center" Margin="0,0,6,0" />
@@ -1173,7 +1181,7 @@
                                 <TextBlock Text="{l:Loc Ui_LiveFileTail}" FontWeight="SemiBold" />
                                 <TextBlock Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,5,0,0"
                                            Text="{l:Loc Ui_TheEyeIconInAPerFile}" />
-                                <TextBox x:Name="TxtBinaryExtensions" Style="{StaticResource DarkTextBox}"
+                                <TextBox x:Name="TxtBinaryExtensions" FlowDirection="LeftToRight" Style="{StaticResource DarkTextBox}"
                                          Margin="0,10,0,0" Width="Auto" HorizontalAlignment="Stretch"
                                          AcceptsReturn="True" TextWrapping="Wrap" MinHeight="64" MaxHeight="120"
                                          VerticalScrollBarVisibility="Auto"
@@ -1236,15 +1244,15 @@
                                     </StackPanel>
                                     <StackPanel Margin="0,0,24,10">
                                         <TextBlock Style="{StaticResource FieldLabel}" Text="{l:Loc Ui_GoogleAPIKey}" />
-                                        <TextBox x:Name="TxtGoogleKey" Width="230" Style="{StaticResource DarkTextBox}" />
+                                        <TextBox x:Name="TxtGoogleKey" FlowDirection="LeftToRight" Width="230" Style="{StaticResource DarkTextBox}" />
                                     </StackPanel>
                                     <StackPanel Margin="0,0,24,10">
                                         <TextBlock Style="{StaticResource FieldLabel}" Text="{l:Loc Ui_GoogleEngineIdCx}" />
-                                        <TextBox x:Name="TxtGoogleCx" Width="180" Style="{StaticResource DarkTextBox}" />
+                                        <TextBox x:Name="TxtGoogleCx" FlowDirection="LeftToRight" Width="180" Style="{StaticResource DarkTextBox}" />
                                     </StackPanel>
                                     <StackPanel Margin="0,0,24,10">
                                         <TextBlock Style="{StaticResource FieldLabel}" Text="{l:Loc Ui_SerperDevAPIKey}" />
-                                        <PasswordBox x:Name="TxtSerperKey" Width="230" Height="32"
+                                        <PasswordBox x:Name="TxtSerperKey" FlowDirection="LeftToRight" Width="230" Height="32"
                                                      Background="#15181B" Foreground="{StaticResource TextPrimary}"
                                                      BorderBrush="{StaticResource CardBorder}" BorderThickness="1"
                                                      Padding="6,4" PasswordChar="&#x25CF;" />
@@ -1339,7 +1347,7 @@
                                         </Grid.ColumnDefinitions>
                                         <TextBlock Text="{Binding Label}" VerticalAlignment="Center"
                                                    TextTrimming="CharacterEllipsis" Margin="0,0,12,0" />
-                                        <TextBox Grid.Column="1" Text="{Binding Hex, UpdateSourceTrigger=PropertyChanged}"
+                                        <TextBox Grid.Column="1" Text="{Binding Hex, UpdateSourceTrigger=PropertyChanged}" FlowDirection="LeftToRight"
                                                  Style="{StaticResource DarkTextBox}" Width="90"
                                                  AutomationProperties.Name="{Binding Label}" />
                                         <Button Grid.Column="2" Width="30" Height="26" Margin="10,0,0,0"
@@ -1646,7 +1654,7 @@
                         </Grid.ColumnDefinitions>
                         <StackPanel>
                             <TextBlock Text="{l:Loc Ui_ChangeRatedTBW}" FontSize="19" FontWeight="SemiBold" />
-                            <TextBlock x:Name="TbwEditTargetText" Style="{StaticResource Caption}"
+                            <TextBlock x:Name="TbwEditTargetText" FlowDirection="LeftToRight" HorizontalAlignment="Left" Style="{StaticResource Caption}"
                                        Margin="0,3,0,0" TextWrapping="Wrap" />
                         </StackPanel>
                         <Button Grid.Column="1" Style="{StaticResource DismissButton}" Width="30" Height="30"
@@ -1851,12 +1859,12 @@
                                                 <ColumnDefinition Width="*" />
                                                 <ColumnDefinition Width="Auto" />
                                             </Grid.ColumnDefinitions>
-                                            <PasswordBox x:Name="TbwSetupSerperKey" Grid.Column="0" Height="34"
+                                            <PasswordBox x:Name="TbwSetupSerperKey" FlowDirection="LeftToRight" Grid.Column="0" Height="34"
                                                          AutomationProperties.Name="{l:Loc Ui_SerperAPIKey}"
                                                          Background="#111418" Foreground="{StaticResource TextPrimary}"
                                                          BorderBrush="{StaticResource CardBorder}" BorderThickness="1"
                                                          Padding="9,6" PasswordChar="&#x25CF;" />
-                                            <TextBox x:Name="TbwSetupSerperKeyReveal" Grid.Column="0" Height="34"
+                                            <TextBox x:Name="TbwSetupSerperKeyReveal" FlowDirection="LeftToRight" Grid.Column="0" Height="34"
                                                      AutomationProperties.Name="{l:Loc Ui_VisibleSerperAPIKey}"
                                                      Background="#111418" Foreground="{StaticResource TextPrimary}"
                                                      BorderBrush="{StaticResource CardBorder}" BorderThickness="1"
@@ -1935,7 +1943,7 @@
                         </Border>
                         <StackPanel Grid.Column="1" Margin="13,0,0,0" VerticalAlignment="Center">
                             <TextBlock Text="{l:Loc Ui_RatedTBWLookup}" FontSize="19" FontWeight="SemiBold" />
-                            <TextBlock x:Name="TbwLookupTargetText" Style="{StaticResource Caption}"
+                            <TextBlock x:Name="TbwLookupTargetText" FlowDirection="LeftToRight" HorizontalAlignment="Left" Style="{StaticResource Caption}"
                                        TextTrimming="CharacterEllipsis" Margin="0,3,0,0" />
                         </StackPanel>
                         <Button Grid.Column="2" Style="{StaticResource DismissButton}" Width="30" Height="30"
@@ -2097,7 +2105,7 @@
                                 </Grid.RowDefinitions>
                                 <TextBlock x:Name="TbwRawSearchMeta" Style="{StaticResource Caption}"
                                            Margin="12,10,12,8" TextWrapping="Wrap" />
-                                <TextBox x:Name="TbwRawSearchText" Grid.Row="1" Margin="8,0,8,8"
+                                <TextBox x:Name="TbwRawSearchText" FlowDirection="LeftToRight" Grid.Row="1" Margin="8,0,8,8"
                                          IsReadOnly="True" AcceptsReturn="True" AcceptsTab="True"
                                          FontFamily="{Binding MonospaceFontFamily, Source={x:Static l:Loc.Instance}}"
                                          FontSize="12" TextWrapping="NoWrap"
@@ -2116,7 +2124,7 @@
                                 </Grid.RowDefinitions>
                                 <TextBlock x:Name="TbwRawModelMeta" Style="{StaticResource Caption}"
                                            Margin="12,10,12,8" TextWrapping="Wrap" />
-                                <TextBox x:Name="TbwRawModelText" Grid.Row="1" Margin="8,0,8,8"
+                                <TextBox x:Name="TbwRawModelText" FlowDirection="LeftToRight" Grid.Row="1" Margin="8,0,8,8"
                                          IsReadOnly="True" AcceptsReturn="True" AcceptsTab="True"
                                          FontFamily="{Binding MonospaceFontFamily, Source={x:Static l:Loc.Instance}}"
                                          FontSize="12" TextWrapping="NoWrap"
@@ -2275,17 +2283,17 @@
                                         <RowDefinition Height="Auto" />
                                     </Grid.RowDefinitions>
                                     <TextBlock Grid.Row="0" Text="{l:Loc Ui_Model}" Style="{StaticResource Caption}" Margin="0,0,10,0" />
-                                    <TextBlock Grid.Row="0" Grid.Column="1" x:Name="SmartScanModelValue" TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Grid.Row="0" Grid.Column="1" x:Name="SmartScanModelValue" FlowDirection="LeftToRight" HorizontalAlignment="Left" TextTrimming="CharacterEllipsis" />
                                     <TextBlock Grid.Row="0" Grid.Column="2" Text="{l:Loc Ui_Firmware}" Style="{StaticResource Caption}" Margin="0,0,10,0" />
-                                    <TextBlock Grid.Row="0" Grid.Column="3" x:Name="SmartScanFirmwareValue" TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Grid.Row="0" Grid.Column="3" x:Name="SmartScanFirmwareValue" FlowDirection="LeftToRight" HorizontalAlignment="Left" TextTrimming="CharacterEllipsis" />
                                     <TextBlock Grid.Row="1" Text="{l:Loc Ui_Serial}" Style="{StaticResource Caption}" Margin="0,7,10,0" />
-                                    <TextBlock Grid.Row="1" Grid.Column="1" x:Name="SmartScanSerialValue" Margin="0,7,0,0" TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Grid.Row="1" Grid.Column="1" x:Name="SmartScanSerialValue" FlowDirection="LeftToRight" HorizontalAlignment="Left" Margin="0,7,0,0" TextTrimming="CharacterEllipsis" />
                                     <TextBlock Grid.Row="1" Grid.Column="2" Text="{l:Loc Ui_DevicePath}" Style="{StaticResource Caption}" Margin="0,7,10,0" />
-                                    <TextBlock Grid.Row="1" Grid.Column="3" x:Name="SmartScanPathValue" Margin="0,7,0,0" TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Grid.Row="1" Grid.Column="3" x:Name="SmartScanPathValue" FlowDirection="LeftToRight" HorizontalAlignment="Left" Margin="0,7,0,0" TextTrimming="CharacterEllipsis" />
                                     <TextBlock Grid.Row="2" Text="{l:Loc Ui_LifetimeIO}" Style="{StaticResource Caption}" Margin="0,7,10,0" />
                                     <TextBlock Grid.Row="2" Grid.Column="1" x:Name="SmartScanLifetimeValue" Margin="0,7,0,0" TextTrimming="CharacterEllipsis" />
                                     <TextBlock Grid.Row="2" Grid.Column="2" Text="{l:Loc Ui_Scanned}" Style="{StaticResource Caption}" Margin="0,7,10,0" />
-                                    <TextBlock Grid.Row="2" Grid.Column="3" x:Name="SmartScanTimeValue" Margin="0,7,0,0" />
+                                    <TextBlock Grid.Row="2" Grid.Column="3" x:Name="SmartScanTimeValue" FlowDirection="LeftToRight" HorizontalAlignment="Left" Margin="0,7,0,0" />
                                 </Grid>
                             </Border>
 
@@ -2416,7 +2424,7 @@
                                     Padding="13" Margin="0,14,0,0" Visibility="Collapsed">
                                 <StackPanel>
                                     <TextBlock Style="{StaticResource FieldLabel}" Text="{l:Loc Ui_ReleaseNotes}" />
-                                    <ctl:MarkdownViewer x:Name="AppUpdateNotes" Margin="0,6,0,0" />
+                                    <ctl:MarkdownViewer x:Name="AppUpdateNotes" FlowDirection="LeftToRight" Margin="0,6,0,0" />
                                 </StackPanel>
                             </Border>
                             <ProgressBar x:Name="AppUpdateProgress" Height="8" Margin="0,16,0,0"
@@ -2534,10 +2542,12 @@
                                         </ItemsControl.ItemsPanel>
                                         <ItemsControl.ItemTemplate>
                                             <DataTemplate>
-                                                <CheckBox Content="{Binding Label}" IsChecked="{Binding IsSelected, Mode=TwoWay}"
+                                                <CheckBox IsChecked="{Binding IsSelected, Mode=TwoWay}"
                                                           Margin="0,0,18,6" VerticalAlignment="Center"
                                                           AutomationProperties.Name="{Binding AutomationName}"
-                                                          Click="FileTargetsDiskFilter_Click" />
+                                                          Click="FileTargetsDiskFilter_Click">
+                                                    <TextBlock Text="{Binding Label}" FlowDirection="LeftToRight" />
+                                                </CheckBox>
                                             </DataTemplate>
                                         </ItemsControl.ItemTemplate>
                                     </ItemsControl>
@@ -2634,7 +2644,7 @@
                                                         <ColumnDefinition Width="Auto" />
                                                     </Grid.ColumnDefinitions>
                                                     <WrapPanel>
-                                                        <TextBlock Text="{Binding FileName}" FontWeight="SemiBold"
+                                                        <TextBlock Text="{Binding FileName}" FlowDirection="LeftToRight" FontWeight="SemiBold"
                                                                    TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
                                                         <Border Background="#232A33" CornerRadius="4" Padding="6,1"
                                                                 Margin="8,0,0,0" VerticalAlignment="Center">
@@ -2644,7 +2654,7 @@
                                                         <Border Background="#203143" CornerRadius="4" Padding="6,1"
                                                                 Margin="6,0,0,0" VerticalAlignment="Center"
                                                                 Visibility="{Binding ContextVisibility}">
-                                                            <TextBlock Text="{Binding ContextLabel}" FontSize="10.5"
+                                                            <TextBlock Text="{Binding ContextLabel}" FlowDirection="LeftToRight" FontSize="10.5"
                                                                        Foreground="#8FC5FF" />
                                                         </Border>
                                                     </WrapPanel>
@@ -2685,7 +2695,7 @@
                                                         </Button>
                                                     </StackPanel>
                                                 </Grid>
-                                                <TextBlock Text="{Binding DisplayPath}" ToolTip="{Binding DisplayPath}" FlowDirection="LeftToRight"
+                                                <TextBlock Text="{Binding DisplayPath}" ToolTip="{Binding DisplayPath}" FlowDirection="LeftToRight" HorizontalAlignment="Left"
                                                            Style="{StaticResource Caption}" TextTrimming="CharacterEllipsis"
                                                            Margin="0,3,0,0" />
                                                 <Grid Margin="0,6,0,0">
@@ -2816,7 +2826,7 @@
                                             </Grid.ColumnDefinitions>
                                             <StackPanel>
                                                 <StackPanel Orientation="Horizontal">
-                                                    <TextBlock Text="{Binding ProcessName}" FontWeight="SemiBold"
+                                                    <TextBlock Text="{Binding ProcessName}" FlowDirection="LeftToRight" FontWeight="SemiBold"
                                                                VerticalAlignment="Center" />
                                                     <Border Background="#232A33" CornerRadius="4" Padding="6,1"
                                                             Margin="8,0,0,0" VerticalAlignment="Center">
@@ -2824,7 +2834,7 @@
                                                                    Foreground="{StaticResource TextSecondary}" />
                                                     </Border>
                                                 </StackPanel>
-                                                <TextBlock Text="{Binding Detail}" Style="{StaticResource Caption}"
+                                                <TextBlock Text="{Binding Detail}" FlowDirection="LeftToRight" HorizontalAlignment="Left" Style="{StaticResource Caption}"
                                                            TextTrimming="CharacterEllipsis" Margin="0,3,0,0"
                                                            ToolTip="{Binding Detail}" />
                                             </StackPanel>
@@ -2888,9 +2898,9 @@
                                        Foreground="#6FD8A8" HorizontalAlignment="Center" VerticalAlignment="Center" />
                         </Border>
                         <StackPanel Grid.Column="1" Margin="13,0,0,0" VerticalAlignment="Center">
-                            <TextBlock x:Name="FileTailTitle" FontSize="19" FontWeight="SemiBold"
+                            <TextBlock x:Name="FileTailTitle" FlowDirection="LeftToRight" HorizontalAlignment="Left" FontSize="19" FontWeight="SemiBold"
                                        TextTrimming="CharacterEllipsis" />
-                            <TextBlock x:Name="FileTailPath" FlowDirection="LeftToRight" Style="{StaticResource Caption}"
+                            <TextBlock x:Name="FileTailPath" FlowDirection="LeftToRight" HorizontalAlignment="Left" Style="{StaticResource Caption}"
                                        TextTrimming="CharacterEllipsis" Margin="0,3,0,0" />
                         </StackPanel>
                         <Button Grid.Column="2" Style="{StaticResource DismissButton}" Width="30" Height="30"
@@ -2972,14 +2982,14 @@
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate>
                                         <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
-                                            <TextBlock Text="{Binding ProcessName}" FontWeight="SemiBold"
+                                            <TextBlock Text="{Binding ProcessName}" FlowDirection="LeftToRight" FontWeight="SemiBold"
                                                        VerticalAlignment="Center" />
                                             <Border Background="#15181B" CornerRadius="4" Padding="6,1"
                                                     Margin="8,0,0,0" VerticalAlignment="Center">
                                                 <TextBlock Text="{Binding PidText}" FontSize="10.5"
                                                            Foreground="{StaticResource TextSecondary}" />
                                             </Border>
-                                            <TextBlock Text="{Binding Detail}" Style="{StaticResource Caption}"
+                                            <TextBlock Text="{Binding Detail}" FlowDirection="LeftToRight" Style="{StaticResource Caption}"
                                                        Margin="8,0,0,0" VerticalAlignment="Center"
                                                        TextTrimming="CharacterEllipsis" />
                                         </StackPanel>

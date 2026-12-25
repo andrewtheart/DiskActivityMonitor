@@ -349,7 +349,7 @@
     <comment>TextBlock.Text</comment>
   </data>
   <data name="Ui_BrowseForExe" xml:space="preserve">
-    <value>استعراض بحثًا عن ملف .exe...</value>
+    <value>استعراض بحثًا عن ملف &#x200E;.exe...</value>
     <comment>Button.Content</comment>
   </data>
   <data name="Ui_SuspendForMinutes0UntilResumed" xml:space="preserve">
@@ -397,7 +397,7 @@
     <comment>TextBlock.Text</comment>
   </data>
   <data name="Ui_SizesUseDecimalUnitsLikeDriveCapacities" xml:space="preserve">
-    <value>تستخدم الأحجام وحدات عشرية، مثل سعات محركات الأقراص وتصنيفات TBW (1 GB = 1,000,000,000 بايت)؛ أما حدود المتابعة المباشرة فهي بوحدة KiB (1,024 بايت). عتبات أخطاء وحدة التحكم هي أعداد أحداث Windows.</value>
+    <value>تستخدم الأحجام وحدات عشرية، مثل سعات محركات الأقراص وتصنيفات TBW&#x200F; (&#x200E;1 GB = 1,000,000,000 بايت)؛ أما حدود المتابعة المباشرة فهي بوحدة KiB&#x200F; (1,024 بايت). عتبات أخطاء وحدة التحكم هي أعداد أحداث Windows.</value>
     <comment>TextBlock.Text</comment>
   </data>
   <data name="Ui_WriteActivityAlerts" xml:space="preserve">
@@ -697,7 +697,7 @@
     <comment>TextBlock.Text</comment>
   </data>
   <data name="Ui_GoogleEngineIdCx" xml:space="preserve">
-    <value>معرّف محرك Google (cx)</value>
+    <value>معرّف محرك Google&#x200F; (cx)</value>
     <comment>TextBlock.Text</comment>
   </data>
   <data name="Ui_SerperDevAPIKey" xml:space="preserve">
@@ -849,11 +849,11 @@
     <comment>RadioButton.Content (TbwEditRange)</comment>
   </data>
   <data name="Ui_RatedTBWTB" xml:space="preserve">
-    <value>تصنيف TBW (TB)</value>
+    <value>تصنيف TBW&#x200F; (TB)</value>
     <comment>TextBlock.Text (TbwEditLowerLabel)</comment>
   </data>
   <data name="Ui_MaximumTBWTB" xml:space="preserve">
-    <value>الحد الأقصى لـ TBW (TB)</value>
+    <value>الحد الأقصى لـ TBW&#x200F; (TB)</value>
     <comment>TextBlock.Text</comment>
   </data>
   <data name="Ui_AFTERSAVING" xml:space="preserve">
@@ -1325,7 +1325,7 @@
     <comment>Settings section description under Language</comment>
   </data>
   <data name="Language_FollowWindows" xml:space="preserve">
-    <value>لغة عرض Windows ({0})</value>
+    <value>لغة عرض Windows&#x200F; ({0})</value>
     <comment>First entry in the language picker. {0} = the supported language that matches the Windows display language, e.g. 'Français - French'</comment>
   </data>
   <data name="Help_HtmlMissing" xml:space="preserve">
@@ -1545,7 +1545,7 @@
     <comment>Status line while the Sysinternals Handle tool runs. 'Handle' is the tool's name; do not translate it.</comment>
   </data>
   <data name="Files_HandleEmptyOutput" xml:space="preserve">
-    <value>لم يُرجع Handle أي مخرجات لهذا الهدف.</value>
+    <value>لم يُرجع Handle أي مخرجات لهذا الهدف.&#x200F;</value>
     <comment>Shown in the output box of the handle trace dialog. 'Handle' is the tool's name; do not translate it.</comment>
   </data>
   <data name="Files_HandleSummary" xml:space="preserve">
@@ -1897,7 +1897,7 @@
     <comment>Message in the application update dialog. {0} = installed version, e.g. '1.4.2'; {1} = installer size in MB, e.g. '42.5'.</comment>
   </data>
   <data name="Updates_NoReleaseNotes" xml:space="preserve">
-    <value>لم يتم توفير ملاحظات إصدار.</value>
+    <value>لم يتم توفير ملاحظات إصدار.&#x200F;</value>
     <comment>Shown in the release notes box of the application update dialog when the release has none.</comment>
   </data>
   <data name="Updates_Downloading" xml:space="preserve">
@@ -2649,7 +2649,7 @@
     <comment>Value in the live SMART scan dialog (temperature or lifetime I/O) when the drive does not report it (short).</comment>
   </data>
   <data name="Main_RatedUpToTemperature" xml:space="preserve">
-    <value>مصنَّف حتى {0}°C</value>
+    <value>مصنَّف حتى &#x200E;{0}°C</value>
     <comment>Sub line of the "TEMPERATURE" tile in the live SMART scan dialog. {0} = maximum rated temperature, e.g. 70.</comment>
   </data>
   <data name="Main_SmartScanFailedHeadline" xml:space="preserve">
@@ -2725,11 +2725,11 @@
     <comment>Validation message in the Settings status line after Save settings.</comment>
   </data>
   <data name="Main_MinimumTbwTb" xml:space="preserve">
-    <value>الحد الأدنى لـ TBW (TB)</value>
+    <value>الحد الأدنى لـ TBW&#x200F; (TB)</value>
     <comment>Field label for the lower end of a TBW rating range, in Settings and in the Change rated TBW dialog.</comment>
   </data>
   <data name="Main_TbwRatingTb" xml:space="preserve">
-    <value>تصنيف TBW (TB)</value>
+    <value>تصنيف TBW&#x200F; (TB)</value>
     <comment>Field label for a single TBW rating in Settings.</comment>
   </data>
   <data name="Main_TbwLookupSerperOnlyHint" xml:space="preserve">
@@ -2841,7 +2841,7 @@
     <comment>Title of the Windows file-open dialog opened by "Browse for .exe...".</comment>
   </data>
   <data name="Main_ExecutableFileFilter" xml:space="preserve">
-    <value>الملفات التنفيذية (*.exe)|*.exe|كل الملفات (*.*)|*.*</value>
+    <value>الملفات التنفيذية (&#x200E;*.exe)|*.exe|كل الملفات (*.*)|*.*</value>
     <comment>File-type filter of the "Browse for .exe..." file dialog. Translate only the two descriptions before each "|"; keep the "|" separators and the patterns *.exe and *.* unchanged.</comment>
   </data>
   <data name="Main_RuleAlreadyExists" xml:space="preserve">
@@ -3097,7 +3097,7 @@
     <comment>Caption above the raw search response in the Lookup raw results dialog. {0} = search provider id, e.g. "serper".</comment>
   </data>
   <data name="Main_RawNoSearchResponse" xml:space="preserve">
-    <value>لم يتم إرجاع استجابة بحث أولية. ربما فشل الطلب قبل أن يرسل المزوّد نص الاستجابة.</value>
+    <value>لم يتم إرجاع استجابة بحث أولية. ربما فشل الطلب قبل أن يرسل المزوّد نص الاستجابة.&#x200F;</value>
     <comment>Placeholder text of the Serper response tab in the Lookup raw results dialog.</comment>
   </data>
   <data name="Main_RawModel" xml:space="preserve">
@@ -3113,7 +3113,7 @@
     <comment>Caption of the Model response tab in the Lookup raw results dialog.</comment>
   </data>
   <data name="Main_RawNoModelResponse" xml:space="preserve">
-    <value>لا تتوفر استجابة أولية من النموذج. لا تستدعي عمليات البحث باستخدام Serper فقط أي نموذج، وقد لا تُرجع الطلبات الفاشلة أي نص.</value>
+    <value>لا تتوفر استجابة أولية من النموذج. لا تستدعي عمليات البحث باستخدام Serper فقط أي نموذج، وقد لا تُرجع الطلبات الفاشلة أي نص.&#x200F;</value>
     <comment>Placeholder text of the Model response tab in the Lookup raw results dialog.</comment>
   </data>
   <data name="Main_DownloadingModelPercent" xml:space="preserve">

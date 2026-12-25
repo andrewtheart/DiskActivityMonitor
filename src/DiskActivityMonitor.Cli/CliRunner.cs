@@ -6,6 +6,7 @@ using DiskActivityMonitor.Core;
 using DiskActivityMonitor.Core.Collection;
 using DiskActivityMonitor.Core.Configuration;
 using DiskActivityMonitor.Core.Data;
+using DiskActivityMonitor.Core.Localization;
 using DiskActivityMonitor.Core.Models;
 
 namespace DiskActivityMonitor.Cli;
@@ -359,7 +360,7 @@ internal static class CliRunner
             Trends.Bucket.Week => CliText.F("Cli_Trends_HeaderPerWeek", disk.DisplayName, count),
             _ => CliText.F("Cli_Trends_HeaderPerHour", disk.DisplayName, count),
         });
-        Out.Dim(LocalTimeDisplay.ZoneLabel());
+        Out.Dim(DirectionMarks.Remove(LocalTimeDisplay.ZoneLabel()));
         double max = Math.Max(1, buckets.Max(b => (double)b.WriteBytes));
         foreach (var b in buckets)
         {
@@ -490,8 +491,8 @@ internal static class CliRunner
             Console.ForegroundColor = SevColor(al.Severity);
             Console.Write($"  #{al.Id,-4} {LocalTimeDisplay.FormatUtcWithZone(al.TimestampUtc, "MMM d h:mm tt")}  {TextWidth.PadRight(SevText(al.Severity), SeverityWidth())} ");
             Console.ForegroundColor = prev;
-            Console.WriteLine(al.Acknowledged ? CliText.F("Cli_Alerts_AcknowledgedTitle", al.Title) : al.Title);
-            if (full) Out.Dim($"        {al.Message}");
+            Console.WriteLine(al.Acknowledged ? CliText.F("Cli_Alerts_AcknowledgedTitle", al.Title) : DirectionMarks.Remove(al.Title));
+            if (full) Out.Dim($"        {DirectionMarks.Remove(al.Message)}");
         }
         if (!full) Out.Dim("  " + CliText.T("Cli_Alerts_FullHint"));
         return 0;

@@ -10,5 +10,6 @@ internal static class CliText
 
     public static string T(string key) => Resources.Get(key);
 
-    public static string F(string key, params object?[] args) => Resources.Format(key, args);
+    /// <summary>Consoles print text in the order it is stored, so the marks that arrange it would do nothing there.</summary>
+    public static string F(string key, params object?[] args) => DirectionMarks.Remove(Resources.Format(key, args));
 }

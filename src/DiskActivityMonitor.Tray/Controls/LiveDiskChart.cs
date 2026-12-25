@@ -66,8 +66,7 @@ public sealed class LiveDiskChart : FrameworkElement
         IReadOnlyList<ChartSeries> populated = _series.Where(series => series.Points.Count > 0).ToList();
         if (populated.Count == 0)
         {
-            FormattedText empty = MakeText(Loc.T("Chart_WaitingForSamples"), typeface, 11, TextBrush, dpi);
-            drawingContext.DrawText(empty, new Point((width - empty.Width) / 2, (height - empty.Height) / 2));
+            ChartMessage.Draw(drawingContext, Loc.T("Chart_WaitingForSamples"), 11, TextBrush, dpi, width, height);
             return;
         }
 
@@ -149,7 +148,7 @@ public sealed class LiveDiskChart : FrameworkElement
                 var point = new Point(x, y);
                 _hits.Add(new PointChartHit(
                     point,
-                    $"{series.Label}\n{LocalTimeDisplay.FormatUtcWithZone(value.TimestampUtc, "MMM d, h:mm:ss tt")} · {FormatRate(value.Value)}"));
+                    $"{series.Label}\n{Loc.V(LocalTimeDisplay.FormatUtcWithZone(value.TimestampUtc, "MMM d, h:mm:ss tt"))} · {FormatRate(value.Value)}"));
                 if (index == 0) context.BeginFigure(point, false, false);
                 else context.LineTo(point, true, false);
             }

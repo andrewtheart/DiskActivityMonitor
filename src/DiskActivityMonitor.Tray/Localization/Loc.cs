@@ -89,4 +89,7 @@ public sealed class Loc : INotifyPropertyChanged
 
     /// <summary>The string for <paramref name="key"/> in the current language, formatted with <paramref name="args"/>.</summary>
     public static string F(string key, params object?[] args) => Resources.Format(Instance.Culture, key, args);
+
+    /// <inheritdoc cref="ResourceText.Value"/>
+    public static string V(string value) => ResourceText.Value(Instance.Culture, value);
 }

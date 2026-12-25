@@ -240,7 +240,7 @@ public sealed class AlertEngine
         if (writes.Count == 0)
             return CoreText.T("Alert_NoPhysicalWritesLastHour");
 
-        string summary = string.Join("; ", writes.Select(x => $"{x.Disk.DisplayName}: {ByteFormat.Humanize(x.Write)}"));
+        string summary = string.Join("; ", writes.Select(x => $"{CoreText.V(x.Disk.DisplayName)}: {CoreText.V(ByteFormat.Humanize(x.Write))}"));
         return CoreText.F("Alert_PhysicalWritesByDrive", summary);
     }
 

@@ -264,7 +264,7 @@ public partial class MainWindow
 
         FileTargetsTypesList.ItemsSource = groups
             .Select((g, i) => new FileTypeRow(
-                g.Label,
+                Loc.V(g.Label),
                 ByteFormat.Humanize(g.Bytes),
                 Math.Max(3, g.Bytes / max * barArea),
                 PaletteBrush(i)))

@@ -207,8 +207,8 @@ public sealed class CliCoverageTests : IDisposable
             TimestampUtc = now,
             Severity = AlertSeverity.Warning,
             RuleKey = "test",
-            Title = "CLI alert",
-            Message = "details",
+            Title = "CLI alert\u200E\u200F",
+            Message = "details\u200F",
             Value = 1,
             Threshold = 1,
         });
@@ -240,6 +240,8 @@ public sealed class CliCoverageTests : IDisposable
         string text = output.ToString();
         Assert.Contains("Database          : 10.0 MB, updated", text);
         Assert.Contains("CLI alert", text);
+        Assert.Contains("details", text);
+        Assert.DoesNotContain(text, c => c is '\u200E' or '\u200F'); // A console would not use them.
         Assert.Contains("Disk Activity Monitor — live", text);
         Assert.Matches(@"\b(?:AM|PM)\b", text);
         Assert.True(CliRunner.ShouldContinueWatch(false, () => true));

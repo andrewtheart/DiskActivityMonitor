@@ -77,8 +77,7 @@ public sealed class PieChart : FrameworkElement
         double total = visible.Sum(s => s.Value);
         if (visible.Count == 0 || total <= 0)
         {
-            var empty = MakeText(Loc.T("Chart_NoWriteActivity"), typeface, 12, TextBrush, dpi);
-            dc.DrawText(empty, new Point((w - empty.Width) / 2, (h - empty.Height) / 2));
+            ChartMessage.Draw(dc, Loc.T("Chart_NoWriteActivity"), 12, TextBrush, dpi, w, h);
             return;
         }
 
@@ -106,7 +105,7 @@ public sealed class PieChart : FrameworkElement
 
             Geometry geometry = BuildWedge(wedgeCenter, radius, innerRadius, angle, sweep);
             dc.DrawGeometry(brush, null, geometry);
-            _hits.Add((geometry, $"{visible[i].Label}\n{_valueFormatter(visible[i].Value)} · {visible[i].Value / total:P1}"));
+            _hits.Add((geometry, $"{visible[i].Label}\n{Loc.V(_valueFormatter(visible[i].Value))} · {Loc.V($"{visible[i].Value / total:P1}")}"));
             angle += sweep;
         }
 
@@ -173,7 +172,8 @@ public sealed class PieChart : FrameworkElement
                 new Rect(x, y + (rowHeight - swatch) / 2, swatch, swatch), 2, 2);
 
             double share = slice.Value / total;
-            string text = $"{slice.Label}  {share:P0}  ({_valueFormatter(slice.Value)})";
+            // The legend is drawn left to right; the mark keeps the share out of a right-to-left label.
+            string text = $"{slice.Label}\u200E  {Loc.V($"{share:P0}")}  ({_valueFormatter(slice.Value)})";
             var brush = slice.Highlight ? StrongTextBrush : TextBrush;
             var ft = MakeText(text, typeface, 10.5, brush, dpi);
             ft.MaxTextWidth = Math.Max(20, width - swatch - 6);

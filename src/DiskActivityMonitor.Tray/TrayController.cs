@@ -7,6 +7,7 @@ using DiskActivityMonitor.Core.Ai;
 using DiskActivityMonitor.Core.Collection;
 using DiskActivityMonitor.Core.Configuration;
 using DiskActivityMonitor.Core.Data;
+using DiskActivityMonitor.Core.Localization;
 using DiskActivityMonitor.Core.Models;
 using DiskActivityMonitor.Core.Updates;
 using Microsoft.Toolkit.Uwp.Notifications;
@@ -728,7 +729,15 @@ internal sealed class TrayController : IDisposable
     {
         if (_tooltipDisk is not { } disk)
             return;
-        SetTooltip($"{ProductName}\n{Loc.F("Tray_TooltipWrittenToday", disk.Label, ByteFormat.Humanize(disk.TodayWrite))}");
+        SetTooltip(TooltipText(disk.Label, disk.TodayWrite));
+    }
+
+    internal static string TooltipText(string diskLabel, long todayWrite)
+    {
+        string written = Loc.F("Tray_TooltipWrittenToday", diskLabel, ByteFormat.Humanize(todayWrite));
+        if (Loc.Instance.Language.IsRightToLeft)
+            written = DirectionMarks.Embed(written);
+        return $"{ProductName}\n{written}";
     }
 
     private void SetTooltip(string text)

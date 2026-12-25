@@ -18,6 +18,7 @@ using DiskActivityMonitor.Core.Collection;
 using DiskActivityMonitor.Core.Configuration;
 using DiskActivityMonitor.Core.Data;
 using DiskActivityMonitor.Core.Files;
+using DiskActivityMonitor.Core.Localization;
 using DiskActivityMonitor.Core.Models;
 using DiskActivityMonitor.Tray.Controls;
 using Microsoft.Web.WebView2.Core;
@@ -231,8 +232,8 @@ public partial class MainWindow : Window
 
     internal static bool AlertMatchesSearch(string title, string message, string query)
         => string.IsNullOrWhiteSpace(query)
-            || title.Contains(query.Trim(), StringComparison.OrdinalIgnoreCase)
-            || message.Contains(query.Trim(), StringComparison.OrdinalIgnoreCase);
+            || DirectionMarks.Remove(title).Contains(query.Trim(), StringComparison.OrdinalIgnoreCase)
+            || DirectionMarks.Remove(message).Contains(query.Trim(), StringComparison.OrdinalIgnoreCase);
 
     private DiskInfo? _smartScanDisk;
     // The Windows disk number a Disk event 11 alert named, re-resolved to the attached drive on every scan.
@@ -2117,7 +2118,7 @@ public partial class MainWindow : Window
                     latest.Message,
                     count > 1
                         ? Loc.F("Main_AlertTimeRepeated", time, count, LocalTimeDisplay.FormatUtc(g.Min(a => a.TimestampUtc), "h:mm tt"), LocalTimeDisplay.ZoneId())
-                        : $"{time} ({LocalTimeDisplay.ZoneId()})",
+                        : Loc.V($"{time} ({LocalTimeDisplay.ZoneId()})"),
                     latest.Severity switch
                     {
                         AlertSeverity.Critical => CriticalBrush,
@@ -2205,7 +2206,7 @@ public partial class MainWindow : Window
             a.Id,
             a.Title,
             a.Message,
-            LocalTimeDisplay.FormatUtcWithZone(a.TimestampUtc, "MMM d, yyyy  h:mm tt"),
+            Loc.V(LocalTimeDisplay.FormatUtcWithZone(a.TimestampUtc, "MMM d, yyyy  h:mm tt")),
             a.Severity switch
             {
                 AlertSeverity.Critical => CriticalBrush,
@@ -2306,7 +2307,7 @@ public partial class MainWindow : Window
         int generation = ++_smartScanGeneration;
 
         SmartScanTargetText.Text = disk.DeviceNumber is int number
-            ? $"{disk.DisplayName}  \u00b7  PhysicalDrive{number}"
+            ? $"{Loc.V(disk.DisplayName)}  \u00b7  PhysicalDrive{number}"
             : Loc.F("Main_SmartScanTargetNotAttached", disk.DisplayName);
         SmartScanProgressText.Text = Loc.T("Ui_PreparingScan");
         SmartScanProgressPanel.Visibility = Visibility.Visible;
@@ -2370,7 +2371,7 @@ public partial class MainWindow : Window
         SmartScanConnectionValue.Foreground = result.ControllerErrorCount > 0 ? WarningBrush : InfoBrush;
         SmartScanConnectionSub.Text = result.ControllerErrorCount > 0 ? Loc.T("Main_DiskEvent11Window") : Loc.T("Main_NoControllerErrorContext");
 
-        SmartScanTempValue.Text = result.TemperatureC is int temperature ? $"{temperature}\u00B0C" : Loc.T("Main_NotExposed");
+        SmartScanTempValue.Text = result.TemperatureC is int temperature ? Loc.V($"{temperature}\u00B0C") : Loc.T("Main_NotExposed");
         SmartScanTempValue.Foreground = result.TemperatureC is >= 60 ? CriticalBrush
             : result.TemperatureC is >= 50 ? WarningBrush
             : result.TemperatureC is not null ? InfoBrush

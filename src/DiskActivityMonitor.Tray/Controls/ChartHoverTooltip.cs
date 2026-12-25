@@ -3,6 +3,7 @@ using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Media;
 using System.Windows.Media.Effects;
+using DiskActivityMonitor.Core.Localization;
 
 namespace DiskActivityMonitor.Tray.Controls;
 
@@ -35,10 +36,14 @@ internal sealed class ChartHoverTooltip
     internal static Border BuildContent(string text)
     {
         string[] lines = text.Split(['\n'], 2);
+        string label = lines[0].Trim();
         var content = new StackPanel();
         content.Children.Add(new TextBlock
         {
-            Text = lines[0].Trim(),
+            Text = label,
+            // A process name keeps its own direction, and with it the digits it is written with: "7-Zip".
+            FlowDirection = DirectionMarks.HasRightToLeftLetter(label) ? Loc.Instance.FlowDirection : System.Windows.FlowDirection.LeftToRight,
+            HorizontalAlignment = System.Windows.HorizontalAlignment.Left,
             Foreground = new SolidColorBrush(Color.FromRgb(0xC7, 0xCD, 0xD4)),
             FontFamily = Loc.Instance.FontFamily,
             FontSize = 11.5,
@@ -62,6 +67,7 @@ internal sealed class ChartHoverTooltip
 
         return new Border
         {
+            FlowDirection = Loc.Instance.FlowDirection,
             Background = new SolidColorBrush(Color.FromRgb(0x12, 0x15, 0x19)),
             BorderBrush = new SolidColorBrush(Color.FromRgb(0x4A, 0x54, 0x60)),
             BorderThickness = new Thickness(1),

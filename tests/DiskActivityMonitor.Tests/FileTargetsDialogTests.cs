@@ -274,6 +274,9 @@ public sealed class FileTargetsDialogTests : IDisposable
                 var filters = ((IEnumerable)window.FileTargetsDiskFilterList.ItemsSource!).Cast<object>().ToList();
                 Assert.Equal(2, filters.Count);
                 Assert.All(filters, filter => Assert.True(Property<bool>(filter, "IsSelected")));
+                // A name that is the content itself loses its first underscore, as in WD_BLACK, to an access key.
+                var checkBox = Assert.IsType<CheckBox>(window.FileTargetsDiskFilterList.ItemTemplate.LoadContent());
+                Assert.IsType<TextBlock>(checkBox.Content);
 
                 var allRows = FileRows(window);
                 Assert.Equal(2, allRows.Count);

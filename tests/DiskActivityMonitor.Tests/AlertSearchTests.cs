@@ -9,6 +9,7 @@ public sealed class AlertSearchTests
     [InlineData("Disk controller warning", "Cable may be loose", "CABLE", true)]
     [InlineData("Disk controller warning", "Cable may be loose", "temperature", false)]
     [InlineData("Disk controller warning", "Cable may be loose", "   ", true)]
+    [InlineData("كُتب على C:\u200E\u200F اليوم", "4.4 GB\u200F", "على C: اليوم", true)] // Arabic text has invisible marks.
     public void AlertMatchesSearch_FiltersTitleAndMessageCaseInsensitively(
         string title,
         string message,
